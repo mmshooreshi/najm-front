@@ -94,6 +94,64 @@
       </NuxtLink>
     </div>
 
+    <!-- Live Editability & System Verification Panel -->
+    <div class="rounded-2xl bg-zinc-900/80 border border-white/10 p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-white font-d4 flex items-center gap-2">
+            <AdminIcon name="check" class="w-4 h-4 text-emerald-400" />
+            <span>تست زنده‌ی ویرایش‌پذیری و ذخیره‌سازی همه‌ی بخش‌ها</span>
+          </h3>
+          <p class="text-[11px] text-zinc-400 mt-0.5">
+            بررسی واقعی نوشتن، خواندن و حذف آزمایشی روی صفحات سه‌زبانه، مقالات، محصولات، تنظیمات و بکاپ بدون تغییر در داده‌های اصلی
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span
+            v-if="diagResult"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold"
+            :class="diagResult.ok ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'"
+          >
+            {{ diagResult.ok ? `همه پاس شدند (${formatFa(diagResult.passedCount)} از ${formatFa(diagResult.totalCount)})` : `خطا در ${formatFa(diagResult.totalCount - diagResult.passedCount)} مورد` }}
+          </span>
+          <button
+            type="button"
+            @click="runEditabilityDiagnostics"
+            :disabled="diagRunning"
+            class="px-3.5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="{ 'animate-spin': diagRunning }" />
+            <span>{{ diagRunning ? 'در حال اجرای تست...' : 'اجرای تست زنده' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="diagRunning && !diagResult" class="p-6 text-center text-xs text-zinc-400">
+        در حال اجرای تست‌های زنده‌ی ویرایش‌پذیری روی سرور...
+      </div>
+
+      <div v-else-if="diagResult" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div
+          v-for="chk in diagResult.checks"
+          :key="chk.id"
+          class="p-3.5 rounded-xl bg-zinc-950/70 border space-y-1.5"
+          :class="chk.passed ? 'border-emerald-500/25' : 'border-rose-500/40'"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-zinc-100 font-d4">{{ chk.title }}</span>
+            <span
+              class="px-2 py-0.5 rounded-md text-[10px] font-bold font-mono shrink-0"
+              :class="chk.passed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'"
+            >
+              {{ chk.passed ? 'PASS' : 'FAIL' }} · {{ formatFa(chk.durationMs) }}ms
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-relaxed">{{ chk.detail }}</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Main Workspace Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left (2 Cols): Real Incoming Inquiries Feed -->
@@ -244,6 +302,15 @@ definePageMeta({
 })
 
 const loading = ref(true)
+const diagRunning = ref(false)
+const diagResult = ref<{
+  ok: boolean
+  ranAt: string
+  totalDurationMs: number
+  passedCount: number
+  totalCount: number
+  checks: Array<{ id: string; title: string; passed: boolean; durationMs: number; detail: string }>
+} | null>(null)
 const requestsList = ref<any[]>([])
 const productsCount = ref(0)
 const postsCount = ref(0)
@@ -297,7 +364,30 @@ async function loadData() {
   }
 }
 
+async function runEditabilityDiagnostics() {
+  diagRunning.value = true
+  try {
+    const res = await $fetch<any>('/api/admin/diagnostics/editability-test', {
+      method: 'POST'
+    })
+    diagResult.value = res
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: {
+        type: res?.ok ? 'success' : 'error',
+        text: res?.ok ? `تمام ${formatFa(res.totalCount)} آزمون ویرایش‌پذیری با موفقیت پاس شدند.` : 'برخی آزمون‌ها با خطا مواجه شدند.'
+      }
+    }))
+  } catch (err: any) {
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'error', text: err?.data?.statusMessage || 'اجرای آزمون زنده ناموفق بود.' }
+    }))
+  } finally {
+    diagRunning.value = false
+  }
+}
+
 onMounted(() => {
   loadData()
+  runEditabilityDiagnostics()
 })
 </script>
