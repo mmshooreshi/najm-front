@@ -26,9 +26,9 @@ const route = useRoute()
 
 const mobileItems = [
   { to: '/dash', icon: 'dashboard', label: 'پیشخوان' },
-  { to: '/dash/requests', icon: 'mail', label: 'سفارشات' },
-  { to: '/dash/products', icon: 'crop', label: 'نمونه‌کارها' },
-  { to: '/dash/messaging', icon: 'chat', label: 'واتس‌اپ' },
-  { to: '/dash/content', icon: 'edit', label: 'سایت' }
+  { to: '/dash/requests', icon: 'mail', label: 'استعلام‌ها' },
+  { to: '/dash/blog', icon: 'file', label: 'مقالات' },
+  { to: '/dash/content', icon: 'edit', label: 'متن و سئو' },
+  { to: '/dash/backups', icon: 'history', label: 'بکاپ' }
 ]
 </script>

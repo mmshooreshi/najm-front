@@ -233,7 +233,7 @@ export default defineNuxtConfig({
 
   proxy: {
     '/najm/': {
-      target: 'http://65.108.80.205:8090'
+      target: 'http://188.212.98.234:8090'
     }
   },
 

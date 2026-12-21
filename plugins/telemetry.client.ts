@@ -5,17 +5,17 @@ import { resolveElementIdentity, scanAndTagPage, scheduleIdleScanAndTag } from '
 
 export default defineNuxtPlugin((nuxtApp) => {
   if (typeof window === 'undefined') return
+  const initialPath = window.location.pathname || ''
+  if (initialPath.startsWith('/dash') || initialPath.startsWith('/admin-login')) return
 
   const router = nuxtApp.$router
-
-  // User activity tracker for mobile battery conservation (pauses intervals when inactive > 30s)
+  let exoticEnabled = false
+  let basicEnabled = true
+  let exoticStarted = false
   let lastUserActivity = Date.now()
   function recordActivity() {
     lastUserActivity = Date.now()
   }
-  window.addEventListener('touchstart', recordActivity, { passive: true })
-  window.addEventListener('scroll', recordActivity, { passive: true })
-  window.addEventListener('pointerdown', recordActivity, { passive: true })
 
   // Extract UTM parameters and search engine queries from URL & Referrer
   function getTrafficSourceInfo() {
@@ -30,7 +30,6 @@ export default defineNuxtPlugin((nuxtApp) => {
 
       let search_query = urlParams.get('q') || urlParams.get('query') || null
 
-      // Check referrer for search queries (Google, Bing, Yahoo, Torob, Eemalls)
       const ref = document.referrer || ''
       if (ref && !search_query) {
         try {
@@ -53,70 +52,97 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
   }
 
-  // Initial Page Load: Non-blocking idle tagging (0 impact on LCP/FCP/TBT)
-  scheduleIdleScanAndTag(document, () => {
-    const initialRoute = router.currentRoute?.value
-    const category = (initialRoute?.meta?.category as string) || (initialRoute?.path?.split('/')[1]) || 'home'
+  function trackLightweightPageView(pathMeta?: any) {
+    if (!basicEnabled && !exoticEnabled) return
+    const currentRoute = pathMeta || router.currentRoute?.value
+    const p = currentRoute?.path || window.location.pathname || ''
+    if (p.startsWith('/dash') || p.startsWith('/admin-login')) return
+    const category = (currentRoute?.meta?.category as string) || p.split('/')[1] || 'home'
     const traffic = getTrafficSourceInfo()
     trackEvent('page_view', {
       title: document.title || 'Chap-e Najm',
       category,
       ...traffic
     })
-    refreshDwellObservers()
-    checkHorizontalOverflow()
-  })
-
-  // Ambient DOM Mutation Observer: automatically tags newly mounted modals, drawers, components in idle time
-  if (typeof MutationObserver !== 'undefined') {
-    let scanTimeout: any = null
-    const observer = new MutationObserver(() => {
-      if (scanTimeout) return
-      scanTimeout = setTimeout(() => {
-        scanTimeout = null
-        scheduleIdleScanAndTag(document.body, () => {
-          refreshDwellObservers()
-        })
-      }, 350)
-    })
-    observer.observe(document.body, { childList: true, subtree: true })
   }
 
-  /* -------------------------------------------------------------
-   * 1. Route Observer (page_view)
-   * ------------------------------------------------------------- */
-  router.afterEach((to) => {
-    // Flush pending scroll dwell for previous route before resetting
-    flushScrollDwell()
+  const runIdle = (fn: () => void) => {
+    if (typeof (window as any).requestIdleCallback === 'function') {
+      ;(window as any).requestIdleCallback(fn, { timeout: 2500 })
+    } else {
+      setTimeout(fn, 300)
+    }
+  }
 
-    // Run tagging and page_view non-blockingly during browser idle
+  // Defer telemetry config check until browser is idle (zero LCP/FCP/INP impact)
+  runIdle(async () => {
+    try {
+      const cfg = await $fetch<{ basicAnalytics?: boolean; exoticTelemetry?: boolean }>('/api/analytics/config').catch(() => null)
+      if (cfg) {
+        basicEnabled = cfg.basicAnalytics !== false
+        exoticEnabled = Boolean(cfg.exoticTelemetry)
+      }
+    } catch {}
+
+    if (!basicEnabled && !exoticEnabled) return
+
+    if (exoticEnabled && !exoticStarted) {
+      exoticStarted = true
+      startExoticTelemetry()
+    } else {
+      trackLightweightPageView()
+    }
+
+    router.afterEach((to) => {
+      if (exoticEnabled && exoticStarted) {
+        flushScrollDwell()
+        scheduleIdleScanAndTag(document, () => {
+          trackLightweightPageView(to)
+          refreshDwellObservers()
+          checkHorizontalOverflow()
+        })
+      } else if (basicEnabled) {
+        runIdle(() => trackLightweightPageView(to))
+      }
+    })
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (exoticStarted) flushScrollDwell()
+        flushClientTelemetryQueue()
+      }
+    })
+
+    window.addEventListener('pagehide', () => {
+      if (exoticStarted) flushScrollDwell()
+      flushClientTelemetryQueue()
+    })
+  })
+
+  function startExoticTelemetry() {
+    window.addEventListener('touchstart', recordActivity, { passive: true })
+    window.addEventListener('scroll', recordActivity, { passive: true })
+    window.addEventListener('pointerdown', recordActivity, { passive: true })
+
     scheduleIdleScanAndTag(document, () => {
-      const category = (to.meta?.category as string) || to.path.split('/')[1] || 'home'
-      const traffic = getTrafficSourceInfo()
-      trackEvent('page_view', {
-        title: document.title || 'Chap-e Najm',
-        category,
-        ...traffic
-      })
+      trackLightweightPageView()
       refreshDwellObservers()
       checkHorizontalOverflow()
     })
-  })
 
-  /* -------------------------------------------------------------
-   * 2. Unload / Freeze Safety
-   * ------------------------------------------------------------- */
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      flushScrollDwell()
-      flushClientTelemetryQueue()
+    if (typeof MutationObserver !== 'undefined') {
+      let scanTimeout: any = null
+      const observer = new MutationObserver(() => {
+        if (scanTimeout) return
+        scanTimeout = setTimeout(() => {
+          scanTimeout = null
+          scheduleIdleScanAndTag(document.body, () => {
+            refreshDwellObservers()
+          })
+        }, 350)
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
     }
-  })
-
-  window.addEventListener('pagehide', () => {
-    flushScrollDwell()
-    flushClientTelemetryQueue()
-  })
 
   /* -------------------------------------------------------------
    * 3. Ambient Error Trap
@@ -585,4 +611,5 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
     scrollBins = new Array(20).fill(0)
   }
+  } // end startExoticTelemetry
 })

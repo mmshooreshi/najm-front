@@ -18,7 +18,7 @@ export default defineEventHandler(async (event: H3Event) => {
   const token = getCookie(event, 'pb_admin')
   if (!token) throw createError({ statusCode: 401, statusMessage: 'not logged in' })
 
-  const pbUrl = useRuntimeConfig().public.pbUrl || process.env.PB_URL || 'http://65.108.80.205:8090'
+  const pbUrl = useRuntimeConfig().public.pbUrl || process.env.PB_URL || 'http://188.212.98.234:8090'
   const pb = new PocketBase(pbUrl)
   pb.authStore.save(token, null)
 

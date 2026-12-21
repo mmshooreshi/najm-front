@@ -314,95 +314,7 @@ const activeCategory = ref('all')
 const activeArticleLocale = ref<'fa' | 'en' | 'ar'>('fa')
 const galleryAssets = ref<any[]>([])
 
-const articles = ref<any[]>([
-  {
-    id: 'art-1',
-    slug: 'sbs-pharma-paperboard-guide',
-    title: 'راهنمای انتخاب مقوای بهداشتی ایندربرد در بسته‌بندی دارویی',
-    category: 'technical',
-    categoryLabel: 'راهنمای فنی چاپ',
-    excerpt: 'بررسی استانداردهای بهداشتی، گرماژ مناسب، و دایکات دقیق لبه‌های قفلی برای خطوط بسته‌بندی اتوماتیک.',
-    image: '/images/sections/cards/02.png',
-    date: '۱۴۰۳/۰۶/۰۱',
-    readTime: '۵ دقیقه',
-    published: true,
-    locales: {
-      fa: {
-        title: 'راهنمای انتخاب مقوای بهداشتی ایندربرد در بسته‌بندی دارویی',
-        excerpt: 'بررسی استانداردهای بهداشتی، گرماژ مناسب، و دایکات دقیق لبه‌های قفلی برای خطوط بسته‌بندی اتوماتیک.',
-        content: 'مقوای ایندربرد (SBS) به دلیل سفیدی یکنواخت و بافت فشرده عاری از هرگونه آلودگی بازیافتی، استاندارد طلایی صنایع دارویی و بهداشتی محسوب می‌شود...'
-      },
-      en: {
-        title: 'SBS Food-Grade Paperboard Selection Guide for Pharma Packaging',
-        excerpt: 'In-depth analysis of hygienic standards, optimal basis weight, and precision die-cutting for high-speed automated packaging lines.',
-        content: 'Solid Bleached Sulfate (SBS) paperboard remains the global gold standard for pharmaceutical packaging...'
-      },
-      ar: {
-        title: 'دليل اختيار كرتون الإندربرد الصحي لتغليف الأدوية',
-        excerpt: 'دراسة المعايير الصحية، الأوزان المناسبة، والدايكات الدقيق لخطوط التغليف الآلية فائقة السرعة.',
-        content: 'يعد كرتون الإندربرد الصحي الخيار الأمثل للصناعات الدوائية والغذائية لضمان أعلى معايير النظافة...'
-      }
-    }
-  },
-  {
-    id: 'art-2',
-    slug: 'luxury-rigid-box-hot-foil-effects',
-    title: 'تاثیر طلاکوب مات و برجسته‌سازی در جذابیت جعبه هاردباکس صادراتی',
-    category: 'design',
-    categoryLabel: 'طراحی بسته‌بندی',
-    excerpt: 'چگونه تلفیق روکش‌های گالینگور، طلاکوب حرارتی و قفل‌های مگنتی ارزش برند شما را در بازارهای جهانی دوچندان می‌کند.',
-    image: '/images/sections/cards/01.png',
-    date: '۱۴۰۳/۰۵/۲۵',
-    readTime: '۴ دقیقه',
-    published: true,
-    locales: {
-      fa: {
-        title: 'تاثیر طلاکوب مات و برجسته‌سازی در جذابیت جعبه هاردباکس صادراتی',
-        excerpt: 'چگونه تلفیق روکش‌های گالینگور، طلاکوب حرارتی و قفل‌های مگنتی ارزش برند شما را در بازارهای جهانی دوچندان می‌کند.',
-        content: 'در شلف‌های بین‌المللی زعفران و عطریات، اولین حس لمس و نگاه مشتری تعیین‌کننده تصمیم خرید است...'
-      },
-      en: {
-        title: 'Impact of Matte Hot Foil Stamping & Embossing on Export Rigid Boxes',
-        excerpt: 'How combining leatherette wrapping, thermal foil stamping, and neodymium magnetic closures multiplies perceived brand value.',
-        content: 'On international retail shelves, the tactile feel of rigid packaging determines luxury perception...'
-      },
-      ar: {
-        title: 'أثر البصمة الذهبية الحرارية والبروز على علب الهاردبوكس التصديرية',
-        excerpt: 'كيف يضاعف دمج الجلد الفاخر، البصمة الحرارية والأقفال المغناطيسية من القيمة السوقية لعلامتك التجارية.',
-        content: 'في الأسواق العالمية للزعفران والعطور الفاخرة، يمثل التغليف الصلب المغناطيسي الانطباع الأول للفخامة...'
-      }
-    }
-  },
-  {
-    id: 'art-3',
-    slug: 'heidelberg-speedmaster-installation-news',
-    title: 'بهره‌برداری از جدیدترین خط چاپ ۵ رنگ هایدلبرگ در مجتمع نجم',
-    category: 'news',
-    categoryLabel: 'اخبار کارخانه',
-    excerpt: 'افزایش ظرفیت تولید روزانه تا ۱۰۰ هزار جعبه و دقت کنترل تفکیک رنگ با تجهیزات اسپکتروفتومتری آنلاین.',
-    image: '/images/sections/cards/03.png',
-    date: '۱۴۰۳/۰۵/۱۸',
-    readTime: '۳ دقیقه',
-    published: true,
-    locales: {
-      fa: {
-        title: 'بهره‌برداری از جدیدترین خط چاپ ۵ رنگ هایدلبرگ در مجتمع نجم',
-        excerpt: 'افزایش ظرفیت تولید روزانه تا ۱۰۰ هزار جعبه و دقت کنترل تفکیک رنگ با تجهیزات اسپکتروفتومتری آنلاین.',
-        content: 'با راه‌اندازی این خط چاپ پیشرفته هایدلبرگ، زمان تحویل سفارشات بزرگ صادراتی به کمتر از ۷ روز کاری کاهش یافت...'
-      },
-      en: {
-        title: 'Commissioning of Heidelberg 5-Color Press at Najm Complex',
-        excerpt: 'Boosting daily capacity to 100,000 cartons with online spectrophotometric closed-loop color control.',
-        content: 'With the installation of this Heidelberg CD102 press line, lead times for large export runs are shortened to under 7 working days...'
-      },
-      ar: {
-        title: 'تشغيل أحدث خطوط طباعة هايدلبرغ ٥ ألوان في مجمع نجم',
-        excerpt: 'زيادة الطاقة الإنتاجية اليومية إلى ۱۰۰ ألف علبة مع نظام المراقبة اللونية الطيفية المتطورة.',
-        content: 'مع تدشين ماكينة هايدلبرغ الجديدة، تم تقليص زمن تسليم الطلبيات التصديرية الكبرى إلى أقل من ٧ أيام عمل...'
-      }
-    }
-  }
-])
+const articles = ref<any[]>([])
 
 const categories = [
   { id: 'all', label: 'همه مقالات' },
@@ -490,33 +402,49 @@ async function saveArticle() {
 
   const payload = JSON.parse(JSON.stringify(editingArticle))
 
-  await $fetch('/api/admin/blog/save', {
-    method: 'POST',
-    body: payload
-  }).catch(() => null)
-
-  if (editingArticle.id) {
-    const idx = articles.value.findIndex(a => a.id === editingArticle.id)
-    if (idx !== -1) articles.value[idx] = payload
-  } else {
-    payload.id = `art-${Date.now()}`
-    articles.value.unshift(payload)
+  try {
+    const res: any = await $fetch('/api/admin/blog/save', {
+      method: 'POST',
+      body: payload
+    })
+    if (res?.item?.id) payload.id = res.item.id
+    if (editingArticle.id) {
+      const idx = articles.value.findIndex(a => a.id === editingArticle.id)
+      if (idx !== -1) articles.value[idx] = payload
+    } else {
+      articles.value.unshift(payload)
+    }
+    isEditingMode.value = false
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'مقاله با موفقیت در دیتابیس ذخیره شد.' } }))
+  } catch (err: any) {
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: err?.data?.statusMessage || 'ذخیره مقاله ناموفق بود.' } }))
   }
-
-  isEditingMode.value = false
-  window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'مقاله با موفقیت ذخیره و منتشر شد.' } }))
 }
 
-function deleteArticle(id: string) {
-  articles.value = articles.value.filter(a => a.id !== id)
+async function deleteArticle(id: string) {
+  if (!id) return
+  try {
+    await $fetch('/api/admin/blog/delete', {
+      method: 'POST',
+      body: { id }
+    })
+    articles.value = articles.value.filter(a => a.id !== id)
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'مقاله حذف شد.' } }))
+  } catch (err: any) {
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: err?.data?.statusMessage || 'حذف مقاله ناموفق بود.' } }))
+  }
 }
 
 async function loadData() {
   loading.value = true
   try {
-    const mediaRes: any = await $fetch('/api/admin/media').catch(() => ({ items: [] }))
+    const [postsRes, mediaRes]: any = await Promise.all([
+      $fetch('/api/posts').catch(() => ({ items: [] })),
+      $fetch('/api/admin/media').catch(() => ({ items: [] }))
+    ])
+    articles.value = postsRes?.items || []
     galleryAssets.value = mediaRes?.items || []
-  } catch (err) {
+  } catch {
   } finally {
     loading.value = false
   }

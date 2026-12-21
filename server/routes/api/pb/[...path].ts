@@ -1,7 +1,7 @@
 // server/routes/api/pb/[...path].ts
 import { defineEventHandler, proxyRequest, getRequestURL } from 'h3'
 
-const PB_SERVER_URL = 'http://65.108.80.205:8090'
+const PB_SERVER_URL = process.env.PB_URL || 'http://188.212.98.234:8090'
 
 export default defineEventHandler(async (event) => {
   const url = getRequestURL(event)

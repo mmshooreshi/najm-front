@@ -44,11 +44,14 @@
 
         <!-- Trust Badges (Desktop) -->
         <div class="hidden md:block pt-1">
-          <NuxtImg
-            class="max-w-[240px] w-auto h-auto opacity-90 hover:opacity-100 transition-opacity"
+          <img
+            class="w-[240px] h-[98px] object-contain opacity-90 hover:opacity-100 transition-opacity"
             src="/images/sections/footer/trust.png"
+            width="240"
+            height="98"
             alt="مجوزها و نماد اعتماد"
             loading="lazy"
+            decoding="async"
           />
         </div>
       </div>
@@ -112,11 +115,14 @@
 
         <!-- Trust Badges (Mobile) -->
         <div class="block md:hidden pt-1 flex justify-center">
-          <NuxtImg
-            class="max-w-[220px] w-auto h-auto opacity-90"
+          <img
+            class="w-[220px] h-[90px] object-contain opacity-90"
             src="/images/sections/footer/trust.png"
+            width="220"
+            height="90"
             alt="مجوزها و نماد اعتماد"
             loading="lazy"
+            decoding="async"
           />
         </div>
       </div>

@@ -1,6 +1,6 @@
 <!-- components/new/HighlightedText.vue -->
 <template>
-  <div class="min-h-[100px] flex items-center justify-center w-full">
+  <div class="min-h-[120px] sm:min-h-[144px] flex items-center justify-center w-full px-4">
     <h1 class="sr-only">یه راهکار خلاقانه برای چاپ و بسته‌بندی مورد نیاز شما | مجتمع چاپ و بسته‌بندی نجم</h1>
     <ClientOnly>
       <!-- ADD :key="language" HERE -->
@@ -18,7 +18,12 @@
         :scrub="false"
       />
       <template #fallback>
-        <div class="min-h-[100px] w-full" aria-hidden="true"></div>
+        <p
+          aria-hidden="true"
+          class="text-center font-d4 font-extrabold text-2xl sm:text-4xl md:text-5xl leading-relaxed text-zinc-900 select-none"
+        >
+          {{ fallbackHeadline }}
+        </p>
       </template>
     </ClientOnly>
   </div>
@@ -46,6 +51,14 @@ const highlights = computed(() => {
   if (Array.isArray(val) && val.length > 0) return val
   return defaultHighlights
 })
+
+const fallbackHeadline = computed(() =>
+  highlights.value
+    .map((h: any) => (h?.label === 'break' ? ' ' : `${h?.sentence || ''}${h?.label || ''}`))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
+)
 
 
 </script>

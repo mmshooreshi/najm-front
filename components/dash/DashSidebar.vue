@@ -110,17 +110,14 @@ const isCollapsed = ref(false)
 
 const navItems = [
   { to: '/dash', icon: 'dashboard', label: 'پیشخوان' },
-  { to: '/dash/requests', icon: 'mail', label: 'درخواست‌ها و استعلام', badge: 'جدید' },
+  { to: '/dash/requests', icon: 'mail', label: 'درخواست‌ها و استعلام' },
+  { to: '/dash/blog', icon: 'file', label: 'نوشته‌ها و مقالات' },
   { to: '/dash/products', icon: 'crop', label: 'محصولات و نمونه‌کارها' },
-  { to: '/dash/resources', icon: 'download', label: 'دانلودها و قالب‌های تیغ' },
-  { to: '/dash/calendar', icon: 'check', label: 'تقویم و صف تولید' },
-  { to: '/dash/content', icon: 'edit', label: 'متن‌ها و بنرها' },
-  { to: '/dash/sitemap', icon: 'layout', label: 'نقشه تعاملی سایت' },
-  { to: '/dash/links', icon: 'link', label: 'گراف لینک‌ها و خزش گوگل', badge: 'SEO' },
-  { to: '/dash/traffic', icon: 'chart-pie', label: 'ترافیک، گوگل و رفتار کاربر', badge: 'جدید' },
-  { to: '/dash/blog', icon: 'file', label: 'مقالات و اخبار' },
-  { to: '/dash/media', icon: 'photo', label: 'عکس‌ها و فایل‌ها' },
-  { to: '/dash/messaging', icon: 'chat', label: 'ارسال پیام واتس‌اپ' },
-  { to: '/dash/design', icon: 'adjustments', label: 'رنگ‌ها و تم' }
+  { to: '/dash/content', icon: 'edit', label: 'متن‌ها، سئو و صفحات' },
+  { to: '/dash/media', icon: 'photo', label: 'رسانه‌ها و فایل‌ها' },
+  { to: '/dash/resources', icon: 'download', label: 'قالب‌های تیغ و دانلودها' },
+  { to: '/dash/traffic', icon: 'chart-pie', label: 'آمار بازدید و ترافیک' },
+  { to: '/dash/backups', icon: 'history', label: 'پشتیبان‌گیری و بازیابی' },
+  { to: '/dash/settings', icon: 'settings', label: 'تنظیمات سایت' }
 ]
 </script>

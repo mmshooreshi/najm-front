@@ -19,7 +19,7 @@
       </div>
 
       <!-- End Side: Action Cluster (Profile, Language, Search, Hamburger) -->
-      <div class="flex items-center justify-end gap-1.5 sm:gap-2.5 flex-shrink-0">
+      <div class="flex items-center justify-end gap-1.5 sm:gap-2.5 flex-shrink-0 min-w-[96px] sm:min-w-[200px] lg:min-w-[290px]">
         <!-- Profile CTA: visible on desktop, mobile uses drawer profile card -->
         <div
           v-if="!searchIsOpen"

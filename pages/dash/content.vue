@@ -124,15 +124,18 @@
         </div>
 
         <!-- Action Footer -->
-        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
-          <span class="text-xs text-zinc-400">ذخیره خودکار در پیش‌نویس پاکت‌بیس و حافظه سرور</span>
+        <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-zinc-400">
+            {{ loadingLive ? 'در حال دریافت محتوای زنده از سرور...' : 'تغییرات مستقیماً روی سایت و دیتابیس اعمال و منتشر می‌شوند.' }}
+          </span>
           <button
             type="button"
             @click="saveContent"
-            class="px-6 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white font-bold text-xs shadow-md font-d4 flex items-center gap-2 cursor-pointer transition-all"
+            :disabled="savingContent"
+            class="px-6 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white font-bold text-xs shadow-md font-d4 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
           >
             <AdminIcon name="save" class="w-4 h-4" />
-            <span>ذخیره متن‌های {{ activePage.title }} ({{ activeLang.toUpperCase() }})</span>
+            <span>{{ savingContent ? 'در حال انتشار...' : `ذخیره و انتشار ${activePage.title} (${activeLang.toUpperCase()})` }}</span>
           </button>
         </div>
       </div>
@@ -141,7 +144,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { setDraftValue } from '@/store/adminEditStore'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 
@@ -149,8 +153,12 @@ definePageMeta({
   layout: 'dash'
 })
 
-const activeSlug = ref('home')
+const route = useRoute()
+const initialSlug = typeof route.query.slug === 'string' && route.query.slug ? route.query.slug : 'home'
+const activeSlug = ref(initialSlug)
 const activeLang = ref<'fa' | 'en' | 'ar'>('fa')
+const loadingLive = ref(false)
+const savingContent = ref(false)
 
 const allPages = [
   { slug: 'home', title: 'صفحه اصلی', category: 'بنر هیرو، اسلوگان و سکشن‌ها', icon: 'home', desc: 'بنر هیرو، شعار سازمانی، شمارنده و بخش معرفی صنایع' },
@@ -239,9 +247,14 @@ const pageFieldsMap: Record<string, Array<{ key: string; label: string; multilin
 }
 
 const activeFields = computed(() => {
-  return pageFieldsMap[activeSlug.value] || [
+  const baseFields = pageFieldsMap[activeSlug.value] || [
     { key: 'title', label: 'عنوان اصلی صفحه', multiline: false },
     { key: 'description', label: 'توضیحات و متن صفحه', multiline: true }
+  ]
+  return [
+    ...baseFields,
+    { key: 'seo.title', label: 'عنوان سئو در گوگل (Meta Title)', multiline: false },
+    { key: 'seo.description', label: 'توضیحات سئو در گوگل (Meta Description)', multiline: true }
   ]
 })
 
@@ -392,7 +405,42 @@ const dataStore = reactive<Record<'fa' | 'en' | 'ar', Record<string, string>>>({
   }
 })
 
+function getByDotPath(obj: any, path: string): any {
+  if (!obj || typeof obj !== 'object') return undefined
+  return path.split('.').reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), obj)
+}
+
+async function loadLiveSlugContent(slug: string) {
+  loadingLive.value = true
+  try {
+    const res = await $fetch<any>(`/api/content/${encodeURIComponent(slug)}`)
+    const ui = res?.uiData || {}
+    for (const lang of ['fa', 'en', 'ar'] as const) {
+      const langBlock = ui[lang] || ui[lang.toUpperCase()]
+      if (!langBlock || typeof langBlock !== 'object') continue
+      for (const field of activeFields.value) {
+        const val = getByDotPath(langBlock, field.key)
+        if (typeof val === 'string' && val.length > 0) {
+          dataStore[lang][`${slug}.${field.key}`] = val
+        }
+      }
+    }
+  } catch {
+  } finally {
+    loadingLive.value = false
+  }
+}
+
+watch(activeSlug, (slug) => {
+  loadLiveSlugContent(slug)
+})
+
+onMounted(() => {
+  loadLiveSlugContent(activeSlug.value)
+})
+
 async function saveContent() {
+  savingContent.value = true
   const currentLangData = dataStore[activeLang.value]
   const prefix = `${activeSlug.value}.`
   const changes: { path: string; value: any }[] = []
@@ -414,9 +462,11 @@ async function saveContent() {
         changes
       }
     })
-    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: `متن‌های ${activePage.value.title} (${activeLang.value.toUpperCase()}) با موفقیت در سرور و حافظه پایدار ذخیره شدند.` } }))
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: `متن‌های ${activePage.value.title} (${activeLang.value.toUpperCase()}) ذخیره و روی سایت منتشر شد.` } }))
   } catch (err: any) {
     window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: `خطا در ذخیره: ${err?.message || 'مشکل در ارتباط با سرور'}` } }))
+  } finally {
+    savingContent.value = false
   }
 }
 </script>

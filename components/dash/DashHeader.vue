@@ -31,6 +31,16 @@
       <div class="w-8 h-8 rounded-xl bg-zinc-800 border border-white/15 flex items-center justify-center text-xs font-bold text-emerald-400">
         مدیر
       </div>
+
+      <button
+        type="button"
+        @click="logout"
+        title="خروج از پنل"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-rose-950/60 text-zinc-400 hover:text-rose-300 border border-white/10 text-xs transition-colors cursor-pointer"
+      >
+        <AdminIcon name="logout" class="w-3.5 h-3.5" />
+        <span class="hidden sm:inline">خروج</span>
+      </button>
     </div>
   </header>
 </template>
@@ -50,14 +60,21 @@ const currentTitle = computed(() => {
   const path = route.path
   if (path === '/dash') return 'پیشخوان'
   if (path.startsWith('/dash/requests')) return 'درخواست‌ها و استعلام قیمت'
-  if (path.startsWith('/dash/products')) return 'نمونه‌کارها و محصولات'
-  if (path.startsWith('/dash/calendar')) return 'تقویم و صف تولید کارخانه'
-  if (path.startsWith('/dash/content')) return 'متن‌ها و بنرهای سایت'
-  if (path.startsWith('/dash/sitemap')) return 'نقشه تعاملی و توپولوژیک سایت'
-  if (path.startsWith('/dash/blog')) return 'مقالات و اخبار'
-  if (path.startsWith('/dash/media')) return 'عکس‌ها و فایل‌ها'
-  if (path.startsWith('/dash/messaging')) return 'پیام‌رسان واتس‌اپ'
-  if (path.startsWith('/dash/design')) return 'رنگ‌ها و ظاهر سایت'
+  if (path.startsWith('/dash/products')) return 'محصولات و نمونه‌کارها'
+  if (path.startsWith('/dash/resources')) return 'قالب‌های تیغ و دانلودها'
+  if (path.startsWith('/dash/traffic')) return 'آمار بازدید و ترافیک'
+  if (path.startsWith('/dash/content')) return 'متن‌ها، سئو و صفحات سایت'
+  if (path.startsWith('/dash/blog')) return 'نوشته‌ها و مقالات'
+  if (path.startsWith('/dash/media')) return 'رسانه‌ها و فایل‌ها'
+  if (path.startsWith('/dash/backups')) return 'مدیریت بکاپ‌ها، بازیابی و رصد داده‌ها'
+  if (path.startsWith('/dash/settings')) return 'تنظیمات سایت و اطلاعات تماس'
   return 'پیشخوان'
 })
+
+async function logout() {
+  try {
+    await $fetch('/api/admin/logout', { method: 'POST' })
+  } catch {}
+  await navigateTo('/admin-login')
+}
 </script>

@@ -5,10 +5,7 @@
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="text-xl sm:text-2xl font-bold text-white">تحلیل ترافیک و لنز رفتار کاربران (Traffic & Telemetry Lens)</h2>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            Unified V2
-          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">آمار بازدید، جست‌وجوی گوگل و رفتار کاربران</h2>
           <button
             type="button"
             @click="activeTab = 'live'"
@@ -22,7 +19,7 @@
           </button>
         </div>
         <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-          یکپارچه‌سازی کامل تله‌متری با Lens: ردپای تعاملی کاربران (DAG)، نقشه حرارتی کلیک‌ها، تحلیل کمپین‌ها و استریم زنده.
+          مشاهده‌ی آمار بازدید صفحات، ورودی‌های گوگل، میزان اسکرول و کلیک‌های کاربران به‌صورت یکپارچه.
         </p>
       </div>
 
@@ -68,7 +65,38 @@
       </div>
     </div>
 
-    <!-- Unified Hub Navigation Tabs (4 Core Pillars) -->
+    <!-- Compact Speed & Telemetry Mode Control Bar -->
+    <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            v-model="telemetryCfg.basicAnalytics"
+            @change="saveTelemetryConfig"
+            :disabled="savingTelemetryCfg"
+            class="w-4 h-4 accent-emerald-500 cursor-pointer"
+          />
+          <span class="font-bold text-zinc-200">آمار پایه‌ی بازدید</span>
+        </label>
+
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            v-model="telemetryCfg.exoticTelemetry"
+            @change="saveTelemetryConfig"
+            :disabled="savingTelemetryCfg"
+            class="w-4 h-4 accent-amber-500 cursor-pointer"
+          />
+          <span class="font-bold text-zinc-200">رصد پیشرفته (هیت‌مپ، اسکرول و نشست زنده)</span>
+        </label>
+      </div>
+
+      <span class="text-[11px] text-zinc-400">
+        {{ telemetryCfg.exoticTelemetry ? 'حالت رصد کامل فعال است' : 'برای بیشترین امتیاز سرعت (PageSpeed) خاموش است' }}
+      </span>
+    </div>
+
+    <!-- Unified Hub Navigation Tabs -->
     <div class="flex items-center p-1.5 rounded-2xl bg-zinc-900/90 border border-white/10 shadow-lg text-xs overflow-x-auto custom-scrollbar">
       <button
         type="button"
@@ -77,7 +105,7 @@
         :class="activeTab === 'overview' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
       >
         <AdminIcon name="chart-pie" class="w-4 h-4" />
-        <span>📊 شاخص‌ها و منابع ورودی (Acquisition)</span>
+        <span>نمای کلی و منابع ورودی</span>
       </button>
 
       <button
@@ -86,8 +114,8 @@
         class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         :class="activeTab === 'heatmaps' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
       >
-        <AdminIcon name="sparkles" class="w-4 h-4" />
-        <span>🔥 هیت‌مپ و لنز صفحات (Heatmap & Lens)</span>
+        <AdminIcon name="eye" class="w-4 h-4" />
+        <span>صفحات پربازدید و کلیک‌ها</span>
       </button>
 
       <button
@@ -97,7 +125,7 @@
         :class="activeTab === 'journeys' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
       >
         <AdminIcon name="clock" class="w-4 h-4" />
-        <span>🌊 ردپا و سفر کاربر (User Journeys)</span>
+        <span>مسیر حرکت کاربران</span>
       </button>
 
       <button
@@ -110,7 +138,17 @@
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
         </span>
-        <span>🔴 رصد زنده لنز (Flight Recorder)</span>
+        <span>بازدیدکنندگان آنلاین</span>
+      </button>
+
+      <button
+        type="button"
+        @click="switchTab('seo')"
+        class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
+        :class="activeTab === 'seo' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
+      >
+        <AdminIcon name="link" class="w-4 h-4" />
+        <span>وضعیت سئو و صفحات</span>
       </button>
     </div>
 
@@ -318,6 +356,122 @@
       />
     </template>
 
+    <!-- TAB 5: SEO & TRILINGUAL OBSERVABILITY -->
+    <template v-else-if="activeTab === 'seo'">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
+          <div class="text-xs text-zinc-400">آدرس‌های نقشه‌ی سایت</div>
+          <div class="text-2xl font-bold font-mono text-emerald-400">{{ formatFaNumber(seoAudit.summary.sitemapUrls) }}</div>
+          <div class="text-[11px] text-zinc-500">در ۳ زبان (FA / EN / AR)</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
+          <div class="text-xs text-zinc-400">تنظیم متا و عنوان سئو</div>
+          <div class="text-2xl font-bold font-mono text-sky-400">
+            {{ formatFaNumber(seoAudit.summary.seoReadyCount) }} / {{ formatFaNumber(seoAudit.summary.totalPages) }}
+          </div>
+          <div class="text-[11px] text-zinc-500">صفحه‌ی دارای عنوان/توضیح اختصاصی</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
+          <div class="text-xs text-zinc-400">ترجمه‌ی کامل سه‌زبانه</div>
+          <div class="text-2xl font-bold font-mono text-amber-400">
+            {{ formatFaNumber(seoAudit.summary.trilingualCount) }} / {{ formatFaNumber(seoAudit.summary.totalPages) }}
+          </div>
+          <div class="text-[11px] text-zinc-500">صفحه‌ی ترجمه‌شده به انگلیسی و عربی</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
+          <div class="text-xs text-zinc-400">اسکیماهای فعال گوگل</div>
+          <div class="text-2xl font-bold font-mono text-purple-400">{{ formatFaNumber(seoAudit.summary.schemaTypes.length) }}</div>
+          <div class="text-[11px] text-zinc-500 truncate">{{ seoAudit.summary.schemaTypes.join(' · ') }}</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-zinc-900/90 border border-white/10 p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <h3 class="text-sm font-bold text-white">وضعیت سئو و ترجمه‌ی تک‌تک صفحات</h3>
+          <div class="flex items-center gap-2">
+            <a
+              href="/sitemap.xml"
+              target="_blank"
+              class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold"
+            >
+              مشاهده sitemap.xml
+            </a>
+            <button
+              type="button"
+              @click="fetchSeoAudit"
+              class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold cursor-pointer"
+            >
+              بروزرسانی پایش
+            </button>
+          </div>
+        </div>
+
+        <div v-if="seoLoading" class="p-8 text-center text-xs text-zinc-400">
+          در حال بررسی صفحات...
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="w-full text-xs text-right">
+            <thead>
+              <tr class="text-zinc-400 border-b border-white/10">
+                <th class="py-2.5 px-3">صفحه</th>
+                <th class="py-2.5 px-3">فارسی</th>
+                <th class="py-2.5 px-3">انگلیسی</th>
+                <th class="py-2.5 px-3">عربی</th>
+                <th class="py-2.5 px-3">عنوان سئو</th>
+                <th class="py-2.5 px-3">توضیح متا</th>
+                <th class="py-2.5 px-3 text-left">اقدام</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+              <tr v-for="p in seoAudit.pages" :key="p.slug" class="hover:bg-white/[0.02]">
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-zinc-100">{{ p.title }}</div>
+                  <div class="text-[11px] text-zinc-500 font-mono" dir="ltr">/{{ p.slug === 'home' ? '' : p.slug }}</div>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasFa ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-500'">
+                    {{ p.hasFa ? 'دارد' : 'خالی' }}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasEn ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'">
+                    {{ p.hasEn ? 'ترجمه‌شده' : 'نیاز به ترجمه' }}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasAr ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'">
+                    {{ p.hasAr ? 'ترجمه‌شده' : 'نیاز به ترجمه' }}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasSeoTitle ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'">
+                    {{ p.hasSeoTitle ? 'اختصاصی' : 'پیش‌فرض' }}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasSeoDesc ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'">
+                    {{ p.hasSeoDesc ? 'اختصاصی' : 'پیش‌فرض' }}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3 text-left">
+                  <NuxtLink
+                    :to="`/dash/content?slug=${encodeURIComponent(p.slug)}`"
+                    class="px-2.5 py-1 rounded-lg bg-najmgreen/20 hover:bg-najmgreen/30 text-emerald-300 text-[11px] font-bold inline-block"
+                  >
+                    ویرایش سئو و متن
+                  </NuxtLink>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
     <!-- Alias Editing Modal -->
     <div
       v-if="isAliasModalOpen"
@@ -372,12 +526,39 @@ definePageMeta({
   layout: 'dash'
 })
 
-const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live'>('overview')
+const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'seo'>('overview')
 const selectedTimeRange = ref<'1h' | '24h' | '7d' | '30d' | 'all'>('all')
 const excludeAdmin = ref(true)
 const loading = ref(false)
 const liveLoading = ref(false)
+const seoLoading = ref(false)
+const savingTelemetryCfg = ref(false)
 const autoSwitchedNotice = ref('')
+
+const telemetryCfg = ref<{ basicAnalytics: boolean; exoticTelemetry: boolean }>({
+  basicAnalytics: true,
+  exoticTelemetry: false
+})
+
+const seoAudit = ref<{
+  summary: {
+    totalPages: number
+    seoReadyCount: number
+    trilingualCount: number
+    sitemapUrls: number
+    schemaTypes: string[]
+  }
+  pages: any[]
+}>({
+  summary: {
+    totalPages: 0,
+    seoReadyCount: 0,
+    trilingualCount: 0,
+    sitemapUrls: 141,
+    schemaTypes: []
+  },
+  pages: []
+})
 
 const activeUserFilter = ref('')
 const activeUtmFilter = ref('')
@@ -429,7 +610,7 @@ const liveStats = ref<LiveRealTimeStats>({
   timestamp: ''
 })
 
-function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live') {
+function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'seo') {
   activeTab.value = tab
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('najm_traffic_tab', tab)
@@ -439,6 +620,43 @@ function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live') {
     startLivePolling()
   } else {
     stopLivePolling()
+  }
+  if (tab === 'seo' && seoAudit.value.pages.length === 0) {
+    fetchSeoAudit()
+  }
+}
+
+async function fetchTelemetryConfig() {
+  try {
+    const cfg = await $fetch<{ basicAnalytics: boolean; exoticTelemetry: boolean }>('/api/analytics/config')
+    if (cfg) telemetryCfg.value = cfg
+  } catch {}
+}
+
+async function saveTelemetryConfig() {
+  savingTelemetryCfg.value = true
+  try {
+    const res = await $fetch<{ ok: boolean; config: { basicAnalytics: boolean; exoticTelemetry: boolean } }>('/api/admin/analytics/config', {
+      method: 'PATCH',
+      body: telemetryCfg.value
+    })
+    if (res?.config) telemetryCfg.value = res.config
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'تنظیمات رصد و سرعت ذخیره شد.' } }))
+  } catch (err: any) {
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: err?.data?.statusMessage || 'ذخیره تنظیمات ناموفق بود.' } }))
+  } finally {
+    savingTelemetryCfg.value = false
+  }
+}
+
+async function fetchSeoAudit() {
+  seoLoading.value = true
+  try {
+    const res = await $fetch<any>('/api/admin/seo-audit')
+    if (res?.summary) seoAudit.value = res
+  } catch {
+  } finally {
+    seoLoading.value = false
   }
 }
 
@@ -605,13 +823,17 @@ function getSourceColor(type?: string): string {
 onMounted(() => {
   if (typeof localStorage !== 'undefined') {
     const savedTab = localStorage.getItem('najm_traffic_tab') as any
-    if (['overview', 'heatmaps', 'journeys', 'live'].includes(savedTab)) {
+    if (['overview', 'heatmaps', 'journeys', 'live', 'seo'].includes(savedTab)) {
       activeTab.value = savedTab
     }
   }
 
+  fetchTelemetryConfig()
   fetchData()
   fetchLiveStats()
+  if (activeTab.value === 'seo') {
+    fetchSeoAudit()
+  }
 
   if (activeTab.value === 'live') {
     startLivePolling()

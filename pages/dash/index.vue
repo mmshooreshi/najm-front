@@ -59,6 +59,41 @@
       />
     </div>
 
+    <!-- System & SEO Observability Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <NuxtLink to="/dash/backups" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-emerald-500/30 transition-colors flex items-center justify-between">
+        <div>
+          <div class="text-zinc-400">وضعیت دیتابیس</div>
+          <div class="font-bold text-white mt-0.5">{{ systemStatus.dbOk ? 'متصل و پایدار' : 'در حال بررسی' }}</div>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full" :class="systemStatus.dbOk ? 'bg-emerald-400' : 'bg-amber-400'"></span>
+      </NuxtLink>
+
+      <NuxtLink to="/dash/backups" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-emerald-500/30 transition-colors flex items-center justify-between">
+        <div>
+          <div class="text-zinc-400">بکاپ کامل و زمان‌بندی</div>
+          <div class="font-bold text-white mt-0.5">{{ formatFa(systemStatus.backupsCount) }} نسخه ({{ systemStatus.scheduleEnabled ? 'خودکار فعال' : 'دستی' }})</div>
+        </div>
+        <AdminIcon name="history" class="w-4 h-4 text-emerald-400" />
+      </NuxtLink>
+
+      <NuxtLink to="/dash/traffic" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-emerald-500/30 transition-colors flex items-center justify-between">
+        <div>
+          <div class="text-zinc-400">سئو و نقشه‌ی سایت</div>
+          <div class="font-bold text-white mt-0.5">{{ formatFa(systemStatus.seoReady) }} / {{ formatFa(systemStatus.totalPages) }} صفحه · ۱۴۱ نشانی</div>
+        </div>
+        <AdminIcon name="link" class="w-4 h-4 text-cyan-400" />
+      </NuxtLink>
+
+      <NuxtLink to="/dash/traffic" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-emerald-500/30 transition-colors flex items-center justify-between">
+        <div>
+          <div class="text-zinc-400">رصد پیشرفته و سرعت</div>
+          <div class="font-bold text-white mt-0.5">{{ systemStatus.exoticTelemetry ? 'رصد کامل فعال' : 'حالت حداکثر سرعت' }}</div>
+        </div>
+        <AdminIcon name="chart-pie" class="w-4 h-4 text-amber-400" />
+      </NuxtLink>
+    </div>
+
     <!-- Main Workspace Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left (2 Cols): Real Incoming Inquiries Feed -->
@@ -173,14 +208,25 @@
           </NuxtLink>
 
           <NuxtLink
-            to="/dash/messaging"
+            to="/dash/blog"
             class="flex items-center justify-between p-3 rounded-xl bg-zinc-950/60 border border-white/5 hover:border-emerald-500/30 text-zinc-200 transition-all"
           >
             <div class="flex items-center gap-2">
-              <AdminIcon name="chat" class="w-4 h-4 text-emerald-400" />
-              <span class="font-d4">پاسخ سریع به مشتریان</span>
+              <AdminIcon name="file" class="w-4 h-4 text-amber-400" />
+              <span class="font-d4">نوشته‌ها و مقالات سایت</span>
             </div>
-            <span class="text-emerald-400 text-[11px] font-semibold font-d4">ارسال ←</span>
+            <span class="text-amber-400 text-[11px] font-semibold font-d4">انتشار ←</span>
+          </NuxtLink>
+
+          <NuxtLink
+            to="/dash/backups"
+            class="flex items-center justify-between p-3 rounded-xl bg-zinc-950/60 border border-white/5 hover:border-emerald-500/30 text-zinc-200 transition-all"
+          >
+            <div class="flex items-center gap-2">
+              <AdminIcon name="history" class="w-4 h-4 text-emerald-400" />
+              <span class="font-d4">پشتیبان‌گیری و بازیابی</span>
+            </div>
+            <span class="text-emerald-400 text-[11px] font-semibold font-d4">مدیریت ←</span>
           </NuxtLink>
         </div>
       </div>
@@ -199,9 +245,21 @@ definePageMeta({
 
 const loading = ref(true)
 const requestsList = ref<any[]>([])
-const productsCount = ref(12)
-const postsCount = ref(4)
-const mediaCount = ref(24)
+const productsCount = ref(0)
+const postsCount = ref(0)
+const mediaCount = ref(0)
+const systemStatus = ref({
+  dbOk: false,
+  backupsCount: 0,
+  scheduleEnabled: false,
+  seoReady: 0,
+  totalPages: 0,
+  exoticTelemetry: false
+})
+
+function formatFa(n: number) {
+  return new Intl.NumberFormat('fa-IR').format(n || 0)
+}
 
 const pendingCount = computed(() => {
   return requestsList.value.filter(r => r.status === 'new').length
@@ -210,17 +268,29 @@ const pendingCount = computed(() => {
 async function loadData() {
   loading.value = true
   try {
-    const [reqRes, prodRes, postRes, mediaRes]: any = await Promise.all([
+    const [reqRes, prodRes, postRes, mediaRes, backupRes, seoRes, telRes]: any = await Promise.all([
       $fetch('/api/admin/requests').catch(() => ({ items: [] })),
       $fetch('/api/products').catch(() => ({ items: [] })),
       $fetch('/api/posts').catch(() => ({ items: [] })),
-      $fetch('/api/admin/media').catch(() => ({ totalItems: 0, items: [] }))
+      $fetch('/api/admin/media').catch(() => ({ totalItems: 0, items: [] })),
+      $fetch('/api/admin/backups').catch(() => null),
+      $fetch('/api/admin/seo-audit').catch(() => null),
+      $fetch('/api/analytics/config').catch(() => null)
     ])
 
     requestsList.value = reqRes?.items || []
-    productsCount.value = prodRes?.items?.length || 12
-    postsCount.value = postRes?.items?.length || 4
-    mediaCount.value = mediaRes?.totalItems || mediaRes?.items?.length || 24
+    productsCount.value = prodRes?.items?.length || 0
+    postsCount.value = postRes?.items?.length || 0
+    mediaCount.value = mediaRes?.totalItems ?? mediaRes?.items?.length ?? 0
+
+    systemStatus.value = {
+      dbOk: Boolean(backupRes?.health?.ok),
+      backupsCount: backupRes?.backups?.length || 0,
+      scheduleEnabled: Boolean(backupRes?.schedule?.enabled),
+      seoReady: seoRes?.summary?.seoReadyCount || 0,
+      totalPages: seoRes?.summary?.totalPages || 0,
+      exoticTelemetry: Boolean(telRes?.exoticTelemetry)
+    }
   } catch (err) {
   } finally {
     loading.value = false

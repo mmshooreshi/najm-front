@@ -14,25 +14,32 @@
       <div class="flex">
         <div
           v-for="(logo, idx) in data.logos"
-          :key="idx"
+          :key="`a-${idx}`"
           class="flex-none px-10 "
         >
           <img
             :src="logo.src"
             :alt="logo.alt"
-            class="h-18 w-max object-contain mx-2 !opacity-100 transition-all brightness-[1.1]  hover:brightness-[0.9] hover:scale-110 cursor-[url(/images/mdi--company.png),pointer]"
-
+            width="140"
+            height="72"
+            loading="lazy"
+            decoding="async"
+            class="h-18 w-36 object-contain mx-2 !opacity-100 transition-all brightness-[1.1]  hover:brightness-[0.9] hover:scale-110 cursor-[url(/images/mdi--company.png),pointer]"
           />
         </div>
         <div
           v-for="(logo, idx) in data.logos"
-          :key="idx"
+          :key="`b-${idx}`"
           class="flex-none px-10"
         >
           <img
             :src="logo.src"
             :alt="logo.alt"
-            class="h-18 w-max object-contain mx-2 !opacity-100  transition-all brightness-[1.1]    hover:brightness-[0.9] hover:scale-110 cursor-[url(/images/mdi--company.png),pointer]"
+            width="140"
+            height="72"
+            loading="lazy"
+            decoding="async"
+            class="h-18 w-36 object-contain mx-2 !opacity-100  transition-all brightness-[1.1]    hover:brightness-[0.9] hover:scale-110 cursor-[url(/images/mdi--company.png),pointer]"
           />
         </div>
 
