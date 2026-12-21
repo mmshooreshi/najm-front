@@ -44,23 +44,13 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'Pragma', 'no-cache')
   setHeader(event, 'Expires', '0')
 
-  // Merge: Remote PocketBase is the authoritative live source of truth.
-  // Fall back to local persistent store if remote is empty or unreachable.
+  // Authoritative source of truth: Remote PocketBase overrides stale local lambda files cleanly.
   let combinedUi: Record<string, any> = {}
-  if (localUi && typeof localUi === 'object') {
-    combinedUi = { ...localUi }
-  }
   if (remoteUi && typeof remoteUi === 'object' && Object.keys(remoteUi).length > 0) {
-    // Remote data takes precedence
-    for (const [k, v] of Object.entries(remoteUi)) {
-      if (typeof v === 'object' && v !== null && !Array.isArray(v) && typeof combinedUi[k] === 'object') {
-        combinedUi[k] = { ...combinedUi[k], ...v }
-      } else {
-        combinedUi[k] = v
-      }
-    }
-    // Update local store with latest remote data
+    combinedUi = remoteUi
     writeLocalContent(slug, combinedUi)
+  } else if (localUi && typeof localUi === 'object') {
+    combinedUi = { ...localUi }
   }
 
   // Normalize uppercase/lowercase keys (FA/fa, EN/en, AR/ar) and flat records

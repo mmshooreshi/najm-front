@@ -44,9 +44,14 @@ export function usePageUI(
 } {
   const { language } = useLocale()
 
-  // In client, immediately restore any saved draft for this slug from LocalStorage
+  // Only restore unsaved localStorage drafts when actively editing (never override live pages for visitors)
   if (typeof window !== 'undefined' && slug) {
-    loadDraftFromLocalStorage(slug)
+    const isEditing = window.location.search.includes('edit=true') ||
+      Boolean(adminEditState.canEdit) ||
+      document.cookie.includes('pb_admin')
+    if (isEditing) {
+      loadDraftFromLocalStorage(slug)
+    }
   }
 
   // Local fallback schemas from schemaRegistry
@@ -54,7 +59,7 @@ export function usePageUI(
 
   // Fetch from unified Nuxt server endpoint connecting to live PocketBase
   const { data, pending, refresh } = useFetch<{ ok: boolean, uiData: AllUi, title?: string }>(
-    `/api/content/${slug}`,
+    () => `/api/content/${slug}`,
     {
       key: `page-ui-content:${slug}`,
       headers: {
@@ -66,12 +71,21 @@ export function usePageUI(
 
   // Revalidate on client mount if in admin edit mode or edit query is active
   if (typeof window !== 'undefined') {
-    onMounted(() => {
+    onMounted(async () => {
       const isEditing = window.location.search.includes('edit=true') ||
         Boolean(adminEditState.canEdit) ||
         document.cookie.includes('pb_admin')
       if (isEditing) {
-        refresh().catch(() => {})
+        try {
+          const fresh = await $fetch<{ ok: boolean, uiData: AllUi, title?: string }>(`/api/content/${slug}?_t=${Date.now()}`, {
+            cache: 'no-store'
+          })
+          if (fresh?.ok && fresh.uiData) {
+            data.value = fresh
+          }
+        } catch {
+          refresh().catch(() => {})
+        }
       }
     })
   }

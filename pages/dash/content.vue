@@ -146,7 +146,8 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { setDraftValue } from '@/store/adminEditStore'
+import { clearDraftFromLocalStorage } from '@/store/adminEditStore'
+import { invalidatePageUI } from '@/composables/ui/pageUiCache'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 
 definePageMeta({
@@ -449,7 +450,6 @@ async function saveContent() {
     if (fullKey.startsWith(prefix)) {
       const cleanPath = fullKey.slice(prefix.length)
       changes.push({ path: cleanPath, value: val })
-      setDraftValue(cleanPath, activeLang.value, val as string, activeSlug.value, true)
     }
   }
 
@@ -462,6 +462,8 @@ async function saveContent() {
         changes
       }
     })
+    clearDraftFromLocalStorage(activeSlug.value)
+    invalidatePageUI(activeSlug.value)
     window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: `متن‌های ${activePage.value.title} (${activeLang.value.toUpperCase()}) ذخیره و روی سایت منتشر شد.` } }))
   } catch (err: any) {
     window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: `خطا در ذخیره: ${err?.message || 'مشکل در ارتباط با سرور'}` } }))

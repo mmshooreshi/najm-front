@@ -202,24 +202,29 @@ export async function applyAndSaveContent(
   const langLower = language.toLowerCase()
   const langUpper = language.toUpperCase()
 
-  let currentUi = readLocalContent(slug)
+  let currentUi: Record<string, any> | null = null
 
-  if (!currentUi) {
-    try {
-      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
-        headers: { Authorization: PB_SUPERUSER_TOKEN },
-        query: { filter: `slug="${slug}"` },
-        timeout: 3000
-      }).catch(() => null)
+  // Always read authoritative latest uiData from PocketBase first (avoid stale serverless /tmp files)
+  try {
+    const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+      headers: { Authorization: PB_SUPERUSER_TOKEN },
+      query: { filter: `slug="${slug}"` },
+      timeout: 5000
+    }).catch(() => null)
 
-      if (res?.items?.[0]?.uiData) {
-        let pbUi = res.items[0].uiData
-        if (typeof pbUi === 'string') {
-          try { pbUi = JSON.parse(pbUi) } catch {}
-        }
+    if (res?.items?.[0]?.uiData) {
+      let pbUi = res.items[0].uiData
+      if (typeof pbUi === 'string') {
+        try { pbUi = JSON.parse(pbUi) } catch {}
+      }
+      if (pbUi && typeof pbUi === 'object' && Object.keys(pbUi).length > 0) {
         currentUi = pbUi
       }
-    } catch {}
+    }
+  } catch {}
+
+  if (!currentUi) {
+    currentUi = readLocalContent(slug)
   }
 
   if (!currentUi || Object.keys(currentUi).length === 0) {
