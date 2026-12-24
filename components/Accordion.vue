@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import AccordionItem from "./AccordionItem.vue"
-import { ref, computed, onMounted, nextTick } from "vue"
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from "vue"
 import { useLocale } from "~/composables/useLocale"
 
 const { language } = useLocale()
@@ -27,18 +27,83 @@ const items = computed(() => homeUI?.value?.accordion ?? [])
 const openIndex = ref<number | null>(0)
 const accordionRoot = ref<HTMLElement | null>(null)
 
+let scrollRafId: number | null = null
+let scrollDelayTimer: ReturnType<typeof setTimeout> | null = null
+
+function cancelGentleScroll() {
+  if (scrollDelayTimer) {
+    clearTimeout(scrollDelayTimer)
+    scrollDelayTimer = null
+  }
+  if (scrollRafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+    cancelAnimationFrame(scrollRafId)
+    scrollRafId = null
+  }
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('wheel', cancelGentleScroll)
+    window.removeEventListener('touchstart', cancelGentleScroll)
+    window.removeEventListener('touchmove', cancelGentleScroll)
+    window.removeEventListener('keydown', cancelGentleScroll)
+  }
+}
+
+function gentleScrollToY(targetY: number, duration = 900) {
+  if (typeof window === 'undefined') return
+  cancelGentleScroll()
+
+  const startY = window.scrollY || window.pageYOffset || 0
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+  const clampedTarget = Math.max(0, Math.min(targetY, maxScroll))
+  const delta = clampedTarget - startY
+  if (Math.abs(delta) < 12) return
+
+  window.addEventListener('wheel', cancelGentleScroll, { passive: true, once: true })
+  window.addEventListener('touchstart', cancelGentleScroll, { passive: true, once: true })
+  window.addEventListener('touchmove', cancelGentleScroll, { passive: true, once: true })
+  window.addEventListener('keydown', cancelGentleScroll, { passive: true, once: true })
+
+  const startTime = performance.now()
+  const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
+  const step = (now: number) => {
+    const elapsed = now - startTime
+    const progress = Math.min(1, elapsed / duration)
+    const eased = easeInOutCubic(progress)
+    window.scrollTo(0, startY + delta * eased)
+    if (progress < 1) {
+      scrollRafId = requestAnimationFrame(step)
+    } else {
+      cancelGentleScroll()
+    }
+  }
+
+  scrollRafId = requestAnimationFrame(step)
+}
+
+onBeforeUnmount(() => {
+  cancelGentleScroll()
+})
+
 function handleToggle(index: number) {
   const next = openIndex.value === index ? null : index
   openIndex.value = next
+  cancelGentleScroll()
   if (next !== null && typeof window !== 'undefined') {
     nextTick(() => {
-      setTimeout(() => {
+      scrollDelayTimer = setTimeout(() => {
         const container = accordionRoot.value
         const target = container?.children?.[next] as HTMLElement | undefined
-        if (target && typeof target.scrollIntoView === 'function') {
-          target.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }
-      }, 180)
+        if (!target) return
+        const rect = target.getBoundingClientRect()
+        const vh = window.innerHeight || 800
+        // Only scroll gently if the item is too close to the top header (<110px) or bottom (<90px)
+        const comfortablyVisible = rect.top >= 110 && rect.bottom <= vh - 90
+        if (comfortablyVisible) return
+
+        const currentY = window.scrollY || window.pageYOffset || 0
+        const desiredTop = currentY + rect.top - Math.max(120, (vh - rect.height) * 0.45)
+        gentleScrollToY(desiredTop, 900)
+      }, 220)
     })
   }
 }
