@@ -2,11 +2,11 @@
 <template>
   <header
     :dir="isRTL ? 'rtl' : 'ltr'"
-    class="fixed top-0 z-50 w-full transition-transform duration-300 will-change-transform"
-    :class="direction === 'down' && !menuOpen && !searchIsOpen ? 'max-md:translate-y-0 md:-translate-y-full' : 'translate-y-0'"
+    class="fixed top-0 z-50 w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform transform-gpu"
+    :class="direction === 'down' && !menuOpen && !searchIsOpen ? '-translate-y-full pointer-events-none' : 'translate-y-0 pointer-events-auto'"
   >
     <!-- Header Bar -->
-    <div class="w-full bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-xs px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between transition-colors duration-200">
+    <div class="w-full bg-white/[0.97] md:bg-white/95 md:backdrop-blur-md border-b border-gray-100 shadow-xs px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between transition-colors duration-200">
 
       <!-- Start Side: Brand Logo -->
       <div class="flex items-center flex-shrink-0">

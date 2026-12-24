@@ -3,7 +3,7 @@
   <NuxtLayout>
     <NuxtPage :page-key="route => route.fullPath" />
   </NuxtLayout>
-  <Drawer v-if="!isDash" v-model:open="isMenuOpen" />
+  <Drawer v-if="!isDash && hasOpenedDrawer" v-model:open="isMenuOpen" />
   <ClientOnly>
     <template v-if="canEdit">
       <AdminEditBar />
@@ -16,16 +16,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
+import { ref, watch, computed, defineAsyncComponent } from 'vue'
 import '@unocss/reset/tailwind-compat.css'
-import Drawer from '~/components/Drawer.vue'
 import { adminEditState } from '@/store/adminEditStore'
 import { useMenu } from '~/composables/useMenu'
 import { useLocale } from '~/composables/useLocale'
 import { useConsultation } from '~/composables/useConsultation'
 
+const Drawer = defineAsyncComponent(() => import('~/components/Drawer.vue'))
 const { language, isRTL } = useLocale()
 const { isMenuOpen } = useMenu()
+const hasOpenedDrawer = ref(false)
+watch(isMenuOpen, (open) => {
+  if (open) hasOpenedDrawer.value = true
+}, { immediate: true })
 const { isModalOpen } = useConsultation()
 
 const ConsultationModal = defineAsyncComponent(() => import('~/components/consultation/ConsultationModal.vue'))

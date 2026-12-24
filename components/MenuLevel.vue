@@ -278,7 +278,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, defineAsyncComponent } from 'vue'
 import { preloadRouteComponents } from '#app'
 import BaseAccordionGroupNew from '~/components/Base/BaseAccordionGroupNew.vue'
 import { toLocalizedDigits } from '~/utils/digits'
@@ -290,9 +290,9 @@ import {
   addArrayItem,
   setDraftValue
 } from '@/store/adminEditStore'
-import AdminConfirmModal from '@/components/admin/AdminConfirmModal.vue'
-import AdminFieldVersionsPopup from '@/components/admin/AdminFieldVersionsPopup.vue'
-import AdminDestinationModal from '@/components/admin/AdminDestinationModal.vue'
+const AdminConfirmModal = defineAsyncComponent(() => import('@/components/admin/AdminConfirmModal.vue'))
+const AdminFieldVersionsPopup = defineAsyncComponent(() => import('@/components/admin/AdminFieldVersionsPopup.vue'))
+const AdminDestinationModal = defineAsyncComponent(() => import('@/components/admin/AdminDestinationModal.vue'))
 
 const emit = defineEmits<{
   (e: 'link-click'): void

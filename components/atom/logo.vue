@@ -11,14 +11,13 @@
     >
       <img
         :src="logoSrc"
-        :alt="ariaLabel"
+        :alt="logoAlt"
         width="87"
         height="35"
         fetchpriority="high"
         decoding="async"
         class="h-10 w-24 object-contain select-none"
       />
-      <span class="sr-only">{{ ariaLabel }}</span>
     </NuxtLink>
   </div>
 </template>
@@ -41,6 +40,12 @@ const ariaLabel = computed(() => {
   if (language.value === 'EN') return 'Najm Printing & Packaging Home'
   if (language.value === 'AR') return 'الصفحة الرئيسية لمجمع نجم للطباعة والتغليف'
   return 'صفحه اصلی مجتمع چاپ و بسته‌بندی نجم - Najm Printing & Packaging'
+})
+
+const logoAlt = computed(() => {
+  if (language.value === 'EN') return 'Najm Printing & Packaging Logo'
+  if (language.value === 'AR') return 'شعار مجمع نجم للطباعة والتغليف'
+  return 'لوگوی چاپ نجم'
 })
 </script>
   

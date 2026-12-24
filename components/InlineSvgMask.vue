@@ -72,10 +72,11 @@
       :src="src"
       :width="W"
       :height="H"
+      :sizes="`${W}px`"
       format="webp"
-      quality="85"
+      quality="82"
       :alt="alt || 'نمونه جعبه و بسته‌بندی مقوایی'"
-      :loading="priority ? 'eager' : 'lazy'"
+      :loading="priority || eager ? 'eager' : 'lazy'"
       :fetchpriority="priority ? 'high' : 'auto'"
       :preload="priority"
       decoding="async"
@@ -99,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, useId } from 'vue'
 import imageMasksData from '~/utils/imageMasks.json'
 
 const imageMasks = imageMasksData as Record<string, { w: number; h: number; d: string }>
@@ -110,10 +111,12 @@ const props = withDefaults(
     width: number
     height: number
     priority?: boolean
+    eager?: boolean
     alt?: string
   }>(),
   {
     priority: false,
+    eager: false,
     alt: 'چاپ و بسته‌بندی نجم'
   }
 )
@@ -128,8 +131,8 @@ const H = ref(props.height)
 const imgEl = ref<HTMLImageElement | null>(null)
 const isLoaded = ref(false)
 
-// Unique gradient ID per component instance
-const gradientId = `mask-shimmer-${Math.random().toString(36).slice(2, 9)}`
+// Deterministic gradient ID across SSR and hydration
+const gradientId = `mask-shimmer-${useId()}`
 
 // Resolve vector mask data if available for this image
 const maskData = computed(() => {

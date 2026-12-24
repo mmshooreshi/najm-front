@@ -5,7 +5,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="p-5 rounded-2xl bg-white border border-emerald-200 flex items-center justify-between">
         <div>
-          <div class="text-xs text-slate-500">کاربران یکتای آنلاین (۱۵ دقیقه اخیر)</div>
+          <div class="text-xs text-slate-500">کاربران یکتای آنلاین (۵ دقیقه اخیر)</div>
           <div class="text-3xl font-bold text-emerald-700 mt-1">{{ formatFaNumber(uniqueActiveUsers.length) }}</div>
         </div>
         <span class="relative flex h-3.5 w-3.5">
@@ -52,7 +52,7 @@
         </div>
 
         <div v-if="uniqueActiveUsers.length === 0" class="py-12 text-center text-sm text-slate-400">
-          در ۱۵ دقیقه اخیر بازدیدکننده‌ای ثبت نشده است.
+          در ۵ دقیقه اخیر بازدیدکننده‌ای ثبت نشده است.
         </div>
 
         <div v-else class="space-y-2.5">
@@ -156,7 +156,7 @@ const uniqueActiveUsers = computed(() => {
   const map = new Map<string, any>()
 
   for (const s of sessions) {
-    const key = s.fingerprint || s.ip_hash || s.session_id
+    const key = s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
     const existing = map.get(key)
     const sTime = new Date(s.last_seen || 0).getTime()
 

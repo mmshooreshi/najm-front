@@ -65,6 +65,10 @@ export type TelemetryEventMap = {
     metric: 'LCP' | 'CLS'
     value: number
   }
+  heartbeat: {
+    active_sec?: number
+    scroll_pct?: number
+  }
 }
 
 export type TelemetryEventName = keyof TelemetryEventMap
@@ -72,6 +76,7 @@ export type TelemetryEventName = keyof TelemetryEventMap
 export interface ClientTelemetryPayload<K extends TelemetryEventName = TelemetryEventName> {
   event_name: K
   session_id: string
+  visitor_id?: string | null
   timestamp: string // ISO 8601 string
   url: string
   referrer?: string | null
@@ -79,6 +84,7 @@ export interface ClientTelemetryPayload<K extends TelemetryEventName = Telemetry
   referrer_category?: 'search' | 'ai' | 'social' | 'direct' | 'referral'
   locale?: 'FA' | 'EN' | 'AR'
   fingerprint?: string | null
+  is_admin?: boolean
   is_excluded?: boolean
   properties: TelemetryEventMap[K]
 }
@@ -87,6 +93,7 @@ export interface StoredAnalyticsEvent {
   id: string
   event_name: string
   session_id: string
+  visitor_id?: string | null
   timestamp: string
   url: string
   referrer: string | null
@@ -96,6 +103,7 @@ export interface StoredAnalyticsEvent {
   ip_hash: string
   user_agent: string | null
   fingerprint?: string | null
+  is_admin?: boolean
   is_excluded?: boolean
   ip?: string | null
   region?: string | null
@@ -133,6 +141,7 @@ export interface JourneyStep {
 /** Summary of a single visitor session shown in the Users tab */
 export interface SessionSummary {
   session_id: string
+  visitor_id?: string | null
   first_seen: string   // ISO timestamp of first event
   last_seen: string    // ISO timestamp of most recent event
   duration_sec: number // last_seen - first_seen in seconds
@@ -143,6 +152,7 @@ export interface SessionSummary {
   device_type: 'mobile' | 'desktop' | 'tablet' | 'unknown'
   user_agent: string | null
   fingerprint: string | null
+  is_admin?: boolean
   is_excluded?: boolean
   ip?: string | null
   ip_hash?: string | null
@@ -172,16 +182,28 @@ export interface LiveRealTimeStats {
     id: string
     event_name: string
     session_id: string
+    visitor_id?: string | null
     timestamp: string
     url: string
     label?: string
     fingerprint?: string
+    is_admin?: boolean
     ip?: string
     region?: string
     user_agent?: string
   }>
-  active_pages: Array<{ url: string; count: number }>
+  active_pages: Array<{ url: string; count: number; active_users?: number }>
   timestamp: string
+}
+
+export interface OwnerRegistryState {
+  visitorIds: string[]
+  fingerprints: string[]
+  ipHashes: string[]
+  ipMeta: Record<string, { label?: string; updatedAt: string; auto?: boolean }>
+  aliases: Record<string, string>
+  autoExcludeOwnerIp: boolean
+  updatedAt?: string
 }
 
 export interface TrafficStatsOverview {
@@ -228,5 +250,69 @@ export interface TrafficStatsOverview {
   web_vitals?: { avg_lcp_ms: number | null; avg_cls: number | null; samples: number }
   locale_breakdown?: Array<{ locale: string; count: number; percentage: number }>
 }
+
+export interface UniqueVisitorPageSummary {
+  url: string
+  views: number
+  dwell_sec: number
+  max_scroll_pct: number
+}
+
+export interface UniqueVisitorClickTarget {
+  target_id: string
+  label: string
+  count: number
+}
+
+export interface UniqueVisitorTimelineItem {
+  timestamp: string
+  event_name: string
+  url: string
+  label?: string
+  dwell_sec?: number
+  scroll_pct?: number
+}
+
+export interface UniqueVisitorSummary {
+  actor_key: string
+  short_id: string
+  visitor_id: string | null
+  fingerprint: string | null
+  ip: string | null
+  ip_hash: string | null
+  region: string | null
+  user_agent: string | null
+  alias: string | null
+  is_excluded: boolean
+  is_admin: boolean
+  is_online: boolean
+  first_seen: string
+  last_seen: string
+  total_duration_sec: number
+  session_count: number
+  total_pageviews: number
+  total_events: number
+  total_taps: number
+  max_scroll_pct: number
+  total_dwell_sec: number
+  device: { name: string; icon: string; os?: string; type: string }
+  browser: { name: string; icon: string; version?: string }
+  source_type: SessionSummary['source_type']
+  referrer: string | null
+  utm_source: string | null
+  utm_medium: string | null
+  utm_campaign: string | null
+  search_query: string | null
+  pages: UniqueVisitorPageSummary[]
+  clicked_targets: UniqueVisitorClickTarget[]
+  conversions: string[]
+  session_ids: string[]
+}
+
+export interface UniqueVisitorDetail extends UniqueVisitorSummary {
+  sessions: SessionSummary[]
+  timeline: UniqueVisitorTimelineItem[]
+}
+
 
 

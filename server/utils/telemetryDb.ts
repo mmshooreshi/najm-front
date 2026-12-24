@@ -1,9 +1,20 @@
 // server/utils/telemetryDb.ts
 import fs from 'node:fs'
 import path from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { randomUUID, createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
-import type { StoredAnalyticsEvent, ElementMetricSummary, SessionSummary, TrafficStatsOverview } from '~/types/telemetry'
+import type {
+  StoredAnalyticsEvent,
+  ElementMetricSummary,
+  SessionSummary,
+  TrafficStatsOverview,
+  UniqueVisitorSummary,
+  UniqueVisitorDetail,
+  UniqueVisitorPageSummary,
+  UniqueVisitorClickTarget,
+  UniqueVisitorTimelineItem
+} from '~/types/telemetry'
+import { getOwnerRegistryCached, isBotUserAgent, isOwnerActor } from './telemetryOwner'
 
 const req = typeof require === 'function' ? require : createRequire(import.meta.url)
 
@@ -77,12 +88,14 @@ function initDb() {
         id TEXT PRIMARY KEY,
         event_name TEXT NOT NULL,
         session_id TEXT NOT NULL,
+        visitor_id TEXT,
         timestamp TEXT NOT NULL,
         url TEXT NOT NULL,
         referrer TEXT,
         ip_hash TEXT NOT NULL,
         user_agent TEXT,
         fingerprint TEXT,
+        is_admin INTEGER DEFAULT 0,
         is_excluded INTEGER DEFAULT 0,
         ip TEXT,
         region TEXT,
@@ -96,18 +109,13 @@ function initDb() {
     `)
 
     // Safe migrations: add columns if table already existed without them
-    try {
-      db.exec(`ALTER TABLE analytics_events ADD COLUMN fingerprint TEXT;`)
-    } catch {}
-    try {
-      db.exec(`ALTER TABLE analytics_events ADD COLUMN is_excluded INTEGER DEFAULT 0;`)
-    } catch {}
-    try {
-      db.exec(`ALTER TABLE analytics_events ADD COLUMN ip TEXT;`)
-    } catch {}
-    try {
-      db.exec(`ALTER TABLE analytics_events ADD COLUMN region TEXT;`)
-    } catch {}
+    try { db.exec(`ALTER TABLE analytics_events ADD COLUMN fingerprint TEXT;`) } catch {}
+    try { db.exec(`ALTER TABLE analytics_events ADD COLUMN is_excluded INTEGER DEFAULT 0;`) } catch {}
+    try { db.exec(`ALTER TABLE analytics_events ADD COLUMN ip TEXT;`) } catch {}
+    try { db.exec(`ALTER TABLE analytics_events ADD COLUMN region TEXT;`) } catch {}
+    try { db.exec(`ALTER TABLE analytics_events ADD COLUMN visitor_id TEXT;`) } catch {}
+    try { db.exec(`ALTER TABLE analytics_events ADD COLUMN is_admin INTEGER DEFAULT 0;`) } catch {}
+    try { db.exec(`CREATE INDEX IF NOT EXISTS idx_analytics_events_visitor ON analytics_events(visitor_id);`) } catch {}
 
     sqliteDb = db
   } catch (err) {
@@ -139,38 +147,102 @@ function saveFallbackJson() {
   } catch {}
 }
 
+function rowToEvent(r: any): StoredAnalyticsEvent {
+  let props: Record<string, any> = {}
+  if (typeof r.properties === 'string') {
+    try { props = JSON.parse(r.properties || '{}') } catch { props = {} }
+  } else if (r.properties && typeof r.properties === 'object') {
+    props = r.properties
+  }
+  return {
+    id: r.id,
+    event_name: r.event_name,
+    session_id: r.session_id,
+    visitor_id: r.visitor_id || null,
+    timestamp: r.timestamp,
+    url: r.url,
+    referrer: r.referrer,
+    ip_hash: r.ip_hash,
+    user_agent: r.user_agent,
+    fingerprint: r.fingerprint || null,
+    is_admin: Boolean(r.is_admin),
+    is_excluded: Boolean(r.is_excluded),
+    ip: r.ip || null,
+    region: r.region || null,
+    properties: props
+  }
+}
+
+function shouldKeepEvent(
+  ev: StoredAnalyticsEvent,
+  opts: { excludeAdmin?: boolean; includeExcluded?: boolean; onlyAdmin?: boolean; ownerReg?: ReturnType<typeof getOwnerRegistryCached>; localExcludedFps?: Set<string> }
+): boolean {
+  if (isBotUserAgent(ev.user_agent)) return false
+  const reg = opts.ownerReg || getOwnerRegistryCached()
+  const isOwner =
+    isOwnerActor(reg, {
+      visitorId: ev.visitor_id,
+      fingerprint: ev.fingerprint,
+      ipHash: ev.ip_hash,
+      isAdmin: ev.is_admin,
+      isExcluded: ev.is_excluded
+    }) || Boolean(ev.fingerprint && opts.localExcludedFps?.has(ev.fingerprint))
+
+  if (opts.onlyAdmin) {
+    return isOwner || isAdminUrl(ev.url)
+  }
+  if (opts.excludeAdmin !== false && (ev.is_admin || isAdminUrl(ev.url))) {
+    return false
+  }
+  if (!opts.includeExcluded && isOwner) {
+    return false
+  }
+  return true
+}
+
 /**
- * Bulk insert an array of events
+ * Bulk insert an array of events (idempotent via INSERT OR IGNORE so hydration never crashes SQLite)
  */
 export function insertBatch(events: StoredAnalyticsEvent[]): void {
   if (!events || events.length === 0) return
 
   initDb()
 
+  const excludedFps = new Set(getExcludedFingerprints())
+  const ownerReg = getOwnerRegistryCached()
+
   if (sqliteDb) {
     try {
       sqliteDb.exec('BEGIN TRANSACTION;')
       const insertStmt = sqliteDb.prepare(`
-        INSERT INTO analytics_events (
-          id, event_name, session_id, timestamp, url, referrer, ip_hash, user_agent, fingerprint, is_excluded, ip, region, properties
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR IGNORE INTO analytics_events (
+          id, event_name, session_id, visitor_id, timestamp, url, referrer, ip_hash, user_agent, fingerprint, is_admin, is_excluded, ip, region, properties
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
 
-      const excludedFps = new Set(getExcludedFingerprints())
-
       for (const ev of events) {
+        if (!ev || !ev.event_name) continue
+        if (isBotUserAgent(ev.user_agent)) continue
         const fp = ev.fingerprint || null
-        const isExcluded = Boolean(ev.is_excluded || (fp && excludedFps.has(fp)))
+        const isAdmin = Boolean(ev.is_admin)
+        const isExcluded = Boolean(
+          ev.is_excluded ||
+          isAdmin ||
+          (fp && excludedFps.has(fp)) ||
+          isOwnerActor(ownerReg, { visitorId: ev.visitor_id, fingerprint: fp, ipHash: ev.ip_hash })
+        )
         insertStmt.run(
           ev.id || randomUUID(),
           ev.event_name,
-          ev.session_id,
+          ev.session_id || 'anonymous',
+          ev.visitor_id || null,
           ev.timestamp,
-          ev.url,
+          ev.url || '/',
           ev.referrer || null,
-          ev.ip_hash,
+          ev.ip_hash || '',
           ev.user_agent || null,
           fp,
+          isAdmin ? 1 : 0,
           isExcluded ? 1 : 0,
           ev.ip || null,
           ev.region || null,
@@ -189,15 +261,28 @@ export function insertBatch(events: StoredAnalyticsEvent[]): void {
     }
   }
 
-  const excludedFps = new Set(getExcludedFingerprints())
-  // Fallback storage
+  // Fallback storage (deduplicated by id)
+  const existingIds = new Set(fallbackMemoryEvents.map((e) => e.id))
   for (const ev of events) {
+    if (!ev || !ev.event_name) continue
+    if (isBotUserAgent(ev.user_agent)) continue
+    const id = ev.id || randomUUID()
+    if (existingIds.has(id)) continue
+    existingIds.add(id)
     const fp = ev.fingerprint || null
-    const isExcluded = Boolean(ev.is_excluded || (fp && excludedFps.has(fp)))
+    const isAdmin = Boolean(ev.is_admin)
+    const isExcluded = Boolean(
+      ev.is_excluded ||
+      isAdmin ||
+      (fp && excludedFps.has(fp)) ||
+      isOwnerActor(ownerReg, { visitorId: ev.visitor_id, fingerprint: fp, ipHash: ev.ip_hash })
+    )
     fallbackMemoryEvents.push({
       ...ev,
-      id: ev.id || randomUUID(),
+      id,
+      visitor_id: ev.visitor_id || null,
       fingerprint: fp,
+      is_admin: isAdmin,
       is_excluded: isExcluded,
       ip: ev.ip || null,
       region: ev.region || null,
@@ -232,15 +317,6 @@ export function getRecentLogs(targetUrl?: string, limit = 30): StoredAnalyticsEv
           LIMIT ?
         `)
         rows = stmt.all(normalizedTarget, `${normalizedTarget}%`, limit)
-        // If no events found for this specific page yet, fall back to recent global events
-        if (rows.length === 0) {
-          const fallbackStmt = sqliteDb.prepare(`
-            SELECT * FROM analytics_events
-            ORDER BY timestamp DESC
-            LIMIT ?
-          `)
-          rows = fallbackStmt.all(limit)
-        }
       } else {
         const stmt = sqliteDb.prepare(`
           SELECT * FROM analytics_events
@@ -250,21 +326,7 @@ export function getRecentLogs(targetUrl?: string, limit = 30): StoredAnalyticsEv
         rows = stmt.all(limit)
       }
 
-      return rows.map((r: any) => ({
-        id: r.id,
-        event_name: r.event_name,
-        session_id: r.session_id,
-        timestamp: r.timestamp,
-        url: r.url,
-        referrer: r.referrer,
-        ip_hash: r.ip_hash,
-        user_agent: r.user_agent,
-        fingerprint: r.fingerprint || null,
-        is_excluded: Boolean(r.is_excluded),
-        ip: r.ip || null,
-        region: r.region || null,
-        properties: typeof r.properties === 'string' ? JSON.parse(r.properties || '{}') : (r.properties || {})
-      }))
+      return rows.map(rowToEvent)
     } catch (err) {
       console.error('[TelemetryDb] Error querying recent logs:', err)
     }
@@ -285,7 +347,7 @@ export function getRecentLogs(targetUrl?: string, limit = 30): StoredAnalyticsEv
 /**
  * Aggregate interaction counts, dwell, and error indicators by target_id
  */
-export function getElementMetrics(targetUrl?: string): Record<string, ElementMetricSummary> {
+export function getElementMetrics(targetUrl?: string, options?: { includeExcluded?: boolean; onlyAdmin?: boolean; excludeAdmin?: boolean }): Record<string, ElementMetricSummary> {
   initDb()
 
   const normalizedTarget = targetUrl ? targetUrl.split('?')[0] : null
@@ -302,7 +364,7 @@ export function getElementMetrics(targetUrl?: string): Record<string, ElementMet
           WHERE (url = ? OR url LIKE ?)
             AND event_name IN ('tap_heat', 'hesitation_trigger', 'ui_error')
           ORDER BY timestamp DESC
-          LIMIT 1000
+          LIMIT 1500
         `)
         rows = stmt.all(normalizedTarget, `${normalizedTarget}%`)
       } else {
@@ -310,22 +372,12 @@ export function getElementMetrics(targetUrl?: string): Record<string, ElementMet
           SELECT * FROM analytics_events
           WHERE event_name IN ('tap_heat', 'hesitation_trigger', 'ui_error')
           ORDER BY timestamp DESC
-          LIMIT 1000
+          LIMIT 1500
         `)
         rows = stmt.all()
       }
 
-      events = rows.map((r: any) => ({
-        id: r.id,
-        event_name: r.event_name,
-        session_id: r.session_id,
-        timestamp: r.timestamp,
-        url: r.url,
-        referrer: r.referrer,
-        ip_hash: r.ip_hash,
-        user_agent: r.user_agent,
-        properties: typeof r.properties === 'string' ? JSON.parse(r.properties || '{}') : (r.properties || {})
-      }))
+      events = rows.map(rowToEvent)
     } catch (err) {
       console.error('[TelemetryDb] Error querying element metrics:', err)
       events = fallbackMemoryEvents
@@ -333,6 +385,18 @@ export function getElementMetrics(targetUrl?: string): Record<string, ElementMet
   } else {
     events = fallbackMemoryEvents
   }
+
+  const ownerReg = getOwnerRegistryCached()
+  const localExcludedFps = new Set(getExcludedFingerprints())
+  events = events.filter((ev) =>
+    shouldKeepEvent(ev, {
+      excludeAdmin: options?.excludeAdmin ?? true,
+      includeExcluded: options?.includeExcluded ?? false,
+      onlyAdmin: options?.onlyAdmin ?? false,
+      ownerReg,
+      localExcludedFps
+    })
+  )
 
   for (const ev of events) {
     const props = ev.properties || {}
@@ -695,21 +759,7 @@ export function getSessionList(
 
       const stmt = sqliteDb.prepare(query)
       const rows = stmt.all(...params)
-      events = rows.map((r: any) => ({
-        id: r.id,
-        event_name: r.event_name,
-        session_id: r.session_id,
-        timestamp: r.timestamp,
-        url: r.url,
-        referrer: r.referrer,
-        ip_hash: r.ip_hash,
-        ip: r.ip || null,
-        region: r.region || null,
-        user_agent: r.user_agent,
-        fingerprint: r.fingerprint || null,
-        is_excluded: Boolean(r.is_excluded),
-        properties: typeof r.properties === 'string' ? JSON.parse(r.properties || '{}') : (r.properties || {})
-      }))
+      events = rows.map(rowToEvent)
     } catch (err) {
       console.error('[TelemetryDb] Error querying events for session list:', err)
       events = fallbackMemoryEvents
@@ -725,6 +775,7 @@ export function getSessionList(
   }
 
   const excludedFps = new Set(getExcludedFingerprints())
+  const ownerReg = getOwnerRegistryCached()
 
   const sessionMap = new Map<string, {
     events: StoredAnalyticsEvent[]
@@ -733,9 +784,11 @@ export function getSessionList(
     referrer: string | null
     userAgent: string | null
     fingerprint: string | null
+    visitorId: string | null
     ip: string | null
     ipHash: string | null
     region: string | null
+    isAdmin: boolean
     isExcluded: boolean
     utmSource: string | null
     utmMedium: string | null
@@ -744,14 +797,24 @@ export function getSessionList(
   }>()
 
   for (const ev of events) {
+    if (isBotUserAgent(ev.user_agent)) continue
     // Exclude admin URLs if requested
-    if (excludeAdmin && isAdminUrl(ev.url)) continue
+    if (excludeAdmin && (isAdminUrl(ev.url) || ev.is_admin)) continue
 
     // Exclude custom fingerprints
     if (ev.fingerprint && excludeFps.has(ev.fingerprint)) continue
 
     // Exclude custom pages
     if (excludePages.some(p => ev.url && ev.url.startsWith(p))) continue
+
+    const isOwner =
+      isOwnerActor(ownerReg, {
+        visitorId: ev.visitor_id,
+        fingerprint: ev.fingerprint,
+        ipHash: ev.ip_hash,
+        isAdmin: ev.is_admin,
+        isExcluded: ev.is_excluded
+      }) || Boolean(ev.fingerprint && excludedFps.has(ev.fingerprint))
 
     const sid = ev.session_id || 'anonymous'
     if (!sessionMap.has(sid)) {
@@ -762,10 +825,12 @@ export function getSessionList(
         referrer: ev.referrer || null,
         userAgent: ev.user_agent || null,
         fingerprint: ev.fingerprint || null,
+        visitorId: ev.visitor_id || null,
         ip: ev.ip || null,
         ipHash: ev.ip_hash || null,
         region: ev.region || null,
-        isExcluded: Boolean(ev.is_excluded || (ev.fingerprint && excludedFps.has(ev.fingerprint))),
+        isAdmin: Boolean(ev.is_admin),
+        isExcluded: isOwner,
         utmSource: null,
         utmMedium: null,
         utmCampaign: null,
@@ -779,10 +844,12 @@ export function getSessionList(
     if (!item.referrer && ev.referrer) item.referrer = ev.referrer
     if (!item.userAgent && ev.user_agent) item.userAgent = ev.user_agent
     if (!item.fingerprint && ev.fingerprint) item.fingerprint = ev.fingerprint
+    if (!item.visitorId && ev.visitor_id) item.visitorId = ev.visitor_id
     if (!item.ip && ev.ip) item.ip = ev.ip
     if (!item.ipHash && ev.ip_hash) item.ipHash = ev.ip_hash
     if (!item.region && ev.region) item.region = ev.region
-    if (ev.is_excluded || (ev.fingerprint && excludedFps.has(ev.fingerprint))) {
+    if (ev.is_admin) item.isAdmin = true
+    if (isOwner) {
       item.isExcluded = true
     }
 
@@ -858,16 +925,18 @@ export function getSessionList(
 
     summaries.push({
       session_id: sid,
+      visitor_id: data.visitorId,
       first_seen: firstSeen,
       last_seen: lastSeen,
       duration_sec: durationSec,
       page_count: data.urls.size,
-      event_count: data.events.length,
+      event_count: data.events.filter(e => e.event_name !== 'heartbeat').length || data.events.length,
       tap_count: data.tapCount,
       referrer: data.referrer,
       device_type: parseDeviceType(data.userAgent),
       user_agent: data.userAgent,
       fingerprint: data.fingerprint,
+      is_admin: data.isAdmin,
       is_excluded: data.isExcluded,
       ip: data.ip,
       ip_hash: data.ipHash,
@@ -903,17 +972,7 @@ export function getSessionEvents(sessionId: string): StoredAnalyticsEvent[] {
         ORDER BY timestamp ASC
       `)
       const rows = stmt.all(sessionId)
-      return rows.map((r: any) => ({
-        id: r.id,
-        event_name: r.event_name,
-        session_id: r.session_id,
-        timestamp: r.timestamp,
-        url: r.url,
-        referrer: r.referrer,
-        ip_hash: r.ip_hash,
-        user_agent: r.user_agent,
-        properties: typeof r.properties === 'string' ? JSON.parse(r.properties || '{}') : (r.properties || {})
-      }))
+      return rows.map(rowToEvent)
     } catch (err) {
       console.error('[TelemetryDb] Error querying session events:', err)
     }
@@ -925,23 +984,36 @@ export function getSessionEvents(sessionId: string): StoredAnalyticsEvent[] {
 }
 
 /**
- * Query tap events and scroll logs with optional session filtering and timeframe filtering
+ * Query tap events and scroll logs with optional session/actor filtering and timeframe filtering
  */
 export function getFilteredTelemetryData(options: {
   targetUrl?: string
   sessionId?: string
+  visitorId?: string
   timeframeMinutes?: number
   limit?: number
+  excludeAdmin?: boolean
+  includeExcluded?: boolean
+  onlyAdmin?: boolean
 }) {
   initDb()
-  const { targetUrl, sessionId, timeframeMinutes, limit = 200 } = options
+  const {
+    targetUrl,
+    sessionId,
+    visitorId,
+    timeframeMinutes,
+    limit = 200,
+    excludeAdmin = true,
+    includeExcluded = false,
+    onlyAdmin = false
+  } = options
   const normalizedTarget = targetUrl ? targetUrl.split('?')[0] : null
 
   let events: StoredAnalyticsEvent[] = []
 
   if (sqliteDb) {
     try {
-      const conditions: string[] = []
+      const conditions: string[] = ["event_name != 'heartbeat'"]
       const params: any[] = []
 
       if (normalizedTarget) {
@@ -952,6 +1024,11 @@ export function getFilteredTelemetryData(options: {
       if (sessionId && sessionId !== 'all') {
         conditions.push('session_id = ?')
         params.push(sessionId)
+      }
+
+      if (visitorId) {
+        conditions.push('visitor_id = ?')
+        params.push(visitorId)
       }
 
       if (timeframeMinutes && timeframeMinutes > 0) {
@@ -967,23 +1044,11 @@ export function getFilteredTelemetryData(options: {
         ORDER BY timestamp DESC
         LIMIT ?
       `
-      params.push(limit)
+      params.push(Math.min(1000, limit * 3))
 
       const stmt = sqliteDb.prepare(query)
       const rows = stmt.all(...params)
-
-      events = rows.map((r: any) => ({
-        id: r.id,
-        event_name: r.event_name,
-        session_id: r.session_id,
-        timestamp: r.timestamp,
-        url: r.url,
-        referrer: r.referrer,
-        ip_hash: r.ip_hash,
-        user_agent: r.user_agent,
-        properties: typeof r.properties === 'string' ? JSON.parse(r.properties || '{}') : (r.properties || {})
-      }))
-      return events
+      events = rows.map(rowToEvent)
     } catch (err) {
       console.error('[TelemetryDb] Error querying filtered telemetry data:', err)
       events = fallbackMemoryEvents
@@ -992,17 +1057,32 @@ export function getFilteredTelemetryData(options: {
     events = fallbackMemoryEvents
   }
 
-  let filtered = events
+  let filtered = events.filter((e) => e.event_name !== 'heartbeat')
   if (normalizedTarget) {
     filtered = filtered.filter(e => e.url === normalizedTarget || e.url.startsWith(normalizedTarget))
   }
   if (sessionId && sessionId !== 'all') {
     filtered = filtered.filter(e => e.session_id === sessionId)
   }
+  if (visitorId) {
+    filtered = filtered.filter(e => e.visitor_id === visitorId)
+  }
   if (timeframeMinutes && timeframeMinutes > 0) {
     const cutoffTime = Date.now() - timeframeMinutes * 60 * 1000
     filtered = filtered.filter(e => new Date(e.timestamp).getTime() >= cutoffTime)
   }
+
+  const ownerReg = getOwnerRegistryCached()
+  const localExcludedFps = new Set(getExcludedFingerprints())
+  filtered = filtered.filter((ev) =>
+    shouldKeepEvent(ev, {
+      excludeAdmin,
+      includeExcluded,
+      onlyAdmin,
+      ownerReg,
+      localExcludedFps
+    })
+  )
 
   return filtered
     .slice()
@@ -1064,21 +1144,7 @@ export function getTrafficStatsOverview(
 
       const stmt = sqliteDb.prepare(query)
       const rows = stmt.all(...params)
-      events = rows.map((r: any) => ({
-        id: r.id,
-        event_name: r.event_name,
-        session_id: r.session_id,
-        timestamp: r.timestamp,
-        url: r.url,
-        referrer: r.referrer,
-        ip_hash: r.ip_hash,
-        ip: r.ip || null,
-        region: r.region || null,
-        user_agent: r.user_agent,
-        fingerprint: r.fingerprint || null,
-        is_excluded: Boolean(r.is_excluded),
-        properties: typeof r.properties === 'string' ? JSON.parse(r.properties || '{}') : (r.properties || {})
-      }))
+      events = rows.map(rowToEvent)
     } catch (err) {
       events = fallbackMemoryEvents
     }
@@ -1092,11 +1158,12 @@ export function getTrafficStatsOverview(
     }
   }
 
-  // Filter out excluded events, admin URLs, and custom exclusions
+  // Filter out excluded events, owner actors, bots, admin URLs, and custom exclusions
   const excludedFpSet = new Set(excludedFps)
+  const ownerReg = getOwnerRegistryCached()
   events = events.filter((e) => {
-    if (!includeExcluded && (e.is_excluded || (e.fingerprint && excludedFpSet.has(e.fingerprint)))) return false
-    if (excludeAdmin && isAdminUrl(e.url)) return false
+    if (e.event_name === 'heartbeat') return false
+    if (!shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFpSet })) return false
     if (e.fingerprint && excludeFps.has(e.fingerprint)) return false
     if (excludePages.some(p => e.url && e.url.startsWith(p))) return false
     return true
@@ -1339,13 +1406,21 @@ export function getTrafficStatsOverview(
     const timelineMap = new Map<string, { pageviews: number; sessionIds: Set<string>; hourStr: string }>()
     const now = Date.now()
     for (let m = 11; m >= 0; m--) {
-      const d = new Date(now - m * 5 * 60 * 1000)
-      const label = d.getHours().toString().padStart(2, '0') + ':' + (Math.floor(d.getMinutes() / 5) * 5).toString().padStart(2, '0')
-      const key = d.toISOString().slice(0, 15)
+      const bucketMs = Math.floor((now - m * 5 * 60 * 1000) / (5 * 60 * 1000)) * (5 * 60 * 1000)
+      const d = new Date(bucketMs)
+      const label = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Tehran',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(d)
+      const key = String(bucketMs)
       timelineMap.set(key, { pageviews: 0, sessionIds: new Set(), hourStr: label })
     }
     for (const ev of events) {
-      const k = ev.timestamp.slice(0, 15)
+      const tsMs = new Date(ev.timestamp).getTime()
+      if (Number.isNaN(tsMs)) continue
+      const k = String(Math.floor(tsMs / (5 * 60 * 1000)) * (5 * 60 * 1000))
       if (timelineMap.has(k)) {
         const bucket = timelineMap.get(k)!
         if (ev.event_name === 'page_view') bucket.pageviews++
@@ -1363,12 +1438,14 @@ export function getTrafficStatsOverview(
     const now = Date.now()
     for (let dIdx = 6; dIdx >= 0; dIdx--) {
       const d = new Date(now - dIdx * 86400 * 1000)
-      const dayKey = d.toISOString().slice(0, 10)
-      const weekdayFa = new Intl.DateTimeFormat('fa-IR', { weekday: 'short' }).format(d)
+      const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(d)
+      const weekdayFa = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', weekday: 'short' }).format(d)
       timelineMap.set(dayKey, { pageviews: 0, sessionIds: new Set(), hourStr: weekdayFa })
     }
     for (const ev of events) {
-      const k = ev.timestamp.slice(0, 10)
+      const d = new Date(ev.timestamp)
+      if (Number.isNaN(d.getTime())) continue
+      const k = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(d)
       if (timelineMap.has(k)) {
         const bucket = timelineMap.get(k)!
         if (ev.event_name === 'page_view') bucket.pageviews++
@@ -1397,12 +1474,14 @@ export function getTrafficStatsOverview(
     const now = Date.now()
     for (let dIdx = daysCount - 1; dIdx >= 0; dIdx--) {
       const d = new Date(now - dIdx * 86400 * 1000)
-      const dayKey = d.toISOString().slice(0, 10)
-      const dayLabel = new Intl.DateTimeFormat('fa-IR', { month: 'numeric', day: 'numeric' }).format(d)
+      const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(d)
+      const dayLabel = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', month: 'numeric', day: 'numeric' }).format(d)
       timelineMap.set(dayKey, { pageviews: 0, sessionIds: new Set(), hourStr: dayLabel })
     }
     for (const ev of events) {
-      const k = ev.timestamp.slice(0, 10)
+      const d = new Date(ev.timestamp)
+      if (Number.isNaN(d.getTime())) continue
+      const k = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(d)
       if (timelineMap.has(k)) {
         const bucket = timelineMap.get(k)!
         if (ev.event_name === 'page_view') bucket.pageviews++
@@ -1416,17 +1495,27 @@ export function getTrafficStatsOverview(
       sessions: v.sessionIds.size
     }))
   } else {
-    // 24 hours
+    // 24 hours (Tehran time)
     const timelineMap = new Map<string, { pageviews: number; sessionIds: Set<string>; hourStr: string }>()
     const now = Date.now()
+    const fmtKey = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Tehran',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      hour12: false
+    })
     for (let h = 23; h >= 0; h--) {
       const d = new Date(now - h * 3600 * 1000)
-      const hourLabel = d.getHours().toString().padStart(2, '0') + ':00'
-      const key = d.toISOString().slice(0, 13)
+      const key = fmtKey.format(d)
+      const hourLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', hour12: false }).format(d) + ':00'
       timelineMap.set(key, { pageviews: 0, sessionIds: new Set(), hourStr: hourLabel })
     }
     for (const ev of events) {
-      const k = ev.timestamp.slice(0, 13)
+      const d = new Date(ev.timestamp)
+      if (Number.isNaN(d.getTime())) continue
+      const k = fmtKey.format(d)
       if (timelineMap.has(k)) {
         const bucket = timelineMap.get(k)!
         if (ev.event_name === 'page_view') bucket.pageviews++
@@ -1495,7 +1584,7 @@ export function getTrafficStatsOverview(
 
   if (sqliteDb) {
     try {
-      const minMax = sqliteDb.prepare('SELECT MIN(timestamp) as min_ts, MAX(timestamp) as max_ts, COUNT(DISTINCT session_id) as total_s FROM analytics_events').get()
+      const minMax = sqliteDb.prepare('SELECT MIN(timestamp) as min_ts, MAX(timestamp) as max_ts, COUNT(DISTINCT session_id) as total_s FROM analytics_events WHERE is_excluded = 0 AND is_admin = 0').get()
       if (minMax) {
         earliestDate = minMax.min_ts || undefined
         latestDate = minMax.max_ts || undefined
@@ -1517,7 +1606,7 @@ export function getTrafficStatsOverview(
 
   for (const ev of events) {
     const sid = ev.session_id
-    const fp = ev.fingerprint || ev.ip_hash || sid
+    const fp = ev.visitor_id || ev.fingerprint || ev.ip_hash || sid
     if (!fpSessions.has(fp)) fpSessions.set(fp, new Set())
     fpSessions.get(fp)!.add(sid)
 
@@ -1621,12 +1710,13 @@ export function getTrafficStatsOverview(
 }
 
 /**
- * Get real-time stats of active visitors within the last N minutes
+ * Get real-time stats of active visitors within the last N minutes (deduplicated by visitor_id/fingerprint/ip_hash)
  */
-export function getLiveRealTimeStats(minutes = 15, excludeAdmin = true): LiveRealTimeStats {
+export function getLiveRealTimeStats(minutes = 5, excludeAdmin = true, includeExcluded = false): LiveRealTimeStats {
   initDb()
   const cutoff = new Date(Date.now() - minutes * 60 * 1000).toISOString()
   const excludedFps = new Set(getExcludedFingerprints())
+  const ownerReg = getOwnerRegistryCached()
 
   let recentEvents: StoredAnalyticsEvent[] = []
   if (sqliteDb) {
@@ -1635,24 +1725,10 @@ export function getLiveRealTimeStats(minutes = 15, excludeAdmin = true): LiveRea
         SELECT * FROM analytics_events
         WHERE timestamp >= ?
         ORDER BY timestamp DESC
-        LIMIT 500
+        LIMIT 800
       `
       const rows = sqliteDb.prepare(query).all(cutoff)
-      recentEvents = rows.map((r: any) => ({
-        id: r.id,
-        event_name: r.event_name,
-        session_id: r.session_id,
-        timestamp: r.timestamp,
-        url: r.url,
-        referrer: r.referrer,
-        ip_hash: r.ip_hash,
-        ip: r.ip || null,
-        region: r.region || null,
-        user_agent: r.user_agent,
-        fingerprint: r.fingerprint || null,
-        is_excluded: Boolean(r.is_excluded),
-        properties: typeof r.properties === 'string' ? JSON.parse(r.properties || '{}') : (r.properties || {})
-      }))
+      recentEvents = rows.map(rowToEvent)
     } catch (err) {
       recentEvents = fallbackMemoryEvents.filter(e => e.timestamp >= cutoff)
     }
@@ -1660,52 +1736,485 @@ export function getLiveRealTimeStats(minutes = 15, excludeAdmin = true): LiveRea
     recentEvents = fallbackMemoryEvents.filter(e => e.timestamp >= cutoff)
   }
 
-  // Filter exclusions and admin
-  recentEvents = recentEvents.filter(e => {
-    if (e.is_excluded || (e.fingerprint && excludedFps.has(e.fingerprint))) return false
-    if (excludeAdmin && isAdminUrl(e.url)) return false
-    return true
-  })
+  // Filter exclusions, bots, and admin
+  recentEvents = recentEvents.filter((e) =>
+    shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFps })
+  )
 
-  // Get active sessions
+  // Get active sessions (deduplicated into unique visitors)
   const activeSessions = getSessionList({
-    limit: 50,
-    includeExcluded: false,
+    limit: 80,
+    includeExcluded,
     excludeAdmin,
     since: cutoff
   })
 
-  // Group pages where visitors currently are
-  const pageMap = new Map<string, number>()
+  const uniqueVisitorKeys = new Set<string>()
+  const pageVisitorsMap = new Map<string, Set<string>>()
   for (const s of activeSessions) {
+    const actorKey = s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
+    uniqueVisitorKeys.add(actorKey)
     if (s.pages && s.pages.length > 0) {
       const current = s.pages[s.pages.length - 1]
-      pageMap.set(current, (pageMap.get(current) || 0) + 1)
+      if (!pageVisitorsMap.has(current)) pageVisitorsMap.set(current, new Set())
+      pageVisitorsMap.get(current)!.add(actorKey)
     }
   }
 
-  const activePages = Array.from(pageMap.entries())
-    .map(([url, count]) => ({ url, count }))
+  const activePages = Array.from(pageVisitorsMap.entries())
+    .map(([url, actors]) => ({ url, count: actors.size, active_users: actors.size }))
     .sort((a, b) => b.count - a.count)
 
-  const liveEvents = recentEvents.slice(0, 40).map(e => ({
-    id: e.id,
-    event_name: e.event_name,
-    session_id: e.session_id,
-    timestamp: e.timestamp,
-    url: e.url,
-    label: e.properties?.target_label || e.properties?.title || undefined,
-    fingerprint: e.fingerprint || undefined,
-    ip: e.ip || undefined,
-    region: e.region || undefined,
-    user_agent: e.user_agent || undefined
-  }))
+  const liveEvents = recentEvents
+    .filter(e => e.event_name !== 'heartbeat')
+    .slice(0, 40)
+    .map(e => ({
+      id: e.id,
+      event_name: e.event_name,
+      session_id: e.session_id,
+      visitor_id: e.visitor_id || null,
+      timestamp: e.timestamp,
+      url: e.url,
+      label: e.properties?.target_label || e.properties?.title || undefined,
+      fingerprint: e.fingerprint || undefined,
+      is_admin: Boolean(e.is_admin),
+      ip: e.ip || undefined,
+      region: e.region || undefined,
+      user_agent: e.user_agent || undefined
+    }))
 
   return {
-    active_visitors: activeSessions.length,
+    active_visitors: uniqueVisitorKeys.size,
     active_sessions: activeSessions,
     live_events: liveEvents,
     active_pages: activePages,
     timestamp: new Date().toISOString()
+  }
+}
+
+export function resolveSessionActorKey(s: Pick<SessionSummary, 'visitor_id' | 'fingerprint' | 'ip_hash' | 'session_id'>): string {
+  return s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
+}
+
+export function computeShortActorId(actorKey: string): string {
+  return createHash('sha1').update(actorKey).digest('hex').slice(0, 10)
+}
+
+function queryEventsInRange(cutoff: string | null, until: string | null): StoredAnalyticsEvent[] {
+  if (sqliteDb) {
+    try {
+      let query = 'SELECT * FROM analytics_events WHERE 1=1'
+      const params: any[] = []
+      if (cutoff) {
+        query += ' AND timestamp >= ?'
+        params.push(cutoff)
+      }
+      if (until) {
+        query += ' AND timestamp <= ?'
+        params.push(until)
+      }
+      query += ' ORDER BY timestamp DESC LIMIT 25000'
+      const rows = sqliteDb.prepare(query).all(...params)
+      return rows.map(rowToEvent).reverse()
+    } catch {}
+  }
+  return fallbackMemoryEvents
+    .filter((e) => (!cutoff || e.timestamp >= cutoff) && (!until || e.timestamp <= until))
+    .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+}
+
+function extractVisitorAggregates(
+  sessions: SessionSummary[],
+  events: StoredAnalyticsEvent[],
+  ownerReg: ReturnType<typeof getOwnerRegistryCached>
+) {
+  const sessionToActor = new Map<string, string>()
+  const onlineCutoff = new Date(Date.now() - 5 * 60 * 1000).toISOString()
+
+  interface ActorBucket {
+    actor_key: string
+    sessions: SessionSummary[]
+    visitor_id: string | null
+    fingerprint: string | null
+    ip: string | null
+    ip_hash: string | null
+    region: string | null
+    user_agent: string | null
+    alias: string | null
+    is_excluded: boolean
+    is_admin: boolean
+    is_online: boolean
+    first_seen: string
+    last_seen: string
+    total_duration_sec: number
+    total_events: number
+    total_taps: number
+    max_scroll_pct: number
+    total_dwell_sec: number
+    device: { name: string; icon: string; os?: string; type: string }
+    browser: { name: string; icon: string; version?: string }
+    source_type: SessionSummary['source_type']
+    referrer: string | null
+    utm_source: string | null
+    utm_medium: string | null
+    utm_campaign: string | null
+    search_query: string | null
+    pagesMap: Map<string, UniqueVisitorPageSummary>
+    clicksMap: Map<string, UniqueVisitorClickTarget>
+    conversions: Set<string>
+    timeline: UniqueVisitorTimelineItem[]
+  }
+
+  const buckets = new Map<string, ActorBucket>()
+
+  // Sessions arrive sorted newest-first from getSessionList
+  for (const s of sessions) {
+    const actorKey = resolveSessionActorKey(s)
+    sessionToActor.set(s.session_id, actorKey)
+
+    let b = buckets.get(actorKey)
+    if (!b) {
+      const alias =
+        (s.fingerprint && ownerReg.aliases?.[s.fingerprint]) ||
+        (s.visitor_id && ownerReg.aliases?.[s.visitor_id]) ||
+        ownerReg.aliases?.[actorKey] ||
+        null
+
+      b = {
+        actor_key: actorKey,
+        sessions: [],
+        visitor_id: s.visitor_id || null,
+        fingerprint: s.fingerprint || null,
+        ip: s.ip || null,
+        ip_hash: s.ip_hash || null,
+        region: s.region || null,
+        user_agent: s.user_agent || null,
+        alias,
+        is_excluded: Boolean(s.is_excluded),
+        is_admin: Boolean(s.is_admin),
+        is_online: s.last_seen >= onlineCutoff,
+        first_seen: s.first_seen,
+        last_seen: s.last_seen,
+        total_duration_sec: 0,
+        total_events: 0,
+        total_taps: 0,
+        max_scroll_pct: 0,
+        total_dwell_sec: 0,
+        device: s.device || { name: 'نامشخص', icon: 'desktop', os: 'Unknown', type: 'desktop' },
+        browser: s.browser || { name: 'نامشخص', icon: 'globe' },
+        source_type: s.source_type || 'direct',
+        referrer: s.referrer || null,
+        utm_source: s.utm_source || null,
+        utm_medium: s.utm_medium || null,
+        utm_campaign: s.utm_campaign || null,
+        search_query: s.search_query || null,
+        pagesMap: new Map(),
+        clicksMap: new Map(),
+        conversions: new Set(),
+        timeline: []
+      }
+      buckets.set(actorKey, b)
+    }
+
+    b.sessions.push(s)
+    if (!b.visitor_id && s.visitor_id) b.visitor_id = s.visitor_id
+    if (!b.fingerprint && s.fingerprint) b.fingerprint = s.fingerprint
+    if (!b.ip && s.ip) b.ip = s.ip
+    if (!b.ip_hash && s.ip_hash) b.ip_hash = s.ip_hash
+    if (!b.region && s.region) b.region = s.region
+    if (!b.user_agent && s.user_agent) b.user_agent = s.user_agent
+    if (!b.referrer && s.referrer) b.referrer = s.referrer
+    if (!b.utm_source && s.utm_source) b.utm_source = s.utm_source
+    if (!b.utm_medium && s.utm_medium) b.utm_medium = s.utm_medium
+    if (!b.utm_campaign && s.utm_campaign) b.utm_campaign = s.utm_campaign
+    if (!b.search_query && s.search_query) b.search_query = s.search_query
+    if (s.source_type && b.source_type === 'direct' && s.source_type !== 'direct') b.source_type = s.source_type
+    if (!b.alias) {
+      b.alias =
+        (s.fingerprint && ownerReg.aliases?.[s.fingerprint]) ||
+        (s.visitor_id && ownerReg.aliases?.[s.visitor_id]) ||
+        null
+    }
+    if (s.is_excluded) b.is_excluded = true
+    if (s.is_admin) b.is_admin = true
+    if (s.last_seen >= onlineCutoff) b.is_online = true
+    if (s.first_seen < b.first_seen) b.first_seen = s.first_seen
+    if (s.last_seen > b.last_seen) b.last_seen = s.last_seen
+
+    b.total_duration_sec += Math.max(0, Number(s.duration_sec || 0))
+    b.total_events += Math.max(0, Number(s.event_count || 0))
+    b.total_taps += Math.max(0, Number(s.tap_count || 0))
+
+    for (const pUrl of s.pages || []) {
+      const cleanUrl = pUrl || '/'
+      if (!b.pagesMap.has(cleanUrl)) {
+        b.pagesMap.set(cleanUrl, { url: cleanUrl, views: 0, dwell_sec: 0, max_scroll_pct: 0 })
+      }
+      if (cleanUrl.includes('/consultation')) {
+        b.conversions.add('ورود به صفحه مشاوره/استعلام')
+      }
+    }
+  }
+
+  for (const ev of events) {
+    const actorKey = sessionToActor.get(ev.session_id)
+    if (!actorKey) continue
+    const b = buckets.get(actorKey)
+    if (!b) continue
+
+    const pageUrl = normalizeUrlPath(ev.url || '/')
+    if (!b.pagesMap.has(pageUrl)) {
+      b.pagesMap.set(pageUrl, { url: pageUrl, views: 0, dwell_sec: 0, max_scroll_pct: 0 })
+    }
+    const pAgg = b.pagesMap.get(pageUrl)!
+
+    const props = ev.properties || {}
+    const scrollPct = Number(props.scroll_pct ?? props.percent ?? props.depth ?? 0)
+    if (Number.isFinite(scrollPct) && scrollPct > 0 && scrollPct <= 100) {
+      if (scrollPct > pAgg.max_scroll_pct) pAgg.max_scroll_pct = Math.round(scrollPct)
+      if (scrollPct > b.max_scroll_pct) b.max_scroll_pct = Math.round(scrollPct)
+    }
+
+    const dwellSec = Number(props.dwell_sec ?? props.duration_sec ?? 0)
+    if (Number.isFinite(dwellSec) && dwellSec > 0 && dwellSec < 7200) {
+      if (ev.event_name === 'page_dwell' || ev.event_name === 'scroll_dwell' || ev.event_name === 'page_exit' || ev.event_name === 'heartbeat') {
+        const rounded = Math.round(dwellSec)
+        if (rounded > pAgg.dwell_sec) {
+          b.total_dwell_sec += Math.max(0, rounded - pAgg.dwell_sec)
+          pAgg.dwell_sec = rounded
+        }
+      }
+    }
+
+    if (ev.event_name === 'page_view') {
+      pAgg.views += 1
+      b.timeline.push({
+        timestamp: ev.timestamp,
+        event_name: 'page_view',
+        url: pageUrl,
+        label: props.title ? String(props.title).slice(0, 60) : undefined
+      })
+    } else if (ev.event_name === 'tap' || ev.event_name === 'click' || ev.event_name === 'rage_tap') {
+      const targetId = String(props.target_id || props.element_id || props.tag || 'element')
+      const label = String(props.target_label || props.text || props.aria_label || targetId).trim().slice(0, 80)
+      const cKey = `${targetId}::${label}`
+      const existing = b.clicksMap.get(cKey)
+      if (existing) {
+        existing.count += 1
+      } else {
+        b.clicksMap.set(cKey, { target_id: targetId, label, count: 1 })
+      }
+      b.timeline.push({
+        timestamp: ev.timestamp,
+        event_name: ev.event_name,
+        url: pageUrl,
+        label
+      })
+    } else if (
+      ev.event_name === 'dieline_download' ||
+      ev.event_name === 'spec_configured' ||
+      ev.event_name === 'sales_handoff' ||
+      ev.event_name === 'volume_inquired' ||
+      ev.event_name === 'consultation_submit' ||
+      ev.event_name === 'lead_submitted'
+    ) {
+      const convMap: Record<string, string> = {
+        dieline_download: 'دانلود قالب برش',
+        spec_configured: 'تنظیم مشخصات بسته‌بندی',
+        sales_handoff: 'ارتباط با فروش / واتساپ',
+        volume_inquired: 'استعلام تیراژ',
+        consultation_submit: 'ثبت فرم مشاوره',
+        lead_submitted: 'ثبت درخواست استعلام'
+      }
+      b.conversions.add(convMap[ev.event_name] || ev.event_name)
+      b.timeline.push({
+        timestamp: ev.timestamp,
+        event_name: ev.event_name,
+        url: pageUrl,
+        label: convMap[ev.event_name] || String(props.target_label || ev.event_name)
+      })
+    } else if (ev.event_name === 'scroll_depth' && scrollPct >= 50) {
+      b.timeline.push({
+        timestamp: ev.timestamp,
+        event_name: 'scroll_depth',
+        url: pageUrl,
+        scroll_pct: Math.round(scrollPct)
+      })
+    }
+  }
+
+  return buckets
+}
+
+function normalizeUrlPath(rawUrl: string): string {
+  try {
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+      const u = new URL(rawUrl)
+      return u.pathname || '/'
+    }
+  } catch {}
+  return rawUrl.split('?')[0] || '/'
+}
+
+export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueVisitorSummary[] {
+  initDb()
+  const excludeAdmin = options.excludeAdmin !== false
+  const includeExcluded = options.includeExcluded ?? false
+  const cutoff = getTimeRangeCutoff(options.timeRange, options.since)
+  const until = options.until ? new Date(options.until).toISOString() : null
+  const limit = options.limit ?? 200
+
+  const sessions = getSessionList({
+    ...options,
+    limit: 500,
+    excludeAdmin,
+    includeExcluded
+  })
+
+  if (sessions.length === 0) return []
+
+  const events = queryEventsInRange(cutoff, until)
+  const ownerReg = getOwnerRegistryCached()
+  const buckets = extractVisitorAggregates(sessions, events, ownerReg)
+
+  const list: UniqueVisitorSummary[] = []
+  for (const b of buckets.values()) {
+    const pages = Array.from(b.pagesMap.values()).map((p) => ({
+      ...p,
+      views: Math.max(1, p.views)
+    }))
+    const totalPageviews = pages.reduce((acc, p) => acc + p.views, 0)
+    const clickedTargets = Array.from(b.clicksMap.values())
+      .sort((a, c) => c.count - a.count)
+      .slice(0, 15)
+
+    list.push({
+      actor_key: b.actor_key,
+      short_id: computeShortActorId(b.actor_key),
+      visitor_id: b.visitor_id,
+      fingerprint: b.fingerprint,
+      ip: b.ip,
+      ip_hash: b.ip_hash,
+      region: b.region,
+      user_agent: b.user_agent,
+      alias: b.alias,
+      is_excluded: b.is_excluded,
+      is_admin: b.is_admin,
+      is_online: b.is_online,
+      first_seen: b.first_seen,
+      last_seen: b.last_seen,
+      total_duration_sec: b.total_duration_sec,
+      session_count: b.sessions.length,
+      total_pageviews: totalPageviews,
+      total_events: b.total_events,
+      total_taps: b.total_taps,
+      max_scroll_pct: b.max_scroll_pct,
+      total_dwell_sec: Math.max(b.total_dwell_sec, b.total_duration_sec),
+      device: b.device,
+      browser: b.browser,
+      source_type: b.source_type,
+      referrer: b.referrer,
+      utm_source: b.utm_source,
+      utm_medium: b.utm_medium,
+      utm_campaign: b.utm_campaign,
+      search_query: b.search_query,
+      pages,
+      clicked_targets: clickedTargets,
+      conversions: Array.from(b.conversions),
+      session_ids: b.sessions.map((s) => s.session_id)
+    })
+  }
+
+  return list
+    .sort((a, b) => b.last_seen.localeCompare(a.last_seen))
+    .slice(0, limit)
+}
+
+export function getUniqueUserDetail(
+  actorKeyOrShortId: string,
+  options: TelemetryQueryOptions = {}
+): UniqueVisitorDetail | null {
+  if (!actorKeyOrShortId) return null
+  initDb()
+  const excludeAdmin = options.excludeAdmin !== false
+  const includeExcluded = options.includeExcluded ?? true
+  const cutoff = getTimeRangeCutoff(options.timeRange, options.since)
+  const until = options.until ? new Date(options.until).toISOString() : null
+
+  const sessions = getSessionList({
+    ...options,
+    limit: 500,
+    excludeAdmin,
+    includeExcluded
+  })
+  if (sessions.length === 0) return null
+
+  const events = queryEventsInRange(cutoff, until)
+  const ownerReg = getOwnerRegistryCached()
+  const buckets = extractVisitorAggregates(sessions, events, ownerReg)
+
+  let matchedBucket: ReturnType<typeof extractVisitorAggregates> extends Map<string, infer V> ? V | undefined : never
+  for (const b of buckets.values()) {
+    if (b.actor_key === actorKeyOrShortId || computeShortActorId(b.actor_key) === actorKeyOrShortId) {
+      matchedBucket = b
+      break
+    }
+  }
+  if (!matchedBucket) return null
+
+  const pages = Array.from(matchedBucket.pagesMap.values()).map((p) => ({
+    ...p,
+    views: Math.max(1, p.views)
+  }))
+  const totalPageviews = pages.reduce((acc, p) => acc + p.views, 0)
+  const clickedTargets = Array.from(matchedBucket.clicksMap.values()).sort((a, c) => c.count - a.count)
+
+  // Deduplicate adjacent identical timeline items within 2s
+  const cleanTimeline: UniqueVisitorTimelineItem[] = []
+  for (const item of matchedBucket.timeline) {
+    const prev = cleanTimeline[cleanTimeline.length - 1]
+    if (prev && prev.event_name === item.event_name && prev.url === item.url && prev.label === item.label) {
+      const dt = Math.abs(new Date(item.timestamp).getTime() - new Date(prev.timestamp).getTime())
+      if (dt < 2000) continue
+    }
+    cleanTimeline.push(item)
+  }
+
+  return {
+    actor_key: matchedBucket.actor_key,
+    short_id: computeShortActorId(matchedBucket.actor_key),
+    visitor_id: matchedBucket.visitor_id,
+    fingerprint: matchedBucket.fingerprint,
+    ip: matchedBucket.ip,
+    ip_hash: matchedBucket.ip_hash,
+    region: matchedBucket.region,
+    user_agent: matchedBucket.user_agent,
+    alias: matchedBucket.alias,
+    is_excluded: matchedBucket.is_excluded,
+    is_admin: matchedBucket.is_admin,
+    is_online: matchedBucket.is_online,
+    first_seen: matchedBucket.first_seen,
+    last_seen: matchedBucket.last_seen,
+    total_duration_sec: matchedBucket.total_duration_sec,
+    session_count: matchedBucket.sessions.length,
+    total_pageviews: totalPageviews,
+    total_events: matchedBucket.total_events,
+    total_taps: matchedBucket.total_taps,
+    max_scroll_pct: matchedBucket.max_scroll_pct,
+    total_dwell_sec: Math.max(matchedBucket.total_dwell_sec, matchedBucket.total_duration_sec),
+    device: matchedBucket.device,
+    browser: matchedBucket.browser,
+    source_type: matchedBucket.source_type,
+    referrer: matchedBucket.referrer,
+    utm_source: matchedBucket.utm_source,
+    utm_medium: matchedBucket.utm_medium,
+    utm_campaign: matchedBucket.utm_campaign,
+    search_query: matchedBucket.search_query,
+    pages,
+    clicked_targets: clickedTargets,
+    conversions: Array.from(matchedBucket.conversions),
+    session_ids: matchedBucket.sessions.map((s) => s.session_id),
+    sessions: matchedBucket.sessions,
+    timeline: cleanTimeline.slice(-40)
   }
 }

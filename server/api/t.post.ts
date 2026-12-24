@@ -1,12 +1,18 @@
 // server/api/t.post.ts
-import { createHash, randomUUID } from 'node:crypto'
-import { defineEventHandler, readBody, getRequestHeader, getRequestIP } from 'h3'
+import { randomUUID } from 'node:crypto'
+import { defineEventHandler, readBody, getRequestHeader } from 'h3'
 import type { ClientTelemetryPayload, StoredAnalyticsEvent } from '../../types/telemetry.ts'
 import { enqueueEvents, flushBuffer } from '../utils/telemetryBuffer.ts'
 import { syncEventsToPocketBase } from '../utils/telemetryRemote.ts'
+import { detectOwnerRequest, isBotUserAgent, registerOwnerSignal } from '../utils/telemetryOwner.ts'
 
 export default defineEventHandler(async (event) => {
   try {
+    const userAgent = getRequestHeader(event, 'user-agent') || null
+    if (isBotUserAgent(userAgent)) {
+      return { ok: true, count: 0, bot: true }
+    }
+
     let rawPayload = await readBody(event)
 
     // Handle beacon sendings formatted as stringified JSON
@@ -22,7 +28,6 @@ export default defineEventHandler(async (event) => {
       return { ok: true, count: 0 }
     }
 
-    // Support single event payload or array of events
     const rawEvents: ClientTelemetryPayload[] = Array.isArray(rawPayload)
       ? rawPayload
       : [rawPayload]
@@ -31,25 +36,36 @@ export default defineEventHandler(async (event) => {
       return { ok: true, count: 0 }
     }
 
-    // Extract client IP and create 16-character SHA-256 hash
-    const rawIp =
-      getRequestIP(event, { xForwardedFor: true }) ||
-      getRequestHeader(event, 'x-forwarded-for') ||
-      getRequestHeader(event, 'x-real-ip') ||
-      event.node?.req?.socket?.remoteAddress ||
-      '127.0.0.1'
+    const firstEv = rawEvents[0] as any
+    const payloadVisitorId = firstEv?.visitor_id ? String(firstEv.visitor_id) : null
+    const payloadFingerprint = firstEv?.fingerprint ? String(firstEv.fingerprint) : null
 
-    const clientIp = String(rawIp).split(',')[0].trim().replace(/^::ffff:/, '')
+    const ownerCheck = await detectOwnerRequest(event, {
+      visitorId: payloadVisitorId,
+      fingerprint: payloadFingerprint
+    })
 
-    const ipHash = createHash('sha256')
-      .update(clientIp)
-      .digest('hex')
-      .slice(0, 16)
+    // If admin cookie is present on this client, persist this browser/device/IP to PocketBase owner registry
+    if (ownerCheck.hasAdminCookie) {
+      await registerOwnerSignal(event, {
+        visitorId: ownerCheck.visitorId,
+        fingerprint: ownerCheck.fingerprint
+      }).catch(() => {})
+    }
 
-    // Detect Region from Cloudflare / proxy headers
-    const cfCountry = getRequestHeader(event, 'cf-ipcountry') || getRequestHeader(event, 'x-country-code') || getRequestHeader(event, 'x-country')
-    const cfCity = getRequestHeader(event, 'cf-ipcity') || getRequestHeader(event, 'x-geo-city')
+    // Detect Region from Cloudflare / Vercel / proxy headers
+    const cfCountry =
+      getRequestHeader(event, 'x-vercel-ip-country') ||
+      getRequestHeader(event, 'cf-ipcountry') ||
+      getRequestHeader(event, 'x-country-code') ||
+      getRequestHeader(event, 'x-country')
+    const rawCity =
+      getRequestHeader(event, 'x-vercel-ip-city') ||
+      getRequestHeader(event, 'cf-ipcity') ||
+      getRequestHeader(event, 'x-geo-city')
+    const cfCity = rawCity ? decodeURIComponent(rawCity) : ''
 
+    const clientIp = ownerCheck.ip
     let region = 'ایران'
     if (clientIp === '127.0.0.1' || clientIp === '::1' || clientIp.startsWith('192.168.') || clientIp.startsWith('10.')) {
       region = 'شبکه داخلی (Local)'
@@ -60,27 +76,30 @@ export default defineEventHandler(async (event) => {
       region = cfCountry === 'IR' ? 'ایران (IR)' : cfCountry
     }
 
-    const userAgent = getRequestHeader(event, 'user-agent') || null
     const headerReferer = getRequestHeader(event, 'referer') || null
-
     const storedRecords: StoredAnalyticsEvent[] = []
 
     for (const item of rawEvents) {
       if (!item || !item.event_name) continue
+      const evVisitorId = (item as any).visitor_id || ownerCheck.visitorId || null
+      const evFingerprint = (item as any).fingerprint || ownerCheck.fingerprint || null
+      const isAdminEvent = Boolean(ownerCheck.isOwner || (item as any).is_admin || (item as any).is_excluded)
 
       storedRecords.push({
         id: randomUUID(),
         event_name: String(item.event_name),
         session_id: String(item.session_id || 'anonymous'),
+        visitor_id: evVisitorId,
         timestamp: item.timestamp || new Date().toISOString(),
         url: item.url || '/',
         referrer: item.referrer !== undefined ? item.referrer : headerReferer,
-        ip_hash: ipHash,
+        ip_hash: ownerCheck.ipHash,
         ip: clientIp,
         region,
         user_agent: userAgent,
-        fingerprint: (item as any).fingerprint || null,
-        is_excluded: Boolean((item as any).is_excluded),
+        fingerprint: evFingerprint,
+        is_admin: isAdminEvent,
+        is_excluded: isAdminEvent,
         properties: item.properties || {}
       })
     }
@@ -93,7 +112,7 @@ export default defineEventHandler(async (event) => {
       ])
     }
 
-    return { ok: true, count: storedRecords.length }
+    return { ok: true, count: storedRecords.length, owner: ownerCheck.isOwner }
   } catch (err: any) {
     console.error('[Telemetry:Ingest] Ingestion error:', err)
     return { ok: false, error: err?.message || 'Internal error' }

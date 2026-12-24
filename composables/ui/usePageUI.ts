@@ -1,10 +1,10 @@
 // composables/ui/usePageUI.ts
 import { useFetch } from '#app'
-import { computed, type ComputedRef, watch, onMounted } from 'vue'
+import { computed, type ComputedRef, watch, onMounted, onServerPrefetch } from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { logger } from '@/utils/logger'
-import { adminEditState, loadDraftFromLocalStorage } from '@/store/adminEditStore'
-import { getLocalSchema } from '@/composables/ui/schemaRegistry'
+import { adminEditState } from '@/store/adminEditStore'
+import { getLocalSchema, loadLocalSchema } from '@/composables/ui/schemaRegistry'
 
 type UiForLang = Record<string, any>
 type AllUi = Record<string, UiForLang>
@@ -50,12 +50,10 @@ export function usePageUI(
       Boolean(adminEditState.canEdit) ||
       document.cookie.includes('pb_admin')
     if (isEditing) {
-      loadDraftFromLocalStorage(slug)
+      import('@/store/adminEditStore').then((m) => m.loadDraftFromLocalStorage(slug)).catch(() => {})
+      void loadLocalSchema(slug)
     }
   }
-
-  // Local fallback schemas from schemaRegistry
-  const local: AllUi = getLocalSchema(slug)
 
   // Fetch from unified Nuxt server endpoint connecting to live PocketBase
   const { data, pending, refresh } = useFetch<{ ok: boolean, uiData: AllUi, title?: string }>(
@@ -69,9 +67,22 @@ export function usePageUI(
     }
   )
 
+  if (import.meta.server) {
+    onServerPrefetch(async () => {
+      if (!data.value?.ok) {
+        await loadLocalSchema(slug)
+      }
+    })
+  } else if (!data.value?.ok) {
+    void loadLocalSchema(slug)
+  }
+
   // Revalidate on client mount if in admin edit mode or edit query is active
   if (typeof window !== 'undefined') {
     onMounted(async () => {
+      if (!data.value?.ok) {
+        void loadLocalSchema(slug)
+      }
       const isEditing = window.location.search.includes('edit=true') ||
         Boolean(adminEditState.canEdit) ||
         document.cookie.includes('pb_admin')
@@ -93,6 +104,7 @@ export function usePageUI(
   // Build a complete language->UI map with remote-first, local-fallback, and live admin overrides
   const allUi = computed<AllUi>(() => {
     const remoteAll: AllUi = data.value?.uiData ?? {}
+    const local: AllUi = data.value?.ok ? {} : getLocalSchema(slug)
     const clientOverride = adminEditState.clientOverrides?.[slug] ?? {}
 
     // Union of languages present in remote, local, and live clientOverrides

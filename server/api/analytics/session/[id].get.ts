@@ -4,6 +4,7 @@ import type { SessionDetail } from '../../../../types/telemetry.ts'
 import { flushBuffer } from '../../../utils/telemetryBuffer.ts'
 import { getSessionList, getSessionEvents } from '../../../utils/telemetryDb.ts'
 import { hydrateEventsFromPocketBase } from '../../../utils/telemetryRemote.ts'
+import { getOwnerRegistry } from '../../../utils/telemetryOwner.ts'
 
 export default defineEventHandler(async (event): Promise<SessionDetail> => {
   const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
@@ -20,8 +21,11 @@ export default defineEventHandler(async (event): Promise<SessionDetail> => {
   }
 
   try {
-    await flushBuffer()
-    await hydrateEventsFromPocketBase()
+    await Promise.all([
+      flushBuffer(),
+      getOwnerRegistry(),
+      hydrateEventsFromPocketBase()
+    ])
   } catch {}
 
   const sessionId = getRouterParam(event, 'id')
@@ -33,7 +37,7 @@ export default defineEventHandler(async (event): Promise<SessionDetail> => {
   }
 
   const events = getSessionEvents(sessionId)
-  const summaries = getSessionList(200)
+  const summaries = getSessionList({ limit: 200, includeExcluded: true, excludeAdmin: false })
   const summary = summaries.find(s => s.session_id === sessionId) || {
     session_id: sessionId,
     first_seen: events[0]?.timestamp || new Date().toISOString(),
@@ -45,6 +49,12 @@ export default defineEventHandler(async (event): Promise<SessionDetail> => {
     referrer: events[0]?.referrer || null,
     device_type: 'unknown',
     user_agent: events[0]?.user_agent || null,
+    fingerprint: events[0]?.fingerprint || null,
+    utm_source: null,
+    utm_medium: null,
+    utm_campaign: null,
+    search_query: null,
+    source_type: 'direct',
     pages: Array.from(new Set(events.map(e => e.url)))
   }
 

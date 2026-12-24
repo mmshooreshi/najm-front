@@ -13,10 +13,14 @@
             <NuxtImg
               :src="product.image"
               :alt="product.name"
+              width="267"
+              height="267"
+              sizes="xs:220px sm:267px md:267px"
               fit="contain"
               format="webp"
-              quality="85"
-              :loading="idx < 2 ? 'eager' : 'lazy'"
+              quality="80"
+              loading="lazy"
+              decoding="async"
               v-motion
               :initial="{ scale: 0.8 }"
               :visible="{ scale: 1 }"

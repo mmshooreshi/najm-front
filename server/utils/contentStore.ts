@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { recordVersion } from '~/server/utils/versionStore'
 
-function getLocalFallbackSchema(slug: string): Record<string, any> {
+export function getLocalFallbackSchema(slug: string): Record<string, any> {
   try {
     const schemaFile = path.resolve(process.cwd(), 'schemas', `${slug}-ui.json`)
     if (fs.existsSync(schemaFile)) {

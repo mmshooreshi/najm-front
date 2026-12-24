@@ -23,6 +23,7 @@
 
     <!-- Modern Full Spotlight / Modal Search Experience -->
     <SearchModal
+      v-if="hasOpenedSearch"
       :visible="searchOpen"
       @close="closeSearch"
     />
@@ -30,9 +31,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import SearchModal from './SearchModal.vue'
+import { ref, computed, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import { useLocale } from '~/composables/useLocale'
+
+const SearchModal = defineAsyncComponent(() => import('./SearchModal.vue'))
+const hasOpenedSearch = ref(false)
 
 const emit = defineEmits<{
   (e: 'update:searchOpen', open: boolean): void
@@ -58,6 +61,7 @@ const searchBtnTooltip = computed(() => {
 })
 
 function openSearch() {
+  hasOpenedSearch.value = true
   searchOpen.value = true
   emit('update:searchOpen', true)
 }

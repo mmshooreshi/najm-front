@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam, getCookie, setHeader } from 'h3'
-import { readLocalContent, writeLocalContent, normalizeLanguageRoots } from '~/server/utils/contentStore'
+import { readLocalContent, writeLocalContent, normalizeLanguageRoots, getLocalFallbackSchema } from '~/server/utils/contentStore'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
@@ -49,8 +49,10 @@ export default defineEventHandler(async (event) => {
   if (remoteUi && typeof remoteUi === 'object' && Object.keys(remoteUi).length > 0) {
     combinedUi = remoteUi
     writeLocalContent(slug, combinedUi)
-  } else if (localUi && typeof localUi === 'object') {
+  } else if (localUi && typeof localUi === 'object' && Object.keys(localUi).length > 0) {
     combinedUi = { ...localUi }
+  } else {
+    combinedUi = getLocalFallbackSchema(slug)
   }
 
   // Normalize uppercase/lowercase keys (FA/fa, EN/en, AR/ar) and flat records

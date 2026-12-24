@@ -29,8 +29,8 @@
         <img
           src="/videos/08.webp"
           alt="جعبه‌سازی و بسته‌بندی صنعتی نجم"
-          width="400"
-          height="400"
+          width="480"
+          height="480"
           loading="lazy"
           decoding="async"
           class="w-auto max-w-full aspect-square transition-transform duration-200 hover:scale-105 h-full object-contain rounded-3xl md:inset-0 md:h-full"

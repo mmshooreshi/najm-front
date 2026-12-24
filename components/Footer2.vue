@@ -210,23 +210,8 @@ const { preloadMenuRoutes } = useMenu()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const isArabic = computed(() => language.value === 'AR')
 
-// In idle CPU time, preload core navigation routes so footer link clicks are instant
-onMounted(() => {
-  if (typeof window !== 'undefined') {
-    if ('requestIdleCallback' in window) {
-      ;(window as any).requestIdleCallback(() => preloadMenuRoutes(), { timeout: 2500 })
-    } else {
-      setTimeout(() => preloadMenuRoutes(), 600)
-    }
-
-    // Refresh scroll triggers to guarantee exact scroll height on desktop & mobile
-    setTimeout(() => {
-      try {
-        ScrollTrigger.refresh()
-      } catch {}
-    }, 350)
-  }
-})
+// Menu routes preload lazily when the user opens the menu (useMenu.ts),
+// avoiding a 20-chunk network waterfall during initial page load.
 
 const activeLogoWhite = computed(() => {
   if (language.value === 'EN') return logoWhiteEn

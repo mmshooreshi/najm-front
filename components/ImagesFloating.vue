@@ -15,21 +15,28 @@
 
     <div class="slider-inner absolute flex" dir="ltr"> 
       <div v-for="(image, index) in images" :key="index"
+           :ref="el => setItemRef(el, index)"
            class="image-item absolute select-none"
            :data-index="index"
-           :style="getStyle(image, index)"
+           :style="getInitialStyle(image, index)"
            @dragstart.prevent>
-        <InlineSvgMask
-          v-memotion-pop-pop="{ delay: (index + 5) % 5 * 0.1, duration: 0.4 }"
-          :height="image.height"
-          :width="image.width"
-          :priority="false"
-          :alt="image.name ? `نمونه بسته‌بندی ${image.name}` : 'نمونه جعبه و بسته‌بندی مقوایی'"
-          class="opacity-100"
-          :src="`/images/${image.src}`"
-          @hover="() => handleElementHover(image)"
-          @leave="() => resetElement(image)"
-        />
+        <div
+          class="w-full h-full"
+          :style="getHoverLayerStyle(image)"
+        >
+          <InlineSvgMask
+            v-memotion-pop-pop="{ delay: (index + 5) % 5 * 0.1, duration: 0.4, disabled: index < 5 }"
+            :height="image.height"
+            :width="image.width"
+            :priority="index === 1"
+            :eager="index < 5"
+            :alt="image.name ? `نمونه بسته‌بندی ${image.name}` : 'نمونه جعبه و بسته‌بندی مقوایی'"
+            class="opacity-100"
+            :src="`/images/${image.src}`"
+            @hover="() => handleElementHover(image)"
+            @leave="() => resetElement(image)"
+          />
+        </div>
 
         </div>
     </div>
@@ -132,12 +139,15 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { useWindowSize, useThrottleFn } from '@vueuse/core'
+import { useThrottleFn, useElementVisibility } from '@vueuse/core'
 import InlineSvgMask from '~/components/InlineSvgMask.vue'
-import { useElementVisibility } from '@vueuse/core'
 
 const slider = ref(null)
 const isVisible = useElementVisibility(slider)
+const itemEls = []
+const setItemRef = (el, index) => {
+  itemEls[index] = el || null
+}
 
 let images = [
     { name: "Open Paper Box", src: "main/4.png", width: 145, height: 152, left: -52, top: 91, rotate: -20, zIndex: 1 },
@@ -218,9 +228,9 @@ images.forEach(img => {
   }
 })
 
-// Global translation and time variables
-const translateX = ref(0)
-const globalTime = ref(0)
+// Global translation and time variables (non-reactive for zero-churn 60fps GPU updates)
+let translateXVal = 0
+let globalTimeVal = 0
 const minLeft = Math.min(...images.map(img => img.left))
 const maxRight = Math.max(...images.map(img => img.left + img.width))
 const trackWidth = maxRight - minLeft
@@ -241,16 +251,18 @@ const inertiaThreshold = ref(0.02)
 // Hover & parallax settings
 const hoverTransitionDuration = ref(0.3)
 const hoverZIndexOffset = ref(50)
-const hoverZIndexDelay = ref(0) // not used in this example
+const hoverZIndexDelay = ref(0)
 const nonHoveredBlur = ref(3)
 const nonHoveredOpacity = ref(0.6)
 const parallaxMultiplier = ref(1)
 
 const showSettings = ref(false)
-const { width } = useWindowSize()
 const isHovered = ref(false)
 const isSwiping = ref(false)
-const mouseEffect = ref({ x: 0, y: 0 })
+const hoveredImageRef = ref(null)
+let mouseEffectX = 0
+let mouseEffectY = 0
+let cachedSliderRect = null
 
 const speed = computed(() =>
   isHovered.value ? acceleratedSpeed.value : baseSpeed.value
@@ -261,7 +273,7 @@ const speed = computed(() =>
 ///////////////////////////////////////////
 
 const getEffectiveX = (imageLeft, factor) => {
-  let x = imageLeft + translateX.value * factor
+  let x = imageLeft + translateXVal * factor
   while (x < minLeft - MARGIN) {
     x += trackWidth
   }
@@ -276,48 +288,77 @@ const isInViewport = (image) => {
   return effectiveX + image.width + 50 > 0
 }
 
-// Compute style for each image.
-// Notice that we calculate zIndex based on the hovered state without
-// permanently modifying the image's base z-index.
-const getStyle = (image, index) => {
-  const effectiveX = getEffectiveX(image.left, 1)
-  const isVisible = isInViewport(image)
-  if (!isVisible) {
-    // Optionally reset hover state if the image goes out of view.
-    resetElement(image)
-  }
-
-  const verticalOffset = Math.sin(globalTime.value * verticalSpeedFactor.value + index) * verticalAmplitude.value
-  const scaleOffset = 1 + Math.sin(globalTime.value * scaleSpeedFactor.value + index) * scaleAmplitude.value
-
-  // Determine effective z-index
-  const effectiveZIndex = image.hovered
-    ? image.baseZIndex + hoverZIndexOffset.value
-    : image.baseZIndex
-
-  const style = {
+// Deterministic SSR/initial layout (GPU transform, zero layout shift)
+const getInitialStyle = (image, index) => {
+  const verticalOffset = Math.sin(index) * verticalAmplitude.value
+  const y = (image.top + verticalOffset).toFixed(2)
+  return {
     width: `${image.width}px`,
     height: `${image.height}px`,
-    left: `${effectiveX}px`,
+    left: '0px',
+    top: '0px',
     right: 'auto',
-    top: `${image.top + verticalOffset}px`,
-    transform: `rotate(${image.hoverRotate !== undefined ? image.hoverRotate : image.rotate}deg) scale(${(image.scale || 1) * scaleOffset}) translate(${mouseEffect.value.x * parallaxMultiplier.value}px, ${mouseEffect.value.y * parallaxMultiplier.value}px)`,
-    transition: `transform ${hoverTransitionDuration.value}s ease-out, box-shadow ${hoverTransitionDuration.value}s ease-out, opacity ${hoverTransitionDuration.value}s ease-out, filter ${hoverTransitionDuration.value}s ease-out`,
     position: 'absolute',
-    zIndex: effectiveZIndex,
-    opacity: isVisible ? 1 : 0,
+    zIndex: image.baseZIndex,
+    transform: `translate3d(${image.left}px, ${y}px, 0)`,
+    transition: `opacity ${hoverTransitionDuration.value}s ease-out, filter ${hoverTransitionDuration.value}s ease-out`,
   }
+}
 
-  // Apply non-hovered effects when any image is hovered.
-  if (images.some(img => img.hovered) && !image.hovered) {
+const getHoverLayerStyle = (image) => {
+  const activeHover = hoveredImageRef.value
+  const isThisHovered = activeHover === image
+  const rot = isThisHovered && image.hoverRotate !== undefined ? image.hoverRotate : image.rotate
+  const scale = isThisHovered ? (image.scale || 1) : 1
+  const style = {
+    transform: `rotate(${rot}deg) scale(${scale})`,
+    transition: `transform ${hoverTransitionDuration.value}s ease-out`,
+    transformOrigin: 'center center',
+    opacity: 1,
+    filter: 'none'
+  }
+  if (activeHover && !isThisHovered) {
     style.filter = `blur(${nonHoveredBlur.value}px)`
     style.opacity = nonHoveredOpacity.value
-  } else {
-    style.filter = 'none'
-    style.opacity = 1
   }
-
   return style
+}
+
+const applyFrameTransforms = () => {
+  const vAmp = verticalAmplitude.value
+  const vFreq = verticalSpeedFactor.value
+  const sAmp = scaleAmplitude.value
+  const sFreq = scaleSpeedFactor.value
+  const pMult = parallaxMultiplier.value
+  const zOff = hoverZIndexOffset.value
+  const px = mouseEffectX * pMult
+  const py = mouseEffectY * pMult
+
+  for (let i = 0; i < images.length; i++) {
+    const el = itemEls[i]
+    if (!el) continue
+    const image = images[i]
+    const effectiveX = getEffectiveX(image.left, 1)
+    const visible = effectiveX + image.width + 50 > 0
+    if (!visible && image.hovered) {
+      resetElement(image)
+    }
+    const verticalOffset = Math.sin(globalTimeVal * vFreq + i) * vAmp
+    const scaleOffset = sAmp !== 0 ? 1 + Math.sin(globalTimeVal * sFreq + i) * sAmp : 1
+    const xPos = effectiveX + (image.offsetX || 0) + px
+    const yPos = image.top + verticalOffset + (image.offsetY || 0) + py
+    el.style.transform = scaleOffset !== 1
+      ? `translate3d(${xPos}px, ${yPos}px, 0) scale(${scaleOffset})`
+      : `translate3d(${xPos}px, ${yPos}px, 0)`
+    const targetZ = String(image.hovered ? image.baseZIndex + zOff : image.baseZIndex)
+    if (el.style.zIndex !== targetZ) {
+      el.style.zIndex = targetZ
+    }
+    const targetOpacity = visible ? '1' : '0'
+    if (el.style.opacity !== targetOpacity) {
+      el.style.opacity = targetOpacity
+    }
+  }
 }
 
 ///////////////////////////////////////////
@@ -345,19 +386,19 @@ const animate = () => {
     ))
 
   if (!isMotionPaused) {
-    globalTime.value += dtSec
+    globalTimeVal += dtSec
 
     // Auto-scroll / swipe inertia logic…
     if (!isSwiping.value) {
       if (swipeInertiaActive.value) {
-        translateX.value += swipeVelocity.value * dt
+        translateXVal += swipeVelocity.value * dt
         swipeVelocity.value *= inertiaFriction.value
         if (Math.abs(swipeVelocity.value) < inertiaThreshold.value) {
           swipeInertiaActive.value = false
           swipeVelocity.value = speed.value
         }
       } else {
-        translateX.value += speed.value
+        translateXVal += speed.value
       }
     }
 
@@ -399,6 +440,8 @@ const animate = () => {
       image.vx = (image.vx || 0) * damping.value
       image.vy = (image.vy || 0) * damping.value
     })
+
+    applyFrameTransforms()
   }
 
   animationFrameId = requestAnimationFrame(animate)
@@ -424,7 +467,7 @@ const handleTouchStart = (event) => {
   swipeInertiaActive.value = false
   startTouchX = event.touches[0].clientX
   startTouchY = event.touches[0].clientY
-  startTranslateX = translateX.value
+  startTranslateX = translateXVal
   lastTouchX.value = event.touches[0].clientX
   lastTouchTime.value = performance.now()
   isRealSwipe.value = false
@@ -455,7 +498,7 @@ const handleTouchMove = (event) => {
   }
 
   if (isRealSwipe.value) {
-    translateX.value = startTranslateX + deltaX
+    translateXVal = startTranslateX + deltaX
     const dt = currentTime - lastTouchTime.value
     if (dt > 0) {
       swipeVelocity.value = (currentX - lastTouchX.value) / dt
@@ -484,11 +527,16 @@ let isMouseDown = false
 
 const handleMouseEnter = () => {
   isHovered.value = true
+  if (slider.value) {
+    cachedSliderRect = slider.value.getBoundingClientRect()
+  }
 }
 
 const handleMouseLeave = () => {
   isHovered.value = false
-  mouseEffect.value = { x: 0, y: 0 }
+  mouseEffectX = 0
+  mouseEffectY = 0
+  cachedSliderRect = null
   images.forEach(img => resetElement(img))
 }
 
@@ -519,7 +567,7 @@ const handleMouseDown = (event) => {
   isSwiping.value = true
   swipeInertiaActive.value = false
   startTouchX = event.clientX
-  startTranslateX = translateX.value
+  startTranslateX = translateXVal
   lastTouchX.value = event.clientX
   lastTouchTime.value = performance.now()
   isRealSwipe.value = false
@@ -551,10 +599,13 @@ const handleWindowMouseUp = (event) => {
 
 const calculateParallax = (event) => {
   if (!slider.value) return
-  const rect = slider.value.getBoundingClientRect()
-  const offsetX = (((event.clientX - rect.left) - rect.width / 2) / (rect.width / 2)) * 10
-  const offsetY = (((event.clientY - rect.top) - rect.height / 2) / (rect.height / 2)) * 10
-  mouseEffect.value = { x: offsetX, y: offsetY }
+  if (!cachedSliderRect) {
+    cachedSliderRect = slider.value.getBoundingClientRect()
+  }
+  const rect = cachedSliderRect
+  if (!rect.width || !rect.height) return
+  mouseEffectX = (((event.clientX - rect.left) - rect.width / 2) / (rect.width / 2)) * 10
+  mouseEffectY = (((event.clientY - rect.top) - rect.height / 2) / (rect.height / 2)) * 10
 }
 
 const throttledParallax = useThrottleFn(calculateParallax, 16)
@@ -572,7 +623,7 @@ const handleMouseMove = (event) => {
     }
 
     if (isRealSwipe.value) {
-      translateX.value = startTranslateX + deltaX
+      translateXVal = startTranslateX + deltaX
       const dt = currentTime - lastTouchTime.value
       if (dt > 0) {
         swipeVelocity.value = (currentX - lastTouchX.value) / dt
@@ -596,6 +647,7 @@ const handleElementHover = (image) => {
     image.hovered = true
     image.scale = 1.4
     image.hoverRotate = image.rotate + 10
+    hoveredImageRef.value = image
   }
 }
 
@@ -604,6 +656,9 @@ const resetElement = (image) => {
     image.hovered = false
     image.scale = 1
     image.hoverRotate = undefined
+    if (hoveredImageRef.value === image) {
+      hoveredImageRef.value = null
+    }
   }
 }
 
@@ -686,8 +741,8 @@ onUnmounted(() => {
     right: auto !important;
     /* Allow rotated children to paint outside bounding box */
     overflow: visible !important;
-    transition-property: transform, box-shadow, opacity, filter;
-    will-change: transform, opacity, filter;
+    transition-property: opacity, filter;
+    will-change: transform, opacity;
     user-select: none !important;
     -webkit-user-select: none !important;
     -webkit-user-drag: none !important;

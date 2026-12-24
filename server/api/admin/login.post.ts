@@ -2,6 +2,7 @@
 import PocketBase from 'pocketbase'
 import { readBody, setCookie, createError } from 'h3'
 import { getRoleProfile, type DashRoleId } from '~/utils/dashRoles'
+import { registerOwnerSignal } from '~/server/utils/telemetryOwner'
 
 export default defineEventHandler(async (event) => {
   const { email, password } = await readBody(event)
@@ -75,6 +76,8 @@ export default defineEventHandler(async (event) => {
     path: '/',
     maxAge: 60 * 60 * 48
   })
+
+  await registerOwnerSignal(event, { label: `ادمین (${displayName})` }).catch(() => {})
 
   return { ok: true, role: profile.id, defaultRoute: profile.defaultRoute }
 })

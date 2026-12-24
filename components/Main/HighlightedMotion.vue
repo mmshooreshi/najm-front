@@ -5,7 +5,6 @@
       :dir="isRTL ? 'rtl' : 'ltr'"
       :class="[isRTL ? 'rtl text-right' : 'ltr text-left']"
       class="max-w-xl mx-auto space-y-0 p-0 sm:p-2 leading-relaxed flex flex-wrap justify-center w-full"
-      :style="{ opacity: isInitialized ? 1 : 0 }"
     >
       <template v-for="(h, i) in highlights" :key="i">
         <div v-if="h.label === 'break'" class="basis-full w-full h-0"></div>
@@ -35,13 +34,14 @@
       <div class="basis-full h-0"></div>
     </section>
 
-    <div class="flex flex-col w-full mt-8 max-w-xl mx-auto">
+    <div v-if="paragraphes.length" class="flex flex-col w-full mt-8 max-w-xl mx-auto">
       <template v-for="(p, i) in paragraphes" :key="i">
         <p
           :ref="el => (paragraphRefs[i] = el as HTMLElement | null)"
           :class="[i === 0 ? 'font-extrabold' : '']"
           v-editable="`paragraphes.${i}.sentence`"
           class="text-sm md:text-base text-center mb-4"
+          v-html="p.sentence || ''"
         ></p>
       </template>
     </div>
@@ -159,13 +159,9 @@ function runHighlightAnimation() {
     ;(el as any)._split = split
     splits.push(split)
 
-    gsap.set(split.words, {
-      opacity: 0,
-      yPercent: 65
-    })
-    tl.to(split.words, {
-      yPercent: 0,
-      opacity: 1,
+    tl.from(split.words, {
+      yPercent: 25,
+      opacity: 0.85,
       stagger: animationConfig.staggers.lineWords,
       duration: animationConfig.durations.lineVertical,
       ease: animationConfig.eases.lines.forward
@@ -211,7 +207,7 @@ function runHighlightAnimation() {
         const rot = h.rotation ? parseFloat(h.rotation) : 0
         tlHighlights.fromTo(
           target,
-          { scale: 0, opacity: 0, rotate: rot - 6 },
+          { scale: 0.9, opacity: 0.9, rotate: rot - 4 },
           {
             scale: 1,
             opacity: 1,
@@ -248,14 +244,6 @@ function runHighlightAnimation() {
     })
   })
 
-  // Pre-set targets so they are invisible before timeline starts
-  highlightRefs.value.forEach((target, i) => {
-    if (target) {
-      const h = props.highlights[i]
-      const rot = h?.rotation ? parseFloat(h.rotation) : 0
-      gsap.set(target, { scale: 0, opacity: 0, rotate: rot })
-    }
-  })
   isInitialized.value = true
 
   // pause and paragraphs
@@ -267,7 +255,6 @@ function runHighlightAnimation() {
     }
     const el = paragraphRefs.value[i]
     if (p.sentence && el) {
-      el.innerHTML = p.sentence
       splitAndAnimateLines('vertical', tlHighlights, el, {
         duration: animationConfig.durations.paragraphLine,
         stagger: animationConfig.staggers.paragraph,
@@ -298,9 +285,6 @@ watch(language, () => {
 })
 
 onMounted(async () => {
-  if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
-    await (document as any).fonts.ready.catch(() => {})
-  }
   await nextTick()
   runHighlightAnimation()
 

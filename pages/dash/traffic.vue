@@ -90,34 +90,58 @@
     </div>
 
     <!-- Collapsible Speed & Telemetry Mode Control Bar -->
-    <div v-if="showTelemetrySettings" class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-      <div class="flex flex-wrap items-center gap-4">
-        <label class="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            v-model="telemetryCfg.basicAnalytics"
-            @change="saveTelemetryConfig"
-            :disabled="savingTelemetryCfg"
-            class="w-4 h-4 accent-emerald-500 cursor-pointer"
-          />
-          <span class="font-bold text-slate-800">آمار پایه‌ی بازدید</span>
-        </label>
+    <div v-if="showTelemetrySettings" class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 text-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              v-model="telemetryCfg.basicAnalytics"
+              @change="saveTelemetryConfig"
+              :disabled="savingTelemetryCfg"
+              class="w-4 h-4 accent-emerald-500 cursor-pointer"
+            />
+            <span class="font-bold text-slate-800">آمار پایه‌ی بازدید</span>
+          </label>
 
-        <label class="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            v-model="telemetryCfg.exoticTelemetry"
-            @change="saveTelemetryConfig"
-            :disabled="savingTelemetryCfg"
-            class="w-4 h-4 accent-amber-500 cursor-pointer"
-          />
-          <span class="font-bold text-slate-800">رصد پیشرفته (هیت‌مپ، اسکرول و نشست زنده)</span>
-        </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              v-model="telemetryCfg.exoticTelemetry"
+              @change="saveTelemetryConfig"
+              :disabled="savingTelemetryCfg"
+              class="w-4 h-4 accent-amber-500 cursor-pointer"
+            />
+            <span class="font-bold text-slate-800">رصد پیشرفته (هیت‌مپ، اسکرول و نشست زنده)</span>
+          </label>
+        </div>
+
+        <span class="text-[11px] text-slate-500">
+          {{ telemetryCfg.exoticTelemetry ? 'حالت رصد کامل فعال است' : 'برای بیشترین امتیاز سرعت (PageSpeed) خاموش است' }}
+        </span>
       </div>
 
-      <span class="text-[11px] text-slate-500">
-        {{ telemetryCfg.exoticTelemetry ? 'حالت رصد کامل فعال است' : 'برای بیشترین امتیاز سرعت (PageSpeed) خاموش است' }}
-      </span>
+      <!-- Persistent Owner Identity & Auto-Exclusion Settings -->
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+            🛡️ {{ ownerStatus.is_recognized ? 'دستگاه شما شناسایی و مستثنا شد' : 'در حال ثبت هویت ادمین' }}
+          </span>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              v-model="ownerRegistry.autoExcludeOwnerIp"
+              @change="toggleAutoExcludeIp"
+              class="w-4 h-4 accent-emerald-600 cursor-pointer"
+            />
+            <span class="font-semibold text-slate-700">حذف کل ترافیک هم‌IP با من (مناسب Wi-Fi دفتر و حالت ناشناس)</span>
+          </label>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono" dir="ltr">
+          fp: {{ ownerStatus.fingerprint || '-' }} • ip: {{ ownerStatus.ip_hash || '-' }}
+          ({{ formatFaNumber(ownerRegistry.fingerprints.length) }} دستگاه / {{ formatFaNumber(ownerRegistry.ipHashes.length) }} شبکه)
+        </div>
+      </div>
     </div>
 
     <!-- Unified Hub Navigation Tabs -->
@@ -678,6 +702,16 @@ const telemetryCfg = ref<{ basicAnalytics: boolean; exoticTelemetry: boolean }>(
   exoticTelemetry: false
 })
 
+const ownerStatus = ref<{ is_recognized: boolean; visitor_id?: string; fingerprint?: string; ip_hash?: string }>({
+  is_recognized: true
+})
+const ownerRegistry = ref<{ visitorIds: string[]; fingerprints: string[]; ipHashes: string[]; autoExcludeOwnerIp: boolean }>({
+  visitorIds: [],
+  fingerprints: [],
+  ipHashes: [],
+  autoExcludeOwnerIp: false
+})
+
 const seoAudit = ref<{
   summary: {
     totalPages: number
@@ -771,6 +805,31 @@ async function fetchTelemetryConfig() {
   } catch {}
 }
 
+async function fetchOwnerStatus() {
+  try {
+    const res = await $fetch<any>('/api/analytics/owner', {
+      credentials: 'include',
+      headers: getAuthHeaders()
+    })
+    if (res?.current_actor) ownerStatus.value = res.current_actor
+    if (res?.registry) ownerRegistry.value = res.registry
+  } catch {}
+}
+
+async function toggleAutoExcludeIp() {
+  try {
+    const res = await $fetch<any>('/api/analytics/exclude-device', {
+      method: 'POST',
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      body: { auto_exclude_ip: ownerRegistry.value.autoExcludeOwnerIp }
+    })
+    if (res?.owner_registry) ownerRegistry.value = res.owner_registry
+    fetchData(true)
+    fetchLiveStats(true)
+  } catch {}
+}
+
 async function saveTelemetryConfig() {
   savingTelemetryCfg.value = true
   try {
@@ -852,7 +911,7 @@ let labelTicker: any = null
 const uniqueOnlineCount = computed(() => {
   const list = liveStats.value?.active_sessions || []
   if (list.length === 0) return liveStats.value?.active_visitors || 0
-  return new Set(list.map((s: any) => s.fingerprint || s.ip_hash || s.session_id)).size
+  return new Set(list.map((s: any) => s.visitor_id || s.fingerprint || s.ip_hash || s.session_id)).size
 })
 
 function openSessionDrawer(sessionId: string) {
@@ -914,7 +973,7 @@ async function fetchLiveStats(silent = false) {
   if (!silent) liveLoading.value = true
   try {
     const headers = getAuthHeaders()
-    const res = await $fetch<{ live: LiveRealTimeStats }>(`/api/analytics/live?minutes=15&exclude_admin=${excludeAdmin.value}`, {
+    const res = await $fetch<{ live: LiveRealTimeStats }>(`/api/analytics/live?minutes=5&exclude_admin=${excludeAdmin.value}`, {
       credentials: 'include',
       headers
     })
@@ -965,11 +1024,21 @@ function onFilterUtm(utm: string) {
   fetchData()
 }
 
-function onExcludeFp(fp: string) {
+async function onExcludeFp(fp: string) {
   if (!excludedFpsList.value.includes(fp)) {
     excludedFpsList.value.push(fp)
-    fetchData()
   }
+  try {
+    await $fetch('/api/analytics/exclude-device', {
+      method: 'POST',
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      body: { action: 'exclude', fingerprint: fp }
+    })
+    fetchOwnerStatus()
+  } catch {}
+  fetchData()
+  fetchLiveStats(true)
 }
 
 function onExcludePage(pg: string) {
@@ -986,9 +1055,17 @@ function openAliasModal(fp: string) {
   isAliasModalOpen.value = true
 }
 
-function saveAlias() {
+async function saveAlias() {
   if (targetFpToAlias.value) {
     saveFingerprintAlias(targetFpToAlias.value, aliasInputText.value)
+    try {
+      await $fetch('/api/analytics/exclude-device', {
+        method: 'POST',
+        credentials: 'include',
+        headers: getAuthHeaders(),
+        body: { fingerprint: targetFpToAlias.value, alias: aliasInputText.value }
+      })
+    } catch {}
   }
   isAliasModalOpen.value = false
 }
@@ -1029,6 +1106,7 @@ onMounted(() => {
   }
 
   fetchTelemetryConfig()
+  fetchOwnerStatus()
   fetchData()
   fetchLiveStats()
   if (activeTab.value === 'seo') {

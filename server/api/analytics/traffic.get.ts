@@ -4,6 +4,7 @@ import type { TrafficStatsOverview } from '../../../types/telemetry.ts'
 import { flushBuffer } from '../../utils/telemetryBuffer.ts'
 import { getTrafficStatsOverview } from '../../utils/telemetryDb.ts'
 import { hydrateEventsFromPocketBase } from '../../utils/telemetryRemote.ts'
+import { getOwnerRegistry, registerOwnerSignal } from '../../utils/telemetryOwner.ts'
 
 export default defineEventHandler(async (event): Promise<{ stats: TrafficStatsOverview }> => {
   const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
@@ -20,8 +21,12 @@ export default defineEventHandler(async (event): Promise<{ stats: TrafficStatsOv
   }
 
   try {
-    await flushBuffer()
-    await hydrateEventsFromPocketBase()
+    await Promise.all([
+      flushBuffer(),
+      getOwnerRegistry(),
+      token ? registerOwnerSignal(event).catch(() => null) : Promise.resolve(null),
+      hydrateEventsFromPocketBase()
+    ])
   } catch {}
 
   const query = getQuery(event)

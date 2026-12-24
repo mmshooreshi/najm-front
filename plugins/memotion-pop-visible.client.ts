@@ -59,10 +59,12 @@ interface PopUpOptions {
   delay?: number    // seconds
   duration?: number // seconds (total pop-in time)
   overshoot?: number// px to jump above
+  disabled?: boolean
 }
 
 const popPop: Directive<HTMLElement, PopUpOptions> = {
   mounted(el, { value }) {
+    if (value?.disabled) return
     // create a nice overshoot ease
     CustomEase.create('popUpEase', '0.25, 1.5, 0.5, 1')
     const {

@@ -216,18 +216,13 @@ export default defineNuxtConfig({
     'v-gsap-nuxt',
     'nuxt-swiper',
     '@nuxt/image',
-    'nuxt-delay-hydration',
     '@nuxtjs/fontaine',
     // '@vercel/analytics',
     // '@vercel/speed-insights'
 
   ],
-  delayHydration: {
-    mode: 'init', // delays hydration until idle or first interaction
-    debug: process.env.NODE_ENV === 'development'
-  },
   fontMetrics: {
-    fonts: ['IRANSansX'] // matches fallback font metrics to prevent any font-swap CLS
+    fonts: ['IRANSansX', 'IRANSansX-d4', 'IRANSansX-D4'] // matches fallback font metrics to prevent font-swap CLS
   },
 
 
@@ -247,7 +242,6 @@ export default defineNuxtConfig({
   },
 
   css: [
-    '@unocss/reset/tailwind.css',
     '~/assets/css/fontiran.css',
     '~/assets/css/main.css'
   ],
@@ -288,13 +282,9 @@ export default defineNuxtConfig({
   vite: {
     build: {
       chunkSizeWarningLimit: 2000,
-      cssMinify: 'esbuild',
-      cssCodeSplit: false
+      cssMinify: 'esbuild'
     },
 
-    optimizeDeps: {
-      include: ['gsap/ScrollSmoother'] // Ensure GSAP plugins are included
-    },
     plugins: [
       require('vite-svg-loader')()
       // ViteComponents({
@@ -304,7 +294,15 @@ export default defineNuxtConfig({
   },
   image: {
     format: ['webp', 'avif'],
-    quality: 80
+    quality: 80,
+    screens: {
+      xs: 240,
+      sm: 320,
+      md: 480,
+      lg: 640,
+      xl: 768,
+      '2xl': 1024
+    }
   },
   headlessui: {
     prefix: 'Headless'

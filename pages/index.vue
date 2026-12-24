@@ -48,6 +48,7 @@ import SceneApplicationsAndIndustries from '@/components/scenes/SceneApplication
 import SceneProducts from '@/components/scenes/SceneProducts.vue'
 import ScenePromo from '@/components/scenes/ScenePromo.vue'
 import SceneCustomers from '@/components/scenes/SceneCustomers.vue'
+import SceneFaq from '~/components/scenes/SceneFaq.vue'
 import SW from '@/components/SW.vue'
 
 import { usePageUI } from '@/composables/ui/usePageUI'
@@ -74,8 +75,6 @@ useAppSeo({
   },
   slug: '/'
 })
-
-import SceneFaq from '~/components/scenes/SceneFaq.vue'
 
 gsap.registerPlugin(ScrollTrigger)
 

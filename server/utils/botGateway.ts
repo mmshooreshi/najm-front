@@ -572,11 +572,35 @@ export async function sendMessengerReply(
   platform: 'bale' | 'telegram',
   chatId: string | number,
   text: string,
-  replyMarkup?: any
+  replyMarkup?: any,
+  editMessageId?: number
 ) {
   const cfg = await readBotConfigAsync()
   const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
   const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
   if (!token || !chatId) return { ok: false }
+  if (editMessageId) {
+    try {
+      const editRes: any = await $fetch(`${baseUrl}/bot${token}/editMessageText`, {
+        method: 'POST',
+        body: {
+          chat_id: String(chatId),
+          message_id: editMessageId,
+          text,
+          ...(replyMarkup ? { reply_markup: replyMarkup } : {})
+        },
+        timeout: 6000
+      })
+      if (editRes?.ok) {
+        return {
+          ok: true,
+          messageId: editRes?.result?.message_id || editMessageId,
+          data: editRes
+        }
+      }
+    } catch {
+      // Fallback cleanly to sending a fresh message if edit fails (e.g. unchanged text or unsupported message)
+    }
+  }
   return sendMessengerBotMessage(baseUrl, token, String(chatId), text, replyMarkup)
 }

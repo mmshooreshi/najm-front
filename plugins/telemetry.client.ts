@@ -1,10 +1,20 @@
 // plugins/telemetry.client.ts
 import { defineNuxtPlugin } from 'nuxt/app'
-import { trackEvent, flushClientTelemetryQueue } from '~/composables/useTracker'
+import { trackEvent, flushClientTelemetryQueue, getVisitorId, getClientFingerprint, isOwnerClient } from '~/composables/useTracker'
 import { resolveElementIdentity, scanAndTagPage, scheduleIdleScanAndTag } from '~/utils/telemetrySemanticResolver'
 
 export default defineNuxtPlugin((nuxtApp) => {
   if (typeof window === 'undefined') return
+  // Skip headless browsers / automated crawlers immediately
+  if ((navigator as any).webdriver) return
+  const ua = navigator.userAgent || ''
+  if (/bot\b|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(ua)) return
+
+  // Ensure persistent visitor_id & fingerprint cookies are stamped early
+  getVisitorId()
+  getClientFingerprint()
+  isOwnerClient()
+
   const initialPath = window.location.pathname || ''
   if (initialPath.startsWith('/dash') || initialPath.startsWith('/admin-login')) return
 
@@ -117,6 +127,15 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (exoticStarted) flushScrollDwell()
       flushClientTelemetryQueue()
     })
+
+    // Lightweight 45s presence heartbeat only while tab is visible on public pages
+    setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState !== 'visible') return
+      const p = window.location.pathname || ''
+      if (p.startsWith('/dash') || p.startsWith('/admin')) return
+      if (Date.now() - lastUserActivity > 180_000) return
+      trackEvent('heartbeat', { active_sec: 45 })
+    }, 45_000)
   })
 
   function startExoticTelemetry() {
@@ -252,8 +271,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
   }
 
+  let resizeOverflowTimer: any = null
   window.addEventListener('resize', () => {
-    checkHorizontalOverflow()
+    if (resizeOverflowTimer) clearTimeout(resizeOverflowTimer)
+    resizeOverflowTimer = setTimeout(checkHorizontalOverflow, 500)
   }, { passive: true })
 
   // Non-blocking tap processor scheduled via microtask/RAF to ensure 0ms INP delay

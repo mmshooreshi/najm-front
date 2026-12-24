@@ -2,24 +2,19 @@
 <template>
   <div class="min-h-[120px] sm:min-h-[144px] flex items-center justify-center w-full px-4">
     <h1 class="sr-only">یه راهکار خلاقانه برای چاپ و بسته‌بندی مورد نیاز شما | مجتمع چاپ و بسته‌بندی نجم</h1>
-    <ClientOnly>
-      <HighlightedMotion
-        :key="language"
-        :initialDelay="0.15"
-        :speed="2"
-        start="top top"
-        :markers="false"
-        :highlights="highlights"
-        :bounce-scale="1.1"
-        :bounce-duration="0.2"
-        :type-speed="20"
-        animation-type="split"
-        :scrub="false"
-      />
-      <template #fallback>
-        <div aria-hidden="true" class="min-h-[120px] sm:min-h-[144px] w-full"></div>
-      </template>
-    </ClientOnly>
+    <HighlightedMotion
+      :key="language"
+      :initialDelay="0.15"
+      :speed="2"
+      start="top top"
+      :markers="false"
+      :highlights="highlights"
+      :bounce-scale="1.1"
+      :bounce-duration="0.2"
+      :type-speed="20"
+      animation-type="split"
+      :scrub="false"
+    />
   </div>
 </template>
 

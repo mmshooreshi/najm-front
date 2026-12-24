@@ -6,14 +6,61 @@ const QUEUE_BATCH_LIMIT = 5 // Auto-flush at 5 items
 const SESSION_STORAGE_KEY = 'najm_telemetry_sid'
 const LAST_ACTIVITY_KEY = 'najm_telemetry_last_act'
 const FINGERPRINT_STORAGE_KEY = 'najm_telemetry_fp'
+const VISITOR_STORAGE_KEY = 'najm_telemetry_vid'
 const EXCLUDED_STORAGE_KEY = 'najm_telemetry_excluded'
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000 // 30 minutes inactivity expiry
 
 let memSessionId = ''
+let memVisitorId = ''
 let memFingerprint = ''
 let clientQueue: ClientTelemetryPayload[] = []
 let flushTimer: any = null
 let isDispatching = false
+
+function readCookieValue(name: string): string {
+  if (typeof document === 'undefined') return ''
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))
+  return match ? decodeURIComponent(match[1]) : ''
+}
+
+function writeFirstPartyCookie(name: string, val: string, maxAgeSec = 60 * 60 * 24 * 365) {
+  if (typeof document === 'undefined') return
+  try {
+    document.cookie = `${name}=${encodeURIComponent(val)}; path=/; max-age=${maxAgeSec}; SameSite=Lax`
+  } catch {}
+}
+
+export function getVisitorId(): string {
+  if (typeof window === 'undefined') return 'ssr_vid'
+  if (memVisitorId) return memVisitorId
+
+  try {
+    const fromCookie = readCookieValue('najm_vid')
+    const fromLs = localStorage.getItem(VISITOR_STORAGE_KEY) || ''
+    const existing = fromCookie || fromLs
+    if (existing) {
+      memVisitorId = existing
+      if (!fromCookie) writeFirstPartyCookie('najm_vid', existing)
+      if (!fromLs) localStorage.setItem(VISITOR_STORAGE_KEY, existing)
+      return memVisitorId
+    }
+
+    const vid =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `vid_${crypto.randomUUID().replace(/-/g, '').slice(0, 18)}`
+        : `vid_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
+
+    memVisitorId = vid
+    localStorage.setItem(VISITOR_STORAGE_KEY, vid)
+    writeFirstPartyCookie('najm_vid', vid)
+    return memVisitorId
+  } catch {
+    if (!memVisitorId) {
+      memVisitorId = `vid_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+    }
+    return memVisitorId
+  }
+}
 
 function generateSessionId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -30,9 +77,11 @@ export function getClientFingerprint(): string {
   if (memFingerprint) return memFingerprint
 
   try {
-    const existing = localStorage.getItem(FINGERPRINT_STORAGE_KEY)
+    const fromCookie = readCookieValue('najm_fp')
+    const existing = localStorage.getItem(FINGERPRINT_STORAGE_KEY) || fromCookie
     if (existing) {
       memFingerprint = existing
+      if (!fromCookie) writeFirstPartyCookie('najm_fp', existing)
       return memFingerprint
     }
 
@@ -57,6 +106,7 @@ export function getClientFingerprint(): string {
     }
     const fp = 'fp_' + (hash >>> 0).toString(16).padStart(8, '0')
     localStorage.setItem(FINGERPRINT_STORAGE_KEY, fp)
+    writeFirstPartyCookie('najm_fp', fp)
     memFingerprint = fp
     return memFingerprint
   } catch {
@@ -68,15 +118,39 @@ export function getClientFingerprint(): string {
 }
 
 /**
- * Check if the current device/admin has marked themselves as excluded
+ * Multi-signal client owner/admin detection across all tabs & sessions
  */
-export function isDeviceExcluded(): boolean {
+export function isOwnerClient(): boolean {
   if (typeof window === 'undefined') return false
   try {
-    return localStorage.getItem(EXCLUDED_STORAGE_KEY) === 'true'
+    const hasAdminSession =
+      Boolean(readCookieValue('pb_admin')) ||
+      Boolean(readCookieValue('pb_dash_profile')) ||
+      readCookieValue('najm_owner') === '1'
+    const p = window.location.pathname || ''
+    const isAdminContext = p.startsWith('/dash') || p.startsWith('/admin') || window.location.search.includes('edit=true')
+    const lsExcluded = localStorage.getItem(EXCLUDED_STORAGE_KEY) === 'true'
+
+    if (hasAdminSession || isAdminContext) {
+      if (readCookieValue('najm_owner') !== '1') {
+        writeFirstPartyCookie('najm_owner', '1')
+      }
+      if (!lsExcluded) {
+        localStorage.setItem(EXCLUDED_STORAGE_KEY, 'true')
+      }
+      return true
+    }
+    return lsExcluded
   } catch {
     return false
   }
+}
+
+/**
+ * Check if the current device/admin has marked themselves as excluded
+ */
+export function isDeviceExcluded(): boolean {
+  return isOwnerClient()
 }
 
 /**
@@ -87,8 +161,10 @@ export function setDeviceExcluded(excluded: boolean): void {
   try {
     if (excluded) {
       localStorage.setItem(EXCLUDED_STORAGE_KEY, 'true')
+      writeFirstPartyCookie('najm_owner', '1')
     } else {
       localStorage.removeItem(EXCLUDED_STORAGE_KEY)
+      writeFirstPartyCookie('najm_owner', '0', 0)
     }
   } catch {}
 }
@@ -241,9 +317,11 @@ export function trackEvent<K extends TelemetryEventName>(
   const path = window.location.pathname
   const locale: 'FA' | 'EN' | 'AR' = path === '/en' || path.startsWith('/en/') ? 'EN' : (path === '/ar' || path.startsWith('/ar/') ? 'AR' : 'FA')
 
+  const ownerFlag = isOwnerClient()
   const payload: ClientTelemetryPayload<K> = {
     event_name: eventName,
     session_id: getTelemetrySessionId(),
+    visitor_id: getVisitorId(),
     timestamp: new Date().toISOString(),
     url: window.location.pathname + window.location.search,
     referrer: ref,
@@ -251,7 +329,8 @@ export function trackEvent<K extends TelemetryEventName>(
     referrer_category: refCat,
     locale,
     fingerprint: getClientFingerprint(),
-    is_excluded: isDeviceExcluded(),
+    is_admin: ownerFlag,
+    is_excluded: ownerFlag,
     properties
   }
 
@@ -290,8 +369,10 @@ export function useTracker() {
     track: trackEvent,
     flush: flushClientTelemetryQueue,
     getSessionId: getTelemetrySessionId,
+    getVisitorId,
     getFingerprint: getClientFingerprint,
     isExcluded: isDeviceExcluded,
+    isOwner: isOwnerClient,
     setExcluded: setDeviceExcluded,
     getQueueLength: () => clientQueue.length
   }

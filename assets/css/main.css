@@ -20,18 +20,18 @@ body {
 }
 
 body, [dir="rtl"], .font-sans {
-  font-family: IRANSansX, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: IRANSansX, 'IRANSansX fallback', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
 [dir="rtl"] .font-mono {
-  font-family: 'IRANSansX-d4', 'IRANSansX-D4', IRANSansX, monospace !important;
+  font-family: 'IRANSansX-d4', 'IRANSansX-d4 fallback', 'IRANSansX-D4', 'IRANSansX-D4 fallback', IRANSansX, monospace !important;
 }
 
 .animdur{
     animation-duration: 500ms !important;
 }
 .text-d4{
-    font-family: 'IRANSansX-d4', 'IRANSansX-D4', IRANSansX, sans-serif !important;
+    font-family: 'IRANSansX-d4', 'IRANSansX-d4 fallback', 'IRANSansX-D4', 'IRANSansX-D4 fallback', IRANSansX, sans-serif !important;
     font-style: normal;
 }
 

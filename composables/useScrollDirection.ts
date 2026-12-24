@@ -3,46 +3,84 @@ import { scrollDirection } from '~/composables/useScrollStore'
 
 let subscriberCount = 0
 let lastY = 0
+let accDelta = 0
 let ticking = false
 
-const update = (threshold = 24) => {
+const DOWN_HIDE_THRESHOLD = 18
+const UP_SHOW_THRESHOLD = 28
+const TOP_PIN_OFFSET = 64
+
+const update = () => {
+  ticking = false
   if (typeof window === 'undefined') return
-  const currentY = window.scrollY
-  const diff = currentY - lastY
 
-  // Ignore micro-deltas and iOS bounce
-  if (Math.abs(diff) < threshold) {
-    ticking = false
-    return
-  }
+  const rawY = window.scrollY || window.pageYOffset || 0
+  const currentY = Math.max(0, rawY)
 
-  // Always treat top of page as "up"
-  if (currentY < 80) {
+  // Always show header near the top of the page
+  if (currentY <= TOP_PIN_OFFSET) {
     scrollDirection.value = 'up'
     lastY = currentY
-    ticking = false
+    accDelta = 0
     return
   }
 
-  const newDir = diff > 0 ? 'down' : 'up'
-  scrollDirection.value = newDir
+  const docEl = document.documentElement
+  const maxScroll = Math.max(0, (docEl?.scrollHeight || 0) - window.innerHeight)
 
+  // Ignore bottom rubber-band overscroll on iOS/Android mobile browsers
+  if (maxScroll > 140 && rawY >= maxScroll) {
+    lastY = currentY
+    accDelta = 0
+    return
+  }
+
+  const delta = currentY - lastY
   lastY = currentY
-  ticking = false
+
+  if (Math.abs(delta) < 1) return
+
+  // Ignore minor downward bounce near the very bottom
+  if (maxScroll > 140 && currentY >= maxScroll - 24 && delta > 0 && scrollDirection.value === 'down') {
+    accDelta = 0
+    return
+  }
+
+  // Reset directional accumulator on direction reversal so tiny touch wobbles don't flicker
+  if ((delta > 0 && accDelta < 0) || (delta < 0 && accDelta > 0)) {
+    accDelta = 0
+  }
+  accDelta += delta
+
+  if (accDelta >= DOWN_HIDE_THRESHOLD && currentY > 72) {
+    if (scrollDirection.value !== 'down') {
+      scrollDirection.value = 'down'
+    }
+    accDelta = 0
+  } else if (accDelta <= -UP_SHOW_THRESHOLD) {
+    if (scrollDirection.value !== 'up') {
+      scrollDirection.value = 'up'
+    }
+    accDelta = 0
+  }
 }
 
 const onScroll = () => {
   if (!ticking) {
-    window.requestAnimationFrame(() => update(24))
     ticking = true
+    window.requestAnimationFrame(update)
   }
 }
 
-export function useScrollDirection(threshold = 10) {
+export function useScrollDirection(_threshold = 18) {
   onMounted(() => {
     if (typeof window === 'undefined') return
     if (subscriberCount === 0) {
-      lastY = window.scrollY
+      lastY = Math.max(0, window.scrollY || window.pageYOffset || 0)
+      accDelta = 0
+      if (lastY <= TOP_PIN_OFFSET) {
+        scrollDirection.value = 'up'
+      }
       window.addEventListener('scroll', onScroll, { passive: true })
     }
     subscriberCount++
@@ -54,6 +92,8 @@ export function useScrollDirection(threshold = 10) {
     if (subscriberCount <= 0) {
       subscriberCount = 0
       window.removeEventListener('scroll', onScroll)
+      ticking = false
+      accDelta = 0
     }
   })
 

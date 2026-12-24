@@ -11,12 +11,7 @@
     </div>
 
     <div class="z-10 relative flex flex-col items-center w-full mt-6 sm:mt-10 md:mt-14">
-      <ClientOnly>
-        <ImagesFloating />
-        <template #fallback>
-          <div class="w-full h-[220px] sm:h-[250px] md:h-[280px]" aria-hidden="true" />
-        </template>
-      </ClientOnly>
+      <ImagesFloating />
     </div>
   </div>
 </template>
