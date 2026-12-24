@@ -143,9 +143,8 @@ const paragraphRefs = ref<HTMLElement[]>([])
     }
   },
   {
-    threshold: 0.01,
-    rootMargin: '650px 0px 1000px 0px',
-    
+    threshold: 0.15,
+    rootMargin: '-40px 0px -60px 0px',
   }
 )
 

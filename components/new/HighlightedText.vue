@@ -17,28 +17,7 @@
         :scrub="false"
       />
       <template #fallback>
-        <div
-          :dir="isRTL ? 'rtl' : 'ltr'"
-          class="text-center font-d4 font-extrabold text-2xl sm:text-4xl md:text-5xl leading-[1.8] text-zinc-900 select-none"
-        >
-          <template v-for="(item, idx) in visibleItems" :key="idx">
-            <br v-if="item.label === 'break'" />
-            <template v-else-if="item.label !== 'end'">
-              <span v-if="item.sentence" class="inline">{{ item.sentence }}</span>
-              <span
-                v-if="item.label"
-                class="inline-block px-3 py-0.5 mx-1 rounded-xl font-extrabold shadow-2xs"
-                :style="{
-                  backgroundColor: item.bgColor || 'transparent',
-                  color: item.textColor || '#111827',
-                  transform: item.rotation ? `rotate(${item.rotation})` : undefined
-                }"
-              >
-                {{ item.label }}
-              </span>
-            </template>
-          </template>
-        </div>
+        <div aria-hidden="true" class="min-h-[120px] sm:min-h-[144px] w-full"></div>
       </template>
     </ClientOnly>
   </div>
