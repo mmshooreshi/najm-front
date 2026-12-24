@@ -314,6 +314,23 @@
                 ></div>
               </div>
             </div>
+
+            <!-- Exact UTM / Referrer Sources -->
+            <div v-if="stats.utm_sources && stats.utm_sources.length > 0" class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-bold text-slate-600">منابع دقیق ثبت‌شده (UTM / Referrer):</div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  v-for="u in stats.utm_sources"
+                  :key="u.name"
+                  type="button"
+                  @click="onFilterUtm(u.name); switchTab('journeys')"
+                  class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-najmgreen text-xs font-bold text-slate-800 flex items-center gap-2 cursor-pointer transition"
+                >
+                  <span class="font-mono" dir="ltr">{{ u.name }}</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px]">{{ formatFaNumber(u.count) }}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -991,6 +1008,8 @@ function formatDurationFa(sec?: number): string {
 
 function getSourceColor(type?: string): string {
   switch (type) {
+    case 'chatgpt': return 'bg-emerald-600'
+    case 'ai_assistant': return 'bg-indigo-500'
     case 'google_organic': return 'bg-emerald-500'
     case 'google_ads': return 'bg-amber-500'
     case 'direct': return 'bg-sky-500'

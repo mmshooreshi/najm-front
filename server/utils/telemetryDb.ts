@@ -465,15 +465,20 @@ function classifyTrafficSource(
   referrer?: string | null,
   utmSource?: string | null,
   searchQuery?: string | null
-): 'google_organic' | 'google_ads' | 'direct' | 'referral' | 'social' | 'utm' | 'other' {
+): 'chatgpt' | 'ai_assistant' | 'google_organic' | 'google_ads' | 'direct' | 'referral' | 'social' | 'utm' | 'other' {
+  const combined = `${utmSource || ''} ${referrer || ''}`.toLowerCase()
+  if (/chatgpt\.com|openai\.com/i.test(combined)) return 'chatgpt'
+  if (/perplexity\.ai|claude\.ai|gemini\.google|copilot\.microsoft|you\.com|phind\.com/i.test(combined)) return 'ai_assistant'
   if (utmSource) {
-    if (/google|gads|adwords/i.test(utmSource)) return 'google_ads'
+    if (/gads|adwords|cpc|ppc/i.test(utmSource)) return 'google_ads'
+    if (/google/i.test(utmSource)) return 'google_organic'
+    if (/instagram|t\.me|telegram|bale|whatsapp|linkedin|twitter|x\.com|eitaa|rubika/i.test(utmSource)) return 'social'
     return 'utm'
   }
   if (!referrer || referrer === 'direct') return 'direct'
   const lower = referrer.toLowerCase()
-  if (searchQuery || /google\./i.test(lower)) return 'google_organic'
-  if (/instagram|t\.co|twitter|x\.com|bale|telegram|whatsapp|linkedin|facebook/i.test(lower)) return 'social'
+  if (searchQuery || /google\.|bing\.|duckduckgo\.|yahoo\.|yandex\./i.test(lower)) return 'google_organic'
+  if (/instagram|t\.co|t\.me|twitter|x\.com|bale|telegram|whatsapp|wa\.me|linkedin|facebook|eitaa|rubika/i.test(lower)) return 'social'
   if (/torob|emalls|divar|sheypoor/i.test(lower)) return 'referral'
   return 'referral'
 }
@@ -1207,12 +1212,14 @@ export function getTrafficStatsOverview(
     .sort((a, b) => b.count - a.count)
 
   const sourceLabels: Record<string, string> = {
-    google_organic: 'گوگل ارگانیک (Google Search)',
-    google_ads: 'تبلیغات گوگل (Google Ads)',
-    direct: 'ورود مستقیم (Direct / Bookmark)',
-    referral: 'سایت‌های معرف (Referral)',
-    social: 'شبکه‌های اجتماعی (Social / Messaging)',
-    utm: 'کمپین‌های نشانه‌دار (UTM Campaigns)',
+    chatgpt: '🤖 چت‌جی‌پی‌تی (ChatGPT)',
+    ai_assistant: '✨ هوش مصنوعی (Perplexity / Gemini / Claude)',
+    google_organic: '🔍 سرچ گوگل (Google Organic)',
+    google_ads: '📣 تبلیغات گوگل (Google Ads)',
+    direct: '🔗 ورود مستقیم (Direct / Bookmark)',
+    referral: '🌐 سایت‌های معرف (Referral)',
+    social: '💬 شبکه‌های اجتماعی و پیام‌رسان‌ها',
+    utm: '🏷️ کمپین‌های نشانه‌دار (UTM)',
     other: 'سایر منابع (Other)'
   }
 

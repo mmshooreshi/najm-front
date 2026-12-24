@@ -153,7 +153,7 @@ export interface SessionSummary {
   utm_medium: string | null
   utm_campaign: string | null
   search_query: string | null
-  source_type: 'google_organic' | 'google_ads' | 'direct' | 'referral' | 'social' | 'utm' | 'other'
+  source_type: 'chatgpt' | 'ai_assistant' | 'google_organic' | 'google_ads' | 'direct' | 'referral' | 'social' | 'utm' | 'other'
   pages: string[]      // list of distinct URLs visited (ordered)
   journey_steps?: JourneyStep[]
 }
