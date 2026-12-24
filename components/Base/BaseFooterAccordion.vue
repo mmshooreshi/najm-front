@@ -62,7 +62,8 @@
             @click="onLinkClick($event)"
             @pointerenter.passive="onLinkHover(item.slug)"
             @focus.passive="onLinkHover(item.slug)"
-            class="block py-1 text-white/100 text-xs text-d4 text-demibold text-right hover:text-white/80 transition-colors flex-1"
+            class="block py-1 text-white/100 text-xs text-d4 text-demibold hover:text-white/80 transition-colors flex-1"
+            :class="isRTL ? 'text-right' : 'text-left'"
           >
             <div
               class="w-max rounded-lg p-1 min-w-[40px] inline-block"
@@ -193,7 +194,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, defineAsyncComponent } from 'vue'
 import { preloadRouteComponents } from '#app'
 import {
   adminEditState as state,
@@ -203,11 +204,11 @@ import {
   setDraftValue
 } from '@/store/adminEditStore'
 import { useLocale } from '~/composables/useLocale'
-import AdminConfirmModal from '@/components/admin/AdminConfirmModal.vue'
-import AdminFieldVersionsPopup from '@/components/admin/AdminFieldVersionsPopup.vue'
-import AdminDestinationModal from '@/components/admin/AdminDestinationModal.vue'
+const AdminConfirmModal = defineAsyncComponent(() => import('@/components/admin/AdminConfirmModal.vue'))
+const AdminFieldVersionsPopup = defineAsyncComponent(() => import('@/components/admin/AdminFieldVersionsPopup.vue'))
+const AdminDestinationModal = defineAsyncComponent(() => import('@/components/admin/AdminDestinationModal.vue'))
 
-const { localePath } = useLocale()
+const { localePath, isRTL } = useLocale()
 const isMounted = ref(false)
 onMounted(() => {
   isMounted.value = true

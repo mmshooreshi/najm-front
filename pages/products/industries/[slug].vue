@@ -3,11 +3,11 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
     <!-- Breadcrumb -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 flex-wrap">
-      <NuxtLink to="/" class="hover:text-najmgreen">خانه</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen">{{ currentLangCode === 'en' ? 'Home' : currentLangCode === 'ar' ? 'الرئيسية' : 'خانه' }}</NuxtLink>
       <span>/</span>
-      <NuxtLink to="/products" class="hover:text-najmgreen">محصولات</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen">{{ currentLangCode === 'en' ? 'Products' : currentLangCode === 'ar' ? 'المنتجات' : 'محصولات' }}</NuxtLink>
       <span>/</span>
-      <span class="text-gray-400">راهکارهای تخصصی صنایع</span>
+      <span class="text-gray-400">{{ currentLangCode === 'en' ? 'Industry Solutions' : currentLangCode === 'ar' ? 'حلول القطاعات المتخصصة' : 'راهکارهای تخصصی صنایع' }}</span>
       <span>/</span>
       <span class="text-gray-900 font-semibold break-words" v-editable="'title'">{{ industry.title }}</span>
     </nav>
@@ -74,10 +74,10 @@
             </div>
           </div>
           <NuxtLink
-            to="/contact"
+            :to="localePath('/contact')"
             class="w-full py-2.5 rounded-xl bg-najmgrey hover:bg-najmgreen hover:text-white text-gray-800 text-xs font-bold text-center transition"
           >
-            مشاوره این پکیج / Consult
+            {{ currentLangCode === 'en' ? 'Consult on This Package' : currentLangCode === 'ar' ? 'استشارة حول هذه الباقة' : 'مشاوره این پکیج' }}
           </NuxtLink>
         </div>
       </div>
@@ -94,7 +94,7 @@
         </p>
       </div>
       <NuxtLink
-        to="/contact"
+        :to="localePath('/contact')"
         class="px-7 py-3 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition whitespace-nowrap shadow-xs"
       >
         <span v-editable="'standards.button'">{{ industry.standards?.button || 'استعلام سفارش تولید' }}</span>
@@ -114,7 +114,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, currentLangCode, localePath } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const route = useRoute()

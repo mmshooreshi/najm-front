@@ -1026,7 +1026,7 @@
     "services": {
       "id": 2,
       "name": "Printing & Finishing Services",
-      "slug": "",
+      "slug": "/services",
       "type": "label",
       "order": 2,
       "children": [
@@ -1620,7 +1620,7 @@
     "services": {
       "id": 2,
       "name": "خدمات الطباعة والتشطيب",
-      "slug": "",
+      "slug": "/services",
       "type": "label",
       "order": 2,
       "children": [
