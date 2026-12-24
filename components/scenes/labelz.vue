@@ -4,15 +4,9 @@
     <div
       v-for="(lbl, idx) in labelsList"
       :key="idx"
-      class="label absolute top-1/2 -translate-y-1/2 rounded-2xl text-d4 text-sm sm:text-base px-4 py-1.5 font-extrabold cursor-pointer select-none whitespace-nowrap shadow-xs transition-all duration-300"
-      :class="{
-        '-translate-y-[calc(50%+44px)] scale-90 z-10 opacity-75': nextIndex === idx,
-        '-translate-y-1/2 scale-105 z-30 opacity-100 py-2 px-5 ring-2 ring-white/40 shadow-md': activeIndex === idx,
-        '-translate-y-[calc(50%-44px)] scale-90 z-20 opacity-90': prevIndex === idx,
-        '-translate-y-[calc(50%+64px)] scale-50 z-0 opacity-0 pointer-events-none': next2Index === idx,
-        '-translate-y-[calc(50%-64px)] scale-50 z-0 opacity-0 pointer-events-none': next3Index === idx
-      }"
-      :style="{ background: activeIndex === idx ? (lbl.bg || '#B9ADFF') : 'rgba(229, 231, 235, 0.92)' }"
+      class="label absolute top-1/2 left-1/2 rounded-2xl text-d4 text-sm sm:text-base px-4 py-1.5 font-extrabold cursor-pointer select-none whitespace-nowrap shadow-xs transition-all duration-300"
+      :class="activeIndex === idx ? 'z-30 opacity-100 py-2 px-5 ring-2 ring-white/40 shadow-md' : prevIndex === idx ? 'z-20 opacity-90' : nextIndex === idx ? 'z-10 opacity-75' : 'z-0 opacity-0 pointer-events-none'"
+      :style="getPillStyle(idx, lbl.bg)"
       v-editable="`sceneFacilities.labels.${idx}.text`"
       @click="handleLabelClick(idx)"
       @focus="handleLabelFocus(idx)"
@@ -76,10 +70,37 @@ function togglePlay() {
   }
 }
 
+function getPillStyle(idx: number, bg?: string) {
+  let y = 0
+  let scale = 1.05
+  if (idx === nextIndex.value) {
+    y = -46
+    scale = 0.86
+  } else if (idx === prevIndex.value) {
+    y = 46
+    scale = 0.86
+  } else if (idx === next2Index.value) {
+    y = -72
+    scale = 0.55
+  } else if (idx === next3Index.value) {
+    y = 72
+    scale = 0.55
+  }
+  return {
+    transform: `translate(-50%, calc(-50% + ${y}px)) scale(${scale})`,
+    background: activeIndex.value === idx ? (bg || '#B9ADFF') : 'rgba(229, 231, 235, 0.92)'
+  }
+}
+
 function handleLabelClick(idx: number) {
   activeIndex.value = idx
-  isPaused.value = true
   stopTimer()
+  clearTimeout(resumeTimer)
+  resumeTimer = setTimeout(() => {
+    if (!userInteracting && !isPaused.value) {
+      startTimer()
+    }
+  }, 3000)
 }
 
 function handleLabelFocus(idx: number) {
