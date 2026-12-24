@@ -692,7 +692,7 @@
                 },
                 {
                   "id": 10,
-                  "name": "بنر و استند مناسبتی",
+                  "name": "Event Banners & Stands",
                   "slug": "banners-stands",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -702,7 +702,7 @@
                 },
                 {
                   "id": 11,
-                  "name": "کارت دعوت و یادبود",
+                  "name": "Invitation & Souvenir Cards",
                   "slug": "invitations-souvenirs",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -712,7 +712,7 @@
                 },
                 {
                   "id": 12,
-                  "name": "فولدر و پوشه",
+                  "name": "Folders & Portfolios",
                   "slug": "folders",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -722,7 +722,7 @@
                 },
                 {
                   "id": 13,
-                  "name": "اوراق و اسناد مالی و اداری",
+                  "name": "Financial & Office Stationery",
                   "slug": "financial-documents",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -732,7 +732,7 @@
                 },
                 {
                   "id": 14,
-                  "name": "دفترچه راهنما",
+                  "name": "User Manuals & Guides",
                   "slug": "manuals",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -742,7 +742,7 @@
                 },
                 {
                   "id": 15,
-                  "name": "کارت ضمانت",
+                  "name": "Warranty Cards",
                   "slug": "warranty-cards",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -752,7 +752,7 @@
                 },
                 {
                   "id": 16,
-                  "name": "پاکت CD و DVD",
+                  "name": "CD & DVD Sleeves",
                   "slug": "cd-dvd-cases",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -764,14 +764,14 @@
             },
             {
               "id": 2,
-              "name": "بسته‌بندی",
+              "name": "Packaging",
               "slug": "packaging",
               "type": "label",
               "order": 2,
               "children": [
                 {
                   "id": 1,
-                  "name": "جعبه",
+                  "name": "Boxes",
                   "slug": "boxes",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -781,7 +781,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "ساک دستی",
+                  "name": "Shopping & Tote Bags",
                   "slug": "shopping-bags",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -845,7 +845,7 @@
         },
         {
           "id": 2,
-          "name": "بر اساس کاربرد و صنعت",
+          "name": "By Application & Industry",
           "slug": "",
           "type": "accordion",
           "order": 1,
@@ -853,14 +853,14 @@
           "children": [
             {
               "id": 1,
-              "name": "کاربردها",
+              "name": "Applications",
               "slug": "applications",
               "type": "label",
               "order": 1,
               "children": [
                 {
                   "id": 1,
-                  "name": "پکیج سازمانی و اداری",
+                  "name": "Corporate & Office Package",
                   "slug": "office-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -870,7 +870,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "پکیج تبلیغاتی و بازاریابی",
+                  "name": "Marketing & Promotional Package",
                   "slug": "marketing-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -880,7 +880,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "پکیج صنعتی و فنی",
+                  "name": "Industrial & Technical Package",
                   "slug": "industrial-technical-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -890,7 +890,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "پکیج آموزشی و فرهنگی",
+                  "name": "Educational & Cultural Package",
                   "slug": "educational-cultural-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -900,7 +900,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "پکیج مناسبتی و سفارشی",
+                  "name": "Custom & Occasional Package",
                   "slug": "custom-occasional-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -910,7 +910,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "پکیج نمایشگاهی و رویدادی",
+                  "name": "Exhibition & Event Package",
                   "slug": "exhibition-event-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -920,7 +920,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "پکیج لوکس و هدیه",
+                  "name": "Luxury & Gift Package",
                   "slug": "luxury-gift-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -932,14 +932,14 @@
             },
             {
               "id": 2,
-              "name": "صنایع",
+              "name": "Industries",
               "slug": "industries",
               "type": "label",
               "order": 2,
               "children": [
                 {
                   "id": 1,
-                  "name": "غذا، نوشیدنی و رستوران",
+                  "name": "Food, Beverage & Restaurant",
                   "slug": "food-beverage-restaurant",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -949,7 +949,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "آرایشی و بهداشتی",
+                  "name": "Cosmetics & Personal Care",
                   "slug": "beauty-health",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -959,7 +959,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "پزشکی و دارویی",
+                  "name": "Medical & Pharmaceutical",
                   "slug": "medical-pharmaceutical",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -969,7 +969,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "مد، پوشاک و اکسسوری",
+                  "name": "Fashion, Apparel & Accessories",
                   "slug": "fashion-apparel-accessories",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -979,7 +979,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "جواهرات و زیورآلات",
+                  "name": "Jewelry & Luxury Watches",
                   "slug": "jewelry",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -989,7 +989,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "فناوری و الکترونیک",
+                  "name": "Technology & Electronics",
                   "slug": "technology-electronics",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -999,7 +999,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "بازاریابی و عمومی",
+                  "name": "Marketing & General Retail",
                   "slug": "marketing-general",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1009,7 +1009,7 @@
                 },
                 {
                   "id": 8,
-                  "name": "هدیه و مناسبت",
+                  "name": "Gifts & Occasions",
                   "slug": "gifts-occasions",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1286,7 +1286,7 @@
                 },
                 {
                   "id": 10,
-                  "name": "بنر و استند مناسبتی",
+                  "name": "لافتات ومنصات المناسبات",
                   "slug": "banners-stands",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1296,7 +1296,7 @@
                 },
                 {
                   "id": 11,
-                  "name": "کارت دعوت و یادبود",
+                  "name": "بطاقات الدعوة والتذكار",
                   "slug": "invitations-souvenirs",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1306,7 +1306,7 @@
                 },
                 {
                   "id": 12,
-                  "name": "فولدر و پوشه",
+                  "name": "ملفات وحافظات المستندات",
                   "slug": "folders",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1316,7 +1316,7 @@
                 },
                 {
                   "id": 13,
-                  "name": "اوراق و اسناد مالی و اداری",
+                  "name": "الأوراق والمستندات المالية والإدارية",
                   "slug": "financial-documents",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1326,7 +1326,7 @@
                 },
                 {
                   "id": 14,
-                  "name": "دفترچه راهنما",
+                  "name": "كتيبات الإرشاد والدليل",
                   "slug": "manuals",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1336,7 +1336,7 @@
                 },
                 {
                   "id": 15,
-                  "name": "کارت ضمانت",
+                  "name": "بطاقات الضمان",
                   "slug": "warranty-cards",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1346,7 +1346,7 @@
                 },
                 {
                   "id": 16,
-                  "name": "پاکت CD و DVD",
+                  "name": "أغلفة الأقراص المدمجة CD و DVD",
                   "slug": "cd-dvd-cases",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1358,14 +1358,14 @@
             },
             {
               "id": 2,
-              "name": "بسته‌بندی",
+              "name": "التغليف",
               "slug": "packaging",
               "type": "label",
               "order": 2,
               "children": [
                 {
                   "id": 1,
-                  "name": "جعبه",
+                  "name": "العلب والصناديق",
                   "slug": "boxes",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1375,7 +1375,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "ساک دستی",
+                  "name": "أكياس التسوق الورقية",
                   "slug": "shopping-bags",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1439,7 +1439,7 @@
         },
         {
           "id": 2,
-          "name": "بر اساس کاربرد و صنعت",
+          "name": "حسب الاستخدام والصناعة",
           "slug": "",
           "type": "accordion",
           "order": 1,
@@ -1447,14 +1447,14 @@
           "children": [
             {
               "id": 1,
-              "name": "کاربردها",
+              "name": "الاستخدامات",
               "slug": "applications",
               "type": "label",
               "order": 1,
               "children": [
                 {
                   "id": 1,
-                  "name": "پکیج سازمانی و اداری",
+                  "name": "باقة الشركات والمكاتب",
                   "slug": "office-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1464,7 +1464,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "پکیج تبلیغاتی و بازاریابی",
+                  "name": "باقة الدعاية والتسويق",
                   "slug": "marketing-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1474,7 +1474,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "پکیج صنعتی و فنی",
+                  "name": "الباقة الصناعية والتقنية",
                   "slug": "industrial-technical-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1484,7 +1484,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "پکیج آموزشی و فرهنگی",
+                  "name": "الباقة التعليمية والثقافية",
                   "slug": "educational-cultural-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1494,7 +1494,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "پکیج مناسبتی و سفارشی",
+                  "name": "باقة المناسبات والطلبات الخاصة",
                   "slug": "custom-occasional-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1504,7 +1504,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "پکیج نمایشگاهی و رویدادی",
+                  "name": "باقة المعارض والفعاليات",
                   "slug": "exhibition-event-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1514,7 +1514,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "پکیج لوکس و هدیه",
+                  "name": "الباقة الفاخرة والهدايا",
                   "slug": "luxury-gift-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1526,14 +1526,14 @@
             },
             {
               "id": 2,
-              "name": "صنایع",
+              "name": "الصناعات",
               "slug": "industries",
               "type": "label",
               "order": 2,
               "children": [
                 {
                   "id": 1,
-                  "name": "غذا، نوشیدنی و رستوران",
+                  "name": "الأغذية والمشروبات والمطاعم",
                   "slug": "food-beverage-restaurant",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1543,7 +1543,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "آرایشی و بهداشتی",
+                  "name": "مستحضرات التجميل والعناية",
                   "slug": "beauty-health",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1553,7 +1553,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "پزشکی و دارویی",
+                  "name": "الطب والأدوية",
                   "slug": "medical-pharmaceutical",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1563,7 +1563,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "مد، پوشاک و اکسسوری",
+                  "name": "الأزياء والملابس والإكسسوارات",
                   "slug": "fashion-apparel-accessories",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1573,7 +1573,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "جواهرات و زیورآلات",
+                  "name": "المجوهرات والحلي",
                   "slug": "jewelry",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1583,7 +1583,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "فناوری و الکترونیک",
+                  "name": "التقنية والإلكترونيات",
                   "slug": "technology-electronics",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1593,7 +1593,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "بازاریابی و عمومی",
+                  "name": "التسويق والبيع بالتجزئة",
                   "slug": "marketing-general",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1603,7 +1603,7 @@
                 },
                 {
                   "id": 8,
-                  "name": "هدیه و مناسبت",
+                  "name": "الهدايا والمناسبات",
                   "slug": "gifts-occasions",
                   "type": "link-simple-xs",
                   "count": 5,
