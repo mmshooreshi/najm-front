@@ -571,11 +571,12 @@ export async function registerBotWebhook(platform: 'bale' | 'telegram', webhookU
 export async function sendMessengerReply(
   platform: 'bale' | 'telegram',
   chatId: string | number,
-  text: string
+  text: string,
+  replyMarkup?: any
 ) {
   const cfg = await readBotConfigAsync()
   const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
   const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
   if (!token || !chatId) return { ok: false }
-  return sendMessengerBotMessage(baseUrl, token, String(chatId), text)
+  return sendMessengerBotMessage(baseUrl, token, String(chatId), text, replyMarkup)
 }
