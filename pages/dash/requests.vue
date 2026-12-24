@@ -1,424 +1,237 @@
 <!-- pages/dash/requests.vue -->
 <template>
-  <div class="space-y-6">
-    <!-- Header & Quick Actions -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="space-y-4 font-d4 text-slate-900">
+    <!-- Compact Header + Refresh -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900 font-d4 flex items-center gap-2">
-          <span>مدیریت استعلام‌ها و لیدهای مشتریان (CRM)</span>
-        </h2>
-        <p class="text-xs text-slate-500 font-d4">
-          رهگیری زمان دقیق ثبت، پیگیری تماس‌های بی‌پاسخ، ارسال پیامک و ثبت یادداشت‌های داخلی
-        </p>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">مدیریت استعلام‌ها و لیدهای مشتریان</h2>
+        <p class="text-xs text-slate-500 mt-0.5">پیگیری سریع تماس‌ها، ثبت تماس بی‌پاسخ، پیامک و یادداشت تیم فروش</p>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          @click="loadRequests"
-          :disabled="loading"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
-        >
-          <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" />
-          <span>به‌روزرسانی لحظه‌ای</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Real Operational CRM Counters -->
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-      <!-- Total -->
       <button
         type="button"
-        @click="activeTab = 'all'"
-        class="p-3.5 rounded-2xl border text-right transition-all cursor-pointer space-y-1"
-        :class="activeTab === 'all' ? 'bg-slate-100 border-slate-300 ring-1 ring-white/10' : 'bg-white border-slate-200 hover:border-slate-300'"
+        @click="loadRequests"
+        :disabled="loading"
+        class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer self-start"
       >
-        <span class="text-[11px] text-slate-500 font-d4 block">کل استعلام‌ها</span>
-        <div class="text-lg sm:text-xl font-extrabold text-slate-900 font-mono">
-          {{ requests.length }} <span class="text-[11px] font-normal text-slate-500 font-d4">مورد</span>
-        </div>
-      </button>
-
-      <!-- New -->
-      <button
-        type="button"
-        @click="activeTab = 'new'"
-        class="p-3.5 rounded-2xl border text-right transition-all cursor-pointer space-y-1"
-        :class="activeTab === 'new' ? 'bg-emerald-50 border-emerald-300 ring-1 ring-emerald-500/20' : 'bg-white border-slate-200 hover:border-emerald-200'"
-      >
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] text-emerald-700 font-d4">جدید (بررسی‌نشده)</span>
-          <span v-if="newCount > 0" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        </div>
-        <div class="text-lg sm:text-xl font-extrabold text-emerald-700 font-mono">
-          {{ newCount }} <span class="text-[11px] font-normal text-emerald-700 font-d4">استعلام</span>
-        </div>
-      </button>
-
-      <!-- Called No Answer -->
-      <button
-        type="button"
-        @click="activeTab = 'called_no_answer'"
-        class="p-3.5 rounded-2xl border text-right transition-all cursor-pointer space-y-1"
-        :class="activeTab === 'called_no_answer' ? 'bg-rose-50 border-rose-300 ring-1 ring-rose-500/20' : 'bg-white border-slate-200 hover:border-rose-200'"
-      >
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] text-rose-700 font-d4">تماس بی‌پاسخ 📵</span>
-          <span v-if="noAnswerCount > 0" class="px-1.5 py-0.2 rounded-md bg-rose-100 text-rose-700 text-[10px] font-mono font-bold">{{ noAnswerCount }}</span>
-        </div>
-        <div class="text-lg sm:text-xl font-extrabold text-rose-700 font-mono">
-          {{ noAnswerCount }} <span class="text-[11px] font-normal text-rose-700 font-d4">مشتری</span>
-        </div>
-      </button>
-
-      <!-- Contacted / In Negotiation -->
-      <button
-        type="button"
-        @click="activeTab = 'contacted'"
-        class="p-3.5 rounded-2xl border text-right transition-all cursor-pointer space-y-1"
-        :class="activeTab === 'contacted' ? 'bg-amber-50 border-amber-300 ring-1 ring-amber-500/20' : 'bg-white border-slate-200 hover:border-amber-200'"
-      >
-        <span class="text-[11px] text-amber-700 font-d4 block">در حال پیگیری 📞</span>
-        <div class="text-lg sm:text-xl font-extrabold text-amber-700 font-mono">
-          {{ contactedCount }} <span class="text-[11px] font-normal text-amber-700 font-d4">مورد</span>
-        </div>
-      </button>
-
-      <!-- Completed -->
-      <button
-        type="button"
-        @click="activeTab = 'completed'"
-        class="p-3.5 rounded-2xl border text-right transition-all cursor-pointer space-y-1"
-        :class="activeTab === 'completed' ? 'bg-blue-50 border-blue-300 ring-1 ring-blue-500/20' : 'bg-white border-slate-200 hover:border-blue-200'"
-      >
-        <span class="text-[11px] text-blue-700 font-d4 block">پیش‌فاکتور / تکمیل ✅</span>
-        <div class="text-lg sm:text-xl font-extrabold text-blue-700 font-mono">
-          {{ completedCount }} <span class="text-[11px] font-normal text-blue-700 font-d4">سفارش</span>
-        </div>
+        <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" />
+        <span>بروزرسانی</span>
       </button>
     </div>
 
-    <!-- Filter & Search Bar -->
-    <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3">
-      <!-- Search Input -->
-      <div class="relative w-full md:w-96">
-        <input
-          v-model="searchQuery"
-          type="text"
-          placeholder="جستجوی نام مشتری، شرکت، تلفن، محصول یا یادداشت..."
-          class="w-full h-9.5 pr-9 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
-        />
-        <AdminIcon name="search" class="w-4 h-4 text-slate-500 absolute right-3 top-3 pointer-events-none" />
+    <!-- Unified Filter & Search Bar -->
+    <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto p-1 rounded-xl bg-slate-100/80 custom-scrollbar">
+        <button
+          type="button"
+          @click="activeTab = 'all'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
+          :class="activeTab === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+        >
+          همه ({{ requests.length }})
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'new'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+          :class="activeTab === 'new' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+        >
+          <span v-if="newCount > 0" class="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span>جدید ({{ newCount }})</span>
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'called_no_answer'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
+          :class="activeTab === 'called_no_answer' ? 'bg-white text-rose-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+        >
+          بی‌پاسخ ({{ noAnswerCount }})
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'contacted'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
+          :class="activeTab === 'contacted' ? 'bg-white text-amber-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+        >
+          در حال پیگیری ({{ contactedCount }})
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'completed'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
+          :class="activeTab === 'completed' ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+        >
+          تکمیل ({{ completedCount }})
+        </button>
       </div>
 
-      <!-- Quick Date / Needs Attention Filters -->
-      <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto p-1 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-d4 custom-scrollbar">
-        <button
-          type="button"
-          @click="dateFilter = 'all'"
-          class="px-3 py-1 rounded-lg font-semibold transition-all shrink-0 cursor-pointer"
-          :class="dateFilter === 'all' ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'"
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[200px]">
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="جستجوی نام، شماره، شرکت یا محصول..."
+            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+          />
+          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
+        </div>
+
+        <select
+          v-model="dateFilter"
+          class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
         >
-          همه تاریخ‌ها
-        </button>
-        <button
-          type="button"
-          @click="dateFilter = 'today'"
-          class="px-3 py-1 rounded-lg font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
-          :class="dateFilter === 'today' ? 'bg-najmgreen text-white font-bold' : 'text-slate-500 hover:text-slate-900'"
-        >
-          <span>ثبت امروز</span>
-          <span v-if="todayCount > 0" class="px-1 rounded-full text-[10px] bg-slate-900/15 font-mono">{{ todayCount }}</span>
-        </button>
-        <button
-          type="button"
-          @click="dateFilter = 'unanswered_urgent'"
-          class="px-3 py-1 rounded-lg font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
-          :class="dateFilter === 'unanswered_urgent' ? 'bg-rose-600 text-white font-bold' : 'text-slate-500 hover:text-slate-900'"
-        >
-          <span>نیازمند پیگیری فوری</span>
-          <span v-if="urgentFollowUpCount > 0" class="px-1 rounded-full text-[10px] bg-slate-900/15 font-mono">{{ urgentFollowUpCount }}</span>
-        </button>
+          <option value="all">همه تاریخ‌ها</option>
+          <option value="today">ثبت امروز ({{ todayCount }})</option>
+          <option value="unanswered_urgent">پیگیری فوری ({{ urgentFollowUpCount }})</option>
+        </select>
       </div>
     </div>
 
-    <!-- Requests List with Detailed Journey, Exact Time & Direct Actions -->
-    <div class="space-y-4">
-      <div v-if="loading" class="p-16 text-center text-slate-500 text-xs">
-        <AdminIcon name="refresh" class="w-6 h-6 animate-spin mx-auto mb-2 text-slate-500" />
-        در حال بارگذاری استعلام‌های مشتریان...
-      </div>
+    <!-- Clean High-Density Lead List -->
+    <div v-if="loading" class="p-14 text-center text-slate-500 text-xs bg-white rounded-2xl border border-slate-200">
+      در حال بارگذاری استعلام‌ها...
+    </div>
 
-      <div v-else-if="filteredRequests.length === 0" class="p-16 text-center text-slate-500 text-xs space-y-2">
-        <AdminIcon name="inbox" class="w-8 h-8 mx-auto text-slate-600" />
-        <p>درخواستی با مشخصات جستجو شده یافت نشد.</p>
-      </div>
+    <div v-else-if="filteredRequests.length === 0" class="p-14 text-center text-slate-500 text-xs bg-white rounded-2xl border border-slate-200">
+      درخواستی با این فیلتر یافت نشد.
+    </div>
 
-      <div v-else class="space-y-4">
-        <div
-          v-for="req in filteredRequests"
-          :key="req.id"
-          class="rounded-3xl bg-white border border-slate-200 p-5 space-y-4 transition-all shadow-xs hover:border-slate-300"
-          :class="{
-            'border-emerald-200 bg-emerald-50': req.status === 'new',
-            'border-rose-200 bg-rose-50': req.status === 'called_no_answer'
-          }"
-        >
-          <!-- Customer Header, Exact Submission Time & Status -->
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
-            <div class="flex items-start sm:items-center gap-3.5">
-              <!-- Customer Avatar Initial -->
-              <div
-                class="w-11 h-11 rounded-2xl font-bold text-sm flex items-center justify-center shrink-0 border"
-                :class="getAvatarClass(req.status)"
-              >
-                {{ req.name ? req.name.charAt(0) : '؟' }}
-              </div>
-
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900 font-d4">{{ req.name || 'کاربر سایت' }}</h3>
-                  
-                  <span v-if="req.company" class="text-xs px-2.5 py-0.5 rounded-lg bg-slate-100/80 text-slate-700 font-d4 border border-slate-200/80">
-                    {{ req.company }}
-                  </span>
-
-                  <span
-                    v-if="req.mockupRequested"
-                    class="text-[10px] px-2.5 py-0.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 font-d4 font-semibold"
-                  >
-                    درخواست ماکت ۳D
-                  </span>
-
-                  <!-- Relative Time Pill -->
-                  <span
-                    class="text-[10px] px-2 py-0.5 rounded-md font-d4 border"
-                    :class="getRelativeBadgeClass(req)"
-                  >
-                    {{ getRelativeTimeText(req) }}
-                  </span>
-                </div>
-
-                <!-- Phone and Exact Time details -->
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 pt-0.5">
-                  <div class="flex items-center gap-1.5 font-mono">
-                    <span class="text-emerald-700 font-bold tracking-wider" dir="ltr">{{ req.phone }}</span>
-                    <button
-                      type="button"
-                      @click="copyText(req.phone, 'شماره تماس کپی شد')"
-                      class="text-slate-500 hover:text-slate-700 p-0.5 transition-colors cursor-pointer"
-                      title="کپی شماره"
-                    >
-                      <AdminIcon name="copy" class="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <span>&middot;</span>
-
-                  <!-- Exact Date & Hour of Request -->
-                  <div class="flex items-center gap-1.5 text-slate-700 font-d4 text-[11px]">
-                    <AdminIcon name="calendar" class="w-3.5 h-3.5 text-slate-500" />
-                    <span>{{ req.created }}</span>
-                    <span v-if="req.createdTime" class="text-slate-900 font-bold bg-slate-900/10 px-1.5 py-0.2 rounded font-mono">
-                      {{ req.createdTime }}
-                    </span>
-                  </div>
-
-                  <!-- Call Attempts Counter if > 0 -->
-                  <div v-if="req.callAttempts && req.callAttempts > 0" class="flex items-center gap-1 text-rose-700 text-[11px] font-bold">
-                    <span>&middot;</span>
-                    <span>📵 {{ req.callAttempts }} بار تماس بی‌پاسخ</span>
-                    <span v-if="req.lastCalledAt" class="text-[10px] font-normal text-slate-500">({{ req.lastCalledAt }})</span>
-                  </div>
-
-                  <!-- SMS sent counter if > 0 -->
-                  <div v-if="req.smsSentCount && req.smsSentCount > 0" class="flex items-center gap-1 text-purple-700 text-[11px] font-semibold">
-                    <span>&middot;</span>
-                    <span>✉️ {{ req.smsSentCount }} پیامک ارسال شد</span>
-                  </div>
-                </div>
-              </div>
+    <div v-else class="space-y-2.5">
+      <div
+        v-for="req in filteredRequests"
+        :key="req.id"
+        class="rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all overflow-hidden"
+      >
+        <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div
+              class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+              :class="req.status === 'new' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : req.status === 'called_no_answer' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'"
+            >
+              {{ (req.name || 'م').charAt(0) }}
             </div>
 
-            <!-- Status Dropdown & Action -->
-            <div class="flex items-center gap-2.5 self-end lg:self-center">
-              <span class="text-xs font-bold px-3 py-1 rounded-xl font-d4" :class="statusBadge(req.status)">
-                {{ statusText(req.status) }}
-              </span>
-
-              <!-- Status Selector Dropdown -->
-              <select
-                :value="req.status"
-                @change="onStatusSelect(req, ($event.target as HTMLSelectElement).value)"
-                class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer border border-slate-200 font-d4 focus:outline-none focus:border-emerald-500"
-              >
-                <option value="new">استعلام جدید</option>
-                <option value="called_no_answer">تماس بی‌پاسخ 📵</option>
-                <option value="contacted">تماس گرفته شد / در مذاکره</option>
-                <option value="completed">پیش‌فاکتور / تکمیل</option>
-                <option value="cancelled">لغو / انصراف</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Smart Timing / Call Opportunity Indicator -->
-          <div
-            v-if="getTimingOpportunity(req)"
-            class="p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 font-d4"
-            :class="getTimingOpportunity(req)?.color"
-          >
-            <div class="flex items-center gap-2">
-              <AdminIcon name="clock-bolt" class="w-4 h-4 shrink-0" />
-              <span>{{ getTimingOpportunity(req)?.text }}</span>
-            </div>
-            <span class="text-[10px] opacity-75 shrink-0">بازه انتخابی مشتری: {{ req.timeSlot }}</span>
-          </div>
-
-          <!-- Packaging Requirements Specs Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
-            <div>
-              <span class="text-slate-500 text-[10px] block font-d4">محصول درخواستی:</span>
-              <span class="font-bold text-slate-800 font-d4">{{ formatCategory(req.category) }}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 text-[10px] block font-d4">تیراژ برآوردی:</span>
-              <span class="font-bold text-emerald-700 font-mono">{{ req.quantity }}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 text-[10px] block font-d4">بازه زمانی مناسب برای تماس:</span>
-              <span class="font-bold text-slate-800 font-d4">{{ req.timeSlot || 'ساعات اداری' }}</span>
-            </div>
-            <div>
-              <span class="text-slate-500 text-[10px] block font-d4">دستگاه و مرورگر کاربر:</span>
-              <span class="font-mono text-slate-500 text-[11px]">{{ req.device || 'Mobile' }}</span>
-            </div>
-          </div>
-
-          <!-- Customer Description / Notes -->
-          <p v-if="req.description" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/80 leading-relaxed font-sans">
-            <strong class="text-slate-500 font-d4">توضیحات مشتری: </strong>{{ req.description }}
-          </p>
-
-          <!-- Internal CRM Staff Notes (Interactive Follow-up) -->
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700 font-d4 flex items-center gap-1.5">
-                <AdminIcon name="pencil" class="w-3.5 h-3.5 text-emerald-700" />
-                <span>یادداشت و سوابق پیگیری داخلی تیم فروش:</span>
-              </span>
-              <span v-if="req.updatedAt" class="text-[10px] text-slate-500 font-mono">
-                آخرین تغییر: {{ formatDateTime(req.updatedAt) }}
-              </span>
-            </div>
-
-            <div class="flex gap-2">
-              <input
-                v-model="req._draftNotes"
-                type="text"
-                placeholder="مثلاً: با مشتری صحبت شد، منتظر تایید ابعاد هستند / ساعت ۱۶ مجدد تماس گرفته شود..."
-                class="flex-1 h-8 px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
-                @keyup.enter="saveNotes(req)"
-              />
-              <button
-                type="button"
-                @click="saveNotes(req)"
-                :disabled="req._savingNotes"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer border border-slate-200 transition-colors shrink-0 font-d4"
-              >
-                <span v-if="req._savingNotes">در حال ثبت...</span>
-                <span v-else>ذخیره یادداشت</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Customer Journey & Attribution Tracker (Compact) -->
-          <div v-if="req.journey || req.referer" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-            <div class="flex items-center gap-1.5 truncate max-w-xl" dir="ltr">
-              <AdminIcon name="sparkles" class="w-3 h-3 text-emerald-500/80 shrink-0" />
-              <span class="font-mono text-slate-500 truncate">{{ req.journey || 'صفحه اصلی' }}</span>
-            </div>
-            <div class="text-[10px] text-slate-500 font-d4 shrink-0">
-              <span>مدت حضور: {{ req.timeOnSite || '۱ دقیقه' }}</span>
-              <span class="mx-1">&middot;</span>
-              <span>منبع: {{ req.referer || 'ورود مستقیم' }}</span>
-            </div>
-          </div>
-
-          <!-- Bottom Action Buttons: Fast Phone, Missed Call 1-Click, SMS, WhatsApp -->
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80">
-            <div class="flex flex-wrap items-center gap-2">
-              <!-- Direct Phone Call -->
-              <a
-                :href="`tel:${req.phone}`"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors font-d4"
-              >
-                <AdminIcon name="phone" class="w-3.5 h-3.5" />
-                <span>تماس تلفنی</span>
-              </a>
-
-              <!-- 1-Click Missed Call ("تماس گرفتیم پاسخ نداد") -->
-              <button
-                type="button"
-                @click="recordMissedCall(req)"
-                class="px-3.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer font-d4"
-                title="ثبت عدم پاسخ و باز کردن پیامک پیگیری"
-              >
-                <span>📵</span>
-                <span>تماس گرفتیم پاسخ نداد</span>
-                <span v-if="req.callAttempts && req.callAttempts > 0" class="px-1.5 py-0.2 rounded bg-rose-100 text-[10px] font-mono">
-                  {{ req.callAttempts }}
+            <div class="min-w-0 space-y-1 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">{{ req.name || 'کاربر سایت' }}</span>
+                <span v-if="req.company" class="text-xs text-slate-500">({{ req.company }})</span>
+                <span v-if="req.mockupRequested" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                  درخواست ماکت
                 </span>
-              </button>
+                <span class="text-[11px] text-slate-400">{{ getRelativeTimeText(req) }}</span>
+              </div>
 
-              <!-- SMS Sender Drawer / Modal -->
-              <button
-                type="button"
-                @click="openSmsModal(req)"
-                class="px-3.5 py-1.5 rounded-xl bg-purple-100 text-purple-700 hover:bg-purple-100 border border-purple-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer font-d4"
-              >
-                <AdminIcon name="mail" class="w-3.5 h-3.5" />
-                <span>ارسال پیامک پیگیری</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                <a :href="`tel:${req.phone}`" class="font-mono font-bold text-najmgreen hover:underline" dir="ltr">
+                  {{ req.phone }}
+                </a>
+                <span>{{ formatCategory(req.category) }}</span>
+                <span class="font-mono text-slate-500">{{ req.quantity || 'تیراژ نامشخص' }}</span>
+                <span v-if="req.timeSlot" class="text-slate-500">{{ req.timeSlot }}</span>
+                <span class="text-[11px] text-slate-400 font-mono">{{ req.created || formatDateTime(req.createdAt) }}</span>
+              </div>
+            </div>
+          </div>
 
-              <!-- WhatsApp Direct Link -->
-              <a
-                :href="getWhatsAppUrl(req)"
-                target="_blank"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-colors font-d4"
-              >
-                <AdminIcon name="chat" class="w-3.5 h-3.5" />
-                <span>ارسال واتس‌اپ</span>
-              </a>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <select
+              :value="req.status"
+              @change="onStatusSelect(req, ($event.target as HTMLSelectElement).value)"
+              class="h-8 px-2.5 rounded-lg border text-[11px] font-bold cursor-pointer bg-slate-50 border-slate-200 text-slate-800"
+            >
+              <option value="new">جدید</option>
+              <option value="called_no_answer">تماس بی‌پاسخ</option>
+              <option value="contacted">در حال پیگیری</option>
+              <option value="completed">تکمیل / پیش‌فاکتور</option>
+              <option value="cancelled">انصراف</option>
+            </select>
+
+            <a
+              :href="`tel:${req.phone}`"
+              class="h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center transition"
+            >
+              تماس
+            </a>
+
+            <button
+              type="button"
+              @click="recordMissedCall(req)"
+              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+            >
+              بی‌پاسخ
+            </button>
+
+            <button
+              type="button"
+              @click="openSmsModal(req)"
+              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+            >
+              پیامک
+            </button>
+
+            <a
+              :href="getWhatsAppUrl(req)"
+              target="_blank"
+              rel="noopener"
+              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 text-[11px] font-bold flex items-center transition"
+            >
+              واتساپ
+            </a>
+
+            <button
+              type="button"
+              @click="expandedId = expandedId === req.id ? null : req.id"
+              class="h-8 px-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+            >
+              {{ expandedId === req.id ? 'بستن' : 'جزئیات' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable Details -->
+        <div v-if="expandedId === req.id" class="px-4 pb-4 pt-3 border-t border-slate-100 bg-slate-50/70 space-y-3 text-xs">
+          <div v-if="req.description" class="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
+            <span class="font-bold text-slate-900">توضیحات مشتری: </span>{{ req.description }}
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              v-model="req.notes"
+              type="text"
+              placeholder="یادداشت داخلی تیم فروش (مثلاً: پیش‌فاکتور ارسال شد)..."
+              @keyup.enter="saveNotes(req)"
+              class="flex-1 h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs"
+            />
+            <button
+              type="button"
+              @click="saveNotes(req)"
+              class="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+            >
+              ذخیره یادداشت
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-3">
+              <span>مسیر: <strong class="text-slate-700">{{ req.journey || 'صفحه اصلی' }}</strong></span>
+              <span>منبع: <strong class="text-slate-700">{{ req.referer || 'ورود مستقیم' }}</strong></span>
+              <span>مدت حضور: <strong class="text-slate-700">{{ req.timeOnSite || '—' }}</strong></span>
+              <span v-if="req.callAttempts > 0">تلاش تماس: <strong class="text-slate-700">{{ req.callAttempts }}</strong></span>
             </div>
 
-            <!-- Delete with Safe Confirmation -->
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-2">
               <button
                 v-if="deleteConfirmId !== req.id"
                 type="button"
                 @click="deleteConfirmId = req.id"
-                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 transition-colors cursor-pointer"
-                title="حذف استعلام"
+                class="text-rose-600 hover:underline font-bold cursor-pointer"
               >
-                <AdminIcon name="trash" class="w-3.5 h-3.5" />
+                حذف درخواست
               </button>
-              <div v-else class="flex items-center gap-1 bg-rose-50 p-1 rounded-xl border border-rose-300 text-[11px] font-d4">
-                <span class="text-rose-700 px-1">حذف شود؟</span>
-                <button
-                  type="button"
-                  @click="deleteRequest(req.id)"
-                  class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-bold cursor-pointer"
-                >
-                  بله
-                </button>
-                <button
-                  type="button"
-                  @click="deleteConfirmId = null"
-                  class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 cursor-pointer"
-                >
-                  خیر
-                </button>
+              <div v-else class="flex items-center gap-1.5">
+                <span class="text-rose-700 font-bold">حذف شود؟</span>
+                <button type="button" @click="deleteRequest(req.id)" class="px-2 py-0.5 rounded bg-rose-600 text-white cursor-pointer">بله</button>
+                <button type="button" @click="deleteConfirmId = null" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 cursor-pointer">خیر</button>
               </div>
             </div>
           </div>
@@ -541,6 +354,7 @@ definePageMeta({
 const loading = ref(true)
 const searchQuery = ref('')
 const activeTab = ref('all')
+const expandedId = ref<string | null>(null)
 const dateFilter = ref('all')
 const requests = ref<any[]>([])
 const deleteConfirmId = ref<string | null>(null)
