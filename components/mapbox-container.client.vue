@@ -29,24 +29,23 @@ const LIBERTY_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 const FALLBACK_STYLE = {
   version: 8,
   sources: {
-    'carto-voyager': {
+    'osm-standard': {
       type: 'raster',
       tiles: [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
       ],
       tileSize: 256,
-      attribution: '© OpenStreetMap contributors, © CARTO'
+      maxzoom: 19,
+      attribution: '© OpenStreetMap contributors'
     }
   },
   layers: [
     {
-      id: 'carto-voyager-layer',
+      id: 'osm-standard-layer',
       type: 'raster',
-      source: 'carto-voyager',
+      source: 'osm-standard',
       minzoom: 0,
-      maxzoom: 20
+      maxzoom: 19
     }
   ]
 }
@@ -340,12 +339,28 @@ onMounted(() => {
 
   window.addEventListener('resize', updateCloudPosition)
 
+  let didFallback = false
+  const switchToFallback = () => {
+    if (didFallback || !map) return
+    didFallback = true
+    if (fallbackTimer) {
+      clearTimeout(fallbackTimer)
+      fallbackTimer = null
+    }
+    map.setStyle(FALLBACK_STYLE as any)
+    isMapLoaded.value = true
+    map.resize()
+    initMarkers()
+    setTimeout(() => focusFactory(true), 280)
+  }
+
   map.on('load', () => {
     isMapLoaded.value = true
     if (fallbackTimer) {
       clearTimeout(fallbackTimer)
       fallbackTimer = null
     }
+    map?.resize()
     initMarkers()
 
     // 2. Smooth cinematic fly-in from Tehran overview to factory
@@ -355,20 +370,14 @@ onMounted(() => {
   })
 
   fallbackTimer = setTimeout(() => {
-    if (!isMapLoaded.value && map) {
-      map.setStyle(FALLBACK_STYLE as any)
-      isMapLoaded.value = true
-      initMarkers()
-      setTimeout(() => focusFactory(true), 280)
+    if (!isMapLoaded.value) {
+      switchToFallback()
     }
-  }, 4000)
+  }, 2500)
 
   map.on('error', (e) => {
-    if (e.error?.message?.includes('style') || e.error?.message?.includes('Failed to fetch')) {
-      if (map) map.setStyle(FALLBACK_STYLE as any)
-      isMapLoaded.value = true
-      initMarkers()
-      setTimeout(() => focusFactory(true), 280)
+    if (!isMapLoaded.value && (e.error?.message?.includes('style') || e.error?.message?.includes('Failed to fetch') || e.error?.message?.includes('AJAXError'))) {
+      switchToFallback()
     }
   })
 })

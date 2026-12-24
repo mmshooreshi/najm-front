@@ -1,14 +1,75 @@
 <!-- components/map.vue -->
 <script setup lang="ts">
-import { ref, computed, defineAsyncComponent, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, defineAsyncComponent, defineComponent, h, onMounted, onBeforeUnmount } from 'vue'
 import { useLocale } from '~/composables/useLocale'
 
 const { currentLangCode, isRTL } = useLocale()
 
-/* lazy‑load the client‑only map container */
-const MapboxContainer = defineAsyncComponent(() =>
-  import('~/components/mapbox-container.client.vue')
-)
+const mapRetryKey = ref(0)
+
+const MapLoadingState = defineComponent({
+  setup() {
+    const label = computed(() => {
+      if (currentLangCode.value === 'en') return 'Loading interactive map...'
+      if (currentLangCode.value === 'ar') return 'جاري تحميل الخريطة...'
+      return 'در حال بارگذاری نقشه...'
+    })
+    return () => h('div', {
+      class: 'flex-1 min-h-0 w-full h-full flex flex-col items-center justify-center bg-[#0a1815] text-white gap-3'
+    }, [
+      h('div', { class: 'w-11 h-11 rounded-full border-3 border-emerald-400 border-t-transparent animate-spin' }),
+      h('span', { class: 'text-sm font-bold text-emerald-300' }, label.value)
+    ])
+  }
+})
+
+const MapErrorState = defineComponent({
+  setup() {
+    const msg = computed(() => {
+      if (currentLangCode.value === 'en') return 'Could not load interactive map.'
+      if (currentLangCode.value === 'ar') return 'تعذر تحميل الخريطة التفاعلية.'
+      return 'بارگذاری نقشه تعاملی با خطا مواجه شد.'
+    })
+    const retryText = computed(() => {
+      if (currentLangCode.value === 'en') return 'Retry'
+      if (currentLangCode.value === 'ar') return 'إعادة المحاولة'
+      return 'تلاش مجدد'
+    })
+    return () => h('div', {
+      class: 'flex-1 min-h-0 w-full h-full flex flex-col items-center justify-center bg-[#0a1815] text-white gap-4 p-6 text-center'
+    }, [
+      h('p', { class: 'text-sm font-bold text-zinc-200' }, msg.value),
+      h('div', { class: 'flex flex-wrap items-center justify-center gap-2.5' }, [
+        h('button', {
+          type: 'button',
+          class: 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer transition',
+          onClick: () => { mapRetryKey.value++ }
+        }, retryText.value),
+        h('a', {
+          href: 'https://www.google.com/maps/dir/?api=1&destination=35.6735935,51.3085833',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          class: 'px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition'
+        }, 'Google Maps'),
+        h('a', {
+          href: 'https://neshan.org/maps/@35.673594,51.308583,17.5z,0p/places',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          class: 'px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition'
+        }, 'نشان (Neshan)')
+      ])
+    ])
+  }
+})
+
+/* lazy‑load the client‑only map container with immediate loading & error fallback */
+const MapboxContainer = defineAsyncComponent({
+  loader: () => import('~/components/mapbox-container.client.vue'),
+  loadingComponent: MapLoadingState,
+  errorComponent: MapErrorState,
+  delay: 0,
+  timeout: 15000
+})
 
 const isFullScreen = ref(false)
 const isMounted = ref(false)
@@ -46,7 +107,7 @@ onBeforeUnmount(() => {
 
 const preloadMap = () => {
   // Preload component code in the background on hover or interaction
-  import('~/components/mapbox-container.client.vue')
+  import('~/components/mapbox-container.client.vue').catch(() => {})
 }
 
 const openMap = () => {
@@ -108,7 +169,7 @@ const closeMap = () => {
         </button>
 
         <!-- 100 vh map -->
-        <MapboxContainer class="flex-1 w-full h-full mt-0 overflow-hidden" />
+        <MapboxContainer :key="mapRetryKey" class="flex-1 min-h-0 w-full h-full mt-0 overflow-hidden" />
       </div>
     </Transition>
   </Teleport>
