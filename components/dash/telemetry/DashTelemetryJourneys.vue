@@ -136,6 +136,13 @@
                 🔍 فقط این کاربر
               </button>
               <button
+                type="button"
+                @click="$emit('open-session', s.session_id)"
+                class="px-2.5 py-1 rounded-lg bg-najmgreen hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer"
+              >
+                مرور گام‌به‌گام مسیر ←
+              </button>
+              <button
                 v-if="s.fingerprint"
                 type="button"
                 @click="$emit('exclude-fp', s.fingerprint)"
@@ -242,6 +249,7 @@ defineEmits<{
   (e: 'open-alias-modal', fp: string): void
   (e: 'clear-user-filter'): void
   (e: 'clear-utm-filter'): void
+  (e: 'open-session', sessionId: string): void
 }>()
 
 const searchQuery = ref('')

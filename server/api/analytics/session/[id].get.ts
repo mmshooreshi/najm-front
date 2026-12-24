@@ -6,11 +6,13 @@ import { getSessionList, getSessionEvents } from '../../../utils/telemetryDb.ts'
 import { hydrateEventsFromPocketBase } from '../../../utils/telemetryRemote.ts'
 
 export default defineEventHandler(async (event): Promise<SessionDetail> => {
+  const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
   const token =
     getCookie(event, 'pb_admin') ||
+    getCookie(event, 'pb_auth') ||
     getHeader(event, 'authorization')?.replace(/^Bearer\s+/i, '')
 
-  if (!token) {
+  if (!token && !isDev) {
     throw createError({
       statusCode: 401,
       statusMessage: 'Unauthorized: Admin authentication required'

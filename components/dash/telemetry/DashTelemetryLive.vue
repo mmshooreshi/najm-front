@@ -211,6 +211,13 @@
               <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                 🟢 آنلاین
               </span>
+              <button
+                type="button"
+                @click="$emit('open-session', s.session_id)"
+                class="px-2.5 py-0.5 rounded-md bg-najmgreen hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer"
+              >
+                مرور مسیر زنده ←
+              </button>
               <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1">
                 <AdminIcon :name="formatFriendlyFingerprint(s.fingerprint, s.user_agent).device.icon" class="w-3 h-3 text-slate-500" />
                 <span>{{ formatFriendlyFingerprint(s.fingerprint, s.user_agent).device.label }}</span>
@@ -273,6 +280,7 @@ defineProps<{
 
 defineEmits<{
   (e: 'change-interval', interval: number): void
+  (e: 'open-session', sessionId: string): void
 }>()
 
 function formatFaNumber(num?: number): string {

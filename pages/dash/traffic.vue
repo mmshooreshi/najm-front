@@ -17,6 +17,9 @@
             </span>
             <span>{{ formatFaNumber(liveStats.active_visitors) }} آنلاین</span>
           </button>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+            بروزرسانی زنده: {{ lastUpdatedLabel }}
+          </span>
         </div>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">
           مشاهده‌ی آمار بازدید صفحات، ورودی‌های گوگل، میزان اسکرول و کلیک‌های کاربران به‌صورت یکپارچه.
@@ -362,6 +365,7 @@
         @exclude-fp="onExcludeFp"
         @exclude-page="onExcludePage"
         @open-alias-modal="openAliasModal"
+        @open-session="openSessionDrawer"
         @clear-user-filter="activeUserFilter = ''; fetchData()"
         @clear-utm-filter="activeUtmFilter = ''; fetchData()"
       />
@@ -374,6 +378,7 @@
         :loading="liveLoading"
         :refresh-interval="liveRefreshInterval"
         @change-interval="onChangeLiveInterval"
+        @open-session="openSessionDrawer"
       />
     </template>
 
@@ -610,11 +615,14 @@
         </div>
       </div>
     </div>
+    <!-- Session Step-by-Step Timeline Drawer -->
+    <DashSessionDrawer v-model="sessionDrawerOpen" :session-id="selectedSessionId" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import DashSessionDrawer from '~/components/dash/telemetry/DashSessionDrawer.vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import DashTelemetryHeatmap from '~/components/dash/telemetry/DashTelemetryHeatmap.vue'
 import DashTelemetryJourneys from '~/components/dash/telemetry/DashTelemetryJourneys.vue'
@@ -807,8 +815,32 @@ function getAuthHeaders(): Record<string, string> {
   return headers
 }
 
-async function fetchData() {
-  loading.value = true
+const sessionDrawerOpen = ref(false)
+const selectedSessionId = ref('')
+const lastUpdatedAt = ref<number>(Date.now())
+const lastUpdatedLabel = ref('هم‌اکنون')
+let labelTicker: any = null
+
+function openSessionDrawer(sessionId: string) {
+  if (!sessionId) return
+  selectedSessionId.value = sessionId
+  sessionDrawerOpen.value = true
+}
+
+function updateLastUpdatedLabel() {
+  const diffSec = Math.max(0, Math.floor((Date.now() - lastUpdatedAt.value) / 1000))
+  if (diffSec < 4) {
+    lastUpdatedLabel.value = 'هم‌اکنون'
+  } else if (diffSec < 60) {
+    lastUpdatedLabel.value = `${formatFaNumber(diffSec)} ثانیه پیش`
+  } else {
+    lastUpdatedLabel.value = `${formatFaNumber(Math.floor(diffSec / 60))} دقیقه پیش`
+  }
+}
+
+async function fetchData(silent?: boolean | Event) {
+  const isSilent = silent === true
+  if (!isSilent) loading.value = true
   try {
     const headers = getAuthHeaders()
     const params = new URLSearchParams()
@@ -831,26 +863,21 @@ async function fetchData() {
 
     if (trafficRes?.stats) {
       stats.value = trafficRes.stats
-      // Smart Auto-Fallback: If 24h or current range is empty but historical sessions exist, auto-select 'all'
-      if (stats.value.total_sessions === 0 && (stats.value.total_historical_sessions || 0) > 0 && selectedTimeRange.value === '24h') {
-        selectedTimeRange.value = 'all'
-        autoSwitchedNotice.value = `در بازه ۲۴ ساعت نشستی ثبت نشده بود؛ کل تاریخچه دیتابیس (${formatFaNumber(stats.value.total_historical_sessions)} نشست) به صورت خودکار لود شد.`
-        fetchData()
-        return
-      }
     }
     if (sessionsRes?.sessions) {
       sessions.value = sessionsRes.sessions
     }
+    lastUpdatedAt.value = Date.now()
+    updateLastUpdatedLabel()
   } catch (err) {
     console.error('Failed to fetch telemetry data:', err)
   } finally {
-    loading.value = false
+    if (!isSilent) loading.value = false
   }
 }
 
-async function fetchLiveStats() {
-  liveLoading.value = true
+async function fetchLiveStats(silent = false) {
+  if (!silent) liveLoading.value = true
   try {
     const headers = getAuthHeaders()
     const res = await $fetch<{ live: LiveRealTimeStats }>(`/api/analytics/live?minutes=15&exclude_admin=${excludeAdmin.value}`, {
@@ -859,22 +886,26 @@ async function fetchLiveStats() {
     })
     if (res?.live) {
       liveStats.value = res.live
+      lastUpdatedAt.value = Date.now()
+      updateLastUpdatedLabel()
     }
   } catch (err) {
     console.error('Failed to fetch live telemetry:', err)
   } finally {
-    liveLoading.value = false
+    if (!silent) liveLoading.value = false
   }
 }
 
 function startLivePolling() {
   stopLivePolling()
-  if (liveRefreshInterval.value > 0) {
-    liveTimer = setInterval(() => {
-      if (activeTab.value === 'live') {
-        fetchLiveStats()
-      }
-    }, liveRefreshInterval.value * 1000)
+  const intervalSec = liveRefreshInterval.value > 0 ? liveRefreshInterval.value : 10
+  liveTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return
+    fetchLiveStats(true)
+    fetchData(true)
+  }, intervalSec * 1000)
+  if (!labelTicker) {
+    labelTicker = setInterval(updateLastUpdatedLabel, 2000)
   }
 }
 
@@ -968,12 +999,14 @@ onMounted(() => {
     fetchSeoAudit()
   }
 
-  if (activeTab.value === 'live') {
-    startLivePolling()
-  }
+  startLivePolling()
 })
 
 onBeforeUnmount(() => {
   stopLivePolling()
+  if (labelTicker) {
+    clearInterval(labelTicker)
+    labelTicker = null
+  }
 })
 </script>
