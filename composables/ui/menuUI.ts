@@ -12,14 +12,24 @@ export function useMenuUIData() {
   useAdminEditable('menu', false)
 
   const localizedMenuData = computed(() => {
-    // Return live dynamic UI from PocketBase / admin overrides
-    if (ui.value && Object.keys(ui.value).length > 0) {
-      return ui.value
-    }
-
-    const lang = (language.value || 'FA').toUpperCase()
+    const langLower = (language.value || 'FA').toLowerCase()
+    const langUpper = langLower.toUpperCase()
     const map = defaultMenuMap as any
-    return map[lang] || map['FA'] || defaultMenuMap
+    const fallback = map[langLower] || map[langUpper] || map['fa'] || defaultMenuMap
+
+    const live = ui.value && Object.keys(ui.value).length > 0 ? ui.value : null
+    if (!live) return fallback
+
+    const headerNav =
+      Array.isArray(live.headerNav) && live.headerNav.length > 0
+        ? live.headerNav
+        : fallback.headerNav || []
+
+    return {
+      ...fallback,
+      ...live,
+      headerNav
+    }
   })
 
   return {
@@ -28,4 +38,3 @@ export function useMenuUIData() {
     refresh
   }
 }
-
