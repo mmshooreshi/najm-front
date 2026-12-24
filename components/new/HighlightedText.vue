@@ -54,8 +54,11 @@ const highlights = computed(() => {
 
 const fallbackHeadline = computed(() =>
   highlights.value
-    .map((h: any) => (h?.label === 'break' ? ' ' : `${h?.sentence || ''}${h?.label || ''}`))
-    .join('')
+    .map((h: any) => {
+      if (!h || h.label === 'break' || h.label === 'end') return ' '
+      return [h.sentence, h.label].filter(Boolean).join(' ')
+    })
+    .join(' ')
     .replace(/\s+/g, ' ')
     .trim()
 )
