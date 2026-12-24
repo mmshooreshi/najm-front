@@ -15,7 +15,7 @@
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span>{{ formatFaNumber(liveStats.active_visitors) }} آنلاین</span>
+            <span>{{ formatFaNumber(uniqueOnlineCount) }} آنلاین</span>
           </button>
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
             بروزرسانی زنده: {{ lastUpdatedLabel }}
@@ -66,6 +66,16 @@
           <span>خروجی CSV</span>
         </button>
 
+        <!-- Telemetry Settings Toggle -->
+        <button
+          type="button"
+          @click="showTelemetrySettings = !showTelemetrySettings"
+          class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <AdminIcon name="cog" class="w-3.5 h-3.5" />
+          <span>تنظیمات رصد</span>
+        </button>
+
         <!-- Refresh Button -->
         <button
           type="button"
@@ -79,8 +89,8 @@
       </div>
     </div>
 
-    <!-- Compact Speed & Telemetry Mode Control Bar -->
-    <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+    <!-- Collapsible Speed & Telemetry Mode Control Bar -->
+    <div v-if="showTelemetrySettings" class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-4">
         <label class="flex items-center gap-2 cursor-pointer">
           <input
@@ -815,11 +825,18 @@ function getAuthHeaders(): Record<string, string> {
   return headers
 }
 
+const showTelemetrySettings = ref(false)
 const sessionDrawerOpen = ref(false)
 const selectedSessionId = ref('')
 const lastUpdatedAt = ref<number>(Date.now())
 const lastUpdatedLabel = ref('هم‌اکنون')
 let labelTicker: any = null
+
+const uniqueOnlineCount = computed(() => {
+  const list = liveStats.value?.active_sessions || []
+  if (list.length === 0) return liveStats.value?.active_visitors || 0
+  return new Set(list.map((s: any) => s.fingerprint || s.ip_hash || s.session_id)).size
+})
 
 function openSessionDrawer(sessionId: string) {
   if (!sessionId) return
