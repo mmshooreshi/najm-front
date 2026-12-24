@@ -3,6 +3,7 @@ import { defineEventHandler, getCookie, getHeader, getQuery, createError } from 
 import type { LiveRealTimeStats } from '../../../types/telemetry.ts'
 import { flushBuffer } from '../../utils/telemetryBuffer.ts'
 import { getLiveRealTimeStats } from '../../utils/telemetryDb.ts'
+import { hydrateEventsFromPocketBase } from '../../utils/telemetryRemote.ts'
 
 export default defineEventHandler(async (event): Promise<{ live: LiveRealTimeStats }> => {
   const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
@@ -20,6 +21,7 @@ export default defineEventHandler(async (event): Promise<{ live: LiveRealTimeSta
 
   try {
     await flushBuffer()
+    await hydrateEventsFromPocketBase(true)
   } catch {}
 
   const query = getQuery(event)

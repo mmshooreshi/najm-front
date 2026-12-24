@@ -7,7 +7,9 @@ import type { StoredAnalyticsEvent, ElementMetricSummary, SessionSummary, Traffi
 
 const req = typeof require === 'function' ? require : createRequire(import.meta.url)
 
-const DATA_DIR = path.resolve(process.cwd(), '.data')
+const DATA_DIR = process.env.VERCEL
+  ? path.resolve('/tmp', '.data')
+  : path.resolve(process.cwd(), '.data')
 const DB_PATH = path.join(DATA_DIR, 'analytics.db')
 const JSON_FALLBACK_PATH = path.join(DATA_DIR, 'analytics_events.json')
 const EXCLUDED_FP_PATH = path.join(DATA_DIR, 'excluded_fingerprints.json')

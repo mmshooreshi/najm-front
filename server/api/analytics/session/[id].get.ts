@@ -3,6 +3,7 @@ import { defineEventHandler, getCookie, getHeader, getRouterParam, createError }
 import type { SessionDetail } from '../../../../types/telemetry.ts'
 import { flushBuffer } from '../../../utils/telemetryBuffer.ts'
 import { getSessionList, getSessionEvents } from '../../../utils/telemetryDb.ts'
+import { hydrateEventsFromPocketBase } from '../../../utils/telemetryRemote.ts'
 
 export default defineEventHandler(async (event): Promise<SessionDetail> => {
   const token =
@@ -18,6 +19,7 @@ export default defineEventHandler(async (event): Promise<SessionDetail> => {
 
   try {
     await flushBuffer()
+    await hydrateEventsFromPocketBase()
   } catch {}
 
   const sessionId = getRouterParam(event, 'id')

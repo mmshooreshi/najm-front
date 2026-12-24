@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { defineEventHandler, readBody, getRequestHeader, getRequestIP } from 'h3'
 import type { ClientTelemetryPayload, StoredAnalyticsEvent } from '../../types/telemetry.ts'
 import { enqueueEvents, flushBuffer } from '../utils/telemetryBuffer.ts'
+import { syncEventsToPocketBase } from '../utils/telemetryRemote.ts'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -86,6 +87,10 @@ export default defineEventHandler(async (event) => {
 
     if (storedRecords.length > 0) {
       enqueueEvents(storedRecords)
+      await Promise.all([
+        flushBuffer().catch(() => 0),
+        syncEventsToPocketBase(storedRecords).catch(() => {})
+      ])
     }
 
     return { ok: true, count: storedRecords.length }
