@@ -342,49 +342,91 @@
       </div>
 
       <!-- TAB 2: VISUAL MEDIA STUDIO & DIELINE -->
-      <div v-else-if="activeStudioTab === 'media'" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-6">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 font-d4">تصویر شاخص، گالری و فایل قالب تیغ</h3>
-          <p class="text-xs text-slate-500">انتخاب مستقیم از ۳۱۰ فایل گالری بدون تایپ آدرس URL یا ادیت مستقیم در استودیو مدیا</p>
+      <div v-else-if="activeStudioTab === 'media'" class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 font-d4">تصویر شاخص، گالری و فایل قالب تیغ</h3>
+            <p class="text-sm text-slate-500 mt-0.5">انتخاب مستقیم از کتابخانه فایل‌های سرور یا ویرایش در استودیو مدیا</p>
+          </div>
+          <button
+            type="button"
+            @click="openMediaStudioForProduct"
+            class="px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold font-d4 flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+          >
+            <AdminIcon name="sparkles" class="w-4 h-4" />
+            <span>ویرایش در استودیو مدیا</span>
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Main Photo Showcase -->
-          <div class="md:col-span-5 space-y-3">
-            <label class="font-bold text-slate-800 text-xs font-d4">تصویر شاخص محصول:</label>
-            <div class="h-64 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center p-3 relative overflow-hidden group">
+          <div class="lg:col-span-5 space-y-4">
+            <label class="block font-bold text-slate-800 text-sm font-d4">تصویر شاخص محصول:</label>
+            <div class="h-72 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center p-4 overflow-hidden">
               <img
+                v-if="editingProduct.image && !mainImageBroken"
                 :src="editingProduct.image"
                 :alt="editingProduct.title"
-                class="max-h-full max-w-full object-contain"
+                @error="mainImageBroken = true"
+                @load="mainImageBroken = false"
+                class="max-h-full max-w-full object-contain rounded-xl"
               />
-
-              <div class="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-4">
-                <button
-                  type="button"
-                  @click="openMediaStudioForProduct"
-                  class="px-4 py-2 rounded-xl bg-najmgreen text-white text-xs font-bold font-d4 flex items-center gap-1.5 shadow-md cursor-pointer"
-                >
-                  <AdminIcon name="sparkles" class="w-4 h-4" />
-                  <span>ویرایش در استودیو مدیا</span>
-                </button>
+              <div v-else class="text-center space-y-2 text-slate-400">
+                <AdminIcon name="photograph" class="w-10 h-10 mx-auto opacity-40" />
+                <p class="text-sm font-bold text-slate-500">تصویر انتخاب نشده یا در دسترس نیست</p>
+                <p class="text-xs text-slate-400">یک تصویر از گالری سمت چپ انتخاب کنید</p>
               </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block font-bold text-slate-700 text-xs font-d4">مسیر تصویر شاخص:</label>
+              <input
+                v-model="editingProduct.image"
+                type="text"
+                dir="ltr"
+                placeholder="/images/products/..."
+                class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-800 focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block font-bold text-slate-700 text-xs font-d4">فایل قالب تیغ / دایکات (PDF / AI / DXF):</label>
+              <input
+                v-model="editingProduct.dielineUrl"
+                type="text"
+                dir="ltr"
+                placeholder="/downloads/dielines/..."
+                class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-800 focus:border-najmgreen focus:outline-none"
+              />
             </div>
           </div>
 
           <!-- Gallery Browser Tray -->
-          <div class="md:col-span-7 space-y-3">
-            <label class="font-bold text-slate-800 text-xs font-d4">انتخاب از بین فایل‌های سرور (۳۱۰+ فایل):</label>
-            <div class="h-64 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-3 grid grid-cols-3 sm:grid-cols-4 gap-2.5 custom-scrollbar">
-              <div
-                v-for="item in galleryAssets"
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-bold text-slate-800 text-sm font-d4">انتخاب از گالری سرور ({{ toFaDigits(filteredGalleryAssets.length) }} تصویر):</label>
+              <input
+                v-model="gallerySearch"
+                type="text"
+                placeholder="جستجو در نام فایل..."
+                class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:border-najmgreen focus:outline-none w-48"
+              />
+            </div>
+
+            <div class="h-96 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-3.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 content-start custom-scrollbar">
+              <button
+                v-for="item in filteredGalleryAssets"
                 :key="item.url"
-                @click="editingProduct.image = item.url"
-                class="aspect-square rounded-xl bg-white border overflow-hidden p-1.5 flex items-center justify-center cursor-pointer transition-all hover:scale-105"
-                :class="editingProduct.image === item.url ? 'border-emerald-500 shadow-md shadow-emerald-500/20' : 'border-slate-200 hover:border-slate-300'"
+                type="button"
+                @click="selectGalleryImage(item.url)"
+                class="group rounded-xl bg-white border p-2 flex flex-col gap-1.5 text-center cursor-pointer transition-all hover:border-najmgreen"
+                :class="editingProduct.image === item.url ? 'border-najmgreen ring-2 ring-najmgreen/20' : 'border-slate-200'"
               >
-                <img :src="item.url" :alt="item.filename" class="max-w-full max-h-full object-contain" />
-              </div>
+                <div class="w-full h-24 rounded-lg bg-slate-50 flex items-center justify-center overflow-hidden p-1">
+                  <img :src="item.url" :alt="item.filename" loading="lazy" class="max-w-full max-h-full object-contain" />
+                </div>
+                <span class="text-[11px] font-mono text-slate-600 truncate w-full" dir="ltr">{{ item.filename }}</span>
+              </button>
             </div>
           </div>
         </div>
@@ -537,29 +579,105 @@
         </div>
       </div>
       <!-- TAB 5: SEO & SCHEMA -->
-      <div v-else-if="activeStudioTab === 'seo'" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-5 text-xs">
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="text-[11px] text-slate-400 font-mono" dir="ltr">https://chapenajm.com/products/{{ editingProduct.slug }}</div>
-          <div class="text-base font-bold text-[#1a0dab] truncate">{{ editingProduct.seo?.title || editingProduct.title }}</div>
-          <div class="text-xs text-[#4d5156] line-clamp-2">{{ editingProduct.seo?.description || editingProduct.description }}</div>
+      <div v-else-if="activeStudioTab === 'seo'" class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 font-d4">تنظیمات سئو، اسکیما و شبکه‌های اجتماعی</h3>
+            <p class="text-sm text-slate-500 mt-0.5">مدیریت متا تگ‌ها، پیش‌نمایش گوگل، کلمات کلیدی و اسکیمای ساختاریافته محصول</p>
+          </div>
+          <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl border" :class="seoScore >= 80 ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : seoScore >= 50 ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-rose-50 border-rose-200 text-rose-700'">
+            <span class="text-xs font-bold">امتیاز سئو:</span>
+            <span class="text-base font-bold">{{ toFaDigits(seoScore) }}٪</span>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-1">
-            <label class="font-bold text-slate-700">نامک مسیر (URL Slug)</label>
-            <input v-model="editingProduct.slug" type="text" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono" />
+        <!-- Google SERP Preview -->
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="text-xs text-slate-500 font-mono truncate" dir="ltr">https://chapenajm.com/products/{{ editingProduct.slug || 'product-slug' }}</div>
+          <div class="text-lg font-bold text-[#1a0dab] truncate">{{ editingProduct.seo?.title || editingProduct.title }}</div>
+          <div class="text-sm text-[#4d5156] line-clamp-2 leading-relaxed">{{ editingProduct.seo?.description || editingProduct.description }}</div>
+        </div>
+
+        <!-- Main SEO Fields -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-slate-800">نامک مسیر (URL Slug)</label>
+            <input v-model="editingProduct.slug" type="text" dir="ltr" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
           </div>
-          <div class="space-y-1">
-            <label class="font-bold text-slate-700">کلمه کلیدی کانونی (Focus Keyword)</label>
-            <input v-model="editingProduct.seo.focusKeyword" type="text" placeholder="مثلاً: هاردباکس مگنتی" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200" />
+
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-slate-800">کلمه کلیدی کانونی (Focus Keyword)</label>
+            <input v-model="editingProduct.seo.focusKeyword" type="text" placeholder="مثلاً: هاردباکس مگنتی زعفران" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
           </div>
-          <div class="space-y-1 sm:col-span-2">
-            <label class="font-bold text-slate-700">عنوان سئو (Meta Title)</label>
-            <input v-model="editingProduct.seo.title" type="text" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200" />
+
+          <div class="space-y-1.5 md:col-span-2">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800">عنوان سئو (Meta Title)</label>
+              <span class="text-xs font-bold" :class="metaTitleLen >= 30 && metaTitleLen <= 60 ? 'text-emerald-600' : 'text-amber-600'">
+                {{ toFaDigits(metaTitleLen) }} / ۶۰ کاراکتر
+              </span>
+            </div>
+            <input v-model="editingProduct.seo.title" type="text" placeholder="عنوان بهینه برای نمایش در نتایج گوگل..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
           </div>
-          <div class="space-y-1 sm:col-span-2">
-            <label class="font-bold text-slate-700">توضیحات سئو (Meta Description)</label>
-            <textarea v-model="editingProduct.seo.description" rows="3" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 leading-relaxed" />
+
+          <div class="space-y-1.5 md:col-span-2">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-800">توضیحات سئو (Meta Description)</label>
+              <span class="text-xs font-bold" :class="metaDescLen >= 110 && metaDescLen <= 160 ? 'text-emerald-600' : 'text-amber-600'">
+                {{ toFaDigits(metaDescLen) }} / ۱۶۰ کاراکتر
+              </span>
+            </div>
+            <textarea v-model="editingProduct.seo.description" rows="3" placeholder="توضیحات جذاب و شامل کلمه کلیدی جهت افزایش نرخ کلیک..." class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed focus:border-najmgreen focus:outline-none" />
+          </div>
+
+          <div class="space-y-1.5 md:col-span-2">
+            <label class="block text-sm font-bold text-slate-800">کلمات کلیدی فرعی (با ویرگول جدا کنید)</label>
+            <input v-model="editingProduct.seo.secondaryKeywords" type="text" placeholder="بسته‌بندی صادراتی، جعبه سخت، چاپ افست" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-slate-800">نشانی کانونیکال (Canonical URL)</label>
+            <input v-model="editingProduct.seo.canonical" type="text" dir="ltr" :placeholder="`https://chapenajm.com/products/${editingProduct.slug || ''}`" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label class="block text-sm font-bold text-slate-800">دستور ربات‌ها (Robots)</label>
+              <select v-model="editingProduct.seo.robots" dir="ltr" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none">
+                <option value="index, follow">index, follow</option>
+                <option value="noindex, follow">noindex, follow</option>
+                <option value="noindex, nofollow">noindex, nofollow</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-sm font-bold text-slate-800">نوع اسکیما (JSON-LD)</label>
+              <select v-model="editingProduct.seo.schemaType" dir="ltr" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none">
+                <option value="Product">Product</option>
+                <option value="Service">Service</option>
+                <option value="CreativeWork">CreativeWork</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-slate-800">عنوان اشتراک‌گذاری (OG Title)</label>
+            <input v-model="editingProduct.seo.ogTitle" type="text" placeholder="در صورت خالی بودن از عنوان سئو استفاده می‌شود" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-slate-800">تصویر اشتراک‌گذاری (OG Image)</label>
+            <input v-model="editingProduct.seo.ogImage" type="text" dir="ltr" :placeholder="editingProduct.image || '/images/...'" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- SEO Checklist -->
+        <div class="pt-4 border-t border-slate-100">
+          <div class="text-sm font-bold text-slate-800 mb-3">چک‌لیست کیفیت سئو</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-sm">
+            <div v-for="chk in seoChecklist" :key="chk.label" class="flex items-center gap-2 p-3 rounded-xl border" :class="chk.ok ? 'bg-emerald-50/50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-500'">
+              <span class="font-bold">{{ chk.ok ? '✓' : '○' }}</span>
+              <span>{{ chk.label }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -705,12 +823,72 @@ const editingProduct = reactive<any>({
   minQty: '۲,۰۰۰ عدد',
   leadTime: '۷ الی ۱۰ روز کاری',
   description: '',
-  seo: { title: '', description: '', focusKeyword: '' },
+  dielineUrl: '',
+  seo: {
+    title: '',
+    description: '',
+    focusKeyword: '',
+    secondaryKeywords: '',
+    canonical: '',
+    robots: 'index, follow',
+    schemaType: 'Product',
+    ogTitle: '',
+    ogImage: ''
+  },
   locales: {
     fa: { title: '', description: '', application: '' },
     en: { title: '', description: '', application: '' },
     ar: { title: '', description: '', application: '' }
   }
+})
+
+const gallerySearch = ref('')
+const mainImageBroken = ref(false)
+
+watch(() => editingProduct.image, () => {
+  mainImageBroken.value = false
+})
+
+function selectGalleryImage(url: string) {
+  mainImageBroken.value = false
+  editingProduct.image = url
+}
+
+function toFaDigits(val: number | string) {
+  return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+}
+
+const filteredGalleryAssets = computed(() => {
+  const q = gallerySearch.value.trim().toLowerCase()
+  return galleryAssets.value.filter((item) => {
+    const url = String(item?.url || '').toLowerCase()
+    const isImg = /\.(webp|png|jpe?g|avif|gif|svg)$/i.test(url)
+    if (!isImg) return false
+    if (!q) return true
+    return String(item?.filename || '').toLowerCase().includes(q) || url.includes(q)
+  })
+})
+
+const metaTitleLen = computed(() => (editingProduct.seo?.title || editingProduct.title || '').trim().length)
+const metaDescLen = computed(() => (editingProduct.seo?.description || editingProduct.description || '').trim().length)
+
+const seoChecklist = computed(() => {
+  const kw = (editingProduct.seo?.focusKeyword || '').trim().toLowerCase()
+  const title = (editingProduct.seo?.title || editingProduct.title || '').toLowerCase()
+  const desc = (editingProduct.seo?.description || editingProduct.description || '').toLowerCase()
+  return [
+    { label: 'تعیین کلمه کلیدی کانونی', ok: kw.length >= 2 },
+    { label: 'طول استاندارد عنوان سئو (۳۰ تا ۶۰ کاراکتر)', ok: metaTitleLen.value >= 30 && metaTitleLen.value <= 60 },
+    { label: 'طول استاندارد توضیحات سئو (۱۱۰ تا ۱۶۰ کاراکتر)', ok: metaDescLen.value >= 110 && metaDescLen.value <= 160 },
+    { label: 'وجود کلمه کلیدی در عنوان یا توضیحات', ok: Boolean(kw) && (title.includes(kw) || desc.includes(kw)) },
+    { label: 'تنظیم تصویر شاخص معتبر', ok: Boolean(editingProduct.image) && !mainImageBroken.value },
+    { label: 'تنظیم نامک URL تمیز و انگلیسی', ok: /^[a-z0-9-]+$/.test(editingProduct.slug || '') }
+  ]
+})
+
+const seoScore = computed(() => {
+  const passed = seoChecklist.value.filter((c) => c.ok).length
+  return Math.round((passed / seoChecklist.value.length) * 100)
 })
 
 function formatQty(val: any): string {

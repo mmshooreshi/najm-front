@@ -1,6 +1,6 @@
 // server/api/admin/mail/config.post.ts
 import { defineEventHandler, readBody, getCookie, getHeader, createError } from 'h3'
-import { writeMailConfig } from '~/server/utils/mailClient'
+import { writeMailConfigAsync } from '~/server/utils/mailClient'
 
 export default defineEventHandler(async (event) => {
   const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   if (!token && !isDev) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
 
   const body = await readBody(event)
-  const updated = writeMailConfig(body || {})
+  const updated = await writeMailConfigAsync(body || {})
   return {
     ok: true,
     config: {

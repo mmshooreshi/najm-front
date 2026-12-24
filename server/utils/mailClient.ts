@@ -13,6 +13,11 @@ export interface MailSystemConfig {
 }
 
 const CONFIG_PATH = path.resolve(process.cwd(), '.data', 'mail_config.json')
+const PB_SERVER_URL = process.env.PB_URL || 'http://188.212.98.234:8090'
+const PB_SUPERUSER_TOKEN =
+  process.env.PB_SUPERUSER_TOKEN ||
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
+const PB_MAIL_SLUG = 'mail-config'
 
 const DEFAULT_MAIL_CONFIG: MailSystemConfig = {
   jmapUrl: process.env.MAIL_JMAP_URL || 'https://mail.chapenajm.com/jmap',
@@ -62,8 +67,57 @@ function buildAuthHeader(email: string, password: string): string {
   return 'Basic ' + Buffer.from(`${email}:${password}`).toString('base64')
 }
 
+export async function readMailConfigAsync(): Promise<MailSystemConfig> {
+  const local = readMailConfig()
+  if (local.password) return local
+  try {
+    const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+      query: { filter: `slug="${PB_MAIL_SLUG}"`, perPage: 1 },
+      headers: { Authorization: PB_SUPERUSER_TOKEN },
+      timeout: 3500
+    })
+    const rec = res?.items?.[0]
+    if (rec?.uiData && typeof rec.uiData === 'object') {
+      return {
+        ...DEFAULT_MAIL_CONFIG,
+        ...rec.uiData,
+        mailboxes: Array.isArray(rec.uiData.mailboxes) && rec.uiData.mailboxes.length > 0 ? rec.uiData.mailboxes : DEFAULT_MAIL_CONFIG.mailboxes
+      }
+    }
+  } catch {}
+  return local
+}
+
+export async function writeMailConfigAsync(cfg: Partial<MailSystemConfig>): Promise<MailSystemConfig> {
+  const next = writeMailConfig(cfg)
+  try {
+    const existing: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+      query: { filter: `slug="${PB_MAIL_SLUG}"`, perPage: 1 },
+      headers: { Authorization: PB_SUPERUSER_TOKEN },
+      timeout: 3500
+    }).catch(() => null)
+    const recId = existing?.items?.[0]?.id
+    if (recId) {
+      await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${recId}`, {
+        method: 'PATCH',
+        headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
+        body: { uiData: next },
+        timeout: 4000
+      })
+    } else {
+      await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+        method: 'POST',
+        headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
+        body: { slug: PB_MAIL_SLUG, uiData: next },
+        timeout: 4000
+      })
+    }
+  } catch {}
+  return next
+}
+
 export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
-  const cfg = readMailConfig()
+  const cfg = await readMailConfigAsync()
   const user = mailboxEmail || cfg.primaryEmail
   if (!cfg.jmapUrl || !user || !cfg.password) {
     return {
@@ -133,7 +187,7 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
 }
 
 export async function sendEmailViaJmap(to: string, subject: string, textBody: string, fromEmail?: string) {
-  const cfg = readMailConfig()
+  const cfg = await readMailConfigAsync()
   const user = fromEmail || cfg.primaryEmail
   if (!cfg.jmapUrl || !user || !cfg.password) {
     return { ok: false, error: 'اطلاعات اتصال سرور ایمیل تنظیم نشده است.' }
