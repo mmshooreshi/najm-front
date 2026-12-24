@@ -6,7 +6,7 @@
     "stats": [
       { "value": "+۱۰,۰۰۰", "label": "متر مربع مساحت خطوط تولید و انبارداری" },
       { "value": "۱۸,۰۰۰", "label": "برگ در ساعت ظرفیت چاپ افست چندرنگ" },
-      { "value": "۹۹.۸٪", "label": "دقت و انطباق رنگی با استاندارد ISO 12647" },
+      { "value": "ISO 12647", "label": "دقت و کنترل رنگ مطابق استاندارد صنعتی" },
       { "value": "۲۴/۷", "label": "پایش کیفی مستمر و تحویل منظم سفارشات" }
     ],
     "categories": [
@@ -92,7 +92,7 @@
     "stats": [
       { "value": "+10,000", "label": "Sq. Meters Production & Warehousing Space" },
       { "value": "18,000", "label": "Sheets/Hour High-Speed Offset Capacity" },
-      { "value": "99.8%", "label": "ISO 12647-2 Color Accuracy Guarantee" },
+      { "value": "ISO 12647-2", "label": "Industrial Color Control Standard" },
       { "value": "24/7", "label": "Continuous QA & On-Time Scheduled Deliveries" }
     ],
     "categories": [

@@ -6,14 +6,14 @@
       <!-- Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-white font-d4">پایگاه دانش، مقالات و اخبار مجتمع نجم</h2>
-          <p class="text-xs text-zinc-400">مدیریت و انتشار مقالات فنی، راهنماهای طراحی قالب تیغ و اخبار توسعه کارخانه به ۳ زبان</p>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 font-d4">پایگاه دانش، مقالات و اخبار مجتمع نجم</h2>
+          <p class="text-xs text-slate-500">مدیریت و انتشار مقالات فنی، راهنماهای طراحی قالب تیغ و اخبار توسعه کارخانه به ۳ زبان</p>
         </div>
 
         <button
           type="button"
           @click="openArticleStudio(null)"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-950/50 transition-all font-d4 cursor-pointer self-start"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-900/15 transition-all font-d4 cursor-pointer self-start"
         >
           <AdminIcon name="plus" class="w-4 h-4" />
           <span>نگارش مقاله و خبر جدید</span>
@@ -21,39 +21,39 @@
       </div>
 
       <!-- Filters & Search Bar -->
-      <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3">
         <div class="relative w-full md:w-80">
           <input
             v-model="searchQuery"
             type="text"
             placeholder="جستجو در عنوان، موضوع، متون..."
-            class="w-full h-9 pr-8 pl-3 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
           />
-          <AdminIcon name="search" class="w-3.5 h-3.5 text-zinc-500 absolute right-2.5 top-3 pointer-events-none" />
+          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-3 pointer-events-none" />
         </div>
 
         <!-- Category Tabs -->
-        <div class="flex items-center gap-1 overflow-x-auto w-full md:w-auto p-1 rounded-xl bg-zinc-950 border border-white/5 custom-scrollbar text-xs font-d4">
+        <div class="flex items-center gap-1 overflow-x-auto w-full md:w-auto p-1 rounded-xl bg-slate-50 border border-slate-200/80 custom-scrollbar text-xs font-d4">
           <button
             v-for="cat in categories"
             :key="cat.id"
             type="button"
             @click="activeCategory = cat.id"
             class="px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
-            :class="activeCategory === cat.id ? 'bg-najmgreen text-white font-bold' : 'text-zinc-400 hover:text-white'"
+            :class="activeCategory === cat.id ? 'bg-najmgreen text-white font-bold' : 'text-slate-500 hover:text-slate-900'"
           >
             <span>{{ cat.label }}</span>
-            <span class="px-1 rounded-full text-[10px] bg-white/10">{{ getCategoryCount(cat.id) }}</span>
+            <span class="px-1 rounded-full text-[10px] bg-slate-900/10">{{ getCategoryCount(cat.id) }}</span>
           </button>
         </div>
       </div>
 
       <!-- Articles Grid -->
-      <div v-if="loading" class="p-16 text-center text-zinc-500 text-xs font-d4">
+      <div v-if="loading" class="p-16 text-center text-slate-500 text-xs font-d4">
         در حال بارگذاری مقالات و اخبار...
       </div>
 
-      <div v-else-if="filteredArticles.length === 0" class="p-16 text-center text-zinc-500 text-xs font-d4">
+      <div v-else-if="filteredArticles.length === 0" class="p-16 text-center text-slate-500 text-xs font-d4">
         مقاله‌ای در این دسته‌بندی یافت نشد.
       </div>
 
@@ -61,10 +61,10 @@
         <div
           v-for="art in filteredArticles"
           :key="art.id"
-          class="rounded-3xl bg-zinc-900/80 border border-white/10 overflow-hidden flex flex-col justify-between hover:border-emerald-500/40 hover:shadow-xl transition-all group"
+          class="rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-emerald-300 hover:shadow-xl transition-all group"
         >
           <!-- Article Image -->
-          <div class="relative h-48 bg-zinc-950 flex items-center justify-center overflow-hidden">
+          <div class="relative h-48 bg-slate-50 flex items-center justify-center overflow-hidden">
             <img
               :src="art.image"
               :alt="art.title"
@@ -72,7 +72,7 @@
             />
 
             <div class="absolute top-3 right-3 flex items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-zinc-950/80 border border-white/10 text-emerald-400 backdrop-blur-md font-d4">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-50 border border-slate-200 text-emerald-700 backdrop-blur-md font-d4">
                 {{ art.categoryLabel || art.category }}
               </span>
             </div>
@@ -81,7 +81,7 @@
             <div class="absolute bottom-2 right-2">
               <span
                 class="px-2 py-0.5 rounded-md text-[10px] font-bold font-d4 backdrop-blur-md"
-                :class="art.published ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'"
+                :class="art.published ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-amber-100 text-amber-700 border border-amber-200'"
               >
                 {{ art.published ? 'منتشر شده ✔' : 'پیش‌نویس ⏳' }}
               </span>
@@ -91,27 +91,27 @@
           <!-- Content -->
           <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
             <div class="space-y-2">
-              <div class="flex items-center gap-2 text-[10px] text-zinc-400 font-mono">
+              <div class="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
                 <span>{{ art.date }}</span>
                 <span>&middot;</span>
                 <span>زمان مطالعه: {{ art.readTime || '۵ دقیقه' }}</span>
               </div>
 
-              <h3 class="text-sm font-bold text-white font-d4 leading-relaxed line-clamp-2">
+              <h3 class="text-sm font-bold text-slate-900 font-d4 leading-relaxed line-clamp-2">
                 {{ art.title }}
               </h3>
 
-              <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+              <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                 {{ art.excerpt }}
               </p>
             </div>
 
             <!-- Actions -->
-            <div class="pt-3 border-t border-white/5 flex items-center justify-between">
+            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between">
               <button
                 type="button"
                 @click="openArticleStudio(art)"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold font-d4 flex items-center gap-1.5 transition-all cursor-pointer"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold font-d4 flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <AdminIcon name="edit" class="w-3.5 h-3.5" />
                 <span>ویرایش مقاله</span>
@@ -120,7 +120,7 @@
               <button
                 type="button"
                 @click="deleteArticle(art.id)"
-                class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
                 title="حذف مقاله"
               >
                 <AdminIcon name="trash" class="w-3.5 h-3.5" />
@@ -134,22 +134,22 @@
     <!-- MODE 2: DEDICATED FULL-PAGE ARTICLE STUDIO -->
     <div v-else class="space-y-6">
       <!-- Studio Topbar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-zinc-900 border border-white/10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white border border-slate-200">
         <div class="flex items-center gap-3">
           <button
             type="button"
             @click="isEditingMode = false"
-            class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer font-d4"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer font-d4"
           >
             <AdminIcon name="chevron-right" class="w-4 h-4" />
             <span>بازگشت به مقالات</span>
           </button>
 
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white font-d4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 font-d4">
               {{ editingArticle.id ? `ویرایش مقاله: ${editingArticle.title}` : 'نگارش مقاله یا خبر جدید' }}
             </h2>
-            <p class="text-xs text-zinc-400">تنظیم تیتر، خلاصه، تصویر شاخص و متون ۳ زبانه</p>
+            <p class="text-xs text-slate-500">تنظیم تیتر، خلاصه، تصویر شاخص و متون ۳ زبانه</p>
           </div>
         </div>
 
@@ -157,7 +157,7 @@
           <button
             type="button"
             @click="saveArticle"
-            class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-950/50 transition-all font-d4 cursor-pointer"
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-900/15 transition-all font-d4 cursor-pointer"
           >
             <AdminIcon name="save" class="w-4 h-4" />
             <span>انتشار و ذخیره مقاله</span>
@@ -166,21 +166,21 @@
       </div>
 
       <!-- Studio Form Tabs & 3-Locale Switcher -->
-      <div class="rounded-3xl bg-zinc-900/90 border border-white/10 p-6 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
-          <h3 class="text-sm font-bold text-white font-d4 flex items-center gap-2">
-            <AdminIcon name="edit" class="w-4 h-4 text-emerald-400" />
+      <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <h3 class="text-sm font-bold text-slate-900 font-d4 flex items-center gap-2">
+            <AdminIcon name="edit" class="w-4 h-4 text-emerald-700" />
             <span>محتوای متنی مقاله به ۳ زبان:</span>
           </h3>
 
-          <div class="flex items-center p-1 rounded-xl bg-zinc-950 border border-white/10 text-xs font-mono">
+          <div class="flex items-center p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono">
             <button
               v-for="lang in ['fa', 'en', 'ar']"
               :key="lang"
               type="button"
               @click="activeArticleLocale = lang as any"
               class="px-3.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer uppercase flex items-center gap-1.5"
-              :class="activeArticleLocale === lang ? 'bg-najmgreen text-white font-bold shadow-xs' : 'text-zinc-400 hover:text-white'"
+              :class="activeArticleLocale === lang ? 'bg-najmgreen text-white font-bold shadow-xs' : 'text-slate-500 hover:text-slate-900'"
             >
               <span>{{ lang === 'fa' ? '🇮🇷 فارسی (FA)' : lang === 'en' ? '🇬🇧 English (EN)' : '🇸🇦 العربية (AR)' }}</span>
             </button>
@@ -190,32 +190,32 @@
         <!-- 3-Locale Form Inputs -->
         <div class="space-y-4 text-xs">
           <div class="space-y-1">
-            <label class="font-bold text-zinc-200 font-d4">عنوان مقاله ({{ activeArticleLocale.toUpperCase() }}):</label>
+            <label class="font-bold text-slate-800 font-d4">عنوان مقاله ({{ activeArticleLocale.toUpperCase() }}):</label>
             <input
               v-model="editingArticle.locales[activeArticleLocale].title"
               type="text"
-              class="w-full h-10 px-3.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
               :placeholder="activeArticleLocale === 'fa' ? 'مثال: راهنمای انتخاب مقوای بهداشتی ایندربرد' : 'Enter article title...'"
               :dir="activeArticleLocale === 'en' ? 'ltr' : 'rtl'"
             />
           </div>
 
           <div class="space-y-1">
-            <label class="font-bold text-zinc-200 font-d4">چکیده و خلاصه کوتاه ({{ activeArticleLocale.toUpperCase() }}):</label>
+            <label class="font-bold text-slate-800 font-d4">چکیده و خلاصه کوتاه ({{ activeArticleLocale.toUpperCase() }}):</label>
             <textarea
               v-model="editingArticle.locales[activeArticleLocale].excerpt"
               rows="2"
-              class="w-full p-3 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none leading-relaxed"
+              class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none leading-relaxed"
               :dir="activeArticleLocale === 'en' ? 'ltr' : 'rtl'"
             ></textarea>
           </div>
 
           <div class="space-y-1">
-            <label class="font-bold text-zinc-200 font-d4">متن کامل مقاله ({{ activeArticleLocale.toUpperCase() }}):</label>
+            <label class="font-bold text-slate-800 font-d4">متن کامل مقاله ({{ activeArticleLocale.toUpperCase() }}):</label>
             <textarea
               v-model="editingArticle.locales[activeArticleLocale].content"
               rows="8"
-              class="w-full p-3.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none leading-relaxed"
+              class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none leading-relaxed"
               :placeholder="activeArticleLocale === 'fa' ? 'متن کامل مقاله، استانداردها و توضیحات فنی...' : 'Full article body...'"
               :dir="activeArticleLocale === 'en' ? 'ltr' : 'rtl'"
             ></textarea>
@@ -223,33 +223,33 @@
         </div>
 
         <!-- Featured Media & Publishing Settings -->
-        <div class="pt-6 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div class="pt-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-6">
           <!-- Featured Image Preview -->
           <div class="md:col-span-4 space-y-3">
-            <label class="font-bold text-zinc-200 text-xs font-d4">تصویر شاخص مقاله:</label>
-            <div class="h-44 rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden flex items-center justify-center p-2">
+            <label class="font-bold text-slate-800 text-xs font-d4">تصویر شاخص مقاله:</label>
+            <div class="h-44 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-2">
               <img :src="editingArticle.image" :alt="editingArticle.title" class="max-h-full max-w-full object-contain" />
             </div>
             <button
               type="button"
               @click="openMediaStudioForArticle"
-              class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-d4"
+              class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-d4"
             >
-              <AdminIcon name="sparkles" class="w-4 h-4 text-emerald-400" />
+              <AdminIcon name="sparkles" class="w-4 h-4 text-emerald-700" />
               <span>ویرایش تصویر در استودیو مدیا</span>
             </button>
           </div>
 
           <!-- Gallery Picker Tray -->
           <div class="md:col-span-8 space-y-3">
-            <label class="font-bold text-zinc-200 text-xs font-d4">انتخاب عکس از گالری سرور (۳۱۰+ فایل):</label>
-            <div class="h-44 overflow-y-auto rounded-2xl bg-zinc-950 border border-white/10 p-2.5 grid grid-cols-4 sm:grid-cols-6 gap-2 custom-scrollbar">
+            <label class="font-bold text-slate-800 text-xs font-d4">انتخاب عکس از گالری سرور (۳۱۰+ فایل):</label>
+            <div class="h-44 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-2.5 grid grid-cols-4 sm:grid-cols-6 gap-2 custom-scrollbar">
               <div
                 v-for="item in galleryAssets"
                 :key="item.url"
                 @click="editingArticle.image = item.url"
-                class="aspect-square rounded-xl bg-zinc-900 border overflow-hidden p-1 flex items-center justify-center cursor-pointer transition-all hover:scale-105"
-                :class="editingArticle.image === item.url ? 'border-emerald-500 shadow-md shadow-emerald-500/20' : 'border-white/10 hover:border-white/30'"
+                class="aspect-square rounded-xl bg-white border overflow-hidden p-1 flex items-center justify-center cursor-pointer transition-all hover:scale-105"
+                :class="editingArticle.image === item.url ? 'border-emerald-500 shadow-md shadow-emerald-500/20' : 'border-slate-200 hover:border-slate-300'"
               >
                 <img :src="item.url" :alt="item.filename" class="max-w-full max-h-full object-contain" />
               </div>
@@ -258,12 +258,12 @@
         </div>
 
         <!-- Publishing Metadata: Category, Slug, Status -->
-        <div class="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div class="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div class="space-y-1">
-            <label class="font-bold text-zinc-300 font-d4">دسته‌بندی موضوعی:</label>
+            <label class="font-bold text-slate-700 font-d4">دسته‌بندی موضوعی:</label>
             <select
               v-model="editingArticle.category"
-              class="w-full h-10 px-3.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none font-d4"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
             >
               <option value="technical">راهنمای فنی چاپ و قالب‌سازی</option>
               <option value="news">اخبار و رویدادهای کارخانه نجم</option>
@@ -273,20 +273,20 @@
           </div>
 
           <div class="space-y-1">
-            <label class="font-bold text-zinc-300 font-d4">نامک انگلیسی در URL (Slug):</label>
+            <label class="font-bold text-slate-700 font-d4">نامک انگلیسی در URL (Slug):</label>
             <input
               v-model="editingArticle.slug"
               type="text"
-              class="w-full h-10 px-3.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white font-mono focus:border-emerald-500 focus:outline-none"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
               dir="ltr"
             />
           </div>
 
           <div class="space-y-1">
-            <label class="font-bold text-zinc-300 font-d4">وضعیت انتشار:</label>
+            <label class="font-bold text-slate-700 font-d4">وضعیت انتشار:</label>
             <select
               v-model="editingArticle.published"
-              class="w-full h-10 px-3.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none font-d4"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
             >
               <option :value="true">منتشر شده در سایت (عمومی) ✔</option>
               <option :value="false">پیش‌نویس محرمانه ⏳</option>

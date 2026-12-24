@@ -4,15 +4,15 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-bold text-white font-d4">مدیریت متن‌ها، بنرها و اطلاعات تمام صفحات سایت</h2>
-        <p class="text-xs text-zinc-400">پوشش کامل ۱۰ صفحه اصلی و زیرصفحه‌های وب‌سایت با قابلیت ترجمه و ویرایش ۳ زبانه (FA / EN / AR)</p>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 font-d4">مدیریت متن‌ها، بنرها و اطلاعات تمام صفحات سایت</h2>
+        <p class="text-xs text-slate-500">پوشش کامل ۱۰ صفحه اصلی و زیرصفحه‌های وب‌سایت با قابلیت ترجمه و ویرایش ۳ زبانه (FA / EN / AR)</p>
       </div>
 
       <div class="flex items-center gap-2">
         <NuxtLink
           :to="`/${activePage.slug === 'home' ? '' : activePage.slug}?edit=true`"
           target="_blank"
-          class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-950/50 transition-all font-d4 cursor-pointer"
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-900/15 transition-all font-d4 cursor-pointer"
         >
           <AdminIcon name="sparkles" class="w-4 h-4" />
           <span>ویرایش بصری درجا روی {{ activePage.title }}</span>
@@ -23,10 +23,10 @@
     <!-- Main Content Workspace Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Left Sidebar (4 Cols): Complete Pages & Subpages Explorer -->
-      <div class="lg:col-span-4 rounded-3xl bg-zinc-900/80 border border-white/10 p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between border-b border-white/10 pb-3">
-          <span class="text-xs font-bold text-white font-d4">فهرست صفحات سایت (۱۰ بخش):</span>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-emerald-400 font-bold">
+      <div class="lg:col-span-4 rounded-3xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <span class="text-xs font-bold text-slate-900 font-d4">فهرست صفحات سایت (۱۰ بخش):</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100/80 text-emerald-700 font-bold">
             {{ allPages.length }} صفحه
           </span>
         </div>
@@ -39,8 +39,8 @@
             @click="activeSlug = p.slug"
             class="w-full flex items-center justify-between p-3 rounded-2xl text-xs font-semibold transition-all cursor-pointer text-right group"
             :class="activeSlug === p.slug
-              ? 'bg-najmgreen text-white font-bold shadow-md shadow-emerald-950/50'
-              : 'text-zinc-400 hover:text-white bg-zinc-950/60 border border-white/5 hover:border-white/20'"
+              ? 'bg-najmgreen text-white font-bold shadow-md shadow-emerald-900/15'
+              : 'text-slate-500 hover:text-slate-900 bg-slate-50 border border-slate-200/80 hover:border-slate-300'"
           >
             <div class="flex items-center gap-2.5 truncate">
               <AdminIcon :name="p.icon" class="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
@@ -57,31 +57,31 @@
       </div>
 
       <!-- Right Column (8 Cols): 3-Locale Form Studio for Selected Page -->
-      <div class="lg:col-span-8 rounded-3xl bg-zinc-900/80 border border-white/10 p-5 sm:p-6 space-y-6">
+      <div class="lg:col-span-8 rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 space-y-6">
         <!-- Top Language & Section Selector Bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <div class="flex items-center gap-2">
-              <h3 class="text-sm font-bold text-white font-d4 flex items-center gap-2">
-                <AdminIcon :name="activePage.icon" class="w-4 h-4 text-emerald-400" />
+              <h3 class="text-sm font-bold text-slate-900 font-d4 flex items-center gap-2">
+                <AdminIcon :name="activePage.icon" class="w-4 h-4 text-emerald-700" />
                 <span>{{ activePage.title }}</span>
               </h3>
-              <span class="text-[11px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded-md border border-white/5">
+              <span class="text-[11px] font-mono text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200/80">
                 {{ activeFields.length }} فیلد محتوایی
               </span>
             </div>
-            <p class="text-xs text-zinc-400 mt-0.5">{{ activePage.desc }}</p>
+            <p class="text-xs text-slate-500 mt-0.5">{{ activePage.desc }}</p>
           </div>
 
           <!-- 3-Locale Tab Switcher -->
-          <div class="flex items-center p-1 rounded-xl bg-zinc-950 border border-white/10 text-xs font-mono self-start sm:self-auto">
+          <div class="flex items-center p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono self-start sm:self-auto">
             <button
               v-for="lang in ['fa', 'en', 'ar']"
               :key="lang"
               type="button"
               @click="activeLang = lang as any"
               class="px-3.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer uppercase flex items-center gap-1.5"
-              :class="activeLang === lang ? 'bg-najmgreen text-white font-bold shadow-xs' : 'text-zinc-400 hover:text-white'"
+              :class="activeLang === lang ? 'bg-najmgreen text-white font-bold shadow-xs' : 'text-slate-500 hover:text-slate-900'"
             >
               <span>{{ lang === 'fa' ? '🇮🇷 فارسی' : lang === 'en' ? '🇬🇧 EN' : '🇸🇦 AR' }}</span>
             </button>
@@ -93,14 +93,14 @@
           <div
             v-for="field in activeFields"
             :key="field.key"
-            class="space-y-1.5 p-4 rounded-2xl bg-zinc-950 border border-white/5 focus-within:border-emerald-500/50 transition-colors"
+            class="space-y-1.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 focus-within:border-emerald-500/50 transition-colors"
           >
             <div class="flex items-center justify-between">
-              <label class="font-bold text-zinc-200 font-d4 flex items-center gap-2">
+              <label class="font-bold text-slate-800 font-d4 flex items-center gap-2">
                 <span>{{ field.label }}</span>
-                <span class="text-[10px] text-emerald-400 font-mono">({{ activeLang.toUpperCase() }})</span>
+                <span class="text-[10px] text-emerald-700 font-mono">({{ activeLang.toUpperCase() }})</span>
               </label>
-              <span class="text-[10px] text-zinc-500 font-mono">{{ field.key }}</span>
+              <span class="text-[10px] text-slate-500 font-mono">{{ field.key }}</span>
             </div>
 
             <!-- Multiline textarea vs single-line input -->
@@ -108,7 +108,7 @@
               v-if="field.multiline"
               v-model="dataStore[activeLang][`${activeSlug}.${field.key}`]"
               rows="3"
-              class="w-full p-3 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors"
+              class="w-full p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 leading-relaxed focus:border-emerald-500 focus:outline-none transition-colors"
               :placeholder="`متن ${field.label} را وارد نمایید...`"
               :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
             ></textarea>
@@ -116,7 +116,7 @@
               v-else
               v-model="dataStore[activeLang][`${activeSlug}.${field.key}`]"
               type="text"
-              class="w-full h-10 px-3.5 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none transition-colors"
+              class="w-full h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none transition-colors"
               :placeholder="`متن ${field.label} را وارد نمایید...`"
               :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
             />
@@ -124,8 +124,8 @@
         </div>
 
         <!-- Action Footer -->
-        <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs text-zinc-400">
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-slate-500">
             {{ loadingLive ? 'در حال دریافت محتوای زنده از سرور...' : 'تغییرات مستقیماً روی سایت و دیتابیس اعمال و منتشر می‌شوند.' }}
           </span>
           <button

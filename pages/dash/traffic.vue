@@ -1,15 +1,15 @@
 <!-- pages/dash/traffic.vue -->
 <template>
-  <div class="space-y-6 select-none font-d4 text-white">
+  <div class="space-y-6 select-none font-d4 text-slate-900">
     <!-- Top Header & Live Beacon -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="text-xl sm:text-2xl font-bold text-white">آمار بازدید، جست‌وجوی گوگل و رفتار کاربران</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">آمار بازدید، جست‌وجوی گوگل و رفتار کاربران</h2>
           <button
             type="button"
             @click="activeTab = 'live'"
-            class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-500/20 transition"
+            class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-100 transition"
           >
             <span class="relative flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -18,7 +18,7 @@
             <span>{{ formatFaNumber(liveStats.active_visitors) }} آنلاین</span>
           </button>
         </div>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
           مشاهده‌ی آمار بازدید صفحات، ورودی‌های گوگل، میزان اسکرول و کلیک‌های کاربران به‌صورت یکپارچه.
         </p>
       </div>
@@ -26,7 +26,7 @@
       <!-- Controls & Filter Toolbar -->
       <div class="flex flex-wrap items-center gap-2">
         <!-- Time Range Selector -->
-        <div class="flex items-center p-0.5 rounded-xl bg-zinc-950 border border-white/10 text-xs">
+        <div class="flex items-center p-0.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
           <button
             v-for="opt in timeRangeOptions"
             :key="opt.value"
@@ -34,20 +34,20 @@
             @click="changeTimeRange(opt.value)"
             class="px-2.5 py-1 rounded-lg font-bold transition cursor-pointer"
             :class="selectedTimeRange === opt.value
-              ? 'bg-emerald-500 text-zinc-950 shadow-sm font-black'
-              : 'text-zinc-400 hover:text-white'"
+              ? 'bg-najmgreen text-white shadow-sm font-black'
+              : 'text-slate-500 hover:text-slate-900'"
           >
             {{ opt.label }}
           </button>
         </div>
 
         <!-- Exclude Admin Routes Toggle -->
-        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-950 border border-white/10 text-xs font-semibold text-zinc-300 cursor-pointer hover:bg-zinc-800 transition">
+        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100 transition">
           <input
             type="checkbox"
             v-model="excludeAdmin"
             @change="fetchData"
-            class="rounded border-zinc-700 bg-zinc-800 text-emerald-500 focus:ring-0 cursor-pointer"
+            class="rounded border-slate-300 bg-slate-100 text-emerald-500 focus:ring-0 cursor-pointer"
           />
           <span>حذف صفحات ادمین</span>
         </label>
@@ -66,7 +66,7 @@
     </div>
 
     <!-- Compact Speed & Telemetry Mode Control Bar -->
-    <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+    <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-4">
         <label class="flex items-center gap-2 cursor-pointer">
           <input
@@ -76,7 +76,7 @@
             :disabled="savingTelemetryCfg"
             class="w-4 h-4 accent-emerald-500 cursor-pointer"
           />
-          <span class="font-bold text-zinc-200">آمار پایه‌ی بازدید</span>
+          <span class="font-bold text-slate-800">آمار پایه‌ی بازدید</span>
         </label>
 
         <label class="flex items-center gap-2 cursor-pointer">
@@ -87,22 +87,22 @@
             :disabled="savingTelemetryCfg"
             class="w-4 h-4 accent-amber-500 cursor-pointer"
           />
-          <span class="font-bold text-zinc-200">رصد پیشرفته (هیت‌مپ، اسکرول و نشست زنده)</span>
+          <span class="font-bold text-slate-800">رصد پیشرفته (هیت‌مپ، اسکرول و نشست زنده)</span>
         </label>
       </div>
 
-      <span class="text-[11px] text-zinc-400">
+      <span class="text-[11px] text-slate-500">
         {{ telemetryCfg.exoticTelemetry ? 'حالت رصد کامل فعال است' : 'برای بیشترین امتیاز سرعت (PageSpeed) خاموش است' }}
       </span>
     </div>
 
     <!-- Unified Hub Navigation Tabs -->
-    <div class="flex items-center p-1.5 rounded-2xl bg-zinc-900/90 border border-white/10 shadow-lg text-xs overflow-x-auto custom-scrollbar">
+    <div class="flex items-center p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs text-xs overflow-x-auto custom-scrollbar">
       <button
         type="button"
         @click="switchTab('overview')"
         class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
-        :class="activeTab === 'overview' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
+        :class="activeTab === 'overview' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
       >
         <AdminIcon name="chart-pie" class="w-4 h-4" />
         <span>نمای کلی و منابع ورودی</span>
@@ -112,7 +112,7 @@
         type="button"
         @click="switchTab('heatmaps')"
         class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
-        :class="activeTab === 'heatmaps' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
+        :class="activeTab === 'heatmaps' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
       >
         <AdminIcon name="eye" class="w-4 h-4" />
         <span>صفحات پربازدید و کلیک‌ها</span>
@@ -122,7 +122,7 @@
         type="button"
         @click="switchTab('journeys')"
         class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
-        :class="activeTab === 'journeys' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
+        :class="activeTab === 'journeys' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
       >
         <AdminIcon name="clock" class="w-4 h-4" />
         <span>مسیر حرکت کاربران</span>
@@ -132,7 +132,7 @@
         type="button"
         @click="switchTab('live')"
         class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap relative"
-        :class="activeTab === 'live' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
+        :class="activeTab === 'live' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
       >
         <span class="relative flex h-2 w-2">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -145,7 +145,7 @@
         type="button"
         @click="switchTab('seo')"
         class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
-        :class="activeTab === 'seo' ? 'bg-emerald-500 text-zinc-950 shadow-md font-black' : 'text-zinc-400 hover:text-white'"
+        :class="activeTab === 'seo' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
       >
         <AdminIcon name="link" class="w-4 h-4" />
         <span>وضعیت سئو و صفحات</span>
@@ -155,13 +155,13 @@
     <!-- Zero-Data Auto-Fallback Banner (if any) -->
     <div
       v-if="autoSwitchedNotice"
-      class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 flex items-center justify-between text-xs"
+      class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-between text-xs"
     >
       <div class="flex items-center gap-2">
         <span>💡</span>
         <span>{{ autoSwitchedNotice }}</span>
       </div>
-      <button @click="autoSwitchedNotice = ''" class="text-amber-400 hover:text-white cursor-pointer mr-2">✕</button>
+      <button @click="autoSwitchedNotice = ''" class="text-amber-700 hover:text-slate-900 cursor-pointer mr-2">✕</button>
     </div>
 
     <!-- TAB 1: OVERVIEW & ACQUISITION -->
@@ -169,110 +169,110 @@
       <!-- Executive KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <!-- 1. Total Sessions -->
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-zinc-400">کل نشست‌ها (Sessions)</span>
-            <AdminIcon name="users" class="w-4 h-4 text-emerald-400" />
+            <span class="text-xs text-slate-500">کل نشست‌ها (Sessions)</span>
+            <AdminIcon name="users" class="w-4 h-4 text-emerald-700" />
           </div>
           <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-emerald-400">
+            <span class="text-2xl font-bold font-mono text-emerald-700">
               {{ formatFaNumber(stats.total_sessions) }}
             </span>
-            <span class="text-xs text-zinc-400">نشست</span>
+            <span class="text-xs text-slate-500">نشست</span>
           </div>
-          <p class="text-[11px] text-zinc-500 mt-1">بازدیدهای ثبت‌شده در این بازه</p>
+          <p class="text-[11px] text-slate-500 mt-1">بازدیدهای ثبت‌شده در این بازه</p>
         </div>
 
         <!-- 2. Pageviews -->
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-zinc-400">بازدید صفحات (Pageviews)</span>
-            <AdminIcon name="eye" class="w-4 h-4 text-sky-400" />
+            <span class="text-xs text-slate-500">بازدید صفحات (Pageviews)</span>
+            <AdminIcon name="eye" class="w-4 h-4 text-sky-700" />
           </div>
           <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-sky-400">
+            <span class="text-2xl font-bold font-mono text-sky-700">
               {{ formatFaNumber(stats.total_pageviews) }}
             </span>
-            <span class="text-xs text-zinc-400">صفحه</span>
+            <span class="text-xs text-slate-500">صفحه</span>
           </div>
-          <p class="text-[11px] text-zinc-500 mt-1">
+          <p class="text-[11px] text-slate-500 mt-1">
             میانگین {{ stats.total_sessions ? formatFaNumber(Math.round((stats.total_pageviews / stats.total_sessions) * 10) / 10) : '۰' }} صفحه/کاربر
           </p>
         </div>
 
         <!-- 3. Bounce Rate -->
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-zinc-400">نرخ پرش (Bounce Rate)</span>
-            <AdminIcon name="chart-pie" class="w-4 h-4 text-amber-400" />
+            <span class="text-xs text-slate-500">نرخ پرش (Bounce Rate)</span>
+            <AdminIcon name="chart-pie" class="w-4 h-4 text-amber-700" />
           </div>
           <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-amber-400">
+            <span class="text-2xl font-bold font-mono text-amber-700">
               {{ formatFaNumber(stats.bounce_rate_pct) }}٪
             </span>
           </div>
-          <p class="text-[11px] text-zinc-500 mt-1">زیر ۱۰ ثانیه و بدون تعامل بعدی</p>
+          <p class="text-[11px] text-slate-500 mt-1">زیر ۱۰ ثانیه و بدون تعامل بعدی</p>
         </div>
 
         <!-- 4. Avg Duration -->
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-zinc-400">میانگین ماندگاری</span>
-            <AdminIcon name="clock" class="w-4 h-4 text-purple-400" />
+            <span class="text-xs text-slate-500">میانگین ماندگاری</span>
+            <AdminIcon name="clock" class="w-4 h-4 text-purple-700" />
           </div>
           <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-purple-400">
+            <span class="text-2xl font-bold font-mono text-purple-700">
               {{ formatDurationFa(stats.avg_duration_sec) }}
             </span>
           </div>
-          <p class="text-[11px] text-zinc-500 mt-1">زمان سپری‌شده در وب‌سایت</p>
+          <p class="text-[11px] text-slate-500 mt-1">زمان سپری‌شده در وب‌سایت</p>
         </div>
 
         <!-- 5. Total Events -->
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg col-span-2 lg:col-span-1">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs col-span-2 lg:col-span-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-zinc-400">رویدادهای ثبت‌شده</span>
-            <AdminIcon name="adjustments" class="w-4 h-4 text-teal-400" />
+            <span class="text-xs text-slate-500">رویدادهای ثبت‌شده</span>
+            <AdminIcon name="adjustments" class="w-4 h-4 text-teal-700" />
           </div>
           <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-teal-400">
+            <span class="text-2xl font-bold font-mono text-teal-700">
               {{ formatFaNumber(stats.total_events) }}
             </span>
-            <span class="text-xs text-zinc-400">رویداد</span>
+            <span class="text-xs text-slate-500">رویداد</span>
           </div>
-          <p class="text-[11px] text-zinc-500 mt-1">تپ، اسکرول، بازدید و فرم</p>
+          <p class="text-[11px] text-slate-500 mt-1">تپ، اسکرول، بازدید و فرم</p>
         </div>
       </div>
 
       <!-- Traffic Channels & Devices -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Traffic Sources Breakdown -->
-        <div class="p-5 rounded-2xl bg-zinc-900/90 border border-white/10 shadow-xl space-y-4">
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <AdminIcon name="globe" class="w-4 h-4 text-emerald-400" />
-              <h3 class="text-sm font-bold text-white">ترکیب کانال‌های ورودی (Source Channels)</h3>
+              <AdminIcon name="globe" class="w-4 h-4 text-emerald-700" />
+              <h3 class="text-sm font-bold text-slate-900">ترکیب کانال‌های ورودی (Source Channels)</h3>
             </div>
-            <span class="text-xs text-zinc-400 font-mono">{{ formatFaNumber(stats.source_breakdown?.length || 0) }} کانال</span>
+            <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber(stats.source_breakdown?.length || 0) }} کانال</span>
           </div>
 
-          <div v-if="!stats.source_breakdown || stats.source_breakdown.length === 0" class="py-8 text-center text-xs text-zinc-500">
+          <div v-if="!stats.source_breakdown || stats.source_breakdown.length === 0" class="py-8 text-center text-xs text-slate-500">
             هنوز داده‌ای برای کانال‌های ورودی در این بازه ثبت نشده است.
           </div>
           <div v-else class="space-y-3">
             <div
               v-for="src in stats.source_breakdown"
               :key="src.type"
-              class="p-3 rounded-xl bg-zinc-950/60 border border-white/5 space-y-2"
+              class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"
             >
               <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-zinc-200">{{ src.label }}</span>
+                <span class="font-bold text-slate-800">{{ src.label }}</span>
                 <div class="flex items-center gap-2 font-mono">
-                  <span class="text-emerald-400 font-bold">{{ formatFaNumber(src.count) }} ورود</span>
-                  <span class="text-zinc-500">({{ formatFaNumber(src.percentage) }}٪)</span>
+                  <span class="text-emerald-700 font-bold">{{ formatFaNumber(src.count) }} ورود</span>
+                  <span class="text-slate-500">({{ formatFaNumber(src.percentage) }}٪)</span>
                 </div>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                 <div
                   class="h-full rounded-full transition-all duration-500"
                   :class="getSourceColor(src.type)"
@@ -284,35 +284,35 @@
         </div>
 
         <!-- Devices & Browsers Breakdown -->
-        <div class="p-5 rounded-2xl bg-zinc-900/90 border border-white/10 shadow-xl space-y-4">
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <AdminIcon name="desktop" class="w-4 h-4 text-sky-400" />
-              <h3 class="text-sm font-bold text-white">تفکیک دیوایس‌ها و مرورگرها</h3>
+              <AdminIcon name="desktop" class="w-4 h-4 text-sky-700" />
+              <h3 class="text-sm font-bold text-slate-900">تفکیک دیوایس‌ها و مرورگرها</h3>
             </div>
-            <span class="text-xs text-zinc-400 font-mono">{{ formatFaNumber(stats.device_breakdown?.length || 0) }} دستگاه</span>
+            <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber(stats.device_breakdown?.length || 0) }} دستگاه</span>
           </div>
 
-          <div v-if="!stats.device_breakdown || stats.device_breakdown.length === 0" class="py-8 text-center text-xs text-zinc-500">
+          <div v-if="!stats.device_breakdown || stats.device_breakdown.length === 0" class="py-8 text-center text-xs text-slate-500">
             داده‌ای برای دستگاه‌ها ثبت نشده است.
           </div>
           <div v-else class="space-y-3">
             <div
               v-for="dev in stats.device_breakdown"
               :key="dev.device"
-              class="p-3 rounded-xl bg-zinc-950/60 border border-white/5 space-y-2"
+              class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"
             >
               <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2 font-bold text-zinc-200">
-                  <AdminIcon :name="dev.icon || 'desktop'" class="w-4 h-4 text-emerald-400" />
+                <div class="flex items-center gap-2 font-bold text-slate-800">
+                  <AdminIcon :name="dev.icon || 'desktop'" class="w-4 h-4 text-emerald-700" />
                   <span>{{ dev.device }}</span>
                 </div>
                 <div class="flex items-center gap-2 font-mono">
-                  <span class="text-emerald-400 font-bold">{{ formatFaNumber(dev.count) }} نشست</span>
-                  <span class="text-zinc-500">({{ formatFaNumber(dev.percentage) }}٪)</span>
+                  <span class="text-emerald-700 font-bold">{{ formatFaNumber(dev.count) }} نشست</span>
+                  <span class="text-slate-500">({{ formatFaNumber(dev.percentage) }}٪)</span>
                 </div>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                 <div class="h-full rounded-full bg-emerald-500 transition-all duration-500" :style="{ width: dev.percentage + '%' }"></div>
               </div>
             </div>
@@ -359,64 +359,64 @@
     <!-- TAB 5: SEO & TRILINGUAL OBSERVABILITY -->
     <template v-else-if="activeTab === 'seo'">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
-          <div class="text-xs text-zinc-400">آدرس‌های نقشه‌ی سایت</div>
-          <div class="text-2xl font-bold font-mono text-emerald-400">{{ formatFaNumber(seoAudit.summary.sitemapUrls) }}</div>
-          <div class="text-[11px] text-zinc-500">در ۳ زبان (FA / EN / AR)</div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <div class="text-xs text-slate-500">آدرس‌های نقشه‌ی سایت</div>
+          <div class="text-2xl font-bold font-mono text-emerald-700">{{ formatFaNumber(seoAudit.summary.sitemapUrls) }}</div>
+          <div class="text-[11px] text-slate-500">در ۳ زبان (FA / EN / AR)</div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
-          <div class="text-xs text-zinc-400">تنظیم متا و عنوان سئو</div>
-          <div class="text-2xl font-bold font-mono text-sky-400">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <div class="text-xs text-slate-500">تنظیم متا و عنوان سئو</div>
+          <div class="text-2xl font-bold font-mono text-sky-700">
             {{ formatFaNumber(seoAudit.summary.seoReadyCount) }} / {{ formatFaNumber(seoAudit.summary.totalPages) }}
           </div>
-          <div class="text-[11px] text-zinc-500">صفحه‌ی دارای عنوان/توضیح اختصاصی</div>
+          <div class="text-[11px] text-slate-500">صفحه‌ی دارای عنوان/توضیح اختصاصی</div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
-          <div class="text-xs text-zinc-400">ترجمه‌ی کامل سه‌زبانه</div>
-          <div class="text-2xl font-bold font-mono text-amber-400">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <div class="text-xs text-slate-500">ترجمه‌ی کامل سه‌زبانه</div>
+          <div class="text-2xl font-bold font-mono text-amber-700">
             {{ formatFaNumber(seoAudit.summary.trilingualCount) }} / {{ formatFaNumber(seoAudit.summary.totalPages) }}
           </div>
-          <div class="text-[11px] text-zinc-500">صفحه‌ی ترجمه‌شده به انگلیسی و عربی</div>
+          <div class="text-[11px] text-slate-500">صفحه‌ی ترجمه‌شده به انگلیسی و عربی</div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 space-y-1">
-          <div class="text-xs text-zinc-400">اسکیماهای فعال گوگل</div>
-          <div class="text-2xl font-bold font-mono text-purple-400">{{ formatFaNumber(seoAudit.summary.schemaTypes.length) }}</div>
-          <div class="text-[11px] text-zinc-500 truncate">{{ seoAudit.summary.schemaTypes.join(' · ') }}</div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-1">
+          <div class="text-xs text-slate-500">اسکیماهای فعال گوگل</div>
+          <div class="text-2xl font-bold font-mono text-purple-700">{{ formatFaNumber(seoAudit.summary.schemaTypes.length) }}</div>
+          <div class="text-[11px] text-slate-500 truncate">{{ seoAudit.summary.schemaTypes.join(' · ') }}</div>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-zinc-900/90 border border-white/10 p-5 space-y-4">
-        <div class="flex items-center justify-between border-b border-white/10 pb-3">
-          <h3 class="text-sm font-bold text-white">وضعیت سئو و ترجمه‌ی تک‌تک صفحات</h3>
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h3 class="text-sm font-bold text-slate-900">وضعیت سئو و ترجمه‌ی تک‌تک صفحات</h3>
           <div class="flex items-center gap-2">
             <a
               href="/sitemap.xml"
               target="_blank"
-              class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
             >
               مشاهده sitemap.xml
             </a>
             <button
               type="button"
               @click="fetchSeoAudit"
-              class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold cursor-pointer"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer"
             >
               بروزرسانی پایش
             </button>
           </div>
         </div>
 
-        <div v-if="seoLoading" class="p-8 text-center text-xs text-zinc-400">
+        <div v-if="seoLoading" class="p-8 text-center text-xs text-slate-500">
           در حال بررسی صفحات...
         </div>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full text-xs text-right">
             <thead>
-              <tr class="text-zinc-400 border-b border-white/10">
+              <tr class="text-slate-500 border-b border-slate-200">
                 <th class="py-2.5 px-3">صفحه</th>
                 <th class="py-2.5 px-3">فارسی</th>
                 <th class="py-2.5 px-3">انگلیسی</th>
@@ -426,41 +426,41 @@
                 <th class="py-2.5 px-3 text-left">اقدام</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-white/5">
-              <tr v-for="p in seoAudit.pages" :key="p.slug" class="hover:bg-white/[0.02]">
+            <tbody class="divide-y divide-slate-100">
+              <tr v-for="p in seoAudit.pages" :key="p.slug" class="hover:bg-slate-50">
                 <td class="py-2.5 px-3">
-                  <div class="font-bold text-zinc-100">{{ p.title }}</div>
-                  <div class="text-[11px] text-zinc-500 font-mono" dir="ltr">/{{ p.slug === 'home' ? '' : p.slug }}</div>
+                  <div class="font-bold text-slate-900">{{ p.title }}</div>
+                  <div class="text-[11px] text-slate-500 font-mono" dir="ltr">/{{ p.slug === 'home' ? '' : p.slug }}</div>
                 </td>
                 <td class="py-2.5 px-3">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasFa ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-500'">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasFa ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'">
                     {{ p.hasFa ? 'دارد' : 'خالی' }}
                   </span>
                 </td>
                 <td class="py-2.5 px-3">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasEn ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasEn ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
                     {{ p.hasEn ? 'ترجمه‌شده' : 'نیاز به ترجمه' }}
                   </span>
                 </td>
                 <td class="py-2.5 px-3">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasAr ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasAr ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
                     {{ p.hasAr ? 'ترجمه‌شده' : 'نیاز به ترجمه' }}
                   </span>
                 </td>
                 <td class="py-2.5 px-3">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasSeoTitle ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasSeoTitle ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'">
                     {{ p.hasSeoTitle ? 'اختصاصی' : 'پیش‌فرض' }}
                   </span>
                 </td>
                 <td class="py-2.5 px-3">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasSeoDesc ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold" :class="p.hasSeoDesc ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'">
                     {{ p.hasSeoDesc ? 'اختصاصی' : 'پیش‌فرض' }}
                   </span>
                 </td>
                 <td class="py-2.5 px-3 text-left">
                   <NuxtLink
                     :to="`/dash/content?slug=${encodeURIComponent(p.slug)}`"
-                    class="px-2.5 py-1 rounded-lg bg-najmgreen/20 hover:bg-najmgreen/30 text-emerald-300 text-[11px] font-bold inline-block"
+                    class="px-2.5 py-1 rounded-lg bg-najmgreen/20 hover:bg-najmgreen/30 text-emerald-700 text-[11px] font-bold inline-block"
                   >
                     ویرایش سئو و متن
                   </NuxtLink>
@@ -475,25 +475,25 @@
     <!-- Alias Editing Modal -->
     <div
       v-if="isAliasModalOpen"
-      class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[999999] flex items-center justify-center p-4"
+      class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-[999999] flex items-center justify-center p-4"
     >
-      <div class="w-full max-w-sm rounded-2xl bg-zinc-900 border border-white/10 p-5 space-y-4 shadow-2xl">
-        <h4 class="text-sm font-bold text-white flex items-center gap-2">
-          <AdminIcon name="pencil" class="w-4 h-4 text-emerald-400" />
+      <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl">
+        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <AdminIcon name="pencil" class="w-4 h-4 text-emerald-700" />
           تغییر نام مستعار کاربر / دستگاه
         </h4>
         <input
           v-model="aliasInputText"
           type="text"
           placeholder="نام مستعار را وارد کنید..."
-          class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500"
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
           @keyup.enter="saveAlias"
         />
         <div class="flex items-center justify-end gap-2 pt-2">
           <button
             type="button"
             @click="isAliasModalOpen = false"
-            class="px-3 py-1.5 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold transition hover:bg-zinc-700 cursor-pointer"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold transition hover:bg-slate-200 cursor-pointer"
           >
             انصراف
           </button>
@@ -816,7 +816,7 @@ function getSourceColor(type?: string): string {
     case 'referral': return 'bg-rose-500'
     case 'social': return 'bg-purple-500'
     case 'utm': return 'bg-teal-500'
-    default: return 'bg-zinc-500'
+    default: return 'bg-slate-400'
   }
 }
 

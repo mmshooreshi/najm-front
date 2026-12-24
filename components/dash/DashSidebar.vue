@@ -1,19 +1,19 @@
 <!-- components/dash/DashSidebar.vue -->
 <template>
   <aside
-    class="flex flex-col shrink-0 bg-zinc-950 border-l border-white/10 transition-all duration-300 ease-in-out text-white max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:w-72 max-md:max-w-[85vw] max-md:shadow-2xl max-md:bg-zinc-950/98 max-md:backdrop-blur-xl md:relative md:z-30 md:translate-x-0 md:pointer-events-auto"
+    class="flex flex-col shrink-0 bg-white border-l border-slate-200 transition-all duration-300 ease-in-out text-slate-800 max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:w-72 max-md:max-w-[85vw] max-md:shadow-2xl max-md:bg-white/98 max-md:backdrop-blur-xl md:relative md:z-30 md:translate-x-0 md:pointer-events-auto"
     :class="[
       isCollapsed ? 'md:w-20' : 'md:w-60',
       isMobileOpen ? 'max-md:translate-x-0 max-md:pointer-events-auto' : 'max-md:translate-x-full max-md:pointer-events-none'
     ]"
   >
     <!-- Brand -->
-    <div class="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+    <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200 shrink-0">
       <NuxtLink to="/dash" class="flex items-center gap-3 overflow-hidden group" @click="onNavClick">
         <div class="w-9 h-9 rounded-xl bg-najmgreen flex items-center justify-center text-white font-bold text-base shrink-0 group-hover:scale-105 transition-transform">
           ن
         </div>
-        <div v-if="!isCollapsed" class="truncate font-bold text-sm text-zinc-100 font-d4">
+        <div v-if="!isCollapsed" class="truncate font-bold text-sm text-slate-900 font-d4">
           چاپ و بسته‌بندی نجم
         </div>
       </NuxtLink>
@@ -22,7 +22,7 @@
         v-if="!isMobile"
         type="button"
         @click="isCollapsed = !isCollapsed"
-        class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-white/5"
+        class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border border-slate-200"
         :title="isCollapsed ? 'باز کردن' : 'بستن'"
       >
         <AdminIcon :name="isCollapsed ? 'chevron-right' : 'chevron-left'" class="w-3.5 h-3.5" />
@@ -32,7 +32,7 @@
         v-else
         type="button"
         @click="$emit('closeMobile')"
-        class="w-10 h-10 rounded-xl bg-zinc-900 active:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-white/10"
+        class="w-10 h-10 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border border-slate-200"
         aria-label="بستن منو"
       >
         <AdminIcon name="x" class="w-4 h-4" />
@@ -49,14 +49,14 @@
         class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 group cursor-pointer"
         :class="route.path === item.to || (item.to !== '/dash' && route.path.startsWith(item.to))
           ? 'bg-najmgreen text-white shadow-xs font-bold'
-          : 'text-zinc-400 hover:text-white hover:bg-white/5'"
+          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
         :title="isCollapsed ? item.label : ''"
       >
         <AdminIcon :name="item.icon" class="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
         <span v-if="!isCollapsed" class="truncate font-d4">{{ item.label }}</span>
         <span
           v-if="!isCollapsed && item.badge"
-          class="mr-auto px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-white/10 text-white"
+          class="mr-auto px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-200/80 text-slate-700"
         >
           {{ item.badge }}
         </span>
@@ -64,19 +64,20 @@
     </nav>
 
     <!-- Bottom Actions -->
-    <div class="p-3 border-t border-white/10 space-y-2 bg-zinc-950/80">
+    <div class="p-3 border-t border-slate-200 space-y-2 bg-slate-50/80">
       <NuxtLink
+        v-if="canVisualEdit"
         to="/?edit=true"
         target="_blank"
-        class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-xs font-semibold transition-all duration-150"
+        class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition-all duration-150"
       >
-        <AdminIcon name="sparkles" class="w-4 h-4 text-emerald-400 shrink-0" />
+        <AdminIcon name="sparkles" class="w-4 h-4 text-emerald-600 shrink-0" />
         <span v-if="!isCollapsed" class="truncate font-d4">ویرایش بصری سایت</span>
       </NuxtLink>
 
       <NuxtLink
         to="/"
-        class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 text-xs transition-colors"
+        class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs transition-colors"
       >
         <AdminIcon name="link" class="w-3.5 h-3.5 shrink-0" />
         <span v-if="!isCollapsed" class="truncate font-d4">مشاهده سایت</span>
@@ -86,9 +87,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+import { useDashRole } from '~/composables/useDashRole'
 
 const props = defineProps<{
   isMobileOpen?: boolean
@@ -107,10 +109,12 @@ function onNavClick() {
 
 const route = useRoute()
 const isCollapsed = ref(false)
+const { canVisualEdit, isRouteAllowed } = useDashRole()
 
-const navItems = [
+const allNavItems = [
   { to: '/dash', icon: 'dashboard', label: 'پیشخوان' },
   { to: '/dash/requests', icon: 'mail', label: 'درخواست‌ها و استعلام' },
+  { to: '/dash/messaging', icon: 'chat', label: 'پیام‌رسان و ربات‌ها' },
   { to: '/dash/blog', icon: 'file', label: 'نوشته‌ها و مقالات' },
   { to: '/dash/products', icon: 'crop', label: 'محصولات و نمونه‌کارها' },
   { to: '/dash/content', icon: 'edit', label: 'متن‌ها، سئو و صفحات' },
@@ -120,4 +124,6 @@ const navItems = [
   { to: '/dash/backups', icon: 'history', label: 'پشتیبان‌گیری و بازیابی' },
   { to: '/dash/settings', icon: 'settings', label: 'تنظیمات سایت' }
 ]
+
+const navItems = computed(() => allNavItems.filter((item) => isRouteAllowed(item.to)))
 </script>

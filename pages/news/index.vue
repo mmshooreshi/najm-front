@@ -14,9 +14,29 @@
       </p>
     </header>
 
-    <!-- News Grid -->
+    <!-- News Grid / Empty State -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div v-if="newsList.length === 0" class="bg-white rounded-3xl p-10 sm:p-16 text-center border border-najmborder/40 shadow-xs max-w-2xl mx-auto space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mx-auto">
+          <Icon name="mdi:newspaper-variant-outline" class="w-7 h-7" />
+        </div>
+        <h2 class="text-lg sm:text-xl font-bold text-gray-900 text-d4">
+          در حال حاضر خبر جدیدی منتشر نشده است
+        </h2>
+        <p class="text-xs sm:text-sm text-gray-500 leading-relaxed">
+          اخبار رسمی، اطلاعیه‌های نمایشگاهی و گزارش‌های توسعهٔ خطوط تولید مجتمع چاپ و بسته‌بندی نجم به‌زودی در این صفحه منتشر خواهد شد.
+        </p>
+        <div class="pt-2">
+          <NuxtLink
+            to="/contact"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-najmgreen text-white text-xs font-bold hover:bg-emerald-800 transition"
+          >
+            <span>ارتباط با روابط عمومی و فروش</span>
+          </NuxtLink>
+        </div>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <article
           v-for="item in newsList"
           :key="item.id"
@@ -83,33 +103,13 @@ useAppSeo({
   slug: 'news'
 })
 
-const newsList = [
-  {
-    id: 1,
-    slug: 'tehran-pack-print-expo-2026',
-    title: 'حضور پرشور مجتمع چاپ نجم در سی‌امین نمایشگاه بین‌المللی چاپ و بسته‌بندی تهران',
-    excerpt: 'رونمایی از جدیدترین ساختارهای هاردباکس‌های مگنتی هوشمند، جعبه‌های فودگرید بهداشتی و سامانه آنلاین استعلام سفارشات در سالن اصلی.',
-    category: 'رویداد و نمایشگاه',
-    image: '/images/about/staff.png',
-    date: '۲۸ اردیبهشت ۱۴۰۴'
-  },
-  {
-    id: 2,
-    slug: 'heidelberg-new-press-installation',
-    title: 'تجهیز خط دوم چاپ افست ۵ رنگ هایدلبرگ Speedmaster در سایت شماره ۲ نجم',
-    excerpt: 'با راه‌اندازی این خط، ظرفیت تحویل سفارشات فوری بسته‌بندی دارویی و بهداشتی مجموعه تا ۴۰ درصد افزایش یافت.',
-    category: 'توسعه کارخانه',
-    image: '/images/about/machines-1.png',
-    date: '۱۵ اردیبهشت ۱۴۰۴'
-  },
-  {
-    id: 3,
-    slug: 'iso-12647-color-certificate-renewal',
-    title: 'تمدید گواهینامه بین‌المللی انطباق رنگ چاپ افست ISO 12647-2 برای سال ۲۰۲۶',
-    excerpt: 'ممیزی جامع سیستم‌های لیتوگرافی CTP و دانسیتومتری آنلاین چاپخانه نجم با بالاترین امتیاز استاندارد کیفی به پایان رسید.',
-    category: 'استاندارد و کیفیت',
-    image: '/images/about/machines-small-1.png',
-    date: '۳ اردیبهشت ۱۴۰۴'
-  }
-]
+const newsList: Array<{
+  id: number
+  slug: string
+  title: string
+  excerpt: string
+  category: string
+  image: string
+  date: string
+}> = []
 </script>

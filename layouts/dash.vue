@@ -1,6 +1,6 @@
 <!-- layouts/dash.vue -->
 <template>
-  <div dir="rtl" class="min-h-screen bg-[#070D0C] text-zinc-100 font-sans flex flex-col md:flex-row antialiased selection:bg-emerald-500 selection:text-white">
+  <div dir="rtl" class="min-h-screen bg-[#F4F7F6] text-slate-800 font-sans flex flex-col md:flex-row antialiased selection:bg-emerald-600 selection:text-white">
     <!-- Desktop & Mobile Sidebar -->
     <DashSidebar
       :is-mobile-open="isMobileMenuOpen"
@@ -12,7 +12,7 @@
     <div
       v-if="isMobileMenuOpen"
       @click="isMobileMenuOpen = false"
-      class="md:hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs transition-opacity cursor-pointer"
+      class="md:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs transition-opacity cursor-pointer"
     ></div>
 
     <!-- Main Workspace Area -->
@@ -37,13 +37,13 @@
       <div
         v-for="t in toasts"
         :key="t.id"
-        class="pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md flex items-center justify-between gap-3"
+        class="pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-lg backdrop-blur-md flex items-center justify-between gap-3"
         :class="t.type === 'error'
-          ? 'bg-rose-950/90 border-rose-500/40 text-rose-100'
-          : 'bg-emerald-950/90 border-emerald-500/40 text-emerald-100'"
+          ? 'bg-rose-50 border-rose-200 text-rose-900'
+          : 'bg-emerald-50 border-emerald-200 text-emerald-900'"
       >
         <span class="leading-relaxed">{{ t.text }}</span>
-        <button type="button" @click="dismissToast(t.id)" class="text-zinc-400 hover:text-white cursor-pointer shrink-0">×</button>
+        <button type="button" @click="dismissToast(t.id)" class="text-slate-400 hover:text-slate-700 cursor-pointer shrink-0">×</button>
       </div>
     </div>
   </div>
@@ -109,10 +109,10 @@ onBeforeUnmount(() => {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(15, 23, 42, 0.16);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.3);
 }
 </style>

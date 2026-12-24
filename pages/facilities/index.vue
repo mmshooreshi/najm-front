@@ -197,7 +197,7 @@ const activeCategory = ref('all')
 const statsList = computed(() => ui.value?.stats || [
   { value: '+۱۰,۰۰۰', label: 'متر مربع مساحت خطوط تولید و انبارداری' },
   { value: '۱۸,۰۰۰', label: 'برگ در ساعت ظرفیت چاپ افست چندرنگ' },
-  { value: '۹۹.۸٪', label: 'دقت و انطباق رنگی با استاندارد ISO 12647' },
+  { value: 'ISO 12647', label: 'دقت و کنترل رنگ مطابق استاندارد صنعتی' },
   { value: '۲۴/۷', label: 'پایش کیفی مستمر و تحویل منظم سفارشات' }
 ])
 

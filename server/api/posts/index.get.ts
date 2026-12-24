@@ -20,29 +20,31 @@ export default defineEventHandler(async (event) => {
     }).catch(() => null)
 
     if (res?.items && res.items.length > 0) {
-      let items = res.items.map((b: any) => {
-        const seo = b.seo && typeof b.seo === 'object' ? b.seo : {}
-        const fallbackImage = seo.image || '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg'
-        return {
-          id: b.id,
-          slug: b.slug || b.id,
-          title: b.title,
-          excerpt: b.excerpt || '',
-          content: b.content || '',
-          category: b.tags?.[0] || 'technical',
-          categoryLabel: b.tags?.[0] || 'مقالات تخصصی',
-          image: b.cover_image ? `${pbUrl}/api/files/blog/${b.id}/${b.cover_image}` : fallbackImage,
-          date: b.created || b.updated ? new Date(b.created || b.updated).toLocaleDateString('fa-IR') : 'ثبت‌شده',
-          readTime: seo.readTime || '۵ دقیقه',
-          published: seo.published !== false,
-          locales: seo.locales || {
-            fa: { title: b.title, excerpt: b.excerpt || '', content: b.content || '' },
-            en: { title: '', excerpt: '', content: '' },
-            ar: { title: '', excerpt: '', content: '' }
-          },
-          author: 'تیم فنی چاپ نجم'
-        }
-      })
+      let items = res.items
+        .map((b: any) => {
+          const seo = b.seo && typeof b.seo === 'object' ? b.seo : {}
+          const fallbackImage = seo.image || '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg'
+          return {
+            id: b.id,
+            slug: b.slug || b.id,
+            title: b.title,
+            excerpt: b.excerpt || '',
+            content: b.content || '',
+            category: b.tags?.[0] || 'technical',
+            categoryLabel: b.tags?.[0] || 'مقالات تخصصی',
+            image: b.cover_image ? `${pbUrl}/api/files/blog/${b.id}/${b.cover_image}` : fallbackImage,
+            date: b.created || b.updated ? new Date(b.created || b.updated).toLocaleDateString('fa-IR') : 'ثبت‌شده',
+            readTime: seo.readTime || '۵ دقیقه',
+            published: seo.published !== false,
+            locales: seo.locales || {
+              fa: { title: b.title, excerpt: b.excerpt || '', content: b.content || '' },
+              en: { title: '', excerpt: '', content: '' },
+              ar: { title: '', excerpt: '', content: '' }
+            },
+            author: 'تیم فنی چاپ نجم'
+          }
+        })
+        .filter((i: any) => i.published !== false && !/^(test|sample|demo)\b/i.test(i.title || '') && !/آزمایشی/.test(i.title || ''))
 
       if (category && category !== 'all') {
         items = items.filter((i: any) => i.category === category)

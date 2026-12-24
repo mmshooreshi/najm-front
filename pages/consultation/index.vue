@@ -355,9 +355,9 @@ const quantitiesList = computed(() => ui.value?.quantities || ['۵۰۰ عدد', 
 const timeSlotsList = computed(() => ui.value?.timeSlots || ['صبح (۹:۰۰ الی ۱۲:۰۰)', 'ظهر (۱۲:۰۰ الی ۱۵:۰۰)', 'عصر (۱۵:۰۰ الی ۱۸:۰۰)'])
 
 const trustBadges = computed(() => ui.value?.trustBadges || [
-  { icon: 'mdi:clock-fast', title: 'پاسخگویی کمتر از ۲ ساعت' },
-  { icon: 'mdi:package-variant-closed-check', title: 'ماکت فیزیکی رایگان' },
-  { icon: 'mdi:shield-check-outline', title: 'تضمین انطباق رنگی ۹۹.۸٪' }
+  { icon: 'mdi:clock-fast', title: 'مشاوره تخصصی در ساعات کاری' },
+  { icon: 'mdi:package-variant-closed-check', title: 'امکان ساخت ماکت دست‌ساز پیش از تولید' },
+  { icon: 'mdi:shield-check-outline', title: 'کنترل کیفیت و نظارت دقیق چاپ افست' }
 ])
 
 const activeCategoryTitle = computed(() => {

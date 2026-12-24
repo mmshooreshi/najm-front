@@ -229,6 +229,57 @@
         </div>
       </div>
     </div>
+
+    <!-- Management & Department Contact Directory -->
+    <section class="bg-white rounded-3xl p-6 sm:p-10 shadow-xs border border-najmborder/40 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+        <div class="space-y-1">
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-najmgreen/10 text-najmgreen">
+            {{ isRTL ? 'ارتباط مستقیم با واحدها' : 'Direct Department Directory' }}
+          </span>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-gray-900 text-d4">
+            {{ isRTL ? 'فهرست تماس مدیران و مسئولان چاپ نجم' : 'Najm Management & Department Contacts' }}
+          </h2>
+        </div>
+
+        <!-- 3 Fixed Landlines -->
+        <div class="flex flex-wrap items-center gap-2" dir="ltr">
+          <a
+            v-for="line in fixedLandlines"
+            :key="line.raw"
+            :href="`tel:${line.raw}`"
+            class="px-3 py-1.5 rounded-xl bg-najmgrey hover:bg-najmgreen hover:text-white text-gray-800 text-xs font-mono font-bold transition-colors flex items-center gap-1.5"
+          >
+            <Icon name="mdi:phone-outline" class="w-3.5 h-3.5" />
+            <span>{{ isRTL ? line.fa : line.en }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div
+          v-for="person in departmentDirectory"
+          :key="person.name"
+          class="p-4 rounded-2xl bg-najmgrey/40 border border-najmborder/40 hover:border-najmgreen/40 hover:bg-white transition-all flex items-center justify-between gap-3"
+        >
+          <div class="min-w-0 space-y-1">
+            <div class="text-xs sm:text-sm font-bold text-gray-900 text-d4 truncate">
+              {{ isRTL ? person.name : person.nameEn }}
+            </div>
+            <div class="text-[11px] text-gray-500 leading-snug">
+              {{ isRTL ? person.role : person.roleEn }}
+            </div>
+          </div>
+          <a
+            :href="`tel:${person.tel}`"
+            dir="ltr"
+            class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-najmborder/60 hover:border-najmgreen hover:text-najmgreen text-gray-800 text-xs font-mono font-bold transition-colors shadow-2xs"
+          >
+            {{ isRTL ? person.displayFa : person.displayEn }}
+          </a>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -302,12 +353,112 @@ function cleanPhoneUrl(phone: string): string {
   let res = phone
   persianDigits.forEach((d, i) => { res = res.replaceAll(d, String(i)) })
   arabicDigits.forEach((d, i) => { res = res.replaceAll(d, String(i)) })
+  if (res.includes('667979113')) res = res.replace('667979113', '66797911')
   const match = res.match(/(\+?\d[\d\s-]{5,}\d)/)
   if (match) {
     return 'tel:' + match[1].replace(/[\s-]/g, '')
   }
   return 'tel:' + res.replace(/[^\d+]/g, '')
 }
+
+const fixedLandlines = [
+  { raw: '02166797911', fa: '۰۲۱-۶۶۷۹۷۹۱۱', en: '+98 21 6679 7911' },
+  { raw: '02166797912', fa: '۰۲۱-۶۶۷۹۷۹۱۲', en: '+98 21 6679 7912' },
+  { raw: '02166797913', fa: '۰۲۱-۶۶۷۹۷۹۱۳', en: '+98 21 6679 7913' }
+]
+
+const departmentDirectory = [
+  {
+    name: 'آقای مسعود درویش‌توانگر',
+    nameEn: 'Masoud Darvish-Tavangar',
+    role: 'مدیریت چاپخانه',
+    roleEn: 'Managing Director',
+    tel: '09126139374',
+    displayFa: '۰۹۱۲۶۱۳۹۳۷۴',
+    displayEn: '0912 613 9374'
+  },
+  {
+    name: 'آقای سعید درویش‌توانگر',
+    nameEn: 'Saeed Darvish-Tavangar',
+    role: 'مدیریت سالن چاپ و امور فنی چاپ',
+    roleEn: 'Print Hall & Technical Operations',
+    tel: '02166797911',
+    displayFa: 'تلفن ثابت',
+    displayEn: 'Landline'
+  },
+  {
+    name: 'آقای مهندس شاهی',
+    nameEn: 'Eng. Shahi',
+    role: 'مدیریت تعمیرات و امور فنی دستگاه‌ها',
+    roleEn: 'Maintenance & Machinery Engineering',
+    tel: '02166797911',
+    displayFa: 'تلفن ثابت',
+    displayEn: 'Landline'
+  },
+  {
+    name: 'آقای سعید وجدانی',
+    nameEn: 'Saeed Vojdani',
+    role: 'مدیر بازاریابی',
+    roleEn: 'Marketing Manager',
+    tel: '09125308769',
+    displayFa: '۰۹۱۲۵۳۰۸۷۶۹',
+    displayEn: '0912 530 8769'
+  },
+  {
+    name: 'آقای رحمان‌پور',
+    nameEn: 'Mr. Rahmanpour',
+    role: 'هماهنگی سفارش مشتری و تحویل به سالن چاپ',
+    roleEn: 'Order Coordination & Press Dispatch',
+    tel: '09333204203',
+    displayFa: '۰۹۳۳۳۲۰۴۲۰۳',
+    displayEn: '0933 320 4203'
+  },
+  {
+    name: 'خانم پیری',
+    nameEn: 'Ms. Piri',
+    role: 'هماهنگی سفارش مشتری و تحویل به سالن چاپ',
+    roleEn: 'Order Coordination & Press Dispatch',
+    tel: '02166797911',
+    displayFa: 'تلفن ثابت',
+    displayEn: 'Landline'
+  },
+  {
+    name: 'خانم کلهیدری',
+    nameEn: 'Ms. Kalheidari',
+    role: 'مسئول واحد طراحی و اصلاح فایل‌های مشتری',
+    roleEn: 'Design & Pre-Press File Preparation',
+    tel: '02166797911',
+    displayFa: 'تلفن ثابت',
+    displayEn: 'Landline'
+  },
+  {
+    name: 'آقای رحمانی',
+    nameEn: 'Mr. Rahmani',
+    role: 'جعبه‌سازی، کارتن‌سازی، لترپرس و خدمات پس از چاپ',
+    roleEn: 'Box Making, Letterpress & Finishing',
+    tel: '02166797911',
+    displayFa: 'تلفن ثابت',
+    displayEn: 'Landline'
+  },
+  {
+    name: 'آقای برهمند',
+    nameEn: 'Mr. Barahmand',
+    role: 'ساخت ماکت و صحافی',
+    roleEn: 'Mockup & Binding',
+    tel: '09358941335',
+    displayFa: '۰۹۳۵۸۹۴۱۳۳۵',
+    displayEn: '0935 894 1335'
+  },
+  {
+    name: 'خانم حسن‌پور',
+    nameEn: 'Ms. Hasanpour',
+    role: 'مسئول امور مالی',
+    roleEn: 'Finance & Accounting',
+    tel: '02166797911',
+    displayFa: 'تلفن ثابت',
+    displayEn: 'Landline'
+  }
+]
 
 const form = reactive({
   name: '',

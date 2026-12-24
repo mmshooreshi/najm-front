@@ -13,7 +13,7 @@
     "metrics": [
       { "value": "+۲۵ سال", "label": "سابقه مستمر" },
       { "value": "+۱۵M", "label": "تیراژ سالانه" },
-      { "value": "۹۹.۸٪", "label": "انطباق رنگی" }
+      { "value": "ISO 12647", "label": "استاندارد کنترل رنگ" }
     ],
     "teamBadge": "سرمایه انسانی و تخصص فنی",
     "teamTitle": "تیم متخصص؛ هدایت‌گران کیفیت در چاپ نجم",
@@ -87,7 +87,7 @@
     "metrics": [
       { "value": "+25 Years", "label": "Continuous Experience" },
       { "value": "+15M", "label": "Annual Run Volume" },
-      { "value": "99.8%", "label": "Color Fidelity Rate" }
+      { "value": "ISO 12647", "label": "Color Control Standard" }
     ],
     "teamBadge": "Human Capital & Engineering",
     "teamTitle": "Expert Team; Driving Quality Across Every Run",
@@ -161,7 +161,7 @@
     "metrics": [
       { "value": "+25 عاماً", "label": "خبرة متواصلة" },
       { "value": "+15M", "label": "إنتاج سنوي" },
-      { "value": "99.8%", "label": "مطابقة الألوان" }
+      { "value": "ISO 12647", "label": "معيار ضبط الألوان" }
     ],
     "teamBadge": "الكوادر البشرية والخبرة الهندسية",
     "teamTitle": "فريق متخصص؛ رواد الجودة في مطبعة نجم",

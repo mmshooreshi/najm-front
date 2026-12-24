@@ -80,7 +80,8 @@
 
         <div class="flex flex-col sm:flex-row gap-3 pt-2">
           <a
-            :href="uiContent.featured.downloadUrl || '#'"
+            v-if="hasValidDownloadUrl(uiContent.featured.downloadUrl)"
+            :href="uiContent.featured.downloadUrl"
             download
             data-track="catalog-featured-download"
             class="flex-1 py-3 px-5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition text-center"
@@ -138,9 +139,9 @@
             </p>
           </div>
 
-          <div class="pt-4 border-t border-gray-100 flex items-center gap-3">
+          <div v-if="hasValidDownloadUrl(cat.downloadUrl)" class="pt-4 border-t border-gray-100 flex items-center gap-3">
             <a
-              :href="cat.downloadUrl || '#'"
+              :href="cat.downloadUrl"
               download
               class="w-full py-2.5 rounded-xl bg-najmgrey hover:bg-najmgreen hover:text-white text-gray-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
             >
@@ -191,6 +192,12 @@ const { language } = useLocale()
 const isArabic = computed(() => (language.value || '').toUpperCase() === 'AR')
 const isFarsi = computed(() => (language.value || '').toUpperCase() === 'FA')
 const isRTL = computed(() => isFarsi.value || isArabic.value)
+
+function hasValidDownloadUrl(url?: string): boolean {
+  if (!url) return false
+  const clean = String(url).trim()
+  return Boolean(clean && clean !== '#' && !clean.startsWith('#'))
+}
 
 const { ui, allUi } = usePageUI('catalog')
 useAdminEditable('catalog')

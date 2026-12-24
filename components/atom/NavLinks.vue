@@ -134,6 +134,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
+import { NuxtLink } from '#components'
 import { useMenuUIData } from '@/composables/ui/menuUI'
 import { useLocale } from '~/composables/useLocale'
 import {

@@ -4,15 +4,15 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-bold text-white font-d4">رنگ‌ها و ظاهر سایت</h2>
-        <p class="text-xs text-zinc-400">تنظیم رنگ سازمانی سبز نجم و رنگ پس‌زمینه صفحات</p>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 font-d4">رنگ‌ها و ظاهر سایت</h2>
+        <p class="text-xs text-slate-500">تنظیم رنگ سازمانی سبز نجم و رنگ پس‌زمینه صفحات</p>
       </div>
 
       <div class="flex items-center gap-2">
         <button
           type="button"
           @click="resetColors"
-          class="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold border border-white/10 transition-colors cursor-pointer"
+          class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
         >
           پیش‌فرض
         </button>
@@ -30,16 +30,16 @@
     <!-- Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Left (6 Cols): Color Controls -->
-      <div class="lg:col-span-6 rounded-2xl bg-zinc-900/80 border border-white/10 p-5 space-y-4">
-        <h3 class="text-sm font-bold text-white font-d4 border-b border-white/10 pb-3">
+      <div class="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900 font-d4 border-b border-slate-200 pb-3">
           انتخاب رنگ‌ها
         </h3>
 
         <div class="space-y-3 text-xs">
           <!-- Brand Green -->
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-white/5 space-y-1.5">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-zinc-200 font-d4">سبز اصلی نجم (دکمه‌ها و المان‌ها)</span>
+              <span class="font-bold text-slate-800 font-d4">سبز اصلی نجم (دکمه‌ها و المان‌ها)</span>
               <input
                 v-model="colors.najmGreen"
                 type="color"
@@ -49,14 +49,14 @@
             <input
               v-model="colors.najmGreen"
               type="text"
-              class="w-full h-8 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-mono text-white"
+              class="w-full h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-900"
             />
           </div>
 
           <!-- Page Background -->
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-white/5 space-y-1.5">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-zinc-200 font-d4">پس‌زمینه صفحات (Najm Back)</span>
+              <span class="font-bold text-slate-800 font-d4">پس‌زمینه صفحات (Najm Back)</span>
               <input
                 v-model="colors.najmBack"
                 type="color"
@@ -66,15 +66,15 @@
             <input
               v-model="colors.najmBack"
               type="text"
-              class="w-full h-8 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-mono text-white"
+              class="w-full h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-900"
             />
           </div>
         </div>
       </div>
 
       <!-- Right (6 Cols): Live Card Preview -->
-      <div class="lg:col-span-6 rounded-2xl bg-zinc-900/80 border border-white/10 p-5 space-y-4">
-        <h3 class="text-sm font-bold text-white font-d4 border-b border-white/10 pb-3">
+      <div class="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900 font-d4 border-b border-slate-200 pb-3">
           پیش‌نمایش زنده در سایت
         </h3>
 
@@ -89,8 +89,8 @@
             >
               هاردباکس لوکس
             </span>
-            <h4 class="text-sm font-bold font-d4 text-zinc-900">جعبه مگنتی صادراتی زعفران</h4>
-            <p class="text-xs text-zinc-600 leading-relaxed">
+            <h4 class="text-sm font-bold font-d4 text-slate-900">جعبه مگنتی صادراتی زعفران</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
               تولید شده با مقوای کرجی با روکش گالینگور و طلاکوب مات.
             </p>
           </div>
@@ -98,7 +98,7 @@
           <div class="flex items-center gap-2 pt-1">
             <button
               type="button"
-              class="px-3.5 py-1.5 rounded-xl text-white text-xs font-bold shadow-xs transition-all font-d4 cursor-pointer"
+              class="px-3.5 py-1.5 rounded-xl text-slate-900 text-xs font-bold shadow-xs transition-all font-d4 cursor-pointer"
               :style="{ backgroundColor: colors.najmGreen }"
             >
               سفارش مشاوره

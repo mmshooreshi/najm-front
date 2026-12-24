@@ -4,8 +4,8 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-bold text-white font-d4">تنظیمات تماس، آدرس و مشخصات سایت</h2>
-        <p class="text-xs text-zinc-400">تلفن‌های دفتر فروش، ایمیل، شبکه‌های اجتماعی و نشانی کارخانه متصل به دیتابیس</p>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 font-d4">تنظیمات تماس، آدرس و مشخصات سایت</h2>
+        <p class="text-xs text-slate-500">تلفن‌های دفتر فروش، ایمیل، شبکه‌های اجتماعی و نشانی کارخانه متصل به دیتابیس</p>
       </div>
 
       <button
@@ -23,39 +23,39 @@
       v-if="statusMsg.text"
       class="px-4 py-3 rounded-xl border text-xs"
       :class="statusMsg.type === 'error'
-        ? 'bg-rose-950/50 border-rose-500/30 text-rose-200'
-        : 'bg-emerald-950/50 border-emerald-500/30 text-emerald-200'"
+        ? 'bg-rose-50 border-rose-200 text-rose-700'
+        : 'bg-emerald-50 border-emerald-200 text-emerald-700'"
     >
       {{ statusMsg.text }}
     </div>
 
     <!-- Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 rounded-2xl bg-zinc-900/80 border border-white/10 p-5 space-y-4">
-        <h3 class="text-sm font-bold text-white font-d4 border-b border-white/10 pb-3">
+      <div class="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900 font-d4 border-b border-slate-200 pb-3">
           اطلاعات تماس و هویت سایت
         </h3>
 
-        <div v-if="loading" class="p-6 text-center text-xs text-zinc-400">
+        <div v-if="loading" class="p-6 text-center text-xs text-slate-500">
           در حال دریافت تنظیمات از سرور...
         </div>
 
         <div v-else class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
-              <label class="font-bold text-zinc-300">عنوان سایت:</label>
+              <label class="font-bold text-slate-700">عنوان سایت:</label>
               <input
                 v-model="settings.site_title"
                 type="text"
-                class="w-full h-9 px-3 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900"
               />
             </div>
             <div class="space-y-1">
-              <label class="font-bold text-zinc-300">تلفن تماس اصلی:</label>
+              <label class="font-bold text-slate-700">تلفن تماس اصلی:</label>
               <input
                 v-model="settings.phone_number"
                 type="text"
-                class="w-full h-9 px-3 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white font-mono"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
                 dir="ltr"
               />
             </div>
@@ -63,51 +63,51 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
-              <label class="font-bold text-zinc-300">ایمیل رسمی:</label>
+              <label class="font-bold text-slate-700">ایمیل رسمی:</label>
               <input
                 v-model="settings.contact_email"
                 type="email"
-                class="w-full h-9 px-3 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white font-mono"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
                 dir="ltr"
               />
             </div>
             <div class="space-y-1">
-              <label class="font-bold text-zinc-300">شناسه اینستاگرام:</label>
+              <label class="font-bold text-slate-700">شناسه اینستاگرام:</label>
               <input
                 v-model="settings.instagram"
                 type="text"
-                class="w-full h-9 px-3 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white font-mono"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
                 dir="ltr"
               />
             </div>
           </div>
 
           <div class="space-y-1">
-            <label class="font-bold text-zinc-300">معرفی کوتاه مجموعه:</label>
+            <label class="font-bold text-slate-700">معرفی کوتاه مجموعه:</label>
             <textarea
               v-model="settings.site_description"
               rows="2"
-              class="w-full p-2.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white leading-relaxed"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed"
             ></textarea>
           </div>
 
           <div class="space-y-1">
-            <label class="font-bold text-zinc-300">نشانی کارخانه:</label>
+            <label class="font-bold text-slate-700">نشانی کارخانه:</label>
             <textarea
               v-model="settings.address"
               rows="3"
-              class="w-full p-2.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white leading-relaxed"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed"
             ></textarea>
           </div>
         </div>
       </div>
 
       <!-- Right (5 Cols): Full Backup Shortcut & Export -->
-      <div class="lg:col-span-5 rounded-2xl bg-zinc-900/80 border border-white/10 p-5 space-y-4">
-        <h3 class="text-sm font-bold text-white font-d4">
+      <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900 font-d4">
           پشتیبان‌گیری و بازیابی کامل
         </h3>
-        <p class="text-xs text-zinc-400 leading-relaxed">
+        <p class="text-xs text-slate-500 leading-relaxed">
           از این بخش می‌توانید خروجی کامل تمام صفحات، محصولات، مقالات و استعلام‌های مشتریان را دانلود کنید یا وارد مرکز مدیریت و زمان‌بندی بکاپ‌ها شوید.
         </p>
 
@@ -123,7 +123,7 @@
           <button
             type="button"
             @click="exportFullJson"
-            class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-white/10 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <AdminIcon name="download" class="w-3.5 h-3.5" />
             <span>دانلود خروجی کامل دیتابیس (JSON)</span>
@@ -132,7 +132,7 @@
           <button
             type="button"
             @click="exportLeadsCsv"
-            class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-emerald-300 text-xs font-semibold border border-emerald-500/20 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-emerald-700 text-xs font-semibold border border-emerald-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <AdminIcon name="download" class="w-3.5 h-3.5" />
             <span>دانلود اکسل فرم‌های استعلام (CSV)</span>

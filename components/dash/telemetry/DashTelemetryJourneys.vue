@@ -2,20 +2,20 @@
 <template>
   <div class="space-y-6">
     <!-- Header & Search Toolbar -->
-    <div class="p-5 rounded-2xl bg-zinc-900/90 border border-white/10 shadow-xl space-y-4">
+    <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <AdminIcon name="clock" class="w-4 h-4 text-amber-400" />
-          <h3 class="text-sm font-bold text-white">ردپای تعاملی و جریان سفر کاربران (DAG User Journeys)</h3>
+          <AdminIcon name="clock" class="w-4 h-4 text-amber-700" />
+          <h3 class="text-sm font-bold text-slate-900">ردپای تعاملی و جریان سفر کاربران (DAG User Journeys)</h3>
         </div>
         <div class="flex items-center gap-3">
           <input
             v-model="searchQuery"
             type="text"
             placeholder="جستجوی کاربر، صفحه، IP یا UTM..."
-            class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/50 w-64"
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 w-64"
           />
-          <div class="text-xs text-zinc-400 font-mono">
+          <div class="text-xs text-slate-500 font-mono">
             {{ formatFaNumber(filteredSessions.length) }} نشست
           </div>
         </div>
@@ -24,41 +24,41 @@
       <!-- Active Filter Chips -->
       <div
         v-if="activeUserFilter || activeUtmFilter || searchQuery"
-        class="flex flex-wrap items-center gap-2 pt-1 border-t border-white/5 text-xs"
+        class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/80 text-xs"
       >
-        <span class="text-zinc-500 text-[11px]">فیلترها:</span>
+        <span class="text-slate-500 text-[11px]">فیلترها:</span>
         <span
           v-if="activeUserFilter"
-          class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1 font-mono"
+          class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 border border-purple-200 flex items-center gap-1 font-mono"
         >
           کاربر: {{ activeUserFilter.slice(0, 8) }}...
-          <button @click="$emit('clear-user-filter')" class="hover:text-white cursor-pointer mr-1">✕</button>
+          <button @click="$emit('clear-user-filter')" class="hover:text-slate-900 cursor-pointer mr-1">✕</button>
         </span>
         <span
           v-if="activeUtmFilter"
-          class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-1 font-mono"
+          class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 border border-sky-200 flex items-center gap-1 font-mono"
         >
           کمپین UTM: {{ activeUtmFilter }}
-          <button @click="$emit('clear-utm-filter')" class="hover:text-white cursor-pointer mr-1">✕</button>
+          <button @click="$emit('clear-utm-filter')" class="hover:text-slate-900 cursor-pointer mr-1">✕</button>
         </span>
         <span
           v-if="searchQuery"
-          class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center gap-1"
+          class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-700 border border-teal-200 flex items-center gap-1"
         >
           عبارت: «{{ searchQuery }}»
-          <button @click="searchQuery = ''" class="hover:text-white cursor-pointer mr-1">✕</button>
+          <button @click="searchQuery = ''" class="hover:text-slate-900 cursor-pointer mr-1">✕</button>
         </span>
       </div>
 
       <!-- Sessions List -->
-      <div v-if="filteredSessions.length === 0" class="py-12 text-center text-xs text-zinc-500">
+      <div v-if="filteredSessions.length === 0" class="py-12 text-center text-xs text-slate-500">
         نشستی با فیلترهای مشخص‌شده یافت نشد.
       </div>
       <div v-else class="space-y-4">
         <div
           v-for="s in filteredSessions.slice(0, 30)"
           :key="s.session_id"
-          class="p-4 rounded-2xl bg-zinc-950/70 border border-white/5 hover:border-white/15 transition space-y-3"
+          class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition space-y-3"
         >
           <!-- Session Header Row with Friendly Fingerprint Persona -->
           <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -70,7 +70,7 @@
               >
                 {{ formatFriendlyFingerprint(s.fingerprint, s.user_agent).avatarChar }}
               </div>
-              <span class="font-bold text-zinc-100">
+              <span class="font-bold text-slate-900">
                 {{ formatFriendlyFingerprint(s.fingerprint, s.user_agent).label }}
               </span>
 
@@ -79,7 +79,7 @@
                 v-if="s.fingerprint"
                 type="button"
                 @click="$emit('open-alias-modal', s.fingerprint)"
-                class="px-1.5 py-0.5 rounded text-[10px] bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white transition cursor-pointer"
+                class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition cursor-pointer"
                 title="تغییر نام مستعار این کاربر"
               >
                 ✏️ نامگذاری
@@ -87,38 +87,38 @@
 
               <!-- Device Badge with instant tooltip -->
               <span
-                class="px-2 py-0.5 rounded-md bg-zinc-900 border border-white/10 text-zinc-300 text-[11px] font-bold flex items-center gap-1 cursor-help"
+                class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-help"
                 :title="formatFriendlyFingerprint(s.fingerprint, s.user_agent).device.tooltip"
               >
-                <AdminIcon :name="formatFriendlyFingerprint(s.fingerprint, s.user_agent).device.icon" class="w-3 h-3 text-zinc-400" />
+                <AdminIcon :name="formatFriendlyFingerprint(s.fingerprint, s.user_agent).device.icon" class="w-3 h-3 text-slate-500" />
                 <span>{{ formatFriendlyFingerprint(s.fingerprint, s.user_agent).device.label }}</span>
               </span>
 
               <!-- Browser Badge with instant tooltip -->
               <span
-                class="px-2 py-0.5 rounded-md bg-zinc-900 border border-white/10 text-zinc-300 text-[11px] font-bold flex items-center gap-1 cursor-help"
+                class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-help"
                 :title="formatFriendlyFingerprint(s.fingerprint, s.user_agent).browser.tooltip"
               >
-                <AdminIcon :name="formatFriendlyFingerprint(s.fingerprint, s.user_agent).browser.icon" class="w-3 h-3 text-zinc-400" />
+                <AdminIcon :name="formatFriendlyFingerprint(s.fingerprint, s.user_agent).browser.icon" class="w-3 h-3 text-slate-500" />
                 <span>{{ formatFriendlyFingerprint(s.fingerprint, s.user_agent).browser.name }}</span>
               </span>
 
               <!-- IP & Region Badge with tooltip -->
               <span
-                class="px-2 py-0.5 rounded-md bg-zinc-900 border border-white/10 text-zinc-400 text-[11px] font-mono flex items-center gap-1 cursor-help"
+                class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500 text-[11px] font-mono flex items-center gap-1 cursor-help"
                 :title="`آدرس IP کاربر: ${s.ip || 'نامشخص'} | منطقه: ${s.region || 'ایران'}`"
               >
-                <AdminIcon name="map-pin" class="w-3 h-3 text-emerald-400" />
+                <AdminIcon name="map-pin" class="w-3 h-3 text-emerald-700" />
                 <span>{{ s.region || 'ایران' }}</span>
-                <span class="text-zinc-600">•</span>
-                <span class="text-zinc-300">{{ s.ip ? s.ip.replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)/, '$1.$2.$3.***') : 'Local' }}</span>
+                <span class="text-slate-600">•</span>
+                <span class="text-slate-700">{{ s.ip ? s.ip.replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)/, '$1.$2.$3.***') : 'Local' }}</span>
               </span>
 
               <!-- UTM / Source Pill -->
               <span
                 v-if="s.utm_source"
                 @click="$emit('filter-utm', s.utm_source)"
-                class="px-2 py-0.5 rounded bg-sky-950/70 text-sky-300 border border-sky-800/40 text-[11px] font-mono cursor-pointer hover:bg-sky-900/80 transition"
+                class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-300 text-[11px] font-mono cursor-pointer hover:bg-sky-50 transition"
                 title="کلیک برای فیلتر بر اساس این UTM"
               >
                 🏷️ {{ s.utm_source }}
@@ -130,7 +130,7 @@
                 type="button"
                 @click="$emit('filter-user', s.fingerprint)"
                 class="px-1.5 py-0.5 rounded text-[10px] transition cursor-pointer"
-                :class="activeUserFilter === s.fingerprint ? 'bg-purple-600 text-white' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'"
+                :class="activeUserFilter === s.fingerprint ? 'bg-purple-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-500'"
                 title="فیلتر فقط نشست‌های این کاربر"
               >
                 🔍 فقط این کاربر
@@ -139,7 +139,7 @@
                 v-if="s.fingerprint"
                 type="button"
                 @click="$emit('exclude-fp', s.fingerprint)"
-                class="px-1.5 py-0.5 rounded text-[10px] bg-zinc-800 hover:bg-rose-950/60 hover:text-rose-400 text-zinc-500 transition cursor-pointer"
+                class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-500 transition cursor-pointer"
                 title="استثنا کردن موقت این کاربر از گزارش‌ها"
               >
                 🚫 استثنا
@@ -147,19 +147,19 @@
             </div>
 
             <!-- Session Stats Metrics -->
-            <div class="flex items-center gap-3 text-zinc-400 font-mono text-xs shrink-0">
-              <span class="text-emerald-400 font-bold">{{ formatDurationFa(s.duration_sec) }}</span>
+            <div class="flex items-center gap-3 text-slate-500 font-mono text-xs shrink-0">
+              <span class="text-emerald-700 font-bold">{{ formatDurationFa(s.duration_sec) }}</span>
               <span>•</span>
               <span>{{ formatFaNumber(s.page_count) }} صفحه</span>
               <span>•</span>
               <span>{{ formatFaNumber(s.event_count) }} رویداد ({{ formatFaNumber(s.tap_count) }} کلیک)</span>
               <span>•</span>
-              <span class="text-zinc-500">{{ formatTimeAgoFa(s.last_seen) }}</span>
+              <span class="text-slate-500">{{ formatTimeAgoFa(s.last_seen) }}</span>
             </div>
           </div>
 
           <!-- DAG Journey Flow Ribbon -->
-          <div class="p-3 rounded-xl bg-zinc-900/60 border border-white/5 overflow-x-auto custom-scrollbar">
+          <div class="p-3 rounded-xl bg-white border border-slate-200/80 overflow-x-auto custom-scrollbar">
             <div class="flex items-center gap-2 min-w-max py-1">
               <!-- Steps Loop -->
               <template v-for="(step, stIdx) in getJourneySteps(s)" :key="stIdx">
@@ -167,22 +167,22 @@
                 <div
                   class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition"
                   :class="step.type === 'landing'
-                    ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                     : step.type === 'tap'
-                    ? 'bg-teal-950/40 border-teal-500/30 text-teal-200'
+                    ? 'bg-teal-50 border-teal-200 text-teal-700'
                     : step.type === 'dwell'
-                    ? 'bg-amber-950/40 border-amber-500/30 text-amber-200'
+                    ? 'bg-amber-50 border-amber-200 text-amber-700'
                     : step.type === 'conversion'
-                    ? 'bg-purple-950/60 border-purple-500/40 text-purple-200 font-bold'
-                    : 'bg-zinc-900 border-white/10 text-zinc-200'"
+                    ? 'bg-purple-50 border-purple-300 text-purple-700 font-bold'
+                    : 'bg-white border-slate-200 text-slate-800'"
                   :title="step.subtitle || step.title"
                 >
                   <!-- Step Icon / Indicator -->
                   <span class="shrink-0">
-                    <AdminIcon v-if="step.type === 'tap'" name="cursor-click" class="w-3.5 h-3.5 text-teal-400" />
-                    <AdminIcon v-else-if="step.type === 'dwell'" name="clock" class="w-3.5 h-3.5 text-amber-400" />
-                    <AdminIcon v-else-if="step.type === 'conversion'" name="sparkles" class="w-3.5 h-3.5 text-purple-400" />
-                    <span v-else class="w-4 h-4 rounded-full bg-zinc-800 text-[10px] flex items-center justify-center font-bold text-zinc-400">
+                    <AdminIcon v-if="step.type === 'tap'" name="cursor-click" class="w-3.5 h-3.5 text-teal-700" />
+                    <AdminIcon v-else-if="step.type === 'dwell'" name="clock" class="w-3.5 h-3.5 text-amber-700" />
+                    <AdminIcon v-else-if="step.type === 'conversion'" name="sparkles" class="w-3.5 h-3.5 text-purple-700" />
+                    <span v-else class="w-4 h-4 rounded-full bg-slate-100 text-[10px] flex items-center justify-center font-bold text-slate-500">
                       {{ formatFaNumber(stIdx + 1) }}
                     </span>
                   </span>
@@ -190,7 +190,7 @@
                   <!-- Step Content -->
                   <div class="flex flex-col min-w-0 max-w-[200px]">
                     <span class="font-bold truncate text-[11px]">{{ step.title }}</span>
-                    <span v-if="step.subtitle && step.subtitle !== step.title" class="text-[10px] text-zinc-400 font-mono truncate">
+                    <span v-if="step.subtitle && step.subtitle !== step.title" class="text-[10px] text-slate-500 font-mono truncate">
                       {{ step.subtitle }}
                     </span>
                   </div>
@@ -200,7 +200,7 @@
                     v-if="step.type === 'page' || step.type === 'landing'"
                     type="button"
                     @click="$emit('exclude-page', step.subtitle || step.title)"
-                    class="text-[10px] text-zinc-600 hover:text-rose-400 cursor-pointer mr-1"
+                    class="text-[10px] text-slate-600 hover:text-rose-700 cursor-pointer mr-1"
                     title="استثنا کردن موقت این صفحه از گزارش‌ها"
                   >
                     🚫
@@ -211,7 +211,7 @@
                 <AdminIcon
                   v-if="stIdx < getJourneySteps(s).length - 1"
                   name="arrow-left"
-                  class="w-3 h-3 text-zinc-600 shrink-0"
+                  class="w-3 h-3 text-slate-600 shrink-0"
                 />
               </template>
             </div>

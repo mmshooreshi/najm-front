@@ -1,6 +1,7 @@
 // server/api/consultation/submit.post.ts
 import { defineEventHandler, readBody } from "h3"
 import { createLead } from "~/server/utils/leadsStore"
+import { notifyNewLead } from "~/server/utils/botGateway"
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -26,6 +27,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const savedLead = await createLead(payload)
+  await notifyNewLead(savedLead).catch(() => {})
 
   return {
     ok: true,

@@ -1,16 +1,16 @@
 <!-- pages/dash/links.vue -->
 <template>
-  <div class="space-y-6 select-none font-d4 text-white">
+  <div class="space-y-6 select-none font-d4 text-slate-900">
     <!-- Top Header & Actions -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
-          <h2 class="text-xl sm:text-2xl font-bold text-white">پایش پیوندهای داخلی و خزش گوگل (Internal Links & Crawl Hub)</h2>
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">پایش پیوندهای داخلی و خزش گوگل (Internal Links & Crawl Hub)</h2>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
             SEO Command Center
           </span>
         </div>
-        <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
           رصد ساختار لینک‌های داخلی، عمق دسترسی گوگل‌بات (Crawl Depth)، بررسی صفحات یتیم و اعتبارسنجی متون رندر سمت سرور (SSR).
         </p>
       </div>
@@ -21,7 +21,7 @@
           href="/sitemap.xml"
           target="_blank"
           download="sitemap.xml"
-          class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 hover:text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+          class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
         >
           <AdminIcon name="download" class="w-3.5 h-3.5" />
           <span>دانلود sitemap.xml (۱۴۱ آدرس)</span>
@@ -43,27 +43,27 @@
     <!-- Executive Health Metrics Strip -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <!-- 1. Crawl Accessibility -->
-      <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg">
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-zinc-400">دسترسی خزش گوگل</span>
+          <span class="text-xs text-slate-500">دسترسی خزش گوگل</span>
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
         </div>
         <div class="flex items-baseline gap-1.5 mt-2">
-          <span class="text-2xl font-bold font-mono text-emerald-400">۱۰۰٪</span>
-          <span class="text-xs text-zinc-400 font-bold">پوشش کامل</span>
+          <span class="text-2xl font-bold font-mono text-emerald-700">۱۰۰٪</span>
+          <span class="text-xs text-slate-500 font-bold">پوشش کامل</span>
         </div>
-        <p class="text-[11px] text-zinc-400 mt-1">همه صفحات زیر ۲ کلیک از خانه</p>
+        <p class="text-[11px] text-slate-500 mt-1">همه صفحات زیر ۲ کلیک از خانه</p>
       </div>
 
       <!-- 2. Action Required / Orphan Pages -->
       <div
-        class="p-4 rounded-2xl border flex flex-col justify-between transition-colors shadow-lg"
+        class="p-4 rounded-2xl border flex flex-col justify-between transition-colors shadow-xs"
         :class="orphanPagesCount === 0
-          ? 'bg-zinc-900/90 border-white/10'
-          : 'bg-rose-950/30 border-rose-500/40'"
+          ? 'bg-white border-slate-200'
+          : 'bg-rose-50 border-rose-300'"
       >
         <div class="flex items-center justify-between">
-          <span class="text-xs" :class="orphanPagesCount === 0 ? 'text-zinc-400' : 'text-rose-400 font-bold'">
+          <span class="text-xs" :class="orphanPagesCount === 0 ? 'text-slate-500' : 'text-rose-700 font-bold'">
             صفحات یتیم (بدون ورودی)
           </span>
           <span
@@ -72,53 +72,53 @@
           ></span>
         </div>
         <div class="flex items-baseline gap-1.5 mt-2">
-          <span class="text-2xl font-bold font-mono" :class="orphanPagesCount === 0 ? 'text-white' : 'text-rose-300'">
+          <span class="text-2xl font-bold font-mono" :class="orphanPagesCount === 0 ? 'text-slate-900' : 'text-rose-700'">
             {{ orphanPagesCount }}
           </span>
-          <span class="text-xs text-zinc-400">صفحه</span>
+          <span class="text-xs text-slate-500">صفحه</span>
         </div>
-        <p class="text-[11px] mt-1" :class="orphanPagesCount === 0 ? 'text-emerald-400' : 'text-rose-300 font-bold'">
+        <p class="text-[11px] mt-1" :class="orphanPagesCount === 0 ? 'text-emerald-700' : 'text-rose-700 font-bold'">
           {{ orphanPagesCount === 0 ? 'هیچ صفحه گم‌شده‌ای وجود ندارد' : 'نیازمند اتصال فوری پیوند' }}
         </p>
       </div>
 
       <!-- 3. Total Internal Inbound Links -->
-      <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg">
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-zinc-400">پیوندهای داخلی فعال</span>
-          <AdminIcon name="link" class="w-4 h-4 text-cyan-400" />
+          <span class="text-xs text-slate-500">پیوندهای داخلی فعال</span>
+          <AdminIcon name="link" class="w-4 h-4 text-cyan-700" />
         </div>
         <div class="flex items-baseline gap-1.5 mt-2">
-          <span class="text-2xl font-bold font-mono text-cyan-300">{{ totalInboundLinksCount }}</span>
-          <span class="text-xs text-zinc-400">لینک معتبر</span>
+          <span class="text-2xl font-bold font-mono text-cyan-700">{{ totalInboundLinksCount }}</span>
+          <span class="text-xs text-slate-500">لینک معتبر</span>
         </div>
-        <p class="text-[11px] text-zinc-400 mt-1">میانگین {{ averageInlinksPerPage }} ورودی به هر صفحه</p>
+        <p class="text-[11px] text-slate-500 mt-1">میانگین {{ averageInlinksPerPage }} ورودی به هر صفحه</p>
       </div>
 
       <!-- 4. SSR Text Readability -->
-      <div class="p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col justify-between shadow-lg">
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-zinc-400">خوانایی متون در SSR</span>
+          <span class="text-xs text-slate-500">خوانایی متون در SSR</span>
           <AdminIcon name="eye" class="w-4 h-4 text-violet-400" />
         </div>
         <div class="flex items-baseline gap-1.5 mt-2">
           <span class="text-2xl font-bold font-mono text-violet-300">{{ totalPagesCount }}</span>
-          <span class="text-xs text-zinc-400">صفحه تاییدشده</span>
+          <span class="text-xs text-slate-500">صفحه تاییدشده</span>
         </div>
-        <p class="text-[11px] text-zinc-400 mt-1">متون بدون JS برای ربات گوگل ارسال می‌شوند</p>
+        <p class="text-[11px] text-slate-500 mt-1">متون بدون JS برای ربات گوگل ارسال می‌شوند</p>
       </div>
     </div>
 
     <!-- Main Workspace Tabs -->
-    <div class="bg-zinc-950 rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden shadow-xl">
       <!-- Tabs Navigation Bar -->
-      <div class="border-b border-white/10 bg-zinc-900/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="border-b border-slate-200 bg-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 text-xs font-bold">
           <button
             type="button"
             @click="activeTab = 'audit'"
             class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
-            :class="activeTab === 'audit' ? 'bg-najmgreen text-white shadow-xs' : 'text-zinc-400 hover:text-white hover:bg-white/5'"
+            :class="activeTab === 'audit' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'"
           >
             <AdminIcon name="list" class="w-3.5 h-3.5" />
             <span>ماتریس پایش صفحات ({{ filteredPages.length }})</span>
@@ -128,7 +128,7 @@
             type="button"
             @click="activeTab = 'silos'"
             class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
-            :class="activeTab === 'silos' ? 'bg-najmgreen text-white shadow-xs' : 'text-zinc-400 hover:text-white hover:bg-white/5'"
+            :class="activeTab === 'silos' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'"
           >
             <AdminIcon name="layout" class="w-3.5 h-3.5" />
             <span>معماری سیلوها و دسته‌ها (۷ سیلو)</span>
@@ -138,7 +138,7 @@
             type="button"
             @click="activeTab = 'inspector'"
             class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
-            :class="activeTab === 'inspector' ? 'bg-najmgreen text-white shadow-xs' : 'text-zinc-400 hover:text-white hover:bg-white/5'"
+            :class="activeTab === 'inspector' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'"
           >
             <AdminIcon name="eye" class="w-3.5 h-3.5" />
             <span>شبیه‌ساز متن SSR ربات گوگل</span>
@@ -151,7 +151,7 @@
           <select
             v-if="activeTab === 'audit'"
             v-model="selectedSiloFilter"
-            class="bg-zinc-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer"
+            class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer"
           >
             <option value="all">همه سیلوهای موضوعی</option>
             <option value="packaging">بسته‌بندی و جعبه‌سازی</option>
@@ -170,9 +170,9 @@
               v-model="searchQuery"
               type="text"
               placeholder="جستجوی صفحه، آدرس یا کلمه..."
-              class="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-emerald-500/50 pr-8"
+              class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-emerald-500/50 pr-8"
             />
-            <AdminIcon name="search" class="w-3.5 h-3.5 text-zinc-500 absolute right-2.5 top-2.5 pointer-events-none" />
+            <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-2.5 pointer-events-none" />
           </div>
         </div>
       </div>
@@ -181,7 +181,7 @@
       <div v-if="activeTab === 'audit'" class="p-0 overflow-x-auto custom-scrollbar">
         <table class="w-full text-right text-xs">
           <thead>
-            <tr class="border-b border-white/10 bg-zinc-900/50 text-zinc-400">
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-500">
               <th class="py-3 px-4">صفحه و عنوان</th>
               <th class="py-3 px-3">سیلو موضوعی</th>
               <th class="py-3 px-3 text-center">عمق کلیک (Depth)</th>
@@ -192,11 +192,11 @@
               <th class="py-3 px-4 text-center">عملیات</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-white/5">
+          <tbody class="divide-y divide-slate-100">
             <tr
               v-for="page in filteredPages"
               :key="page.path"
-              class="hover:bg-white/5 transition-colors group"
+              class="hover:bg-slate-100 transition-colors group"
             >
               <!-- Title & Path -->
               <td class="py-3.5 px-4">
@@ -206,13 +206,13 @@
                     :style="{ backgroundColor: getSiloColor(page.siloKey) }"
                   ></span>
                   <div>
-                    <div class="font-bold text-white group-hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                    <div class="font-bold text-slate-900 group-hover:text-emerald-700 transition-colors flex items-center gap-1.5">
                       <span>{{ page.title }}</span>
-                      <NuxtLink :to="page.path" target="_blank" class="text-zinc-500 hover:text-white" title="مشاهده صفحه">
+                      <NuxtLink :to="page.path" target="_blank" class="text-slate-500 hover:text-slate-900" title="مشاهده صفحه">
                         <AdminIcon name="link" class="w-3 h-3" />
                       </NuxtLink>
                     </div>
-                    <div class="font-mono text-zinc-400 text-[11px] mt-0.5" dir="ltr">{{ page.path }}</div>
+                    <div class="font-mono text-slate-500 text-[11px] mt-0.5" dir="ltr">{{ page.path }}</div>
                   </div>
                 </div>
               </td>
@@ -231,7 +231,7 @@
               <td class="py-3.5 px-3 text-center">
                 <span
                   class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
-                  :class="page.depth === 0 ? 'bg-emerald-500/20 text-emerald-300' : (page.depth === 1 ? 'bg-cyan-500/20 text-cyan-300' : 'bg-amber-500/20 text-amber-300')"
+                  :class="page.depth === 0 ? 'bg-emerald-100 text-emerald-700' : (page.depth === 1 ? 'bg-cyan-100 text-cyan-700' : 'bg-amber-100 text-amber-700')"
                 >
                   Level {{ page.depth }}
                 </span>
@@ -243,7 +243,7 @@
                   type="button"
                   @click="openInlinksModal(page)"
                   class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer inline-flex items-center gap-1"
-                  :class="page.inlinks.length > 0 ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20' : 'bg-rose-500/20 text-rose-400 font-bold animate-pulse'"
+                  :class="page.inlinks.length > 0 ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-rose-100 text-rose-700 font-bold animate-pulse'"
                   :title="`مشاهده ${page.inlinks.length} لینک ورودی`"
                 >
                   <span>{{ page.inlinks.length }}</span>
@@ -252,7 +252,7 @@
               </td>
 
               <!-- Outbound Links -->
-              <td class="py-3.5 px-3 text-center font-mono text-zinc-300">
+              <td class="py-3.5 px-3 text-center font-mono text-slate-700">
                 {{ page.outlinks.length }} لینک
               </td>
 
@@ -261,7 +261,7 @@
                 <button
                   type="button"
                   @click="inspectPageSSR(page)"
-                  class="px-2 py-0.5 rounded text-[11px] font-mono text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 transition cursor-pointer"
+                  class="px-2 py-0.5 rounded text-[11px] font-mono text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
                 >
                   {{ page.chars }} کاراکتر
                 </button>
@@ -271,7 +271,7 @@
               <td class="py-3.5 px-3 text-center font-bold text-[11px]">
                 <span
                   class="px-2 py-0.5 rounded-full text-[10px]"
-                  :class="page.inlinks.length > 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'"
+                  :class="page.inlinks.length > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
                 >
                   {{ page.inlinks.length > 0 ? 'خزش قطعی گوگل' : 'خطر عدم خزش' }}
                 </span>
@@ -283,14 +283,14 @@
                   <button
                     type="button"
                     @click="openInlinksModal(page)"
-                    class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold transition cursor-pointer"
+                    class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
                   >
                     پیوندها
                   </button>
                   <button
                     type="button"
                     @click="inspectPageSSR(page)"
-                    class="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold transition cursor-pointer"
+                    class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition cursor-pointer"
                   >
                     متن SSR
                   </button>
@@ -303,56 +303,56 @@
 
       <!-- TAB 2: SILO ARCHITECTURE BREAKDOWN (Organized Grid) -->
       <div v-else-if="activeTab === 'silos'" class="p-6 space-y-6">
-        <div class="p-4 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-between">
-          <div class="text-xs text-zinc-300">
-            <span class="font-bold text-white">معماری سیلو (Silo Architecture):</span>
+        <div class="p-4 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+          <div class="text-xs text-slate-700">
+            <span class="font-bold text-slate-900">معماری سیلو (Silo Architecture):</span>
             صفحات بر اساس حوزه موضوعی تفکیک شده‌اند تا پیج‌رنک و اعتبار محتوا به طور متمرکز به مقالات و محصولات کلیدی منتقل شود.
           </div>
-          <span class="text-xs font-mono font-bold text-emerald-400">۷ ستون محتوایی اصلی</span>
+          <span class="text-xs font-mono font-bold text-emerald-700">۷ ستون محتوایی اصلی</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div
             v-for="silo in silosList"
             :key="silo.key"
-            class="p-4 rounded-xl bg-zinc-900/80 border border-white/10 flex flex-col justify-between space-y-4 hover:border-white/20 transition-all"
+            class="p-4 rounded-xl bg-white border border-slate-200 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all"
           >
             <div>
               <!-- Silo Header -->
-              <div class="flex items-center justify-between pb-3 border-b border-white/10">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div class="flex items-center gap-2">
                   <span
                     class="w-3 h-3 rounded-full shrink-0"
                     :style="{ backgroundColor: silo.color }"
                   ></span>
-                  <h3 class="font-bold text-sm text-white">{{ silo.name }}</h3>
+                  <h3 class="font-bold text-sm text-slate-900">{{ silo.name }}</h3>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-white/5 text-zinc-300">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100/80 text-slate-700">
                   {{ silo.pages.length }} صفحه
                 </span>
               </div>
 
               <!-- Pillar Hub Page -->
-              <div class="mt-3 p-2.5 rounded-lg bg-black/40 border border-white/5">
-                <div class="text-[10px] text-zinc-400 font-bold mb-1">صفحه پیلار اصلی (Pillar Page):</div>
+              <div class="mt-3 p-2.5 rounded-lg bg-slate-100 border border-slate-200/80">
+                <div class="text-[10px] text-slate-500 font-bold mb-1">صفحه پیلار اصلی (Pillar Page):</div>
                 <div class="flex items-center justify-between">
-                  <span class="font-bold text-white text-xs">{{ silo.pillar.title }}</span>
-                  <span class="text-[10px] font-mono text-emerald-400 font-bold">{{ silo.pillar.inlinks.length }} ورودی</span>
+                  <span class="font-bold text-slate-900 text-xs">{{ silo.pillar.title }}</span>
+                  <span class="text-[10px] font-mono text-emerald-700 font-bold">{{ silo.pillar.inlinks.length }} ورودی</span>
                 </div>
-                <div class="text-[10px] font-mono text-zinc-500 mt-0.5" dir="ltr">{{ silo.pillar.path }}</div>
+                <div class="text-[10px] font-mono text-slate-500 mt-0.5" dir="ltr">{{ silo.pillar.path }}</div>
               </div>
 
               <!-- Child Subpages List -->
               <div class="mt-3 space-y-1.5">
-                <div class="text-[10px] text-zinc-400 font-bold">زیرمجموعه‌ها و صفحات فرزند:</div>
+                <div class="text-[10px] text-slate-500 font-bold">زیرمجموعه‌ها و صفحات فرزند:</div>
                 <div
                   v-for="child in silo.childPages"
                   :key="child.path"
                   @click="openInlinksModal(child)"
-                  class="p-2 rounded-lg bg-zinc-950/60 hover:bg-white/5 border border-white/5 flex items-center justify-between text-xs cursor-pointer transition"
+                  class="p-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-between text-xs cursor-pointer transition"
                 >
-                  <span class="truncate max-w-[200px] text-zinc-300 font-semibold">{{ child.title }}</span>
-                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">
+                  <span class="truncate max-w-[200px] text-slate-700 font-semibold">{{ child.title }}</span>
+                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
                     {{ child.inlinks.length }} ورودی
                   </span>
                 </div>
@@ -360,9 +360,9 @@
             </div>
 
             <!-- Silo Health Status -->
-            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
-              <span class="text-zinc-400">اتصال داخلی سیلو:</span>
-              <span class="text-emerald-400 font-bold flex items-center gap-1">
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">اتصال داخلی سیلو:</span>
+              <span class="text-emerald-700 font-bold flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span>تکمیل و بهینه‌سازی‌شده</span>
               </span>
@@ -373,20 +373,20 @@
 
       <!-- TAB 3: LIVE GOOGLEBOT SSR INSPECTOR (Direct, Practical Tool) -->
       <div v-else-if="activeTab === 'inspector'" class="p-6 space-y-6">
-        <div class="p-4 rounded-xl bg-zinc-900 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 class="font-bold text-sm text-white">شبیه‌ساز و بررسی‌کننده متن رندر سمت سرور (SSR Googlebot View)</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">
+            <h3 class="font-bold text-sm text-slate-900">شبیه‌ساز و بررسی‌کننده متن رندر سمت سرور (SSR Googlebot View)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
               متنی که گوگل‌بات بدون اجرای جاوااسکریپت در HTML سرور دریافت و ایندکس می‌کند را در این بخش مشاهده کنید.
             </p>
           </div>
 
           <!-- Page Selector Dropdown -->
           <div class="flex items-center gap-2">
-            <span class="text-xs text-zinc-400 whitespace-nowrap">انتخاب صفحه:</span>
+            <span class="text-xs text-slate-500 whitespace-nowrap">انتخاب صفحه:</span>
             <select
               v-model="inspectedPath"
-              class="bg-zinc-950 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-hidden focus:border-emerald-500/50 cursor-pointer max-w-[280px]"
+              class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer max-w-[280px]"
             >
               <option v-for="p in masterPages" :key="p.path" :value="p.path">
                 {{ p.title }} ({{ p.path }})
@@ -399,43 +399,43 @@
           <!-- Left: Meta & SEO Structure -->
           <div class="space-y-4">
             <!-- Summary Card -->
-            <div class="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-3">
-              <span class="text-xs font-bold text-zinc-400">مشخصات سئو صفحه در سرور</span>
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500">مشخصات سئو صفحه در سرور</span>
 
               <div class="space-y-2 text-xs">
                 <div>
-                  <span class="text-zinc-500 text-[11px] block">عنوان صفحه (H1 / Title):</span>
-                  <span class="font-bold text-white">{{ currentInspectedPage.title }}</span>
+                  <span class="text-slate-500 text-[11px] block">عنوان صفحه (H1 / Title):</span>
+                  <span class="font-bold text-slate-900">{{ currentInspectedPage.title }}</span>
                 </div>
 
                 <div>
-                  <span class="text-zinc-500 text-[11px] block">مسیر کامل:</span>
-                  <span class="font-mono text-emerald-400 text-[11px]" dir="ltr">{{ currentInspectedPage.path }}</span>
+                  <span class="text-slate-500 text-[11px] block">مسیر کامل:</span>
+                  <span class="font-mono text-emerald-700 text-[11px]" dir="ltr">{{ currentInspectedPage.path }}</span>
                 </div>
 
                 <div>
-                  <span class="text-zinc-500 text-[11px] block">عمق کلیک از خانه:</span>
-                  <span class="font-bold text-white">سطح {{ currentInspectedPage.depth }}</span>
+                  <span class="text-slate-500 text-[11px] block">عمق کلیک از خانه:</span>
+                  <span class="font-bold text-slate-900">سطح {{ currentInspectedPage.depth }}</span>
                 </div>
 
                 <div>
-                  <span class="text-zinc-500 text-[11px] block">حجم متن خالص:</span>
-                  <span class="font-mono font-bold text-cyan-300">{{ currentInspectedPage.chars }} کاراکتر</span>
+                  <span class="text-slate-500 text-[11px] block">حجم متن خالص:</span>
+                  <span class="font-mono font-bold text-cyan-700">{{ currentInspectedPage.chars }} کاراکتر</span>
                 </div>
               </div>
             </div>
 
             <!-- Inlinks to this page -->
-            <div class="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-2">
-              <span class="text-xs font-bold text-zinc-400">لینک‌های ورودی به این صفحه ({{ currentInspectedPage.inlinks.length }})</span>
+            <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-500">لینک‌های ورودی به این صفحه ({{ currentInspectedPage.inlinks.length }})</span>
               <div class="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
                 <div
                   v-for="(inlink, i) in currentInspectedPage.inlinks"
                   :key="i"
-                  class="p-2 rounded bg-black/40 border border-white/5 flex items-center justify-between text-[11px]"
+                  class="p-2 rounded bg-slate-100 border border-slate-200/80 flex items-center justify-between text-[11px]"
                 >
-                  <span class="font-mono text-zinc-300 truncate max-w-[160px]" dir="ltr">{{ inlink.fromPath }}</span>
-                  <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">{{ inlink.anchor }}</span>
+                  <span class="font-mono text-slate-700 truncate max-w-[160px]" dir="ltr">{{ inlink.fromPath }}</span>
+                  <span class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">{{ inlink.anchor }}</span>
                 </div>
               </div>
             </div>
@@ -444,14 +444,14 @@
           <!-- Right: Pure Extracted SSR Text -->
           <div class="lg:col-span-2 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <span>پیش‌نمایش متن خامی که خزنده‌های گوگل می‌خوانند (SSR Text Payload)</span>
               </span>
-              <span class="text-[11px] font-mono text-emerald-400 font-bold">تأییدشده برای گوگل‌بات</span>
+              <span class="text-[11px] font-mono text-emerald-700 font-bold">تأییدشده برای گوگل‌بات</span>
             </div>
 
-            <div class="p-5 rounded-2xl bg-black border border-white/10 text-xs text-zinc-300 leading-relaxed font-sans min-h-[300px] whitespace-pre-wrap select-text">
+            <div class="p-5 rounded-2xl bg-black border border-slate-200 text-xs text-slate-700 leading-relaxed font-sans min-h-[300px] whitespace-pre-wrap select-text">
               {{ currentInspectedPage.text }}
             </div>
           </div>
@@ -463,26 +463,26 @@
     <transition name="fade">
       <div
         v-if="modalPage"
-        class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+        class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
         @click.self="modalPage = null"
       >
-        <div class="w-full max-w-xl bg-zinc-950 border border-white/10 rounded-2xl shadow-2xl overflow-hidden p-6 space-y-5 animate-scale-in">
+        <div class="w-full max-w-xl bg-slate-50 border border-slate-200 rounded-2xl shadow-xl overflow-hidden p-6 space-y-5 animate-scale-in">
           <!-- Modal Header -->
-          <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
+          <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
             <div>
               <div class="flex items-center gap-2">
                 <span
                   class="w-2.5 h-2.5 rounded-full"
                   :style="{ backgroundColor: getSiloColor(modalPage.siloKey) }"
                 ></span>
-                <h3 class="font-bold text-base text-white">{{ modalPage.title }}</h3>
+                <h3 class="font-bold text-base text-slate-900">{{ modalPage.title }}</h3>
               </div>
-              <p class="text-xs font-mono text-zinc-400 mt-1" dir="ltr">{{ modalPage.path }}</p>
+              <p class="text-xs font-mono text-slate-500 mt-1" dir="ltr">{{ modalPage.path }}</p>
             </div>
             <button
               type="button"
               @click="modalPage = null"
-              class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"
+              class="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer"
             >
               <AdminIcon name="close" class="w-4 h-4" />
             </button>
@@ -490,25 +490,25 @@
 
           <!-- Inbound Links Section -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-zinc-300">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
               <span class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <span>پیوندهای ورودی (Inbound Links)</span>
               </span>
-              <span class="text-emerald-400 font-mono">{{ modalPage.inlinks.length }} لینک</span>
+              <span class="text-emerald-700 font-mono">{{ modalPage.inlinks.length }} لینک</span>
             </div>
             <div class="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar p-1">
               <div
                 v-for="(inlink, i) in modalPage.inlinks"
                 :key="i"
-                class="p-2.5 rounded-xl bg-zinc-900 border border-white/5 flex items-center justify-between text-xs"
+                class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between text-xs"
               >
                 <div class="flex items-center gap-2">
-                  <span class="font-mono text-zinc-300" dir="ltr">{{ inlink.fromPath }}</span>
+                  <span class="font-mono text-slate-700" dir="ltr">{{ inlink.fromPath }}</span>
                 </div>
-                <span class="text-[11px] text-zinc-400 bg-black/50 px-2 py-0.5 rounded">{{ inlink.anchor }}</span>
+                <span class="text-[11px] text-slate-500 bg-slate-900/35 px-2 py-0.5 rounded">{{ inlink.anchor }}</span>
               </div>
-              <div v-if="modalPage.inlinks.length === 0" class="text-center py-4 text-rose-400 text-xs font-bold">
+              <div v-if="modalPage.inlinks.length === 0" class="text-center py-4 text-rose-700 text-xs font-bold">
                 هیچ پیوند ورودی متصل نیست (صفحه یتیم)!
               </div>
             </div>
@@ -516,27 +516,27 @@
 
           <!-- Outbound Links Section -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-zinc-300">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
               <span class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
                 <span>پیوندهای خروجی (Outbound Links)</span>
               </span>
-              <span class="text-cyan-400 font-mono">{{ modalPage.outlinks.length }} لینک</span>
+              <span class="text-cyan-700 font-mono">{{ modalPage.outlinks.length }} لینک</span>
             </div>
             <div class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar p-1">
               <div
                 v-for="(outlink, i) in modalPage.outlinks"
                 :key="i"
-                class="p-2.5 rounded-xl bg-zinc-900 border border-white/5 flex items-center justify-between text-xs"
+                class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between text-xs"
               >
-                <span class="font-mono text-zinc-300 truncate max-w-[280px]" dir="ltr">{{ outlink.toPath }}</span>
-                <span v-if="outlink.isExternal" class="text-[10px] text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">خارجی</span>
+                <span class="font-mono text-slate-700 truncate max-w-[280px]" dir="ltr">{{ outlink.toPath }}</span>
+                <span v-if="outlink.isExternal" class="text-[10px] text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">خارجی</span>
               </div>
             </div>
           </div>
 
           <!-- Modal Footer -->
-          <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
             <NuxtLink
               :to="modalPage.path"
               target="_blank"
@@ -549,7 +549,7 @@
             <button
               type="button"
               @click="modalPage = null"
-              class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold transition cursor-pointer"
+              class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
             >
               بستن
             </button>

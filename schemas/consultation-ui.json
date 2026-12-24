@@ -6,18 +6,18 @@
     "trustBadges": [
       {
         "icon": "mdi:clock-fast",
-        "title": "پاسخگویی کمتر از ۲ ساعت",
-        "desc": "در روزهای کاری"
+        "title": "مشاوره تخصصی در ساعات کاری",
+        "desc": "شنبه تا پنج‌شنبه"
       },
       {
         "icon": "mdi:package-variant-closed-check",
-        "title": "ماکت فیزیکی رایگان",
+        "title": "امکان ساخت ماکت دست‌ساز",
         "desc": "پیش از چاپ تیراژ"
       },
       {
         "icon": "mdi:shield-check-outline",
-        "title": "تضمین انطباق رنگی ۹۹.۸٪",
-        "desc": "با استانداردهای بین‌المللی"
+        "title": "کنترل کیفیت دقیق چاپ افست",
+        "desc": "مطابق استانداردهای صنعتی"
       }
     ],
     "steps": {
@@ -80,18 +80,18 @@
     "trustBadges": [
       {
         "icon": "mdi:clock-fast",
-        "title": "Reply within 2 Hours",
-        "desc": "During business days"
+        "title": "Dedicated Expert Consultation",
+        "desc": "During business hours"
       },
       {
         "icon": "mdi:package-variant-closed-check",
-        "title": "Free Physical Mockup",
-        "desc": "Before production run"
+        "title": "Handmade Structural Mockup",
+        "desc": "Before mass production"
       },
       {
         "icon": "mdi:shield-check-outline",
-        "title": "99.8% Color Accuracy",
-        "desc": "ISO calibrated output"
+        "title": "Strict Offset Quality Control",
+        "desc": "Industrial print standards"
       }
     ],
     "steps": {
@@ -154,18 +154,18 @@
     "trustBadges": [
       {
         "icon": "mdi:clock-fast",
-        "title": "الرد في أقل من ساعتين",
+        "title": "استشارة هندسية متخصصة",
         "desc": "خلال ساعات العمل"
       },
       {
         "icon": "mdi:package-variant-closed-check",
-        "title": "عينة مجسمة مجانية",
-        "desc": "قبل بدء الطباعة"
+        "title": "إمكانية تجهيز نموذج يدوي",
+        "desc": "قبل طباعة الكميات"
       },
       {
         "icon": "mdi:shield-check-outline",
-        "title": "مطابقة ألوان ۹۹.۸٪",
-        "desc": "وفق أعلى المعايير"
+        "title": "رقابة جودة دقيقة للأوفست",
+        "desc": "وفق المعايير الصناعية"
       }
     ],
     "steps": {

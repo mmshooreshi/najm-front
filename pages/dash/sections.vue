@@ -4,8 +4,8 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-bold text-white font-d4">سوالات متداول (FAQ)</h2>
-        <p class="text-xs text-zinc-400">افزودن و ویرایش پرسش‌ها و پاسخ‌های پرتکرار مشتریان</p>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 font-d4">سوالات متداول (FAQ)</h2>
+        <p class="text-xs text-slate-500">افزودن و ویرایش پرسش‌ها و پاسخ‌های پرتکرار مشتریان</p>
       </div>
 
       <button
@@ -23,35 +23,35 @@
       <div
         v-for="(faq, idx) in faqs"
         :key="faq.id"
-        class="rounded-2xl bg-zinc-900/80 border border-white/10 p-4 space-y-2 hover:border-emerald-500/30 transition-all"
+        class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2 hover:border-emerald-200 transition-all"
       >
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="w-5 h-5 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-bold flex items-center justify-center">
+            <span class="w-5 h-5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center">
               {{ idx + 1 }}
             </span>
-            <h4 class="text-xs sm:text-sm font-bold text-white font-d4">{{ faq.question }}</h4>
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 font-d4">{{ faq.question }}</h4>
           </div>
 
           <div class="flex items-center gap-1">
             <button
               type="button"
               @click="editFaq(faq)"
-              class="p-1 text-zinc-400 hover:text-emerald-400 cursor-pointer"
+              class="p-1 text-slate-500 hover:text-emerald-700 cursor-pointer"
             >
               <AdminIcon name="edit" class="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               @click="deleteFaq(faq.id)"
-              class="p-1 text-zinc-400 hover:text-rose-400 cursor-pointer"
+              class="p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
             >
               <AdminIcon name="trash" class="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <p class="text-xs text-zinc-300 leading-relaxed pr-7">
+        <p class="text-xs text-slate-700 leading-relaxed pr-7">
           {{ faq.answer }}
         </p>
       </div>
@@ -60,40 +60,40 @@
     <!-- Modal -->
     <div
       v-if="modalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
       @click.self="modalOpen = false"
     >
-      <div class="w-full max-w-lg rounded-2xl bg-zinc-900 border border-white/15 p-5 shadow-2xl space-y-4 text-white">
-        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+      <div class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-5 shadow-xl space-y-4 text-slate-900">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <h3 class="text-sm font-bold font-d4">{{ editingId ? 'ویرایش پرسش' : 'افزودن پرسش جدید' }}</h3>
-          <button @click="modalOpen = false" class="text-zinc-400 hover:text-white p-1">
+          <button @click="modalOpen = false" class="text-slate-500 hover:text-slate-900 p-1">
             <AdminIcon name="x" class="w-4 h-4" />
           </button>
         </div>
 
         <div class="space-y-3 text-xs">
           <div class="space-y-1">
-            <label class="font-bold text-zinc-300">متن پرسش:</label>
+            <label class="font-bold text-slate-700">متن پرسش:</label>
             <input
               v-model="form.question"
               type="text"
               placeholder="مثال: حداقل تیراژ برای سفارش جعبه مقوایی چقدر است؟"
-              class="w-full h-9 px-3 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none"
+              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div class="space-y-1">
-            <label class="font-bold text-zinc-300">متن پاسخ:</label>
+            <label class="font-bold text-slate-700">متن پاسخ:</label>
             <textarea
               v-model="form.answer"
               rows="4"
               placeholder="توضیحات پاسخ..."
-              class="w-full p-2.5 rounded-xl bg-zinc-950 border border-white/10 text-xs text-white leading-relaxed focus:border-emerald-500 focus:outline-none"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed focus:border-emerald-500 focus:outline-none"
             ></textarea>
           </div>
         </div>
 
-        <div class="flex items-center justify-between pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between pt-3 border-t border-slate-200">
           <button
             type="button"
             @click="saveFaq"
@@ -104,7 +104,7 @@
           <button
             type="button"
             @click="modalOpen = false"
-            class="px-3.5 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-semibold cursor-pointer"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
           >
             انصراف
           </button>

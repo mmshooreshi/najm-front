@@ -168,9 +168,10 @@ const fallbackPosts = [
 ]
 
 const postsList = computed(() => {
-  if (ui.value?.posts?.length) return ui.value.posts
-  if (remotePosts.value?.length) return remotePosts.value
-  return fallbackPosts
+  const raw = ui.value?.posts?.length
+    ? ui.value.posts
+    : (remotePosts.value?.length ? remotePosts.value : fallbackPosts)
+  return raw.filter((p: any) => p && p.published !== false && !/^(test|sample|demo)\b/i.test(p.title || '') && !/آزمایشی/.test(p.title || ''))
 })
 
 const filteredPosts = computed(() => {
