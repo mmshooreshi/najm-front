@@ -270,32 +270,61 @@
         </div>
 
         <!-- TAB 2: ALL DYNAMIC CONTENT FIELDS -->
-        <div v-else-if="studioTab === 'content'" class="space-y-3 text-xs max-h-[560px] overflow-y-auto custom-scrollbar p-0.5">
-          <div
-            v-for="field in mergedFields"
-            :key="field.key"
-            class="space-y-1.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"
-          >
-            <div class="flex items-center justify-between">
-              <label class="font-bold text-slate-800">{{ field.label }}</label>
-              <span class="text-[10px] text-slate-400 font-mono">{{ field.key }}</span>
-            </div>
-            <textarea
-              v-if="field.multiline"
-              :value="getField(field.key)"
-              @input="setField(field.key, ($event.target as HTMLTextAreaElement).value)"
-              rows="3"
-              class="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs leading-relaxed"
-              :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
-            />
+        <div v-else-if="studioTab === 'content'" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <input
-              v-else
-              :value="getField(field.key)"
-              @input="setField(field.key, ($event.target as HTMLInputElement).value)"
+              v-model="fieldSearch"
               type="text"
-              class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs"
-              :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
+              placeholder="جستجو در متن، شماره تماس یا مسیر فیلد..."
+              class="flex-1 min-w-[200px] h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none"
             />
+            <button
+              type="button"
+              @click="loadLiveSlugContent(activeSlug)"
+              class="h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              بروزرسانی فیلدها
+            </button>
+          </div>
+
+          <div v-if="loadingLive && filteredContentFields.length === 0" class="py-12 text-center text-sm text-slate-400">
+            در حال دریافت فیلدهای صفحه...
+          </div>
+
+          <div v-else-if="filteredContentFields.length === 0" class="py-12 text-center space-y-2 text-sm text-slate-500">
+            <p>فیلدی برای نمایش در این زبان یافت نشد.</p>
+            <button type="button" @click="loadLiveSlugContent(activeSlug)" class="px-4 py-2 rounded-xl bg-najmgreen text-white text-xs font-bold cursor-pointer">
+              تلاش مجدد
+            </button>
+          </div>
+
+          <div v-else class="space-y-3 max-h-[560px] overflow-y-auto custom-scrollbar p-0.5">
+            <div
+              v-for="field in filteredContentFields"
+              :key="field.key"
+              class="space-y-2 p-4 rounded-2xl bg-slate-50 border border-slate-200/80"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-800">{{ field.group }}</span>
+                <span class="text-[11px] text-slate-400 font-mono truncate" dir="ltr">{{ field.key }}</span>
+              </div>
+              <textarea
+                v-if="field.multiline"
+                :value="getField(field.key)"
+                @input="setField(field.key, ($event.target as HTMLTextAreaElement).value)"
+                rows="3"
+                class="w-full p-3 rounded-xl bg-white border border-slate-200 text-sm leading-relaxed focus:border-najmgreen focus:outline-none"
+                :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
+              />
+              <input
+                v-else
+                :value="getField(field.key)"
+                @input="setField(field.key, ($event.target as HTMLInputElement).value)"
+                type="text"
+                class="w-full h-11 px-3.5 rounded-xl bg-white border border-slate-200 text-sm focus:border-najmgreen focus:outline-none"
+                :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
+              />
+            </div>
           </div>
         </div>
 
@@ -377,8 +406,10 @@ const allPages = [
   { slug: 'resources', title: 'مرکز دانلود و قالب‌ها', category: 'قالب‌های تیغ، پروفایل‌های CMYK', icon: 'download', desc: 'فایل‌های وکتور قالب تیغ جعبه و استاندارد رنگ' },
   { slug: 'contact', title: 'تماس و نشانی کارخانه', category: 'دفتر مرکزی، کارخانه و تلفن‌ها', icon: 'phone', desc: 'فهرست مدیران، تلفن‌های مستقیم و ساعات کاری' },
   { slug: 'consultation', title: 'فرم مشاوره مهندسی', category: 'استعلام قیمت و درخواست ماکت ۳D', icon: 'mail', desc: 'استعلام پروژه و ثبت سفارش ماکت' },
+  { slug: 'menu', title: 'منو و ناوبری سایت', category: 'لینک‌های هدر و منوی کشویی', icon: 'adjustments', desc: 'آیتم‌های منوی بالا، زیرمنوها و دسترسی‌ها' },
   { slug: 'footer', title: 'فوتر و حق نشر', category: 'متون پایانی، پیوندها و قوانین', icon: 'link', desc: 'متن معرفی پایانی، شماره‌ها و لینک‌ها' }
 ]
+const fieldSearch = ref('')
 
 const activePage = computed(() => allPages.find((p) => p.slug === activeSlug.value) || allPages[0])
 
@@ -419,14 +450,42 @@ const seoScore = computed(() => {
   return Math.round((passed / seoChecklist.value.length) * 100)
 })
 
+function getFieldGroup(key: string): string {
+  const root = key.split('.')[0]
+  const map: Record<string, string> = {
+    sceneHero: 'بخش اول (هیرو)',
+    highlightedText: 'تیتر اصلی هیرو',
+    paragraphes: 'پاراگراف‌های معرفی',
+    sceneProjects: 'بخش پروژه‌ها و کارت‌ها',
+    sceneFacilities: 'امکانات و تجهیزات',
+    accordion: 'مراحل کار (آکاردئون)',
+    faq: 'پرسش‌های متداول',
+    headerNav: 'منوی بالای سایت',
+    phones: 'شماره‌های تماس',
+    team: 'فهرست مدیران و مسئولان',
+    hours: 'ساعات کاری'
+  }
+  return map[root] || root
+}
+
 const mergedFields = computed(() => {
   const keys = liveKeysByLang[activeLang.value] || []
   const nonSeo = keys.filter((k) => !k.startsWith('seo.'))
   return nonSeo.map((k) => ({
     key: k,
     label: k,
+    group: getFieldGroup(k),
     multiline: (getField(k) || '').length > 75
   }))
+})
+
+const filteredContentFields = computed(() => {
+  const q = fieldSearch.value.trim().toLowerCase()
+  if (!q) return mergedFields.value
+  return mergedFields.value.filter((f) => {
+    const val = (getField(f.key) || '').toLowerCase()
+    return f.key.toLowerCase().includes(q) || f.group.toLowerCase().includes(q) || val.includes(q)
+  })
 })
 
 const pageAnalytics = computed(() => {
@@ -464,18 +523,34 @@ function flattenStrings(obj: any, prefix = '', out: Record<string, string> = {})
 async function loadLiveSlugContent(slug: string) {
   loadingLive.value = true
   try {
-    const res = await $fetch<any>(`/api/content/${encodeURIComponent(slug)}`)
+    const res = await $fetch<any>(`/api/content/${encodeURIComponent(slug)}`, { timeout: 6000 })
     const ui = res?.uiData || {}
-    for (const lang of ['fa', 'en', 'ar'] as const) {
-      const langBlock = ui[lang] || ui[lang.toUpperCase()]
-      if (!langBlock || typeof langBlock !== 'object') continue
-      const flat = flattenStrings(langBlock)
-      liveKeysByLang[lang] = Object.keys(flat)
-      for (const [k, val] of Object.entries(flat)) {
-        dataStore[lang][`${slug}.${k}`] = val
+    const hasLangBuckets = Boolean(ui.fa || ui.FA || ui.en || ui.EN || ui.ar || ui.AR)
+    if (hasLangBuckets) {
+      for (const lang of ['fa', 'en', 'ar'] as const) {
+        const langBlock = ui[lang] || ui[lang.toUpperCase()]
+        if (!langBlock || typeof langBlock !== 'object') {
+          liveKeysByLang[lang] = []
+          continue
+        }
+        const flat = flattenStrings(langBlock)
+        liveKeysByLang[lang] = Object.keys(flat)
+        for (const [k, val] of Object.entries(flat)) {
+          dataStore[lang][`${slug}.${k}`] = val
+        }
+      }
+    } else {
+      const flat = flattenStrings(ui)
+      const keys = Object.keys(flat)
+      for (const lang of ['fa', 'en', 'ar'] as const) {
+        liveKeysByLang[lang] = [...keys]
+        for (const [k, val] of Object.entries(flat)) {
+          dataStore[lang][`${slug}.${k}`] = val
+        }
       }
     }
-  } catch {
+  } catch (err) {
+    console.error('Failed to load live content for', slug, err)
   } finally {
     loadingLive.value = false
   }
