@@ -291,20 +291,41 @@
       <!-- Granular Event Logging Matrix + WhatsApp Webhook + Recent Dispatch Logs -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
         <!-- Event Matrix -->
-        <div class="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">تنظیم دقیق رویدادهای ارسالی به ربات</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <label
+        <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">تنظیم دقیق رویدادها، قالب پیام و فیلدهای ارسالی</h3>
+              <p class="text-xs text-slate-500 mt-0.5">برای تنظیم قالب پیام، فیلدها و گیرندگان اختصاصی هر رویداد روی «تنظیم قالب و فیلدها» کلیک کنید</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div
               v-for="ev in eventDefinitions"
               :key="ev.key"
-              class="p-3 rounded-xl border border-slate-200 hover:border-najmgreen/50 bg-slate-50/70 flex items-start gap-2.5 cursor-pointer"
+              class="p-3.5 rounded-2xl border transition-colors flex flex-col justify-between gap-3"
+              :class="botConfig.events[ev.key] ? 'border-emerald-200 bg-emerald-50/25' : 'border-slate-200 bg-slate-50/60'"
             >
-              <input v-model="botConfig.events[ev.key]" type="checkbox" class="mt-0.5 accent-emerald-600 w-4 h-4 shrink-0" />
-              <div>
-                <div class="font-bold text-slate-900">{{ ev.title }}</div>
-                <div class="text-[11px] text-slate-500">{{ ev.desc }}</div>
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input v-model="botConfig.events[ev.key]" type="checkbox" class="mt-0.5 accent-emerald-600 w-4 h-4 shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900">{{ ev.title }}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">{{ ev.desc }}</div>
+                </div>
+              </label>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                <span class="text-[11px] font-bold text-slate-500">
+                  {{ getEventRule(ev.key).fields.length }} فیلد · {{ getEventRule(ev.key).targetIds.length ? `${getEventRule(ev.key).targetIds.length} گیرنده خاص` : 'همه گیرنده‌ها' }}
+                </span>
+                <button
+                  type="button"
+                  @click="openEventRuleModal(ev.key)"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 cursor-pointer transition-colors"
+                >
+                  تنظیم قالب و فیلدها ⚙
+                </button>
               </div>
-            </label>
+            </div>
           </div>
         </div>
 
@@ -520,6 +541,109 @@
             class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
           >
             کپی
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Granular Event Rule Modal -->
+    <div
+      v-if="editingEventKey"
+      class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
+      @click.self="editingEventKey = null"
+    >
+      <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">
+              تنظیمات دقیق رویداد: {{ eventDefinitions.find(e => e.key === editingEventKey)?.title }}
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">سفارشی‌سازی قالب پیام، متغیرها، فیلدهای ارسالی و گیرندگان اختصاصی</p>
+          </div>
+          <button type="button" @click="editingEventKey = null" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+            بستن
+          </button>
+        </div>
+
+        <!-- Template & Variables -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-sm font-bold text-slate-800">قالب پیام ارسالی:</label>
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                v-for="v in ['{name}', '{phone}', '{product}', '{quantity}', '{timeSlot}', '{notes}', '{page}', '{status}', '{device}', '{time}']"
+                :key="v"
+                type="button"
+                @click="insertRuleVar(editingEventKey, v)"
+                class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 font-mono text-[11px] cursor-pointer"
+                dir="ltr"
+              >
+                + {{ v }}
+              </button>
+            </div>
+          </div>
+          <textarea
+            v-model="getEventRule(editingEventKey).template"
+            rows="6"
+            class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm leading-relaxed focus:border-najmgreen focus:outline-none"
+          />
+        </div>
+
+        <!-- Included Fields -->
+        <div class="space-y-2">
+          <label class="block text-sm font-bold text-slate-800">فیلدهای مجاز در پیام:</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <label
+              v-for="f in eventFieldCatalog"
+              :key="f.key"
+              class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                :checked="getEventRule(editingEventKey).fields.includes(f.key)"
+                @change="toggleRuleField(editingEventKey, f.key)"
+                class="accent-emerald-600 w-4 h-4"
+              />
+              <span>{{ f.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Inline Buttons & Target Routing -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer">
+            <input v-model="getEventRule(editingEventKey).includeButtons" type="checkbox" class="accent-emerald-600 w-4 h-4" />
+            <span>ارسال دکمه‌های شیشه‌ای پیگیری (تماس/پاسخ نداد)</span>
+          </label>
+
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="text-xs font-bold text-slate-800">گیرنده‌های اختصاصی (خالی = همه گیرنده‌ها):</div>
+            <div v-if="botConfig.targets.length === 0" class="text-[11px] text-slate-400">هنوز گیرنده‌ای تعریف نشده است.</div>
+            <div v-else class="flex flex-wrap gap-1.5">
+              <label
+                v-for="t in botConfig.targets"
+                :key="t.id"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  :checked="getEventRule(editingEventKey).targetIds.includes(t.id)"
+                  @change="toggleRuleTarget(editingEventKey, t.id)"
+                  class="accent-emerald-600"
+                />
+                <span>{{ t.label }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            @click="editingEventKey = null; saveBotSettings()"
+            class="px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer"
+          >
+            تأیید و ذخیره تنظیمات رویداد
           </button>
         </div>
       </div>
@@ -786,5 +910,95 @@ function openWhatsApp() {
 function copyMessage() {
   navigator.clipboard?.writeText(messageBody.value)
   window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'متن کپی شد.' } }))
+}
+
+const editingEventKey = ref<string | null>(null)
+const eventFieldCatalog = [
+  { key: 'name', label: 'نام مشتری' },
+  { key: 'phone', label: 'شماره تماس' },
+  { key: 'product', label: 'محصول / موضوع' },
+  { key: 'quantity', label: 'تیراژ / تعداد' },
+  { key: 'timeSlot', label: 'بازه تماس' },
+  { key: 'mockup', label: 'درخواست ماکت ۳D' },
+  { key: 'page', label: 'صفحه مبدأ' },
+  { key: 'status', label: 'وضعیت CRM' },
+  { key: 'device', label: 'دستگاه کاربر' },
+  { key: 'notes', label: 'توضیحات / جزئیات' }
+]
+
+const defaultRuleTemplates: Record<string, { template: string; fields: string[]; includeButtons: boolean }> = {
+  new_lead: {
+    template: '🟢 استعلام / درخواست جدید\n👤 مشتری: {name}\n📱 تلفن: {phone}\n📦 محصول: {product}\n🔢 تیراژ: {quantity}\n⏰ زمان تماس: {timeSlot}\n📝 توضیحات: {notes}',
+    fields: ['name', 'phone', 'product', 'quantity', 'timeSlot', 'mockup', 'page', 'notes'],
+    includeButtons: true
+  },
+  status_change: {
+    template: '🔄 تغییر وضعیت در CRM\n👤 مشتری: {name}\n📌 وضعیت جدید: {status}\n📝 یادداشت: {notes}',
+    fields: ['name', 'phone', 'status', 'notes'],
+    includeButtons: false
+  },
+  sales_handoff: {
+    template: '📞 کلیک تماس / واتساپ\n🔗 مسیر: {page}\n📱 دستگاه: {device}\n🕒 زمان: {time}',
+    fields: ['page', 'device'],
+    includeButtons: false
+  },
+  dieline_download: {
+    template: '📐 دانلود قالب تیغ\n📄 فایل: {product}\n🔗 صفحه: {page}\n🕒 زمان: {time}',
+    fields: ['product', 'page'],
+    includeButtons: false
+  },
+  spec_configured: {
+    template: '🧊 محاسبه‌گر ابعاد سه‌بعدی\n📦 ابعاد/مدل: {product}\n🔗 صفحه: {page}',
+    fields: ['product', 'page', 'device'],
+    includeButtons: false
+  },
+  daily_digest: {
+    template: '📊 خلاصه روزانه آمار سایت\n👥 نشست‌ها: {quantity}\n📄 بازدید صفحات: {page}',
+    fields: ['quantity', 'page'],
+    includeButtons: false
+  },
+  ui_error: {
+    template: '⚠️ خطای فنی سایت\n🔗 صفحه: {page}\n📝 جزئیات: {notes}',
+    fields: ['page', 'notes', 'device'],
+    includeButtons: false
+  }
+}
+
+function getEventRule(key: string) {
+  if (!botConfig.value.eventRules) botConfig.value.eventRules = {}
+  if (!botConfig.value.eventRules[key]) {
+    const def = defaultRuleTemplates[key] || { template: '', fields: ['name', 'phone'], includeButtons: false }
+    botConfig.value.eventRules[key] = {
+      template: def.template,
+      fields: [...def.fields],
+      includeButtons: def.includeButtons,
+      targetIds: []
+    }
+  }
+  return botConfig.value.eventRules[key]
+}
+
+function openEventRuleModal(key: string) {
+  getEventRule(key)
+  editingEventKey.value = key
+}
+
+function toggleRuleField(key: string, fieldKey: string) {
+  const rule = getEventRule(key)
+  const idx = rule.fields.indexOf(fieldKey)
+  if (idx >= 0) rule.fields.splice(idx, 1)
+  else rule.fields.push(fieldKey)
+}
+
+function toggleRuleTarget(key: string, targetId: string) {
+  const rule = getEventRule(key)
+  const idx = rule.targetIds.indexOf(targetId)
+  if (idx >= 0) rule.targetIds.splice(idx, 1)
+  else rule.targetIds.push(targetId)
+}
+
+function insertRuleVar(key: string, token: string) {
+  const rule = getEventRule(key)
+  rule.template = (rule.template ? rule.template + ' ' : '') + token
 }
 </script>

@@ -37,6 +37,13 @@ export interface BotDispatchLog {
   detail?: string
 }
 
+export interface BotEventRule {
+  template: string
+  fields: string[]
+  includeButtons: boolean
+  targetIds: string[]
+}
+
 export interface BotGatewayConfig {
   bale: {
     enabled: boolean
@@ -55,6 +62,7 @@ export interface BotGatewayConfig {
   }
   targets: BotTarget[]
   events: Record<BotEventKey, boolean>
+  eventRules?: Partial<Record<BotEventKey, BotEventRule>>
   templates: BotPresetTemplate[]
 }
 
@@ -75,6 +83,52 @@ const DEFAULT_EVENTS: Record<BotEventKey, boolean> = {
   spec_configured: false,
   daily_digest: false,
   ui_error: false
+}
+
+export const DEFAULT_EVENT_RULES: Record<BotEventKey, BotEventRule> = {
+  new_lead: {
+    template:
+      '🟢 استعلام / درخواست جدید\n👤 مشتری: {name}\n📱 تلفن: {phone}\n📦 محصول: {product}\n🔢 تیراژ: {quantity}\n⏰ زمان تماس: {timeSlot}\n📝 توضیحات: {notes}',
+    fields: ['name', 'phone', 'product', 'quantity', 'timeSlot', 'mockup', 'page', 'notes'],
+    includeButtons: true,
+    targetIds: []
+  },
+  status_change: {
+    template: '🔄 تغییر وضعیت در CRM\n👤 مشتری: {name}\n📌 وضعیت جدید: {status}\n📝 یادداشت: {notes}',
+    fields: ['name', 'phone', 'status', 'notes'],
+    includeButtons: false,
+    targetIds: []
+  },
+  sales_handoff: {
+    template: '📞 کلیک تماس / واتساپ\n🔗 مسیر: {page}\n📱 دستگاه: {device}\n🕒 زمان: {time}',
+    fields: ['page', 'device'],
+    includeButtons: false,
+    targetIds: []
+  },
+  dieline_download: {
+    template: '📐 دانلود قالب تیغ\n📄 فایل: {product}\n🔗 صفحه: {page}\n🕒 زمان: {time}',
+    fields: ['product', 'page'],
+    includeButtons: false,
+    targetIds: []
+  },
+  spec_configured: {
+    template: '🧊 محاسبه‌گر ابعاد سه‌بعدی\n📦 ابعاد/مدل: {product}\n🔗 صفحه: {page}',
+    fields: ['product', 'page', 'device'],
+    includeButtons: false,
+    targetIds: []
+  },
+  daily_digest: {
+    template: '📊 خلاصه روزانه آمار سایت\n👥 نشست‌ها: {quantity}\n📄 بازدید صفحات: {page}',
+    fields: ['quantity', 'page'],
+    includeButtons: false,
+    targetIds: []
+  },
+  ui_error: {
+    template: '⚠️ خطای فنی سایت\n🔗 صفحه: {page}\n📝 جزئیات: {notes}',
+    fields: ['page', 'notes', 'device'],
+    includeButtons: false,
+    targetIds: []
+  }
 }
 
 const DEFAULT_TEMPLATES: BotPresetTemplate[] = [
@@ -232,17 +286,42 @@ function appendBotLog(entry: BotDispatchLog) {
   } catch {}
 }
 
-function buildLeadMessage(lead: any): string {
+function buildLeadMessage(lead: any, rule?: BotEventRule): string {
+  const fields = Array.isArray(rule?.fields) && rule!.fields.length > 0
+    ? rule!.fields
+    : ['name', 'phone', 'product', 'quantity', 'timeSlot', 'mockup', 'page', 'notes']
+
+  const tokens: Record<string, string> = {
+    '{name}': fields.includes('name') ? `${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}` : '-',
+    '{phone}': fields.includes('phone') ? (lead?.phone || '---') : '-',
+    '{product}': fields.includes('product') ? (lead?.category || lead?.productContext || 'مشاوره بسته‌بندی') : '-',
+    '{quantity}': fields.includes('quantity') ? (lead?.quantity || 'نامشخص') : '-',
+    '{timeSlot}': fields.includes('timeSlot') ? (lead?.timeSlot || 'نامشخص') : '-',
+    '{notes}': fields.includes('notes') ? (lead?.description || '-') : '-',
+    '{page}': fields.includes('page') ? (lead?.referer || '/') : '-',
+    '{status}': lead?.status || 'جدید',
+    '{device}': lead?.device || 'نامشخص',
+    '{time}': new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+  }
+
+  if (rule?.template && rule.template.trim()) {
+    let out = rule.template
+    for (const [k, v] of Object.entries(tokens)) {
+      out = out.split(k).join(v)
+    }
+    return out.trim()
+  }
+
   const lines = [
     `🔔 درخواست استعلام جدید در سایت چاپ نجم`,
-    `👤 نام: ${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}`,
-    `📞 تماس: ${lead?.phone || '---'}`,
-    `📦 محصول: ${lead?.category || lead?.productContext || 'مشاوره بسته‌بندی'}`,
-    `🔢 تیراژ: ${lead?.quantity || 'نامشخص'}`,
-    lead?.timeSlot ? `⏰ زمان تماس: ${lead.timeSlot}` : '',
-    lead?.mockupRequested ? `🎨 درخواست ماکت سه‌بعدی/دستی: بله` : '',
-    lead?.referer ? `🌐 منبع ورود: ${lead.referer}` : '',
-    lead?.description ? `📝 توضیحات: ${lead.description}` : ''
+    fields.includes('name') ? `👤 نام: ${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}` : '',
+    fields.includes('phone') ? `📞 تماس: ${lead?.phone || '---'}` : '',
+    fields.includes('product') ? `📦 محصول: ${lead?.category || lead?.productContext || 'مشاوره بسته‌بندی'}` : '',
+    fields.includes('quantity') ? `🔢 تیراژ: ${lead?.quantity || 'نامشخص'}` : '',
+    fields.includes('timeSlot') && lead?.timeSlot ? `⏰ زمان تماس: ${lead.timeSlot}` : '',
+    fields.includes('mockup') && lead?.mockupRequested ? `🎨 درخواست ماکت سه‌بعدی/دستی: بله` : '',
+    fields.includes('page') && lead?.referer ? `🌐 منبع ورود: ${lead.referer}` : '',
+    fields.includes('notes') && lead?.description ? `📝 توضیحات: ${lead.description}` : ''
   ].filter(Boolean)
   return lines.join('\n')
 }
@@ -316,7 +395,12 @@ export async function dispatchBotMessage(
     return { ok: false, skipped: true, reason: 'رویداد ثبت استعلام غیرفعال است', results: [] }
   }
 
-  const targets = resolveTargets(cfg)
+  const rule = cfg.eventRules?.[eventKey]
+  let targets = resolveTargets(cfg)
+  if (Array.isArray(rule?.targetIds) && rule!.targetIds.length > 0) {
+    targets = targets.filter((t) => rule!.targetIds.includes(t.id))
+  }
+  const effectiveMarkup = rule?.includeButtons === false ? undefined : replyMarkup
   const results: any[] = []
 
   for (const target of targets) {
@@ -325,7 +409,7 @@ export async function dispatchBotMessage(
         results.push({ targetId: target.id, platform: 'bale', label: target.label, chatId: target.chatId, ok: false, error: 'ربات بله غیرفعال است یا توکن ندارد' })
         continue
       }
-      const r: any = await sendMessengerBotMessage('https://tapi.bale.ai', cfg.bale.botToken, target.chatId, text, replyMarkup)
+      const r: any = await sendMessengerBotMessage('https://tapi.bale.ai', cfg.bale.botToken, target.chatId, text, effectiveMarkup)
       appendBotLog({
         timestamp: new Date().toISOString(),
         platform: 'bale',
@@ -342,7 +426,7 @@ export async function dispatchBotMessage(
         results.push({ targetId: target.id, platform: 'telegram', label: target.label, chatId: target.chatId, ok: false, error: 'ربات تلگرام غیرفعال است یا توکن ندارد' })
         continue
       }
-      const r: any = await sendMessengerBotMessage('https://api.telegram.org', cfg.telegram.botToken, target.chatId, text, replyMarkup)
+      const r: any = await sendMessengerBotMessage('https://api.telegram.org', cfg.telegram.botToken, target.chatId, text, effectiveMarkup)
       appendBotLog({
         timestamp: new Date().toISOString(),
         platform: 'telegram',
@@ -390,8 +474,10 @@ export async function dispatchBotMessage(
 }
 
 export async function notifyNewLead(lead: any, forceTest = false) {
-  const text = buildLeadMessage(lead)
-  const keyboard = lead?.id ? buildInlineKeyboard(String(lead.id)) : undefined
+  const cfg = await readBotConfigAsync()
+  const rule = cfg.eventRules?.new_lead
+  const text = buildLeadMessage(lead, rule)
+  const keyboard = lead?.id && rule?.includeButtons !== false ? buildInlineKeyboard(String(lead.id)) : undefined
   return dispatchBotMessage('new_lead', text, keyboard, { lead, forceTest })
 }
 
