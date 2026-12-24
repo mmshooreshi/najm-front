@@ -1,18 +1,18 @@
 <!-- components/scenes/labelz.vue -->
 <template>
-  <div class="w-full h-29 overflow-visible relative flex flex-col items-center justify-center gap-2 group">
+  <div class="w-full h-36 overflow-visible relative flex flex-col items-center justify-center">
     <div
       v-for="(lbl, idx) in labelsList"
       :key="idx"
-      class="label absolute top-8 rounded-[12px] text-d4 px-3 py-0.5 font-extrabold cursor-pointer select-none whitespace-nowrap"
+      class="label absolute top-1/2 -translate-y-1/2 rounded-2xl text-d4 text-sm sm:text-base px-4 py-1.5 font-extrabold cursor-pointer select-none whitespace-nowrap shadow-xs transition-all duration-300"
       :class="{
-        '!delay-0 -translate-y-8 scale-80 z-10 opacity-70': nextIndex === idx,
-        '!delay-0 translate-y-0 scale-100 z-30 opacity-100 py-1 rounded-2xl ring-2 ring-white/30': activeIndex === idx,
-        '!delay-0 translate-y-10 scale-80 z-20 opacity-100': prevIndex === idx,
-        '!delay-0 -translate-y-12 scale-50 z-0 opacity-0 pointer-events-none': next2Index === idx,
-        '!delay-0 translate-y-12 scale-50 z-0 opacity-0 pointer-events-none': next3Index === idx
+        '-translate-y-[calc(50%+44px)] scale-90 z-10 opacity-75': nextIndex === idx,
+        '-translate-y-1/2 scale-105 z-30 opacity-100 py-2 px-5 ring-2 ring-white/40 shadow-md': activeIndex === idx,
+        '-translate-y-[calc(50%-44px)] scale-90 z-20 opacity-90': prevIndex === idx,
+        '-translate-y-[calc(50%+64px)] scale-50 z-0 opacity-0 pointer-events-none': next2Index === idx,
+        '-translate-y-[calc(50%-64px)] scale-50 z-0 opacity-0 pointer-events-none': next3Index === idx
       }"
-      :style="{ background: activeIndex === idx ? (lbl.bg || '#B9ADFF') : 'lightgray' }"
+      :style="{ background: activeIndex === idx ? (lbl.bg || '#B9ADFF') : 'rgba(229, 231, 235, 0.92)' }"
       v-editable="`sceneFacilities.labels.${idx}.text`"
       @click="handleLabelClick(idx)"
       @focus="handleLabelFocus(idx)"
@@ -20,16 +20,6 @@
     >
       {{ lbl.text }}
     </div>
-
-    <!-- Interactive Play / Pause Control Button -->
-    <button
-      type="button"
-      @click.stop="togglePlay"
-      :title="isPaused ? 'پخش خودکار چرخش' : 'توقف موقت چرخش'"
-      class="absolute -bottom-1 left-2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/80 text-white flex items-center justify-center text-xs transition-all z-40 backdrop-blur-xs cursor-pointer opacity-40 hover:opacity-100 group-hover:opacity-100"
-    >
-      <Icon :name="isPaused ? 'mdi:play' : 'mdi:pause'" class="w-3.5 h-3.5" />
-    </button>
   </div>
 </template>
 

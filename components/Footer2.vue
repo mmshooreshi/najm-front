@@ -86,15 +86,30 @@
                 {{ line }}
               </a>
             </div>
-            <a
+            <div
               v-else-if="item?.slug?.startsWith('tel:') || isPhoneName(item?.name)"
-              :href="cleanPhoneUrl(item?.value || item?.slug || '')"
-              class="font-mono text-emerald-200 hover:text-white transition-colors truncate"
+              class="flex flex-wrap items-center gap-1.5"
               dir="ltr"
-              v-editable="`contact.items.${index}.value`"
             >
-              {{ item?.value || '' }}
-            </a>
+              <a
+                :href="cleanPhoneUrl(item?.value || item?.slug || '')"
+                class="font-mono text-emerald-200 hover:text-white transition-colors truncate"
+                v-editable="`contact.items.${index}.value`"
+              >
+                {{ item?.value || '' }}
+              </a>
+              <template v-if="getPhoneRangeExtensions(item?.value).length > 0">
+                <a
+                  v-for="ext in getPhoneRangeExtensions(item?.value)"
+                  :key="ext.href"
+                  :href="ext.href"
+                  :aria-label="ext.ariaLabel"
+                  class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/25 border border-white/15 text-[11px] font-mono text-emerald-100 hover:text-white transition-all active:scale-95"
+                >
+                  {{ ext.label }}
+                </a>
+              </template>
+            </div>
             <a
               v-else-if="item?.slug"
               :href="item.slug"
@@ -303,6 +318,43 @@ function cleanPhoneUrl(phone: string): string {
     return 'tel:' + match[1].replace(/[\s-]/g, '')
   }
   return 'tel:' + res.replace(/[^\d+]/g, '')
+}
+
+function getPhoneRangeExtensions(value?: string): Array<{ label: string; href: string; ariaLabel: string }> {
+  if (!value || typeof value !== 'string') return []
+  const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
+  const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
+  let ascii = value
+  persianDigits.forEach((d, i) => { ascii = ascii.replaceAll(d, String(i)) })
+  arabicDigits.forEach((d, i) => { ascii = ascii.replaceAll(d, String(i)) })
+
+  // Match base number + range like "021-66797911 الی 13" or "+98 21 6679 7911-3"
+  const baseMatch = ascii.match(/(\+?\d[\d\s-]{5,}\d)/)
+  const rangeMatch = ascii.match(/(?:الی|تا|-|–|to)\s*(\d{1,2})\s*$/i)
+  if (!baseMatch || !rangeMatch) return []
+
+  const cleanBase = baseMatch[1].replace(/[\s-]/g, '')
+  const endSuffix = rangeMatch[1]
+  const startTail = cleanBase.slice(-endSuffix.length)
+  const startNum = parseInt(startTail, 10)
+  const endNum = parseInt(endSuffix, 10)
+  if (Number.isNaN(startNum) || Number.isNaN(endNum) || endNum <= startNum || endNum - startNum > 5) {
+    return []
+  }
+
+  const prefix = cleanBase.slice(0, cleanBase.length - endSuffix.length)
+  const out: Array<{ label: string; href: string; ariaLabel: string }> = []
+  for (let n = startNum + 1; n <= endNum; n++) {
+    const padded = String(n).padStart(endSuffix.length, '0')
+    const fullNumber = `${prefix}${padded}`
+    const localizedLabel = language.value === 'EN' ? padded : toLocalizedDigits(padded, language.value)
+    out.push({
+      label: localizedLabel,
+      href: `tel:${fullNumber}`,
+      ariaLabel: fullNumber
+    })
+  }
+  return out
 }
 
 const year = new Date().getFullYear()

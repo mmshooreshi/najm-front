@@ -1,6 +1,6 @@
 <!-- components/Accordion.vue -->
 <template>
-  <div class="w-full h-max max-h-full p-0 md:py-0 accordion flex flex-col gap-1 md:gap-1">
+  <div ref="accordionRoot" class="w-full h-max max-h-full p-0 md:py-0 accordion flex flex-col gap-1 md:gap-1">
     <AccordionItem
       v-for="(item, index) in items"
       :delay="index * 0.1"
@@ -11,20 +11,37 @@
       :link="getItemLink(item, index)"
       :isOpen="openIndex === index"
       :hasAnyOpen="openIndex != null"
-      @toggle="() => openIndex = openIndex === index ? null : index"
+      @toggle="() => handleToggle(index)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import AccordionItem from "./AccordionItem.vue"
-import { ref, computed, onMounted } from "vue"
+import { ref, computed, onMounted, nextTick } from "vue"
 import { useLocale } from "~/composables/useLocale"
 
 const { language } = useLocale()
 const homeUI = inject<any>('homeUI') ?? {}
 const items = computed(() => homeUI?.value?.accordion ?? [])
 const openIndex = ref<number | null>(0)
+const accordionRoot = ref<HTMLElement | null>(null)
+
+function handleToggle(index: number) {
+  const next = openIndex.value === index ? null : index
+  openIndex.value = next
+  if (next !== null && typeof window !== 'undefined') {
+    nextTick(() => {
+      setTimeout(() => {
+        const container = accordionRoot.value
+        const target = container?.children?.[next] as HTMLElement | undefined
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 180)
+    })
+  }
+}
 
 const defaultOrganicLinks: Record<number, { fa: { text: string; url: string }; en: { text: string; url: string }; ar: { text: string; url: string } }> = {
   0: {
