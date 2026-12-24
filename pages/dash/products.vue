@@ -20,52 +20,37 @@
         </button>
       </div>
 
-      <!-- Master Division Selector Bar (Packaging vs Commercial Printing) -->
-      <div class="p-2 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar">
-        <div class="flex items-center gap-1.5 font-d4 text-xs">
-          <button
-            v-for="div in masterDivisions"
-            :key="div.id"
-            type="button"
-            @click="activeDivision = div.id; activeCategory = 'all'"
-            class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-all shrink-0 cursor-pointer"
-            :class="activeDivision === div.id
-              ? 'bg-najmgreen text-white shadow-md shadow-emerald-900/15'
-              : 'bg-slate-50 text-slate-500 hover:text-slate-900 border border-slate-200/80'"
-          >
-            <span>{{ div.icon }}</span>
-            <span>{{ div.label }}</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-900/10 font-mono">{{ getDivisionCount(div.id) }}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Sub-Category & Search Filters -->
-      <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-3">
-        <!-- Search -->
-        <div class="relative w-full md:w-80">
+      <!-- Compact Unified Filter & Search Toolbar -->
+      <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 text-xs">
+        <div class="relative flex-1 max-w-sm">
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="جستجو در نام محصول، نوع مقوا، روکش، صحافی..."
+            placeholder="جستجو در نام محصول، مقوا، روکش..."
             class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
           />
-          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-3 pointer-events-none" />
+          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
         </div>
 
-        <!-- Sub-Category Filter Chips -->
-        <div class="flex items-center gap-1 overflow-x-auto w-full md:w-auto p-1 rounded-xl bg-slate-50 border border-slate-200/80 custom-scrollbar text-xs font-d4">
-          <button
-            v-for="cat in availableCategories"
-            :key="cat.id"
-            type="button"
-            @click="activeCategory = cat.id"
-            class="px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
-            :class="activeCategory === cat.id ? 'bg-najmgreen text-white font-bold' : 'text-slate-500 hover:text-slate-900'"
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            v-model="activeDivision"
+            @change="activeCategory = 'all'"
+            class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
           >
-            <span>{{ cat.label }}</span>
-            <span class="px-1 rounded-full text-[10px] bg-slate-900/10 font-mono">{{ getCategoryCount(cat.id) }}</span>
-          </button>
+            <option v-for="div in masterDivisions" :key="div.id" :value="div.id">
+              {{ div.label }} ({{ getDivisionCount(div.id) }})
+            </option>
+          </select>
+
+          <select
+            v-model="activeCategory"
+            class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
+          >
+            <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
+              {{ cat.label }} ({{ getCategoryCount(cat.id) }})
+            </option>
+          </select>
         </div>
       </div>
 
@@ -82,15 +67,22 @@
         <div
           v-for="prod in filteredProducts"
           :key="prod.id"
-          class="rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-emerald-300 hover:shadow-xl transition-all group"
+          @click="openProductStudio(prod)"
+          class="rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-najmgreen hover:shadow-lg transition-all group cursor-pointer"
         >
-          <!-- Product Photo with Media Studio Trigger -->
-          <div class="relative h-56 bg-slate-50 flex items-center justify-center p-3 overflow-hidden">
+          <!-- Product Photo with Safe Fallback -->
+          <div class="relative h-48 bg-slate-50 flex items-center justify-center p-3 overflow-hidden">
             <img
+              v-if="prod.image && !brokenImages[prod.id]"
               :src="prod.image"
               :alt="prod.title"
+              @error="brokenImages[prod.id] = true"
               class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
             />
+            <div v-else class="flex flex-col items-center justify-center text-slate-300 gap-1">
+              <AdminIcon name="photo" class="w-8 h-8" />
+              <span class="text-[10px] font-mono text-slate-400">بدون تصویر</span>
+            </div>
 
             <!-- Division & Category Badges -->
             <div class="absolute top-3 right-3 flex items-center gap-1.5">
@@ -159,7 +151,7 @@
 
               <button
                 type="button"
-                @click="deleteProduct(prod.id)"
+                @click.stop="deleteProduct(prod.id)"
                 class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
                 title="حذف محصول"
               >
@@ -544,6 +536,59 @@
           </div>
         </div>
       </div>
+      <!-- TAB 5: SEO & SCHEMA -->
+      <div v-else-if="activeStudioTab === 'seo'" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-5 text-xs">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="text-[11px] text-slate-400 font-mono" dir="ltr">https://chapenajm.com/products/{{ editingProduct.slug }}</div>
+          <div class="text-base font-bold text-[#1a0dab] truncate">{{ editingProduct.seo?.title || editingProduct.title }}</div>
+          <div class="text-xs text-[#4d5156] line-clamp-2">{{ editingProduct.seo?.description || editingProduct.description }}</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700">نامک مسیر (URL Slug)</label>
+            <input v-model="editingProduct.slug" type="text" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono" />
+          </div>
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700">کلمه کلیدی کانونی (Focus Keyword)</label>
+            <input v-model="editingProduct.seo.focusKeyword" type="text" placeholder="مثلاً: هاردباکس مگنتی" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div class="space-y-1 sm:col-span-2">
+            <label class="font-bold text-slate-700">عنوان سئو (Meta Title)</label>
+            <input v-model="editingProduct.seo.title" type="text" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div class="space-y-1 sm:col-span-2">
+            <label class="font-bold text-slate-700">توضیحات سئو (Meta Description)</label>
+            <textarea v-model="editingProduct.seo.description" rows="3" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 leading-relaxed" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: PRODUCT ANALYTICS -->
+      <div v-else-if="activeStudioTab === 'analytics'" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-4 text-xs">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">آمار بازدید و عملکرد این محصول در سایت</h3>
+          <p class="text-slate-500 mt-0.5">اطلاعات زنده از سیستم تله‌متری اختصاصی سایت</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-slate-500">بازدید صفحه محصول</div>
+            <div class="text-xl font-bold font-mono text-emerald-700 mt-1">{{ productAnalytics.views }}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-slate-500">کلیک دکمه‌ها</div>
+            <div class="text-xl font-bold font-mono text-sky-700 mt-1">{{ productAnalytics.taps }}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-slate-500">میانگین مکث (ثانیه)</div>
+            <div class="text-xl font-bold font-mono text-slate-900 mt-1">{{ productAnalytics.dwellSec }}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-slate-500">نرخ تعامل</div>
+            <div class="text-xl font-bold font-mono text-slate-900 mt-1">{{ productAnalytics.ctr }}٪</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -604,11 +649,30 @@ const availableCategories = computed(() => {
 })
 
 const studioTabs = [
-  { id: 'locales', icon: 'edit', label: 'عناوین و متون ۳ زبانه (FA/EN/AR)' },
+  { id: 'locales', icon: 'edit', label: 'عناوین و متون ۳ زبانه' },
   { id: 'media', icon: 'photo', label: 'عکس‌ها و قالب تیغ' },
-  { id: 'specs', icon: 'crop', label: 'مشخصات صنعتی متریال و چاپ' },
-  { id: 'pricing', icon: 'diff', label: 'تیراژ و زمان‌بندی تحویل' }
+  { id: 'specs', icon: 'crop', label: 'مشخصات متریال و چاپ' },
+  { id: 'pricing', icon: 'diff', label: 'تیراژ و تحویل' },
+  { id: 'seo', icon: 'link', label: 'سئو و اسکیمای محصول' },
+  { id: 'analytics', icon: 'chart-pie', label: 'آمار بازدید محصول' }
 ]
+
+const brokenImages = reactive<Record<string, boolean>>({})
+const trafficStats = ref<any>(null)
+
+const productAnalytics = computed(() => {
+  const slug = editingProduct.slug || ''
+  const list = trafficStats.value?.page_interactions || []
+  const found = list.find((p: any) => p.url && slug && p.url.includes(slug))
+  const views = found?.views || 0
+  const taps = found?.taps || 0
+  return {
+    views,
+    taps,
+    dwellSec: found?.dwell_sec || 0,
+    ctr: views > 0 ? Math.round((taps / views) * 100) : 0
+  }
+})
 
 const packagingFinishingOptions = [
   'طلاکوب مات حرارتی',
@@ -641,6 +705,7 @@ const editingProduct = reactive<any>({
   minQty: '۲,۰۰۰ عدد',
   leadTime: '۷ الی ۱۰ روز کاری',
   description: '',
+  seo: { title: '', description: '', focusKeyword: '' },
   locales: {
     fa: { title: '', description: '', application: '' },
     en: { title: '', description: '', application: '' },
@@ -687,6 +752,9 @@ const filteredProducts = computed(() => {
 function openProductStudio(prod: any) {
   if (prod) {
     Object.assign(editingProduct, JSON.parse(JSON.stringify(prod)))
+    if (!editingProduct.seo) {
+      editingProduct.seo = { title: prod.title || '', description: prod.description || '', focusKeyword: '' }
+    }
     if (!editingProduct.locales) {
       editingProduct.locales = {
         fa: { title: prod.title, description: prod.description, application: '' },
@@ -771,13 +839,15 @@ async function deleteProduct(id: string) {
 async function loadData() {
   loading.value = true
   try {
-    const [prodRes, mediaRes]: any = await Promise.all([
+    const [prodRes, mediaRes, trafficRes]: any = await Promise.all([
       $fetch('/api/products').catch(() => ({ items: [] })),
-      $fetch('/api/admin/media').catch(() => ({ items: [] }))
+      $fetch('/api/admin/media').catch(() => ({ items: [] })),
+      $fetch('/api/analytics/traffic?time_range=all').catch(() => ({ stats: null }))
     ])
 
     products.value = prodRes?.items || []
     galleryAssets.value = mediaRes?.items || []
+    trafficStats.value = trafficRes?.stats || null
   } catch (err) {
   } finally {
     loading.value = false

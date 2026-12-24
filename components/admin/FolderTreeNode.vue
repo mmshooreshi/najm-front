@@ -6,9 +6,9 @@
       class="group flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer transition-all border text-xs"
       :class="[
         isSelected
-          ? 'bg-najmgreen text-white font-bold border-emerald-500 shadow-xs'
-          : 'text-zinc-300 hover:text-white hover:bg-white/5 border-transparent',
-        isDragOver ? 'ring-2 ring-emerald-400 bg-emerald-500/20' : ''
+          ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200'
+          : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-transparent',
+        isDragOver ? 'ring-2 ring-emerald-400 bg-emerald-50' : ''
       ]"
       :style="{ paddingRight: `${node.depth * 14 + 10}px` }"
       @click="onSelect"
@@ -22,8 +22,8 @@
         <button
           v-if="hasChildren"
           type="button"
-          class="w-4 h-4 rounded hover:bg-white/10 flex items-center justify-center transition-transform shrink-0 cursor-pointer"
-          :class="isExpanded ? 'rotate-90 text-emerald-300' : 'text-zinc-400 hover:text-white'"
+          class="w-4 h-4 rounded hover:bg-slate-200 flex items-center justify-center transition-transform shrink-0 cursor-pointer"
+          :class="isExpanded ? 'rotate-90 text-emerald-700' : 'text-slate-400 hover:text-slate-700'"
           @click.stop="onToggle"
           :title="isExpanded ? 'بستن زیرپوشه‌ها' : 'باز کردن زیرپوشه‌ها'"
         >
@@ -35,7 +35,7 @@
         <AdminIcon
           :name="isExpanded ? 'folder-open' : 'folder'"
           class="w-4 h-4 shrink-0 transition-colors"
-          :class="isSelected ? 'text-white' : isExpanded ? 'text-emerald-400' : 'text-amber-400 group-hover:text-emerald-300'"
+          :class="isSelected ? 'text-emerald-700' : isExpanded ? 'text-emerald-600' : 'text-amber-500'"
         />
 
         <!-- Folder Name -->
@@ -47,7 +47,7 @@
       <!-- File Count Badge -->
       <span
         class="px-1.5 py-0.5 rounded-md text-[10px] font-mono shrink-0 ml-1"
-        :class="isSelected ? 'bg-white/20 text-white' : 'bg-zinc-800 text-zinc-400 group-hover:text-zinc-200'"
+        :class="isSelected ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'"
       >
         {{ node.totalCount }}
       </span>
@@ -56,7 +56,7 @@
     <!-- Collapsible Nested Children -->
     <div
       v-if="hasChildren && isExpanded"
-      class="border-r border-white/10 mr-3 pr-1 space-y-0.5"
+      class="border-r border-slate-200 mr-3 pr-1 space-y-0.5"
     >
       <FolderTreeNode
         v-for="child in node.children"

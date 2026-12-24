@@ -42,42 +42,35 @@
       </div>
     </div>
 
-    <!-- Drag & Drop Dropzone (Bound to Current Folder Path) -->
+    <!-- Compact Drag & Drop Strip (Keeps files above the fold) -->
     <div
-      class="border-2 border-dashed rounded-3xl p-5 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-2.5 relative overflow-hidden group"
-      :class="isDragging ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50'"
+      class="border border-dashed rounded-2xl px-4 py-3 transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-between gap-3 group"
+      :class="isDragging ? 'border-emerald-400 bg-emerald-50' : 'border-slate-300 bg-white hover:border-emerald-400 hover:bg-slate-50/70'"
       @dragover.prevent="isDragging = true"
       @dragleave.prevent="isDragging = false"
       @drop.prevent="onDropFile"
       @click="triggerUpload"
     >
-      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200 shadow-xs group-hover:scale-105 transition-transform">
-        <AdminIcon name="upload" class="w-5 h-5" />
-      </div>
-
-      <div class="space-y-1">
-        <div class="font-bold text-xs sm:text-sm text-slate-900 font-d4">
-          فایل‌های خود را به اینجا بکشید یا برای انتخاب از سیستم کلیک کنید
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200 shrink-0">
+          <AdminIcon name="upload" class="w-4 h-4" />
         </div>
-        <p class="text-[11px] text-slate-500 font-d4">
-          پشتیبانی از انواع فایل‌های سنگین تا ۱۰۰ مگابایت با بارگذاری روان، استریم بدون قطعی و لینک دائمی
-        </p>
+        <div class="text-right">
+          <div class="font-bold text-xs text-slate-900 font-d4">
+            فایل‌ها را بکشید و رها کنید یا کلیک کنید (تا ۱۰۰ مگابایت)
+          </div>
+          <div class="text-[11px] text-slate-500 font-mono">
+            مسیر آپلود: <span class="text-emerald-700 font-bold">{{ currentFolder ? `/${currentFolder}` : '/ (ریشه)' }}</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Format Pills Guide -->
-      <div class="flex items-center gap-1.5 flex-wrap justify-center text-[10px] font-mono pt-1">
-        <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">PDF کاتالوگ و اسناد</span>
-        <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-bold">AI / PSD تیغ و گرافیک</span>
-        <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">SVG / وکتور</span>
-        <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-bold">WEBP / PNG / JPG</span>
-        <span class="px-2 py-0.5 rounded-lg bg-cyan-50 text-cyan-700 border border-cyan-200 font-bold">MP4 ویدیو</span>
-      </div>
-
-      <div class="flex items-center justify-center gap-2 text-[11px] text-slate-500 font-mono pt-1">
-        <span>مسیر آپلود مقصد:</span>
-        <span class="px-2.5 py-0.5 rounded-md bg-slate-50 border border-emerald-200 text-emerald-700 font-bold">
-          {{ currentFolder ? `/${currentFolder}` : '/ (ریشه اصلی)' }}
-        </span>
+      <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-mono">
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">PDF</span>
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">AI / PSD</span>
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">SVG</span>
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">WEBP / PNG / JPG</span>
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">MP4</span>
       </div>
     </div>
 
@@ -175,14 +168,17 @@
             @drop.prevent="onDropOnFolder('')"
             class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all border"
             :class="currentFolder === ''
-              ? 'bg-najmgreen text-white font-bold border-emerald-500 shadow-xs'
+              ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200'
               : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-transparent'"
           >
             <div class="flex items-center gap-2 truncate">
               <AdminIcon name="folder-open" class="w-4 h-4 shrink-0 text-emerald-700" />
               <span class="truncate font-d4">ریشه اصلی (/root)</span>
             </div>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-slate-900/10 shrink-0">
+            <span
+              class="px-1.5 py-0.5 rounded-md text-[10px] font-mono shrink-0"
+              :class="currentFolder === '' ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-600'"
+            >
               {{ items.length }}
             </span>
           </div>
