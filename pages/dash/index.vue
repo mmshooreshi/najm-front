@@ -1,290 +1,318 @@
 <!-- pages/dash/index.vue -->
 <template>
-  <div class="space-y-6">
-    <!-- Top Summary Banner -->
-    <div class="rounded-2xl bg-gradient-to-l from-emerald-50 via-white to-white p-5 sm:p-6 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="space-y-6 font-d4">
+    <!-- Top Executive Header -->
+    <div class="rounded-3xl bg-gradient-to-l from-emerald-50 via-white to-white p-6 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="space-y-1">
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900 font-d4">
-          پیشخوان مدیریت چاپ و بسته‌بندی نجم
-        </h2>
-        <p class="text-xs text-slate-500">
-          بررسی درخواست‌های جدید مشتریان، ثبت نمونه‌کارهای هاردباکس و کارتن، و ویرایش محتوای سایت
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h2 class="text-xl font-bold text-slate-900">پیشخوان مدیریت چاپ و بسته‌بندی نجم</h2>
+          <NuxtLink
+            to="/dash/traffic"
+            class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100/80 text-emerald-800 border border-emerald-200 flex items-center gap-1.5 hover:bg-emerald-200/70 transition"
+          >
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+            </span>
+            <span>{{ formatFa(liveOnline) }} کاربر آنلاین</span>
+          </NuxtLink>
+        </div>
+        <p class="text-sm text-slate-500">
+          نمای یکپارچه استعلام‌های فروش، آمار بازدید و وضعیت سیستم
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
+        <NuxtLink
+          to="/dash/traffic"
+          class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold transition flex items-center gap-2"
+        >
+          <AdminIcon name="chart-pie" class="w-4 h-4 text-najmgreen" />
+          <span>تحلیل کامل ترافیک</span>
+        </NuxtLink>
         <NuxtLink
           to="/dash/requests"
-          class="px-4 py-2 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all font-d4 flex items-center gap-1.5"
+          class="px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition flex items-center gap-2"
         >
           <AdminIcon name="mail" class="w-4 h-4" />
-          <span>استعلام‌های جدید ({{ pendingCount }})</span>
+          <span>استعلام‌های جدید ({{ formatFa(pendingCount) }})</span>
         </NuxtLink>
       </div>
     </div>
 
-    <!-- 4 Real KPI Metric Cards -->
+    <!-- 4 Clickable KPI Cards + Quick Summary Icon -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <DashStatCard
-        title="استعلام‌های جدید"
-        :value="requestsList.length"
-        unit="درخواست"
-        subtitle="فرم‌های ثبت شده در سایت"
-        icon="mail"
-        variant="emerald"
-      />
-      <DashStatCard
-        title="نمونه‌کارها و محصولات"
-        :value="productsCount"
-        unit="محصول"
-        subtitle="هاردباکس، کارتن و لیبل"
-        icon="crop"
-        variant="amber"
-      />
-      <DashStatCard
-        title="مقالات منتشر شده"
-        :value="postsCount"
-        unit="مقاله"
-        subtitle="مطالب وبلاگ و اخبار"
-        icon="file"
-        variant="purple"
-      />
-      <DashStatCard
-        title="فایل‌ها و تصاویر"
-        :value="mediaCount"
-        unit="فایل"
-        subtitle="تصاویر محصولات و کاتالوگ"
-        icon="photo"
-        variant="cyan"
-      />
+      <div
+        v-for="card in kpiCards"
+        :key="card.key"
+        class="relative group rounded-2xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
+        @click="navigateTo(card.to)"
+      >
+        <DashStatCard
+          :title="card.title"
+          :value="formatFa(card.count)"
+          :unit="card.unit"
+          :subtitle="card.subtitle"
+          :icon="card.icon"
+          :variant="card.variant"
+        />
+        <button
+          type="button"
+          @click.stop="openKpiPreview(card.key)"
+          class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200/80 text-[11px] font-bold shadow-2xs transition cursor-pointer"
+          title="مشاهده خلاصه سریع"
+        >
+          خلاصه ▾
+        </button>
+      </div>
     </div>
 
-    <!-- System & SEO Observability Strip -->
+    <!-- Key Analytics Overview Panel -->
+    <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-2.5">
+          <AdminIcon name="chart-pie" class="w-5 h-5 text-najmgreen" />
+          <h3 class="text-base font-bold text-slate-900">خلاصه آمار بازدید و رفتار کاربران (۷ روز اخیر)</h3>
+        </div>
+        <NuxtLink to="/dash/traffic" class="text-xs font-bold text-najmgreen hover:underline">
+          مشاهده مسیر کاربران و جزئیات ←
+        </NuxtLink>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 hover:border-najmgreen transition space-y-1">
+          <div class="text-xs text-slate-500">کاربران آنلاین</div>
+          <div class="text-2xl font-bold text-emerald-700">{{ formatFa(liveOnline) }}</div>
+        </NuxtLink>
+        <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition space-y-1">
+          <div class="text-xs text-slate-500">نشست‌ها (۷ روز)</div>
+          <div class="text-2xl font-bold text-slate-900">{{ formatFa(trafficStats.total_sessions || 0) }}</div>
+        </NuxtLink>
+        <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition space-y-1">
+          <div class="text-xs text-slate-500">بازدید صفحات</div>
+          <div class="text-2xl font-bold text-sky-700">{{ formatFa(trafficStats.total_pageviews || 0) }}</div>
+        </NuxtLink>
+        <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition space-y-1">
+          <div class="text-xs text-slate-500">میانگین ماندگاری</div>
+          <div class="text-2xl font-bold text-purple-700">{{ formatDurationFa(trafficStats.avg_duration_sec || 0) }}</div>
+        </NuxtLink>
+        <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition space-y-1 col-span-2 lg:col-span-1">
+          <div class="text-xs text-slate-500">نرخ پرش</div>
+          <div class="text-2xl font-bold text-amber-700">{{ formatFa(trafficStats.bounce_rate || 0) }}٪</div>
+        </NuxtLink>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-1">
+        <!-- Top Pages -->
+        <div class="rounded-2xl bg-slate-50/70 border border-slate-200/80 p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-800">صفحات پربازدید هفته</span>
+            <span class="text-slate-400">کلیک برای مشاهده تحلیل</span>
+          </div>
+          <div v-if="!trafficStats.top_pages?.length" class="py-4 text-center text-xs text-slate-400">
+            هنوز بازدیدی در این بازه ثبت نشده است.
+          </div>
+          <div v-else class="space-y-2">
+            <NuxtLink
+              v-for="pg in trafficStats.top_pages.slice(0, 4)"
+              :key="pg.url"
+              to="/dash/traffic"
+              class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-slate-200/70 hover:border-najmgreen transition text-xs"
+            >
+              <span class="font-mono text-slate-700 truncate" dir="ltr">{{ pg.url || '/' }}</span>
+              <span class="font-bold text-najmgreen shrink-0">{{ formatFa(pg.count) }} بازدید</span>
+            </NuxtLink>
+          </div>
+        </div>
+
+        <!-- Top Sources -->
+        <div class="rounded-2xl bg-slate-50/70 border border-slate-200/80 p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-800">کانال‌های ورودی کاربران</span>
+            <span class="text-slate-400">کلیک برای جزئیات</span>
+          </div>
+          <div v-if="!trafficStats.source_breakdown?.length" class="py-4 text-center text-xs text-slate-400">
+            هنوز منبع ورودی ثبت نشده است.
+          </div>
+          <div v-else class="space-y-2">
+            <NuxtLink
+              v-for="src in trafficStats.source_breakdown.slice(0, 4)"
+              :key="src.type"
+              to="/dash/traffic"
+              class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-slate-200/70 hover:border-najmgreen transition text-xs"
+            >
+              <span class="font-bold text-slate-800">{{ src.label }}</span>
+              <span class="font-bold text-slate-600 shrink-0">{{ formatFa(src.count) }} ورود ({{ formatFa(src.percentage) }}٪)</span>
+            </NuxtLink>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Health Strip -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <NuxtLink to="/dash/backups" class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-200 transition-colors flex items-center justify-between">
+      <NuxtLink to="/dash/backups" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">وضعیت دیتابیس</div>
-          <div class="font-bold text-slate-900 mt-0.5">{{ systemStatus.dbOk ? 'متصل و پایدار' : 'در حال بررسی' }}</div>
+          <div class="font-bold text-slate-900 mt-1">{{ systemStatus.dbOk ? 'متصل و پایدار' : 'در انتظار بررسی' }}</div>
         </div>
-        <span class="w-2.5 h-2.5 rounded-full" :class="systemStatus.dbOk ? 'bg-emerald-400' : 'bg-amber-400'"></span>
+        <span class="w-2.5 h-2.5 rounded-full" :class="systemStatus.dbOk ? 'bg-emerald-500' : 'bg-amber-400'"></span>
       </NuxtLink>
 
-      <NuxtLink to="/dash/backups" class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-200 transition-colors flex items-center justify-between">
+      <NuxtLink to="/dash/backups" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">بکاپ کامل و زمان‌بندی</div>
-          <div class="font-bold text-slate-900 mt-0.5">{{ formatFa(systemStatus.backupsCount) }} نسخه ({{ systemStatus.scheduleEnabled ? 'خودکار فعال' : 'دستی' }})</div>
+          <div class="font-bold text-slate-900 mt-1">{{ formatFa(systemStatus.backupsCount) }} نسخه ({{ systemStatus.scheduleEnabled ? 'خودکار فعال' : 'دستی' }})</div>
         </div>
         <AdminIcon name="history" class="w-4 h-4 text-emerald-700" />
       </NuxtLink>
 
-      <NuxtLink to="/dash/traffic" class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-200 transition-colors flex items-center justify-between">
+      <NuxtLink to="/dash/mail" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
+        <div>
+          <div class="text-slate-500">ایمیل سازمانی</div>
+          <div class="font-bold text-slate-900 mt-1">{{ systemStatus.mailOk ? 'متصل و آماده' : 'نیازمند تنظیم DNS/رمز' }}</div>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full" :class="systemStatus.mailOk ? 'bg-emerald-500' : 'bg-amber-400'"></span>
+      </NuxtLink>
+
+      <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">سئو و نقشه‌ی سایت</div>
-          <div class="font-bold text-slate-900 mt-0.5">{{ formatFa(systemStatus.seoReady) }} / {{ formatFa(systemStatus.totalPages) }} صفحه · ۱۴۱ نشانی</div>
+          <div class="font-bold text-slate-900 mt-1">{{ formatFa(systemStatus.seoReady) }} / {{ formatFa(systemStatus.totalPages) }} صفحه</div>
         </div>
         <AdminIcon name="link" class="w-4 h-4 text-cyan-700" />
       </NuxtLink>
-
-      <NuxtLink to="/dash/traffic" class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-200 transition-colors flex items-center justify-between">
-        <div>
-          <div class="text-slate-500">رصد پیشرفته و سرعت</div>
-          <div class="font-bold text-slate-900 mt-0.5">{{ systemStatus.exoticTelemetry ? 'رصد کامل فعال' : 'حالت حداکثر سرعت' }}</div>
-        </div>
-        <AdminIcon name="chart-pie" class="w-4 h-4 text-amber-700" />
-      </NuxtLink>
-    </div>
-
-    <!-- Live Editability & System Verification Panel -->
-    <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 font-d4 flex items-center gap-2">
-            <AdminIcon name="check" class="w-4 h-4 text-emerald-700" />
-            <span>تست زنده‌ی ویرایش‌پذیری و ذخیره‌سازی همه‌ی بخش‌ها</span>
-          </h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">
-            بررسی واقعی نوشتن، خواندن و حذف آزمایشی روی صفحات سه‌زبانه، مقالات، محصولات، تنظیمات و بکاپ بدون تغییر در داده‌های اصلی
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span
-            v-if="diagResult"
-            class="px-2.5 py-1 rounded-lg text-[11px] font-bold"
-            :class="diagResult.ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
-          >
-            {{ diagResult.ok ? `همه پاس شدند (${formatFa(diagResult.passedCount)} از ${formatFa(diagResult.totalCount)})` : `خطا در ${formatFa(diagResult.totalCount - diagResult.passedCount)} مورد` }}
-          </span>
-          <button
-            type="button"
-            @click="runEditabilityDiagnostics"
-            :disabled="diagRunning"
-            class="px-3.5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="{ 'animate-spin': diagRunning }" />
-            <span>{{ diagRunning ? 'در حال اجرای تست...' : 'اجرای تست زنده' }}</span>
-          </button>
-        </div>
-      </div>
-
-      <div v-if="diagRunning && !diagResult" class="p-6 text-center text-xs text-slate-500">
-        در حال اجرای تست‌های زنده‌ی ویرایش‌پذیری روی سرور...
-      </div>
-
-      <div v-else-if="diagResult" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div
-          v-for="chk in diagResult.checks"
-          :key="chk.id"
-          class="p-3.5 rounded-xl bg-slate-50 border space-y-1.5"
-          :class="chk.passed ? 'border-emerald-200' : 'border-rose-300'"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-900 font-d4">{{ chk.title }}</span>
-            <span
-              class="px-2 py-0.5 rounded-md text-[10px] font-bold font-mono shrink-0"
-              :class="chk.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
-            >
-              {{ chk.passed ? 'PASS' : 'FAIL' }} · {{ formatFa(chk.durationMs) }}ms
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-500 leading-relaxed">{{ chk.detail }}</p>
-        </div>
-      </div>
     </div>
 
     <!-- Main Workspace Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left (2 Cols): Real Incoming Inquiries Feed -->
-      <div class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+      <div class="lg:col-span-2 rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900 font-d4 flex items-center gap-2">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <AdminIcon name="mail" class="w-4 h-4 text-emerald-700" />
             <span>آخرین درخواست‌های استعلام قیمت</span>
           </h3>
 
-          <NuxtLink to="/dash/requests" class="text-xs text-emerald-700 hover:underline font-semibold font-d4">
-            مشاهده همه ←
+          <NuxtLink to="/dash/requests" class="text-xs text-najmgreen hover:underline font-bold">
+            مدیریت کامل استعلام‌ها ←
           </NuxtLink>
         </div>
 
-        <div v-if="loading" class="p-8 text-center text-slate-500 text-xs">
+        <div v-if="loading" class="p-8 text-center text-slate-500 text-sm">
           در حال دریافت اطلاعات...
         </div>
 
-        <div v-else-if="requestsList.length === 0" class="p-8 text-center text-slate-500 text-xs">
+        <div v-else-if="requestsList.length === 0" class="p-8 text-center text-slate-500 text-sm">
           هنوز درخواستی ثبت نشده است.
         </div>
 
         <div v-else class="space-y-2.5">
-          <div
-            v-for="req in requestsList.slice(0, 4)"
+          <NuxtLink
+            v-for="req in requestsList.slice(0, 5)"
             :key="req.id"
-            class="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-emerald-200 transition-all gap-3"
+            to="/dash/requests"
+            class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-najmgreen hover:bg-emerald-50/20 transition-all gap-3"
           >
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
-                {{ req.name.charAt(0) }}
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center justify-center shrink-0 border border-emerald-200/60">
+                {{ (req.name || 'م').charAt(0) }}
               </div>
               <div class="space-y-0.5">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-slate-900 font-d4">{{ req.name }}</span>
-                  <span v-if="req.company" class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100/80 text-slate-500">
+                  <span class="text-sm font-bold text-slate-900">{{ req.name }}</span>
+                  <span v-if="req.company" class="text-xs px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500">
                     {{ req.company }}
                   </span>
                 </div>
-                <div class="text-[11px] text-slate-500">
+                <div class="text-xs text-slate-500">
                   <span>نوع: <strong class="text-slate-800">{{ req.category }}</strong></span>
-                  <span v-if="req.quantity" class="mr-2">تیراژ: <strong class="text-slate-800">{{ req.quantity }}</strong></span>
+                  <span v-if="req.quantity" class="mr-3">تیراژ: <strong class="text-slate-800">{{ req.quantity }}</strong></span>
                 </div>
               </div>
             </div>
-
-            <!-- Fast Call / WhatsApp -->
-            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <a
-                v-if="req.phone"
-                :href="`https://wa.me/${req.phone.replace(/^0/, '98')}?text=${encodeURIComponent('سلام وقت بخیر، از مجتمع چاپ و بسته‌بندی نجم در خصوص سفارش شما پیام می‌دهیم.')}`"
-                target="_blank"
-                class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1 transition-colors"
-              >
-                <AdminIcon name="chat" class="w-3 h-3" />
-                <span>واتس‌اپ</span>
-              </a>
-
-              <a
-                v-if="req.phone"
-                :href="`tel:${req.phone}`"
-                class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition-colors"
-              >
-                <AdminIcon name="phone" class="w-3 h-3" />
-                <span>تماس</span>
-              </a>
+            <div class="text-xs font-mono text-slate-500 shrink-0" dir="ltr">
+              {{ req.phone }}
             </div>
-          </div>
+          </NuxtLink>
         </div>
       </div>
 
-      <!-- Right (1 Col): Quick Site Sections Map -->
-      <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
-        <h3 class="text-sm font-bold text-slate-900 font-d4 flex items-center gap-2">
-          <AdminIcon name="layout" class="w-4 h-4 text-amber-700" />
-          <span>بخش‌های سایت برای ویرایش</span>
-        </h3>
-
-        <div class="space-y-2 pt-1 text-xs">
+      <!-- Right (1 Col): Quick Actions -->
+      <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">دسترسی سریع به بخش‌ها</h3>
+        <div class="space-y-2.5 text-sm">
           <NuxtLink
-            to="/dash/products"
-            class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-emerald-200 text-slate-800 transition-all"
+            v-for="link in quickLinks"
+            :key="link.to"
+            :to="link.to"
+            class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-najmgreen hover:bg-emerald-50/20 text-slate-800 transition-all"
           >
-            <div class="flex items-center gap-2">
-              <AdminIcon name="crop" class="w-4 h-4 text-emerald-700" />
-              <span class="font-d4">نمونه‌کارهای چاپی</span>
+            <div class="flex items-center gap-2.5 font-bold">
+              <AdminIcon :name="link.icon" class="w-4 h-4 text-najmgreen" />
+              <span>{{ link.label }}</span>
             </div>
-            <span class="text-emerald-700 text-[11px] font-semibold font-d4">مدیریت ←</span>
+            <span class="text-xs font-bold text-najmgreen">{{ link.action }} ←</span>
           </NuxtLink>
+        </div>
+      </div>
+    </div>
 
-          <NuxtLink
-            to="/dash/content"
-            class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-emerald-200 text-slate-800 transition-all"
-          >
-            <div class="flex items-center gap-2">
-              <AdminIcon name="edit" class="w-4 h-4 text-cyan-700" />
-              <span class="font-d4">متن‌ها، تلفن‌ها و بنرها</span>
-            </div>
-            <span class="text-cyan-700 text-[11px] font-semibold font-d4">ویرایش ←</span>
-          </NuxtLink>
+    <!-- Quick Summary Modal for KPI Cards -->
+    <div
+      v-if="kpiPreviewKey"
+      class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
+      @click.self="kpiPreviewKey = null"
+    >
+      <div class="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-base font-bold text-slate-900">{{ activeKpiMeta?.title }}</h3>
+          <button type="button" @click="kpiPreviewKey = null" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+            بستن
+          </button>
+        </div>
 
-          <NuxtLink
-            to="/dash/media"
-            class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-emerald-200 text-slate-800 transition-all"
-          >
-            <div class="flex items-center gap-2">
-              <AdminIcon name="photo" class="w-4 h-4 text-purple-700" />
-              <span class="font-d4">آپلود عکس و کاتالوگ</span>
+        <div class="space-y-2 max-h-72 overflow-y-auto text-sm">
+          <template v-if="kpiPreviewKey === 'requests'">
+            <div v-for="r in requestsList.slice(0, 6)" :key="r.id" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-900">{{ r.name }}</div>
+                <div class="text-xs text-slate-500">{{ r.category }} · {{ r.quantity || '-' }}</div>
+              </div>
+              <span class="font-mono text-xs text-najmgreen font-bold" dir="ltr">{{ r.phone }}</span>
             </div>
-            <span class="text-purple-700 text-[11px] font-semibold font-d4">آپلود ←</span>
-          </NuxtLink>
+          </template>
 
-          <NuxtLink
-            to="/dash/blog"
-            class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-emerald-200 text-slate-800 transition-all"
-          >
-            <div class="flex items-center gap-2">
-              <AdminIcon name="file" class="w-4 h-4 text-amber-700" />
-              <span class="font-d4">نوشته‌ها و مقالات سایت</span>
+          <template v-else-if="kpiPreviewKey === 'products'">
+            <div v-for="p in productsList.slice(0, 6)" :key="p.id || p.slug" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">{{ p.title }}</span>
+              <span class="text-xs text-slate-500">{{ p.categoryLabel || p.category }}</span>
             </div>
-            <span class="text-amber-700 text-[11px] font-semibold font-d4">انتشار ←</span>
-          </NuxtLink>
+          </template>
 
-          <NuxtLink
-            to="/dash/backups"
-            class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-emerald-200 text-slate-800 transition-all"
-          >
-            <div class="flex items-center gap-2">
-              <AdminIcon name="history" class="w-4 h-4 text-emerald-700" />
-              <span class="font-d4">پشتیبان‌گیری و بازیابی</span>
+          <template v-else-if="kpiPreviewKey === 'posts'">
+            <div v-if="postsList.length === 0" class="py-6 text-center text-slate-400">هنوز مقاله‌ای منتشر نشده است.</div>
+            <div v-for="post in postsList.slice(0, 6)" :key="post.id || post.slug" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">{{ post.title }}</span>
+              <span class="text-xs text-slate-400">{{ post.category || 'وبلاگ' }}</span>
             </div>
-            <span class="text-emerald-700 text-[11px] font-semibold font-d4">مدیریت ←</span>
+          </template>
+
+          <template v-else-if="kpiPreviewKey === 'media'">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2 text-xs text-slate-600">
+              <div>تعداد کل فایل‌ها و تصاویر سرور: <strong class="text-slate-900">{{ formatFa(mediaCount) }} فایل</strong></div>
+              <div>شامل تصاویر محصولات، فایل‌های کاتالوگ و قالب‌های تیغ</div>
+            </div>
+          </template>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <NuxtLink
+            v-if="activeKpiMeta"
+            :to="activeKpiMeta.to"
+            class="px-4 py-2 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold"
+          >
+            ورود به بخش {{ activeKpiMeta.title }} ←
           </NuxtLink>
         </div>
       </div>
@@ -293,7 +321,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import DashStatCard from '~/components/dash/DashStatCard.vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 
@@ -302,92 +330,161 @@ definePageMeta({
 })
 
 const loading = ref(true)
-const diagRunning = ref(false)
-const diagResult = ref<{
-  ok: boolean
-  ranAt: string
-  totalDurationMs: number
-  passedCount: number
-  totalCount: number
-  checks: Array<{ id: string; title: string; passed: boolean; durationMs: number; detail: string }>
-} | null>(null)
 const requestsList = ref<any[]>([])
-const productsCount = ref(0)
-const postsCount = ref(0)
+const productsList = ref<any[]>([])
+const postsList = ref<any[]>([])
 const mediaCount = ref(0)
+const liveOnline = ref(0)
+const trafficStats = ref<any>({
+  total_sessions: 0,
+  total_pageviews: 0,
+  avg_duration_sec: 0,
+  bounce_rate: 0,
+  top_pages: [],
+  source_breakdown: []
+})
 const systemStatus = ref({
   dbOk: false,
   backupsCount: 0,
   scheduleEnabled: false,
   seoReady: 0,
   totalPages: 0,
-  exoticTelemetry: false
+  mailOk: false
 })
+
+const kpiPreviewKey = ref<string | null>(null)
+let liveTimer: any = null
 
 function formatFa(n: number) {
   return new Intl.NumberFormat('fa-IR').format(n || 0)
 }
 
-const pendingCount = computed(() => {
-  return requestsList.value.filter(r => r.status === 'new').length
-})
+function formatDurationFa(sec: number) {
+  if (!sec || sec < 1) return '۰ ثانیه'
+  if (sec < 60) return `${formatFa(Math.round(sec))} ثانیه`
+  return `${formatFa(Math.floor(sec / 60))} د`
+}
+
+const pendingCount = computed(() =>
+  requestsList.value.filter(r => !r.archived && r.status === 'new').length
+)
+
+const kpiCards = computed(() => [
+  {
+    key: 'requests',
+    title: 'استعلام‌های جدید',
+    count: requestsList.value.filter(r => !r.archived).length,
+    unit: 'درخواست',
+    subtitle: 'فرم‌های ثبت‌شده در سایت',
+    icon: 'mail',
+    variant: 'emerald' as const,
+    to: '/dash/requests'
+  },
+  {
+    key: 'products',
+    title: 'نمونه‌کارها و محصولات',
+    count: productsList.value.length,
+    unit: 'محصول',
+    subtitle: 'هاردباکس، کارتن و لیبل',
+    icon: 'crop',
+    variant: 'amber' as const,
+    to: '/dash/products'
+  },
+  {
+    key: 'posts',
+    title: 'مقالات منتشر شده',
+    count: postsList.value.length,
+    unit: 'مقاله',
+    subtitle: 'مطالب وبلاگ و اخبار',
+    icon: 'file',
+    variant: 'purple' as const,
+    to: '/dash/blog'
+  },
+  {
+    key: 'media',
+    title: 'فایل‌ها و تصاویر',
+    count: mediaCount.value,
+    unit: 'فایل',
+    subtitle: 'تصاویر محصولات و کاتالوگ',
+    icon: 'photo',
+    variant: 'cyan' as const,
+    to: '/dash/media'
+  }
+])
+
+const activeKpiMeta = computed(() =>
+  kpiCards.value.find(c => c.key === kpiPreviewKey.value) || null
+)
+
+function openKpiPreview(key: string) {
+  kpiPreviewKey.value = key
+}
+
+const quickLinks = [
+  { to: '/dash/requests', label: 'پیگیری استعلام‌ها (CRM)', action: 'مدیریت', icon: 'mail' },
+  { to: '/dash/messaging', label: 'مرکز ربات‌های بله و تلگرام', action: 'تنظیم', icon: 'sparkles' },
+  { to: '/dash/mail', label: 'ایمیل سازمانی (@chapenajm.com)', action: 'صندوق', icon: 'mail' },
+  { to: '/dash/products', label: 'نمونه‌کارها و کاتالوگ', action: 'ویرایش', icon: 'crop' },
+  { to: '/dash/content', label: 'متن‌ها، سئو و تلفن‌ها', action: 'ویرایش', icon: 'edit' },
+  { to: '/dash/backups', label: 'پشتیبان‌گیری و بازیابی', action: 'مدیریت', icon: 'history' }
+]
+
+async function refreshAnalyticsSilent() {
+  if (typeof document !== 'undefined' && document.hidden) return
+  try {
+    const [liveRes, trRes]: any = await Promise.all([
+      $fetch('/api/analytics/live?minutes=15&exclude_admin=true').catch(() => null),
+      $fetch('/api/analytics/traffic?time_range=7d&exclude_admin=true').catch(() => null)
+    ])
+    if (liveRes?.live) liveOnline.value = liveRes.live.active_visitors || 0
+    if (trRes?.stats) trafficStats.value = trRes.stats
+  } catch {}
+}
 
 async function loadData() {
   loading.value = true
   try {
-    const [reqRes, prodRes, postRes, mediaRes, backupRes, seoRes, telRes]: any = await Promise.all([
+    const [reqRes, prodRes, postRes, mediaRes, backupRes, seoRes, mailRes]: any = await Promise.all([
       $fetch('/api/admin/requests').catch(() => ({ items: [] })),
       $fetch('/api/products').catch(() => ({ items: [] })),
       $fetch('/api/posts').catch(() => ({ items: [] })),
       $fetch('/api/admin/media').catch(() => ({ totalItems: 0, items: [] })),
       $fetch('/api/admin/backups').catch(() => null),
       $fetch('/api/admin/seo-audit').catch(() => null),
-      $fetch('/api/analytics/config').catch(() => null)
+      $fetch('/api/admin/mail/status').catch(() => null)
     ])
 
     requestsList.value = reqRes?.items || []
-    productsCount.value = prodRes?.items?.length || 0
-    postsCount.value = postRes?.items?.length || 0
-    mediaCount.value = mediaRes?.totalItems ?? mediaRes?.items?.length ?? 0
+    productsList.value = prodRes?.items || []
+    postsList.value = postRes?.items || []
+    mediaCount.value = mediaRes?.totalItems || mediaRes?.items?.length || 0
 
-    systemStatus.value = {
-      dbOk: Boolean(backupRes?.health?.ok),
-      backupsCount: backupRes?.backups?.length || 0,
-      scheduleEnabled: Boolean(backupRes?.schedule?.enabled),
-      seoReady: seoRes?.summary?.seoReadyCount || 0,
-      totalPages: seoRes?.summary?.totalPages || 0,
-      exoticTelemetry: Boolean(telRes?.exoticTelemetry)
+    if (backupRes?.ok) {
+      systemStatus.value.dbOk = Boolean(backupRes.pbHealth?.connected)
+      systemStatus.value.backupsCount = backupRes.backups?.length || 0
+      systemStatus.value.scheduleEnabled = Boolean(backupRes.schedule?.enabled)
     }
-  } catch (err) {
+    if (seoRes?.ok && seoRes.summary) {
+      systemStatus.value.seoReady = seoRes.summary.seoReadyPages || 0
+      systemStatus.value.totalPages = seoRes.summary.totalPages || 0
+    }
+    if (mailRes?.ok) {
+      systemStatus.value.mailOk = Boolean(mailRes.complete)
+    }
   } finally {
     loading.value = false
   }
 }
 
-async function runEditabilityDiagnostics() {
-  diagRunning.value = true
-  try {
-    const res = await $fetch<any>('/api/admin/diagnostics/editability-test', {
-      method: 'POST'
-    })
-    diagResult.value = res
-    window.dispatchEvent(new CustomEvent('toast', {
-      detail: {
-        type: res?.ok ? 'success' : 'error',
-        text: res?.ok ? `تمام ${formatFa(res.totalCount)} آزمون ویرایش‌پذیری با موفقیت پاس شدند.` : 'برخی آزمون‌ها با خطا مواجه شدند.'
-      }
-    }))
-  } catch (err: any) {
-    window.dispatchEvent(new CustomEvent('toast', {
-      detail: { type: 'error', text: err?.data?.statusMessage || 'اجرای آزمون زنده ناموفق بود.' }
-    }))
-  } finally {
-    diagRunning.value = false
-  }
-}
+onMounted(async () => {
+  await Promise.all([loadData(), refreshAnalyticsSilent()])
+  liveTimer = setInterval(refreshAnalyticsSilent, 12000)
+})
 
-onMounted(() => {
-  loadData()
-  runEditabilityDiagnostics()
+onBeforeUnmount(() => {
+  if (liveTimer) {
+    clearInterval(liveTimer)
+    liveTimer = null
+  }
 })
 </script>
