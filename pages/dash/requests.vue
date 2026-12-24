@@ -370,7 +370,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 
 import DashSelect from '~/components/dash/DashSelect.vue'
@@ -807,7 +807,14 @@ async function loadRequests() {
   }
 }
 
+function onKeyDownEsc(e: KeyboardEvent) {
+  if (e.key === 'Escape' && smsModalOpen.value) {
+    smsModalOpen.value = false
+  }
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', onKeyDownEsc)
   loadRequests()
 })
 </script>

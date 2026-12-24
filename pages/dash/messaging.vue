@@ -652,7 +652,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 
 definePageMeta({
   layout: 'dash'
@@ -719,7 +719,20 @@ async function loadBotConfig() {
   } catch {}
 }
 
-onMounted(loadBotConfig)
+function onKeyDownEsc(e: KeyboardEvent) {
+  if (e.key === 'Escape' && editingEventKey.value) {
+    editingEventKey.value = null
+  }
+}
+
+onMounted(() => {
+  loadBotConfig()
+  window.addEventListener('keydown', onKeyDownEsc)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeyDownEsc)
+})
 
 async function runDiscover(platform: 'bale' | 'telegram') {
   const state = discovered[platform]

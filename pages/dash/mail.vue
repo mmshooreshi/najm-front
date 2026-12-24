@@ -440,8 +440,19 @@ async function sendMail() {
   }
 }
 
+function onKeyDownEsc(e: KeyboardEvent) {
+  if (e.key === 'Escape' && composeOpen.value) {
+    composeOpen.value = false
+  }
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', onKeyDownEsc)
   await loadConfig()
   await Promise.all([refreshStatus(), loadInbox()])
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeyDownEsc)
 })
 </script>

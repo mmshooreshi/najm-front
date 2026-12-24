@@ -476,12 +476,20 @@ async function loadData() {
   }
 }
 
+function onKeyDownEsc(e: KeyboardEvent) {
+  if (e.key === 'Escape' && kpiPreviewKey.value) {
+    kpiPreviewKey.value = null
+  }
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', onKeyDownEsc)
   await Promise.all([loadData(), refreshAnalyticsSilent()])
   liveTimer = setInterval(refreshAnalyticsSilent, 12000)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeyDownEsc)
   if (liveTimer) {
     clearInterval(liveTimer)
     liveTimer = null

@@ -125,7 +125,7 @@ const props = defineProps<{
   sessionId: string
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:modelValue', val: boolean): void
 }>()
 
@@ -200,6 +200,20 @@ async function loadSession(silent = false) {
     loading.value = false
   }
 }
+
+function onKeyDownEsc(e: KeyboardEvent) {
+  if (e.key === 'Escape' && props.modelValue) {
+    emit('update:modelValue', false)
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeyDownEsc)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeyDownEsc)
+})
 
 watch(
   () => [props.modelValue, props.sessionId],
