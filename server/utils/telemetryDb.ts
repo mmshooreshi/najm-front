@@ -1495,12 +1495,94 @@ export function getTrafficStatsOverview(
     } catch {}
   }
 
+  // PostHog-parity metrics: Retention (Unique vs Returning), Conversion Funnel, Web Vitals, Locale Breakdown
+  const fpSessions = new Map<string, Set<string>>()
+  const productSessions = new Set<string>()
+  const intentSessions = new Set<string>()
+  const convertedSessions = new Set<string>()
+  const localeSessions = new Map<string, Set<string>>()
+  let lcpSum = 0
+  let lcpCount = 0
+  let clsSum = 0
+  let clsCount = 0
+
+  for (const ev of events) {
+    const sid = ev.session_id
+    const fp = ev.fingerprint || ev.ip_hash || sid
+    if (!fpSessions.has(fp)) fpSessions.set(fp, new Set())
+    fpSessions.get(fp)!.add(sid)
+
+    const url = String(ev.url || '')
+    if (/^\/(en|ar)(\/|$)/.test(url)) {
+      const loc = url.startsWith('/en') ? 'EN' : 'AR'
+      if (!localeSessions.has(loc)) localeSessions.set(loc, new Set())
+      localeSessions.get(loc)!.add(sid)
+    } else {
+      if (!localeSessions.has('FA')) localeSessions.set('FA', new Set())
+      localeSessions.get('FA')!.add(sid)
+    }
+
+    if (url.includes('/products') || url.includes('/services') || url.includes('/facilities') || url.includes('/catalog')) {
+      productSessions.add(sid)
+    }
+    if (ev.event_name === 'tap_heat' || ev.event_name === 'spec_configured' || ev.event_name === 'dieline_download') {
+      intentSessions.add(sid)
+    }
+    if (
+      ev.event_name === 'sales_handoff' ||
+      ev.event_name === 'volume_inquired' ||
+      url.includes('/consultation')
+    ) {
+      convertedSessions.add(sid)
+    }
+    if (ev.event_name === 'field_perf') {
+      const metric = ev.properties?.metric
+      const val = Number(ev.properties?.value)
+      if (!Number.isNaN(val)) {
+        if (metric === 'LCP') { lcpSum += val; lcpCount++ }
+        if (metric === 'CLS') { clsSum += val; clsCount++ }
+      }
+    }
+  }
+
+  const uniqueVisitors = fpSessions.size
+  let returningVisitors = 0
+  for (const sids of fpSessions.values()) {
+    if (sids.size > 1) returningVisitors++
+  }
+  const returningRatePct = uniqueVisitors > 0 ? Math.round((returningVisitors / uniqueVisitors) * 100) : 0
+
+  const conversionFunnel = [
+    { step: 'landing', label: 'کل نشست‌های ورودی', count: totalSessions, percentage: totalSessions > 0 ? 100 : 0 },
+    { step: 'browse', label: 'بازدید محصولات / خدمات', count: productSessions.size, percentage: totalSessions > 0 ? Math.round((productSessions.size / totalSessions) * 100) : 0 },
+    { step: 'engage', label: 'تعامل (کلیک / ابزار محاسبه)', count: intentSessions.size, percentage: totalSessions > 0 ? Math.round((intentSessions.size / totalSessions) * 100) : 0 },
+    { step: 'convert', label: 'تبدیل (استعلام / تماس / واتساپ)', count: convertedSessions.size, percentage: totalSessions > 0 ? Math.round((convertedSessions.size / totalSessions) * 100) : 0 }
+  ]
+
+  const localeBreakdown = Array.from(localeSessions.entries())
+    .map(([locale, sids]) => ({
+      locale,
+      count: sids.size,
+      percentage: totalSessions > 0 ? Math.round((sids.size / totalSessions) * 100) : 0
+    }))
+    .sort((a, b) => b.count - a.count)
+
   return {
     total_sessions: totalSessions,
     total_pageviews: totalPageviews,
     total_events: events.length,
     avg_duration_sec: avgDurationSec,
     bounce_rate_pct: bounceRatePct,
+    unique_visitors: uniqueVisitors,
+    returning_visitors: returningVisitors,
+    returning_rate_pct: returningRatePct,
+    conversion_funnel: conversionFunnel,
+    web_vitals: {
+      avg_lcp_ms: lcpCount > 0 ? Math.round(lcpSum / lcpCount) : null,
+      avg_cls: clsCount > 0 ? Math.round((clsSum / clsCount) * 1000) / 1000 : null,
+      samples: lcpCount + clsCount
+    },
+    locale_breakdown: localeBreakdown,
     time_range: range,
     since: cutoff || undefined,
     until: until || undefined,

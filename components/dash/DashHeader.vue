@@ -68,6 +68,7 @@ const currentTitle = computed(() => {
   if (path === '/dash') return 'پیشخوان'
   if (path.startsWith('/dash/requests')) return 'درخواست‌ها و استعلام قیمت'
   if (path.startsWith('/dash/messaging')) return 'پیام‌رسان و اتصال ربات‌ها'
+  if (path.startsWith('/dash/mail')) return 'ایمیل سازمانی (@chapenajm.com)'
   if (path.startsWith('/dash/products')) return 'محصولات و نمونه‌کارها'
   if (path.startsWith('/dash/resources')) return 'قالب‌های تیغ و دانلودها'
   if (path.startsWith('/dash/traffic')) return 'آمار بازدید و ترافیک'

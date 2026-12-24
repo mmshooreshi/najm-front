@@ -115,6 +115,7 @@ const allNavItems = [
   { to: '/dash', icon: 'dashboard', label: 'پیشخوان' },
   { to: '/dash/requests', icon: 'mail', label: 'درخواست‌ها و استعلام' },
   { to: '/dash/messaging', icon: 'chat', label: 'پیام‌رسان و ربات‌ها' },
+  { to: '/dash/mail', icon: 'mail', label: 'ایمیل سازمانی (@chapenajm)' },
   { to: '/dash/blog', icon: 'file', label: 'نوشته‌ها و مقالات' },
   { to: '/dash/products', icon: 'crop', label: 'محصولات و نمونه‌کارها' },
   { to: '/dash/content', icon: 'edit', label: 'متن‌ها، سئو و صفحات' },

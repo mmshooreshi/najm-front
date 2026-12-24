@@ -29,6 +29,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
       '/dash',
       '/dash/requests',
       '/dash/messaging',
+      '/dash/mail',
       '/dash/blog',
       '/dash/products',
       '/dash/content',
@@ -49,7 +50,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     description: 'مدیریت درخواست‌ها، تماس بی‌پاسخ، پیام‌رسان و ارجاع سفارش به واحدها',
     defaultRoute: '/dash/requests',
     canVisualEdit: false,
-    allowedRoutes: ['/dash', '/dash/requests', '/dash/messaging']
+    allowedRoutes: ['/dash', '/dash/requests', '/dash/messaging', '/dash/mail']
   },
   marketing: {
     id: 'marketing',

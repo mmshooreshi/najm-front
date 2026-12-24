@@ -156,3 +156,34 @@ export async function notifyNewLead(lead: any) {
 
   return results
 }
+
+export async function registerBotWebhook(platform: 'bale' | 'telegram', webhookUrl: string) {
+  const cfg = readBotConfig()
+  const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
+  const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
+  if (!token) {
+    return { ok: false, error: 'توکن ربات وارد نشده است.' }
+  }
+  try {
+    const res: any = await $fetch(`${baseUrl}/bot${token}/setWebhook`, {
+      method: 'POST',
+      body: { url: webhookUrl },
+      timeout: 6000
+    })
+    return { ok: Boolean(res?.ok), data: res }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'خطا در ثبت وب‌هوک' }
+  }
+}
+
+export async function sendMessengerReply(
+  platform: 'bale' | 'telegram',
+  chatId: string | number,
+  text: string
+) {
+  const cfg = readBotConfig()
+  const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
+  const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
+  if (!token || !chatId) return { ok: false }
+  return sendMessengerBotMessage(baseUrl, token, String(chatId), text)
+}

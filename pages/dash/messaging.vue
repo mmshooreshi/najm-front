@@ -146,6 +146,13 @@
             <label class="text-[11px] font-semibold text-slate-600">Chat / Group ID</label>
             <input v-model="botConfig.bale.chatId" type="text" dir="ltr" placeholder="شناسه گروه یا کانال" class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-mono" />
           </div>
+          <button
+            type="button"
+            @click="registerWebhook('bale')"
+            class="w-full py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] border border-emerald-200 transition cursor-pointer"
+          >
+            ثبت خودکار وب‌هوک بله
+          </button>
         </div>
 
         <!-- Telegram -->
@@ -165,6 +172,13 @@
             <label class="text-[11px] font-semibold text-slate-600">Chat / Group ID</label>
             <input v-model="botConfig.telegram.chatId" type="text" dir="ltr" placeholder="-100..." class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-mono" />
           </div>
+          <button
+            type="button"
+            @click="registerWebhook('telegram')"
+            class="w-full py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-[11px] border border-sky-200 transition cursor-pointer"
+          >
+            ثبت خودکار وب‌هوک تلگرام
+          </button>
         </div>
 
         <!-- WhatsApp Webhook -->
@@ -186,6 +200,14 @@
               /api/bot/webhook
             </div>
           </div>
+        </div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+        <span>دستورهای قابل استفاده داخل ربات بله و تلگرام:</span>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-slate-800" dir="ltr">
+          <span class="px-2 py-0.5 rounded bg-white border border-slate-200">/stats</span>
+          <span class="px-2 py-0.5 rounded bg-white border border-slate-200">/leads</span>
+          <span class="px-2 py-0.5 rounded bg-white border border-slate-200">/help</span>
         </div>
       </div>
     </div>
@@ -295,6 +317,24 @@ async function sendTestBotPing() {
     window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: 'ارسال تست ربات ناموفق بود.' } }))
   } finally {
     isTestingBot.value = false
+  }
+}
+
+async function registerWebhook(platform: 'bale' | 'telegram') {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://chapenajm.com'
+  const webhookUrl = `${origin}/api/bot/webhook`
+  try {
+    const res: any = await $fetch('/api/admin/bot/register-webhook', {
+      method: 'POST',
+      body: { platform, webhookUrl }
+    })
+    if (res?.ok) {
+      window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: `وب‌هوک ${platform === 'bale' ? 'بله' : 'تلگرام'} با موفقیت ثبت شد.` } }))
+    } else {
+      window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: res?.error || 'ثبت وب‌هوک ناموفق بود.' } }))
+    }
+  } catch {
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: 'خطا در ارتباط با سرور ربات.' } }))
   }
 }
 </script>

@@ -52,6 +52,17 @@
           <span>حذف صفحات ادمین</span>
         </label>
 
+        <!-- Export CSV Button -->
+        <button
+          type="button"
+          @click="exportStatsCsv"
+          class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          title="دانلود گزارش آماری CSV"
+        >
+          <AdminIcon name="download" class="w-3.5 h-3.5" />
+          <span>خروجی CSV</span>
+        </button>
+
         <!-- Refresh Button -->
         <button
           type="button"
@@ -139,6 +150,16 @@
           <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
         </span>
         <span>بازدیدکنندگان آنلاین</span>
+      </button>
+
+      <button
+        type="button"
+        @click="switchTab('funnel')"
+        class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
+        :class="activeTab === 'funnel' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
+      >
+        <AdminIcon name="sparkles" class="w-4 h-4" />
+        <span>قیف تبدیل، بازگشت و وب‌وایتالز</span>
       </button>
 
       <button
@@ -472,6 +493,88 @@
       </div>
     </template>
 
+    <!-- TAB 4.5: FUNNEL, RETENTION & WEB VITALS (PostHog Parity) -->
+    <template v-if="activeTab === 'funnel'">
+      <div class="space-y-6">
+        <!-- Retention & Real-User Web Vitals KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+            <span class="text-xs text-slate-500">کاربران یکتا (Unique Visitors)</span>
+            <div class="text-2xl font-bold font-mono text-emerald-700">{{ formatFaNumber(stats.unique_visitors ?? stats.total_sessions) }}</div>
+            <p class="text-[11px] text-slate-400">اثرانگشت دستگاه‌های متمایز</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+            <span class="text-xs text-slate-500">کاربران بازگشتی (Retention)</span>
+            <div class="text-2xl font-bold font-mono text-sky-700">
+              {{ formatFaNumber(stats.returning_visitors ?? 0) }}
+              <span class="text-xs font-normal text-slate-500">({{ formatFaNumber(stats.returning_rate_pct ?? 0) }}٪)</span>
+            </div>
+            <p class="text-[11px] text-slate-400">بیش از یک نشست در سایت</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+            <span class="text-xs text-slate-500">سرعت واقعی بارگذاری (LCP)</span>
+            <div class="text-2xl font-bold font-mono text-slate-900">
+              {{ stats.web_vitals?.avg_lcp_ms != null ? `${formatFaNumber(stats.web_vitals.avg_lcp_ms)} ms` : 'در حال جمع‌آوری' }}
+            </div>
+            <p class="text-[11px] text-slate-400">میانگین تجربهٔ واقعی کاربران</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+            <span class="text-xs text-slate-500">پایداری چیدمان (CLS)</span>
+            <div class="text-2xl font-bold font-mono text-slate-900">
+              {{ stats.web_vitals?.avg_cls != null ? stats.web_vitals.avg_cls : 'در حال جمع‌آوری' }}
+            </div>
+            <p class="text-[11px] text-slate-400">استاندارد سبز: زیر ۰٫۱</p>
+          </div>
+        </div>
+
+        <!-- 4-Stage Conversion Funnel -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">قیف تبدیل بازدیدکننده به مشتری (Conversion Funnel)</h3>
+              <p class="text-xs text-slate-500">نرخ عبور کاربران از ورود تا بررسی محصول، تعامل و ثبت استعلام/تماس</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div
+              v-for="(stage, sIdx) in (stats.conversion_funnel || [])"
+              :key="stage.step"
+              class="space-y-1.5"
+            >
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-800">{{ formatFaNumber(sIdx + 1) }}. {{ stage.label }}</span>
+                <span class="font-mono font-bold text-emerald-700">
+                  {{ formatFaNumber(stage.count) }} نشست ({{ formatFaNumber(stage.percentage) }}٪)
+                </span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  class="h-full rounded-full bg-gradient-to-l from-najmgreen to-emerald-400 transition-all duration-500"
+                  :style="{ width: `${Math.max(stage.percentage, stage.count > 0 ? 4 : 0)}%` }"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locale Breakdown -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">تفکیک زبان بازدیدکنندگان (FA / EN / AR)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              v-for="loc in (stats.locale_breakdown || [])"
+              :key="loc.locale"
+              class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"
+            >
+              <span class="text-xs font-bold text-slate-800">{{ loc.locale === 'FA' ? 'فارسی (FA)' : loc.locale === 'AR' ? 'عربی (AR)' : 'انگلیسی (EN)' }}</span>
+              <span class="text-xs font-mono font-bold text-emerald-700">{{ formatFaNumber(loc.count) }} ({{ formatFaNumber(loc.percentage) }}٪)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
     <!-- Alias Editing Modal -->
     <div
       v-if="isAliasModalOpen"
@@ -526,7 +629,7 @@ definePageMeta({
   layout: 'dash'
 })
 
-const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'seo'>('overview')
+const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'funnel' | 'seo'>('overview')
 const selectedTimeRange = ref<'1h' | '24h' | '7d' | '30d' | 'all'>('all')
 const excludeAdmin = ref(true)
 const loading = ref(false)
@@ -610,7 +713,7 @@ const liveStats = ref<LiveRealTimeStats>({
   timestamp: ''
 })
 
-function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'seo') {
+function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'funnel' | 'seo') {
   activeTab.value = tab
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('najm_traffic_tab', tab)
@@ -647,6 +750,36 @@ async function saveTelemetryConfig() {
   } finally {
     savingTelemetryCfg.value = false
   }
+}
+
+function exportStatsCsv() {
+  if (typeof window === 'undefined') return
+  const rows: string[][] = [
+    ['Metric', 'Value'],
+    ['Total Sessions', String(stats.value.total_sessions || 0)],
+    ['Total Pageviews', String(stats.value.total_pageviews || 0)],
+    ['Unique Visitors', String(stats.value.unique_visitors ?? stats.value.total_sessions ?? 0)],
+    ['Returning Visitors', String(stats.value.returning_visitors ?? 0)],
+    ['Bounce Rate %', String(stats.value.bounce_rate_pct || 0)],
+    ['Avg Duration (sec)', String(stats.value.avg_duration_sec || 0)]
+  ]
+  for (const stage of stats.value.conversion_funnel || []) {
+    rows.push([`Funnel: ${stage.label}`, `${stage.count} (${stage.percentage}%)`])
+  }
+  for (const page of stats.value.top_landing_pages || []) {
+    rows.push([`Landing Page: ${page.path}`, String(page.count)])
+  }
+  for (const target of stats.value.top_clicked_targets || []) {
+    rows.push([`Click Target: ${target.label || target.target_id}`, String(target.count)])
+  }
+  const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `najm-analytics-${selectedTimeRange.value}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 async function fetchSeoAudit() {

@@ -221,6 +221,12 @@ export interface TrafficStatsOverview {
     rage_taps: number
   }>
   excluded_fingerprints: string[]
+  unique_visitors?: number
+  returning_visitors?: number
+  returning_rate_pct?: number
+  conversion_funnel?: Array<{ step: string; label: string; count: number; percentage: number }>
+  web_vitals?: { avg_lcp_ms: number | null; avg_cls: number | null; samples: number }
+  locale_breakdown?: Array<{ locale: string; count: number; percentage: number }>
 }
 
 
