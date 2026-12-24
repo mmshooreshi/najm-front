@@ -20,6 +20,16 @@
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
             بروزرسانی زنده: {{ lastUpdatedLabel }}
           </span>
+          <NuxtLink
+            to="/dash/backups"
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border flex items-center gap-1 transition"
+            :class="(syncHealth?.pendingRetryCount || 0) === 0
+              ? 'bg-emerald-50/70 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+              : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'"
+            title="وضعیت همگام‌سازی و پشتیبان‌گیری داده‌های آمار"
+          >
+            <span>{{ (syncHealth?.pendingRetryCount || 0) === 0 ? '✓ ذخیره ابری فعال' : `⏳ ${formatFaNumber(syncHealth?.pendingRetryCount || 0)} در صف` }}</span>
+          </NuxtLink>
         </div>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">
           مشاهده‌ی آمار بازدید صفحات، ورودی‌های گوگل، میزان اسکرول و کلیک‌های کاربران به‌صورت یکپارچه.
@@ -191,6 +201,16 @@
 
       <button
         type="button"
+        @click="switchTab('visitors')"
+        class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
+        :class="activeTab === 'visitors' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
+      >
+        <AdminIcon name="users" class="w-4 h-4" />
+        <span>اشخاص و پروفایل‌ها</span>
+      </button>
+
+      <button
+        type="button"
         @click="switchTab('funnel')"
         class="px-4 py-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap"
         :class="activeTab === 'funnel' ? 'bg-najmgreen text-white shadow-md font-black' : 'text-slate-500 hover:text-slate-900'"
@@ -286,19 +306,21 @@
           <p class="text-[11px] text-slate-500 mt-1">زمان سپری‌شده در وب‌سایت</p>
         </div>
 
-        <!-- 5. Total Events -->
+        <!-- 5. Conversion & Returning Pulse -->
         <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs col-span-2 lg:col-span-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-500">رویدادهای ثبت‌شده</span>
-            <AdminIcon name="adjustments" class="w-4 h-4 text-teal-700" />
+            <span class="text-xs text-slate-500">تبدیل و بازگشت</span>
+            <AdminIcon name="sparkles" class="w-4 h-4 text-teal-700" />
           </div>
           <div class="flex items-baseline gap-1.5 mt-2">
             <span class="text-2xl font-bold font-mono text-teal-700">
-              {{ formatFaNumber(stats.total_events) }}
+              {{ formatFaNumber(stats.conversion_funnel?.[3]?.percentage ?? 0) }}٪
             </span>
-            <span class="text-xs text-slate-500">رویداد</span>
+            <span class="text-xs text-slate-500">نرخ تبدیل</span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">تپ، اسکرول، بازدید و فرم</p>
+          <p class="text-[11px] text-slate-500 mt-1">
+            {{ formatFaNumber(stats.unique_visitors ?? stats.total_sessions) }} شخص · {{ formatFaNumber(stats.returning_rate_pct ?? 0) }}٪ بازگشتی
+          </p>
         </div>
       </div>
 
@@ -390,6 +412,46 @@
               <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                 <div class="h-full rounded-full bg-emerald-500 transition-all duration-500" :style="{ width: dev.percentage + '%' }"></div>
               </div>
+            </div>
+          </div>
+        </div>
+        <!-- Error & Mobile Diagnostics (PostHog Error Tracking) -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">رصد خطاهای فنی و مشکلات موبایل (Error & Mobile Diagnostics)</h3>
+              <p class="text-xs text-slate-500">خطاهای جاوااسکریپت و مشکلات چیدمان/زوم گزارش‌شده توسط مرورگر کاربران واقعی</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" :class="(stats.error_diagnostics?.length || 0) === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">
+              {{ (stats.error_diagnostics?.length || 0) === 0 ? 'بدون خطا ✓' : `${formatFaNumber(stats.error_diagnostics?.length || 0)} مورد` }}
+            </span>
+          </div>
+
+          <div v-if="!stats.error_diagnostics || stats.error_diagnostics.length === 0" class="py-6 text-center text-xs text-slate-400">
+            هیچ خطای فنی یا مشکل نمایشی در این بازه زمانی ثبت نشده است.
+          </div>
+
+          <div v-else class="divide-y divide-slate-100">
+            <div
+              v-for="(err, idx) in stats.error_diagnostics"
+              :key="idx"
+              class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            >
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0"
+                    :class="err.type === 'ui_error' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200'"
+                  >
+                    {{ err.type === 'ui_error' ? 'خطای JS' : 'مشکل موبایل' }}
+                  </span>
+                  <span class="font-mono text-slate-800 truncate" dir="ltr">{{ err.message }}</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-400" dir="ltr">{{ err.url }}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold shrink-0">
+                {{ formatFaNumber(err.count) }} بار
+              </span>
             </div>
           </div>
         </div>
@@ -546,14 +608,66 @@
             </tbody>
           </table>
         </div>
+        <!-- Error & Mobile Diagnostics (PostHog Error Tracking) -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">رصد خطاهای فنی و مشکلات موبایل (Error & Mobile Diagnostics)</h3>
+              <p class="text-xs text-slate-500">خطاهای جاوااسکریپت و مشکلات چیدمان/زوم گزارش‌شده توسط مرورگر کاربران واقعی</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" :class="(stats.error_diagnostics?.length || 0) === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">
+              {{ (stats.error_diagnostics?.length || 0) === 0 ? 'بدون خطا ✓' : `${formatFaNumber(stats.error_diagnostics?.length || 0)} مورد` }}
+            </span>
+          </div>
+
+          <div v-if="!stats.error_diagnostics || stats.error_diagnostics.length === 0" class="py-6 text-center text-xs text-slate-400">
+            هیچ خطای فنی یا مشکل نمایشی در این بازه زمانی ثبت نشده است.
+          </div>
+
+          <div v-else class="divide-y divide-slate-100">
+            <div
+              v-for="(err, idx) in stats.error_diagnostics"
+              :key="idx"
+              class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            >
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0"
+                    :class="err.type === 'ui_error' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200'"
+                  >
+                    {{ err.type === 'ui_error' ? 'خطای JS' : 'مشکل موبایل' }}
+                  </span>
+                  <span class="font-mono text-slate-800 truncate" dir="ltr">{{ err.message }}</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-400" dir="ltr">{{ err.url }}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold shrink-0">
+                {{ formatFaNumber(err.count) }} بار
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
+    </template>
+
+    <!-- TAB 4.2: PERSONS & PROFILES (PostHog Persons Parity) -->
+    <template v-if="activeTab === 'visitors'">
+      <DashTelemetryVisitors
+        :visitors="visitorsList"
+        :loading="visitorsLoading"
+        :auth-headers="getAuthHeaders()"
+        @refresh="fetchVisitors"
+        @open-session="openSessionDrawer"
+        @open-alias-modal="openAliasModal"
+      />
     </template>
 
     <!-- TAB 4.5: FUNNEL, RETENTION & WEB VITALS (PostHog Parity) -->
     <template v-if="activeTab === 'funnel'">
       <div class="space-y-6">
         <!-- Retention & Real-User Web Vitals KPIs -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
           <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
             <span class="text-xs text-slate-500">کاربران یکتا (Unique Visitors)</span>
             <div class="text-2xl font-bold font-mono text-emerald-700">{{ formatFaNumber(stats.unique_visitors ?? stats.total_sessions) }}</div>
@@ -568,18 +682,32 @@
             <p class="text-[11px] text-slate-400">بیش از یک نشست در سایت</p>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <span class="text-xs text-slate-500">سرعت واقعی بارگذاری (LCP)</span>
-            <div class="text-2xl font-bold font-mono text-slate-900">
+            <span class="text-xs text-slate-500">سرعت بارگذاری (LCP)</span>
+            <div class="text-xl font-bold font-mono" :class="(stats.web_vitals?.avg_lcp_ms ?? 0) <= 2500 ? 'text-emerald-700' : (stats.web_vitals?.avg_lcp_ms ?? 0) <= 4000 ? 'text-amber-700' : 'text-rose-700'">
               {{ stats.web_vitals?.avg_lcp_ms != null ? `${formatFaNumber(stats.web_vitals.avg_lcp_ms)} ms` : 'در حال جمع‌آوری' }}
             </div>
-            <p class="text-[11px] text-slate-400">میانگین تجربهٔ واقعی کاربران</p>
+            <p class="text-[11px] text-slate-400">استاندارد سبز: زیر ۲٫۵ ثانیه</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+            <span class="text-xs text-slate-500">پاسخگویی تعامل (INP)</span>
+            <div class="text-xl font-bold font-mono" :class="(stats.web_vitals?.avg_inp_ms ?? 0) <= 200 ? 'text-emerald-700' : (stats.web_vitals?.avg_inp_ms ?? 0) <= 500 ? 'text-amber-700' : 'text-rose-700'">
+              {{ stats.web_vitals?.avg_inp_ms != null ? `${formatFaNumber(stats.web_vitals.avg_inp_ms)} ms` : 'در حال جمع‌آوری' }}
+            </div>
+            <p class="text-[11px] text-slate-400">استاندارد سبز: زیر ۲۰۰ میلی‌ثانیه</p>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
             <span class="text-xs text-slate-500">پایداری چیدمان (CLS)</span>
-            <div class="text-2xl font-bold font-mono text-slate-900">
-              {{ stats.web_vitals?.avg_cls != null ? stats.web_vitals.avg_cls : 'در حال جمع‌آوری' }}
+            <div class="text-xl font-bold font-mono" :class="(stats.web_vitals?.avg_cls ?? 0) <= 0.1 ? 'text-emerald-700' : 'text-amber-700'">
+              {{ stats.web_vitals?.avg_cls != null ? formatFaNumber(stats.web_vitals.avg_cls) : 'در حال جمع‌آوری' }}
             </div>
             <p class="text-[11px] text-slate-400">استاندارد سبز: زیر ۰٫۱</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+            <span class="text-xs text-slate-500">پاسخ سرور (TTFB)</span>
+            <div class="text-xl font-bold font-mono" :class="(stats.web_vitals?.avg_ttfb_ms ?? 0) <= 800 ? 'text-emerald-700' : 'text-amber-700'">
+              {{ stats.web_vitals?.avg_ttfb_ms != null ? `${formatFaNumber(stats.web_vitals.avg_ttfb_ms)} ms` : 'در حال جمع‌آوری' }}
+            </div>
+            <p class="text-[11px] text-slate-400">استاندارد سبز: زیر ۸۰۰ میلی‌ثانیه</p>
           </div>
         </div>
 
@@ -628,6 +756,46 @@
             </div>
           </div>
         </div>
+        <!-- Error & Mobile Diagnostics (PostHog Error Tracking) -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">رصد خطاهای فنی و مشکلات موبایل (Error & Mobile Diagnostics)</h3>
+              <p class="text-xs text-slate-500">خطاهای جاوااسکریپت و مشکلات چیدمان/زوم گزارش‌شده توسط مرورگر کاربران واقعی</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" :class="(stats.error_diagnostics?.length || 0) === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">
+              {{ (stats.error_diagnostics?.length || 0) === 0 ? 'بدون خطا ✓' : `${formatFaNumber(stats.error_diagnostics?.length || 0)} مورد` }}
+            </span>
+          </div>
+
+          <div v-if="!stats.error_diagnostics || stats.error_diagnostics.length === 0" class="py-6 text-center text-xs text-slate-400">
+            هیچ خطای فنی یا مشکل نمایشی در این بازه زمانی ثبت نشده است.
+          </div>
+
+          <div v-else class="divide-y divide-slate-100">
+            <div
+              v-for="(err, idx) in stats.error_diagnostics"
+              :key="idx"
+              class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            >
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0"
+                    :class="err.type === 'ui_error' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200'"
+                  >
+                    {{ err.type === 'ui_error' ? 'خطای JS' : 'مشکل موبایل' }}
+                  </span>
+                  <span class="font-mono text-slate-800 truncate" dir="ltr">{{ err.message }}</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-400" dir="ltr">{{ err.url }}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold shrink-0">
+                {{ formatFaNumber(err.count) }} بار
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </template>
 
@@ -672,13 +840,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import DashSessionDrawer from '~/components/dash/telemetry/DashSessionDrawer.vue'
+import { ref, computed, defineAsyncComponent, onMounted, onBeforeUnmount } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
-import DashTelemetryHeatmap from '~/components/dash/telemetry/DashTelemetryHeatmap.vue'
-import DashTelemetryJourneys from '~/components/dash/telemetry/DashTelemetryJourneys.vue'
-import DashTelemetryLive from '~/components/dash/telemetry/DashTelemetryLive.vue'
-import type { TrafficStatsOverview, SessionSummary, LiveRealTimeStats } from '~/types/telemetry'
+import type { TrafficStatsOverview, SessionSummary, LiveRealTimeStats, UniqueVisitorSummary } from '~/types/telemetry'
+
+const DashSessionDrawer = defineAsyncComponent(() => import('~/components/dash/telemetry/DashSessionDrawer.vue'))
+const DashTelemetryHeatmap = defineAsyncComponent(() => import('~/components/dash/telemetry/DashTelemetryHeatmap.vue'))
+const DashTelemetryJourneys = defineAsyncComponent(() => import('~/components/dash/telemetry/DashTelemetryJourneys.vue'))
+const DashTelemetryLive = defineAsyncComponent(() => import('~/components/dash/telemetry/DashTelemetryLive.vue'))
+const DashTelemetryVisitors = defineAsyncComponent(() => import('~/components/dash/telemetry/DashTelemetryVisitors.vue'))
 import {
   saveFingerprintAlias,
   getStoredAliases
@@ -688,7 +858,10 @@ definePageMeta({
   layout: 'dash'
 })
 
-const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'funnel' | 'seo'>('overview')
+const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitors' | 'funnel' | 'seo'>('overview')
+const visitorsList = ref<UniqueVisitorSummary[]>([])
+const visitorsLoading = ref(false)
+const syncHealth = ref<{ mode?: string; pendingRetryCount?: number; lastHydrateAt?: number; lastSyncAt?: number } | null>(null)
 const selectedTimeRange = ref<'1h' | '24h' | '7d' | '30d' | 'all'>('all')
 const excludeAdmin = ref(true)
 const loading = ref(false)
@@ -782,7 +955,7 @@ const liveStats = ref<LiveRealTimeStats>({
   timestamp: ''
 })
 
-function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'funnel' | 'seo') {
+function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitors' | 'funnel' | 'seo') {
   activeTab.value = tab
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('najm_traffic_tab', tab)
@@ -793,8 +966,31 @@ function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'funnel'
   } else {
     stopLivePolling()
   }
+  if (tab === 'visitors' && visitorsList.value.length === 0) {
+    fetchVisitors()
+  }
   if (tab === 'seo' && seoAudit.value.pages.length === 0) {
     fetchSeoAudit()
+  }
+}
+
+async function fetchVisitors() {
+  visitorsLoading.value = true
+  try {
+    const params = new URLSearchParams()
+    params.set('exclude_admin', excludeAdmin.value ? 'true' : 'false')
+    params.set('time_range', selectedTimeRange.value)
+    if (excludedFpsList.value.length > 0) params.set('exclude_fps', excludedFpsList.value.join(','))
+    if (excludedPagesList.value.length > 0) params.set('exclude_pages', excludedPagesList.value.join(','))
+    if (activeUtmFilter.value) params.set('filter_utm', activeUtmFilter.value)
+    const res = await $fetch<{ visitors?: UniqueVisitorSummary[] }>(`/api/analytics/visitors?${params.toString()}`, {
+      credentials: 'include',
+      headers: getAuthHeaders()
+    })
+    if (res?.visitors) visitorsList.value = res.visitors
+  } catch {
+  } finally {
+    visitorsLoading.value = false
   }
 }
 
@@ -944,7 +1140,7 @@ async function fetchData(silent?: boolean | Event) {
     if (activeUtmFilter.value) params.set('filter_utm', activeUtmFilter.value)
 
     const [trafficRes, sessionsRes] = await Promise.all([
-      $fetch<{ stats: TrafficStatsOverview }>(`/api/analytics/traffic?${params.toString()}`, {
+      $fetch<{ stats: TrafficStatsOverview; sync_health?: any }>(`/api/analytics/traffic?${params.toString()}`, {
         credentials: 'include',
         headers
       }),
@@ -957,8 +1153,14 @@ async function fetchData(silent?: boolean | Event) {
     if (trafficRes?.stats) {
       stats.value = trafficRes.stats
     }
+    if (trafficRes?.sync_health) {
+      syncHealth.value = trafficRes.sync_health
+    }
     if (sessionsRes?.sessions) {
       sessions.value = sessionsRes.sessions
+    }
+    if (activeTab.value === 'visitors') {
+      void fetchVisitors()
     }
     lastUpdatedAt.value = Date.now()
     updateLastUpdatedLabel()

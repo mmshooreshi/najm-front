@@ -96,6 +96,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     if (!basicEnabled && !exoticEnabled) return
 
+    setupCoreVitalsAndErrors()
+
     if (exoticEnabled && !exoticStarted) {
       exoticStarted = true
       startExoticTelemetry()
@@ -138,6 +140,110 @@ export default defineNuxtPlugin((nuxtApp) => {
     }, 45_000)
   })
 
+  let coreStarted = false
+  function setupCoreVitalsAndErrors() {
+    if (coreStarted) return
+    coreStarted = true
+
+    // 1. Lightweight Error Trap (deduplicated per message)
+    const seenErrors = new Set<string>()
+    window.addEventListener('error', (event) => {
+      const msg = event.message || 'Window script error'
+      if (seenErrors.has(msg) || seenErrors.size > 15) return
+      seenErrors.add(msg)
+      trackEvent('ui_error', {
+        error_message: msg,
+        stack: event.error?.stack?.slice(0, 500)
+      })
+    })
+
+    window.addEventListener('unhandledrejection', (event) => {
+      const reason = event.reason
+      const msg = String(reason?.message || reason || 'Unhandled promise rejection')
+      if (seenErrors.has(msg) || seenErrors.size > 15) return
+      seenErrors.add(msg)
+      trackEvent('ui_error', {
+        error_message: msg,
+        stack: reason?.stack?.slice(0, 500)
+      })
+    })
+
+    // 2. Conversion Handoff Auto-Tracking (tel:, WhatsApp, Bale)
+    document.addEventListener('click', (e) => {
+      const anchor = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!anchor) return
+      const href = (anchor.getAttribute('href') || '').toLowerCase()
+      if (href.startsWith('tel:')) {
+        trackEvent('sales_handoff', { channel: 'call', spec_summary: href.slice(4) })
+      } else if (href.includes('wa.me') || href.includes('whatsapp.com')) {
+        trackEvent('sales_handoff', { channel: 'whatsapp' })
+      } else if (href.includes('ble.ir')) {
+        trackEvent('sales_handoff', { channel: 'bale' })
+      }
+    }, { passive: true, capture: true })
+
+    // 3. Core Web Vitals (LCP, CLS, INP, TTFB) - flushed on pagehide/hidden
+    let lcpValue = 0
+    let clsValue = 0
+    let inpValue = 0
+    let ttfbValue = 0
+    let vitalsReported = false
+
+    if (typeof performance !== 'undefined' && performance.getEntriesByType) {
+      try {
+        const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+        if (nav && nav.responseStart > 0 && nav.responseStart < 60000) {
+          ttfbValue = Math.round(nav.responseStart)
+        }
+      } catch {}
+    }
+
+    if (typeof PerformanceObserver !== 'undefined') {
+      try {
+        const lcpObserver = new PerformanceObserver((entryList) => {
+          const entries = entryList.getEntries()
+          const lastEntry = entries[entries.length - 1]
+          if (lastEntry) lcpValue = Math.round(lastEntry.startTime)
+        })
+        lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true })
+      } catch {}
+
+      try {
+        const clsObserver = new PerformanceObserver((entryList) => {
+          for (const entry of entryList.getEntries() as any[]) {
+            if (!entry.hadRecentInput) clsValue += entry.value || 0
+          }
+        })
+        clsObserver.observe({ type: 'layout-shift', buffered: true })
+      } catch {}
+
+      try {
+        const inpObserver = new PerformanceObserver((entryList) => {
+          for (const entry of entryList.getEntries() as any[]) {
+            if (entry.interactionId && entry.duration > inpValue) {
+              inpValue = Math.round(entry.duration)
+            }
+          }
+        })
+        inpObserver.observe({ type: 'event', buffered: true, durationThreshold: 40 } as any)
+      } catch {}
+    }
+
+    const reportVitals = () => {
+      if (vitalsReported) return
+      vitalsReported = true
+      if (lcpValue > 0) trackEvent('field_perf', { metric: 'LCP', value: lcpValue })
+      if (clsValue > 0) trackEvent('field_perf', { metric: 'CLS', value: Math.round(clsValue * 1000) / 1000 })
+      if (inpValue > 0) trackEvent('field_perf', { metric: 'INP', value: inpValue })
+      if (ttfbValue > 0) trackEvent('field_perf', { metric: 'TTFB', value: ttfbValue })
+    }
+
+    window.addEventListener('pagehide', reportVitals, { once: true })
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') reportVitals()
+    })
+  }
+
   function startExoticTelemetry() {
     window.addEventListener('touchstart', recordActivity, { passive: true })
     window.addEventListener('scroll', recordActivity, { passive: true })
@@ -162,70 +268,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       })
       observer.observe(document.body, { childList: true, subtree: true })
     }
-
-  /* -------------------------------------------------------------
-   * 3. Ambient Error Trap
-   * ------------------------------------------------------------- */
-  window.addEventListener('error', (event) => {
-    trackEvent('ui_error', {
-      error_message: event.message || 'Window script error',
-      stack: event.error?.stack?.slice(0, 500)
-    })
-  })
-
-  window.addEventListener('unhandledrejection', (event) => {
-    const reason = event.reason
-    trackEvent('ui_error', {
-      error_message: String(reason?.message || reason || 'Unhandled promise rejection'),
-      stack: reason?.stack?.slice(0, 500)
-    })
-  })
-
-  /* -------------------------------------------------------------
-   * 4. Web Vitals Observers (LCP, CLS)
-   * ------------------------------------------------------------- */
-  let lcpValue = 0
-  let clsValue = 0
-
-  if (typeof PerformanceObserver !== 'undefined') {
-    // LCP
-    try {
-      const lcpObserver = new PerformanceObserver((entryList) => {
-        const entries = entryList.getEntries()
-        const lastEntry = entries[entries.length - 1]
-        if (lastEntry) {
-          lcpValue = Math.round(lastEntry.startTime)
-        }
-      })
-      lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true })
-    } catch {}
-
-    // CLS
-    try {
-      const clsObserver = new PerformanceObserver((entryList) => {
-        for (const entry of entryList.getEntries() as any[]) {
-          if (!entry.hadRecentInput) {
-            clsValue += entry.value || 0
-          }
-        }
-      })
-      clsObserver.observe({ type: 'layout-shift', buffered: true })
-    } catch {}
-
-    // Flush Web Vitals on first route leave or pagehide
-    const reportVitals = () => {
-      if (lcpValue > 0) {
-        trackEvent('field_perf', { metric: 'LCP', value: lcpValue })
-        lcpValue = 0
-      }
-      if (clsValue > 0) {
-        trackEvent('field_perf', { metric: 'CLS', value: Math.round(clsValue * 1000) / 1000 })
-        clsValue = 0
-      }
-    }
-
-    window.addEventListener('pagehide', reportVitals, { once: true })
-  }
 
   /* -------------------------------------------------------------
    * 5. Target Tap Interceptor (Zero-INP, Scroll vs Tap Discrimination)

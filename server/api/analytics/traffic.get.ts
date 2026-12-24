@@ -3,7 +3,7 @@ import { defineEventHandler, getCookie, getHeader, getQuery, createError } from 
 import type { TrafficStatsOverview } from '../../../types/telemetry.ts'
 import { flushBuffer } from '../../utils/telemetryBuffer.ts'
 import { getTrafficStatsOverview } from '../../utils/telemetryDb.ts'
-import { hydrateEventsFromPocketBase } from '../../utils/telemetryRemote.ts'
+import { hydrateEventsFromPocketBase, getTelemetrySyncHealth } from '../../utils/telemetryRemote.ts'
 import { getOwnerRegistry, registerOwnerSignal } from '../../utils/telemetryOwner.ts'
 
 export default defineEventHandler(async (event): Promise<{ stats: TrafficStatsOverview }> => {
@@ -50,5 +50,5 @@ export default defineEventHandler(async (event): Promise<{ stats: TrafficStatsOv
     until
   })
 
-  return { stats }
+  return { stats, sync_health: getTelemetrySyncHealth() }
 })

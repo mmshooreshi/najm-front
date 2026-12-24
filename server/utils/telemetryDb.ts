@@ -1603,6 +1603,11 @@ export function getTrafficStatsOverview(
   let lcpCount = 0
   let clsSum = 0
   let clsCount = 0
+  let inpSum = 0
+  let inpCount = 0
+  let ttfbSum = 0
+  let ttfbCount = 0
+  const errorMap = new Map<string, { type: 'ui_error' | 'mobile_issue'; message: string; url: string; count: number; last_seen: string }>()
 
   for (const ev of events) {
     const sid = ev.session_id
@@ -1639,6 +1644,28 @@ export function getTrafficStatsOverview(
       if (!Number.isNaN(val)) {
         if (metric === 'LCP') { lcpSum += val; lcpCount++ }
         if (metric === 'CLS') { clsSum += val; clsCount++ }
+        if (metric === 'INP') { inpSum += val; inpCount++ }
+        if (metric === 'TTFB') { ttfbSum += val; ttfbCount++ }
+      }
+    }
+    if (ev.event_name === 'ui_error' || ev.event_name === 'mobile_issue') {
+      const msg = ev.event_name === 'ui_error'
+        ? String(ev.properties?.error_message || 'خطای جاوااسکریپت')
+        : String(ev.properties?.type || 'مشکل نمایش موبایل')
+      const cleanUrl = normalizePathKey(url)
+      const key = `${ev.event_name}::${msg}::${cleanUrl}`
+      const cur = errorMap.get(key)
+      if (cur) {
+        cur.count++
+        if (ev.timestamp > cur.last_seen) cur.last_seen = ev.timestamp
+      } else {
+        errorMap.set(key, {
+          type: ev.event_name,
+          message: msg.slice(0, 140),
+          url: cleanUrl,
+          count: 1,
+          last_seen: ev.timestamp
+        })
       }
     }
   }
@@ -1678,8 +1705,13 @@ export function getTrafficStatsOverview(
     web_vitals: {
       avg_lcp_ms: lcpCount > 0 ? Math.round(lcpSum / lcpCount) : null,
       avg_cls: clsCount > 0 ? Math.round((clsSum / clsCount) * 1000) / 1000 : null,
-      samples: lcpCount + clsCount
+      avg_inp_ms: inpCount > 0 ? Math.round(inpSum / inpCount) : null,
+      avg_ttfb_ms: ttfbCount > 0 ? Math.round(ttfbSum / ttfbCount) : null,
+      samples: lcpCount + clsCount + inpCount + ttfbCount
     },
+    error_diagnostics: Array.from(errorMap.values())
+      .sort((a, b) => b.count - a.count || b.last_seen.localeCompare(a.last_seen))
+      .slice(0, 20),
     locale_breakdown: localeBreakdown,
     time_range: range,
     since: cutoff || undefined,

@@ -62,7 +62,7 @@ export type TelemetryEventMap = {
     stack?: string
   }
   field_perf: {
-    metric: 'LCP' | 'CLS'
+    metric: 'LCP' | 'CLS' | 'INP' | 'TTFB'
     value: number
   }
   heartbeat: {
@@ -247,7 +247,20 @@ export interface TrafficStatsOverview {
   returning_visitors?: number
   returning_rate_pct?: number
   conversion_funnel?: Array<{ step: string; label: string; count: number; percentage: number }>
-  web_vitals?: { avg_lcp_ms: number | null; avg_cls: number | null; samples: number }
+  web_vitals?: {
+    avg_lcp_ms: number | null
+    avg_cls: number | null
+    avg_inp_ms?: number | null
+    avg_ttfb_ms?: number | null
+    samples: number
+  }
+  error_diagnostics?: Array<{
+    type: 'ui_error' | 'mobile_issue'
+    message: string
+    url: string
+    count: number
+    last_seen: string
+  }>
   locale_breakdown?: Array<{ locale: string; count: number; percentage: number }>
 }
 

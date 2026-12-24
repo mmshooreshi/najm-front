@@ -2,7 +2,7 @@
 import { defineEventHandler, getQuery, setHeader, createError } from 'h3'
 import { requireBackupAuth, pbAdminFetch } from '~/server/utils/backupClient'
 
-const INSPECTABLE_COLLECTIONS = ['pages', 'products', 'blog', 'media_files', 'settings'] as const
+const INSPECTABLE_COLLECTIONS = ['pages', 'products', 'blog', 'media_files', 'settings', 'telemetry_events'] as const
 
 function extractLeads(pagesItems: any[]): any[] {
   const leadsPage = pagesItems.find((p: any) => p.slug === 'leads')
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
   // Fetch all collections in parallel
   const results = await Promise.all(
     INSPECTABLE_COLLECTIONS.map((col) =>
-      pbAdminFetch<any>(ctx, `/api/collections/${col}/records?perPage=200`).catch(() => ({ items: [] }))
+      pbAdminFetch<any>(ctx, `/api/collections/${col}/records?perPage=${col === 'telemetry_events' ? 500 : 200}&sort=-created`).catch(() => ({ items: [] }))
     )
   )
 
@@ -82,7 +82,8 @@ export default defineEventHandler(async (event) => {
         products: byCollection.products.length,
         blog: byCollection.blog.length,
         media_files: byCollection.media_files.length,
-        settings: byCollection.settings.length
+        settings: byCollection.settings.length,
+        telemetry_events: byCollection.telemetry_events.length
       },
       collections: byCollection,
       leads

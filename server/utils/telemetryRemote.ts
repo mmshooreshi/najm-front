@@ -13,7 +13,19 @@ const LEGACY_SLUG = 'telemetry-events'
 let collectionStatus: 'unknown' | 'collection' | 'legacy' = 'unknown'
 let ensurePromise: Promise<'collection' | 'legacy'> | null = null
 let lastHydrateAt = 0
+let lastSyncAt = 0
 let legacyMigrated = false
+let pendingRetryQueue: StoredAnalyticsEvent[] = []
+const MAX_RETRY_QUEUE = 1000
+
+export function getTelemetrySyncHealth() {
+  return {
+    mode: collectionStatus,
+    pendingRetryCount: pendingRetryQueue.length,
+    lastHydrateAt,
+    lastSyncAt
+  }
+}
 
 function recordToEvent(r: any): StoredAnalyticsEvent | null {
   if (!r || !r.event_name) return null
@@ -182,50 +194,80 @@ async function migrateLegacyBlobToCollection(): Promise<void> {
   }
 }
 
-async function pushDirectRecords(events: StoredAnalyticsEvent[]): Promise<void> {
+async function pushDirectRecords(events: StoredAnalyticsEvent[]): Promise<StoredAnalyticsEvent[]> {
+  const failed: StoredAnalyticsEvent[] = []
   const chunkSize = 10
   for (let i = 0; i < events.length; i += chunkSize) {
     const chunk = events.slice(i, i + chunkSize)
-    await Promise.all(
-      chunk.map((ev) =>
-        $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
-          method: 'POST',
-          headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
-          body: {
-            event_id: ev.id,
-            event_name: ev.event_name,
-            session_id: ev.session_id || 'anonymous',
-            visitor_id: ev.visitor_id || '',
-            timestamp: ev.timestamp,
-            url: ev.url || '/',
-            referrer: ev.referrer || '',
-            ip_hash: ev.ip_hash || '',
-            ip: ev.ip || '',
-            region: ev.region || '',
-            user_agent: ev.user_agent || '',
-            fingerprint: ev.fingerprint || '',
-            is_admin: Boolean(ev.is_admin),
-            is_excluded: Boolean(ev.is_excluded),
-            properties: ev.properties || {}
-          },
-          timeout: 3500
-        }).catch(() => null)
-      )
+    const results = await Promise.all(
+      chunk.map(async (ev) => {
+        try {
+          await $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
+            method: 'POST',
+            headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
+            body: {
+              event_id: ev.id,
+              event_name: ev.event_name,
+              session_id: ev.session_id || 'anonymous',
+              visitor_id: ev.visitor_id || '',
+              timestamp: ev.timestamp,
+              url: ev.url || '/',
+              referrer: ev.referrer || '',
+              ip_hash: ev.ip_hash || '',
+              ip: ev.ip || '',
+              region: ev.region || '',
+              user_agent: ev.user_agent || '',
+              fingerprint: ev.fingerprint || '',
+              is_admin: Boolean(ev.is_admin),
+              is_excluded: Boolean(ev.is_excluded),
+              properties: ev.properties || {}
+            },
+            timeout: 4500
+          })
+          return null
+        } catch {
+          return ev
+        }
+      })
     )
+    for (const r of results) {
+      if (r) failed.push(r)
+    }
+  }
+  return failed
+}
+
+async function flushRetryQueue(): Promise<void> {
+  if (pendingRetryQueue.length === 0) return
+  const batch = pendingRetryQueue.splice(0, 100)
+  const stillFailed = await pushDirectRecords(batch)
+  if (stillFailed.length > 0) {
+    pendingRetryQueue = stillFailed.concat(pendingRetryQueue).slice(0, MAX_RETRY_QUEUE)
+  } else {
+    lastSyncAt = Date.now()
   }
 }
 
 /**
  * Append new events atomically to PocketBase (zero read-modify-write collisions).
+ * Retries transient failures via an in-memory retry queue so events are not lost.
  */
 export async function syncEventsToPocketBase(newEvents: StoredAnalyticsEvent[]): Promise<void> {
-  if (!newEvents || newEvents.length === 0) return
+  if ((!newEvents || newEvents.length === 0) && pendingRetryQueue.length === 0) return
   lastHydrateAt = 0 // Invalidate read cooldown immediately
 
   try {
     const mode = await ensureTelemetryCollection()
     if (mode === 'collection') {
-      await pushDirectRecords(newEvents)
+      await flushRetryQueue()
+      if (newEvents && newEvents.length > 0) {
+        const failed = await pushDirectRecords(newEvents)
+        if (failed.length > 0) {
+          pendingRetryQueue = pendingRetryQueue.concat(failed).slice(0, MAX_RETRY_QUEUE)
+        } else {
+          lastSyncAt = Date.now()
+        }
+      }
       return
     }
 
@@ -275,7 +317,7 @@ export async function syncEventsToPocketBase(newEvents: StoredAnalyticsEvent[]):
  * Hydrate local SQLite cache from PocketBase so every Vercel serverless lambda
  * sees the exact same complete dataset without fluctuating counts.
  */
-export async function hydrateEventsFromPocketBase(force = false, maxPages = 4): Promise<number> {
+export async function hydrateEventsFromPocketBase(force = false, maxPages = 10): Promise<number> {
   const now = Date.now()
   if (!force && now - lastHydrateAt < 2500) {
     return 0
@@ -285,6 +327,8 @@ export async function hydrateEventsFromPocketBase(force = false, maxPages = 4): 
   try {
     const mode = await ensureTelemetryCollection()
     if (mode === 'collection') {
+      // Opportunistically flush any queued failed writes before reading
+      await flushRetryQueue().catch(() => {})
       const collected: StoredAnalyticsEvent[] = []
       for (let page = 1; page <= maxPages; page++) {
         const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {

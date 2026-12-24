@@ -2,7 +2,7 @@
 import { defineEventHandler } from 'h3'
 import { requireBackupAuth, pbAdminFetch } from '~/server/utils/backupClient'
 
-const TRACKED_COLLECTIONS = ['pages', 'products', 'blog', 'media_files', 'settings'] as const
+const TRACKED_COLLECTIONS = ['pages', 'products', 'blog', 'media_files', 'settings', 'telemetry_events'] as const
 
 export default defineEventHandler(async (event) => {
   const ctx = requireBackupAuth(event)
