@@ -4,8 +4,8 @@
     <!-- Header + Mode Switcher -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">مرکز ربات‌های بله، تلگرام و پیام‌رسان</h2>
-        <p class="text-xs text-slate-500 mt-0.5">شناسایی خودکار چت‌ها با getUpdates، مدیریت چند گیرنده و کنترل دقیق رویدادهای ارسالی</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">مرکز ربات‌ها و پیام‌رسان</h2>
+        <p class="text-sm text-slate-500 mt-1">اتصال ربات بله و تلگرام، مدیریت گیرنده‌ها و ارسال سریع پیام</p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -43,40 +43,40 @@
     <!-- SECTION 1: BOT SETUP STUDIO -->
     <template v-if="activeSection === 'bots'">
       <!-- Platform Connection & Auto-Discovery -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-sm">
         <!-- Bale Card -->
-        <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div class="flex items-center gap-2">
+        <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full" :class="botConfig.bale.enabled ? 'bg-emerald-500' : 'bg-slate-300'" />
-              <h3 class="text-sm font-bold text-slate-900">ربات بله (Bale)</h3>
-              <span v-if="discovered.bale.botInfo?.username" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-mono text-[11px]" dir="ltr">
+              <h3 class="text-base font-bold text-slate-900">ربات بله (Bale)</h3>
+              <span v-if="discovered.bale.botInfo?.username" class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 font-mono text-xs" dir="ltr">
                 @{{ discovered.bale.botInfo.username }}
               </span>
             </div>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-slate-700">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-700 text-sm">
               <input v-model="botConfig.bale.enabled" type="checkbox" class="accent-emerald-600 w-4 h-4" />
               <span>فعال</span>
             </label>
           </div>
 
           <div class="space-y-2">
-            <label class="font-bold text-slate-700">Bot Token</label>
+            <label class="block font-bold text-slate-700 text-xs">توکن ربات (Bot Token)</label>
             <div class="flex gap-2">
               <input
                 v-model="botConfig.bale.botToken"
                 type="text"
                 dir="ltr"
                 placeholder="توکن ربات بله را وارد کنید..."
-                class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs"
+                class="flex-1 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm focus:border-najmgreen focus:outline-none"
               />
               <button
                 type="button"
                 @click="runDiscover('bale')"
                 :disabled="discovered.bale.loading || !botConfig.bale.botToken"
-                class="px-3 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] whitespace-nowrap cursor-pointer disabled:opacity-40"
+                class="px-4 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs whitespace-nowrap cursor-pointer disabled:opacity-40 transition-colors"
               >
-                {{ discovered.bale.loading ? 'در حال بررسی...' : 'getUpdates و یافتن چت' }}
+                {{ discovered.bale.loading ? 'در حال بررسی...' : 'یافتن خودکار چت‌ها' }}
               </button>
             </div>
           </div>
@@ -117,38 +117,38 @@
         </div>
 
         <!-- Telegram Card -->
-        <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div class="flex items-center gap-2">
+        <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full" :class="botConfig.telegram.enabled ? 'bg-sky-500' : 'bg-slate-300'" />
-              <h3 class="text-sm font-bold text-slate-900">ربات تلگرام (Telegram)</h3>
-              <span v-if="discovered.telegram.botInfo?.username" class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 font-mono text-[11px]" dir="ltr">
+              <h3 class="text-base font-bold text-slate-900">ربات تلگرام (Telegram)</h3>
+              <span v-if="discovered.telegram.botInfo?.username" class="px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-800 font-mono text-xs" dir="ltr">
                 @{{ discovered.telegram.botInfo.username }}
               </span>
             </div>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-slate-700">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-700 text-sm">
               <input v-model="botConfig.telegram.enabled" type="checkbox" class="accent-sky-600 w-4 h-4" />
               <span>فعال</span>
             </label>
           </div>
 
           <div class="space-y-2">
-            <label class="font-bold text-slate-700">Bot Token</label>
+            <label class="block font-bold text-slate-700 text-xs">توکن ربات (Bot Token)</label>
             <div class="flex gap-2">
               <input
                 v-model="botConfig.telegram.botToken"
                 type="text"
                 dir="ltr"
                 placeholder="123456:ABC..."
-                class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs"
+                class="flex-1 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm focus:border-najmgreen focus:outline-none"
               />
               <button
                 type="button"
                 @click="runDiscover('telegram')"
                 :disabled="discovered.telegram.loading || !botConfig.telegram.botToken"
-                class="px-3 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] whitespace-nowrap cursor-pointer disabled:opacity-40"
+                class="px-4 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs whitespace-nowrap cursor-pointer disabled:opacity-40 transition-colors"
               >
-                {{ discovered.telegram.loading ? 'در حال بررسی...' : 'getUpdates و یافتن چت' }}
+                {{ discovered.telegram.loading ? 'در حال بررسی...' : 'یافتن خودکار چت‌ها' }}
               </button>
             </div>
           </div>
@@ -266,17 +266,22 @@
         </div>
 
         <!-- Manual Quick Add Target -->
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-          <select v-model="newTarget.platform" class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
-            <option value="bale">بله</option>
-            <option value="telegram">تلگرام</option>
-          </select>
-          <input v-model="newTarget.label" type="text" placeholder="عنوان (مثلاً: گروه فروش)" class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex-1 min-w-[140px]" />
-          <input v-model="newTarget.chatId" type="text" dir="ltr" placeholder="Chat ID (مثلاً -100123456)" class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs flex-1 min-w-[160px]" />
+        <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100">
+          <div class="w-40 shrink-0">
+            <DashSelect
+              v-model="newTarget.platform"
+              :options="[
+                { value: 'bale', label: 'بله (Bale)' },
+                { value: 'telegram', label: 'تلگرام (Telegram)' }
+              ]"
+            />
+          </div>
+          <input v-model="newTarget.label" type="text" placeholder="عنوان (مثلاً: گروه فروش)" class="h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm flex-1 min-w-[160px] focus:border-najmgreen focus:outline-none" />
+          <input v-model="newTarget.chatId" type="text" dir="ltr" placeholder="Chat ID (مثلاً -100123456)" class="h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm flex-1 min-w-[180px] focus:border-najmgreen focus:outline-none" />
           <button
             type="button"
             @click="addManualTarget"
-            class="h-9 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs cursor-pointer"
+            class="h-11 px-5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm cursor-pointer transition-colors"
           >
             + افزودن گیرنده
           </button>
@@ -469,16 +474,16 @@
           </div>
           <div class="space-y-1">
             <label class="font-bold text-slate-700">گیرنده در {{ sendChannel === 'bale' ? 'بله' : 'تلگرام' }} (Chat ID):</label>
-            <div class="flex gap-1.5">
-              <input v-model="directChatId" type="text" dir="ltr" placeholder="مثلاً 333379709" class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono" />
-              <select
-                v-if="channelTargets.length > 0"
-                @change="(e: any) => { if (e.target.value) directChatId = e.target.value }"
-                class="h-9 px-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] max-w-[130px]"
-              >
-                <option value="">انتخاب سریع...</option>
-                <option v-for="t in channelTargets" :key="t.id" :value="t.chatId">{{ t.label }}</option>
-              </select>
+            <div class="flex gap-2">
+              <input v-model="directChatId" type="text" dir="ltr" placeholder="مثلاً 333379709" class="flex-1 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm focus:border-najmgreen focus:outline-none" />
+              <div v-if="channelTargets.length > 0" class="w-44 shrink-0">
+                <DashSelect
+                  :model-value="directChatId"
+                  :options="channelTargets.map(t => ({ value: t.chatId, label: t.label }))"
+                  placeholder="انتخاب سریع..."
+                  @change="(val: string) => { if (val) directChatId = val }"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -528,6 +533,8 @@ import { ref, reactive, computed, onMounted } from 'vue'
 definePageMeta({
   layout: 'dash'
 })
+
+import DashSelect from '~/components/dash/DashSelect.vue'
 
 const activeSection = ref<'bots' | 'whatsapp'>('bots')
 

@@ -257,9 +257,7 @@
         <div class="space-y-3">
           <div class="space-y-1">
             <label class="text-xs font-bold text-slate-700">فرستنده</label>
-            <select v-model="compose.from" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono">
-              <option v-for="mb in mailboxes" :key="mb" :value="mb">{{ mb }}</option>
-            </select>
+            <DashSelect v-model="compose.from" dir="ltr" :options="mailboxes" />
           </div>
           <div class="space-y-1">
             <label class="text-xs font-bold text-slate-700">گیرنده</label>
@@ -290,6 +288,8 @@
 </template>
 
 <script setup lang="ts">
+import DashSelect from '~/components/dash/DashSelect.vue'
+
 definePageMeta({ layout: 'dash' })
 
 const showSettings = ref(false)

@@ -32,25 +32,23 @@
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <select
-            v-model="activeDivision"
-            @change="activeCategory = 'all'"
-            class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
-          >
-            <option v-for="div in masterDivisions" :key="div.id" :value="div.id">
-              {{ div.label }} ({{ getDivisionCount(div.id) }})
-            </option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="w-52">
+            <DashSelect
+              v-model="activeDivision"
+              size="sm"
+              :options="masterDivisions.map(div => ({ value: div.id, label: `${div.label} (${toFaDigits(getDivisionCount(div.id))})` }))"
+              @change="activeCategory = 'all'"
+            />
+          </div>
 
-          <select
-            v-model="activeCategory"
-            class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
-          >
-            <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
-              {{ cat.label }} ({{ getCategoryCount(cat.id) }})
-            </option>
-          </select>
+          <div class="w-56">
+            <DashSelect
+              v-model="activeCategory"
+              size="sm"
+              :options="availableCategories.map(cat => ({ value: cat.id, label: `${cat.label} (${toFaDigits(getCategoryCount(cat.id))})` }))"
+            />
+          </div>
         </div>
       </div>
 
@@ -314,28 +312,27 @@
               />
             </div>
 
-            <div class="space-y-1">
-              <label class="font-bold text-slate-700 font-d4">دسته‌بندی موضوعی:</label>
-              <select
+            <div class="space-y-1.5">
+              <label class="font-bold text-slate-700 font-d4 text-sm">دسته‌بندی موضوعی:</label>
+              <DashSelect
                 v-model="editingProduct.category"
-                class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
-              >
-                <template v-if="editingProduct.division === 'packaging'">
-                  <option value="hardbox">هاردباکس و جعبه سخت لوکس</option>
-                  <option value="folding_carton">جعبه مقوایی و ایندربرد بهداشتی</option>
-                  <option value="laminated_carton">کارتن لمینتی و فلوت‌دار صادراتی</option>
-                  <option value="shopping_bag">ساک دستی و شاپینگ بگ تبلیغاتی</option>
-                  <option value="flexible_pouch">لفاف پلیمری، پاکت زیپ‌کیپ و ساشه</option>
-                </template>
-                <template v-else>
-                  <option value="catalog_brochure">کاتالوگ جامع و بروشور چندلت</option>
-                  <option value="folder_stationery">فولدر، پوشه و ست اوراق اداری</option>
-                  <option value="calendar_planner">سررسید، سالنامه و تقویم رومیزی</option>
-                  <option value="business_card">کارت ویزیت لوکس و ضمانت‌نامه</option>
-                  <option value="book_magazine">کتابچه، مجله و نشریات</option>
-                  <option value="label_sticker">لیبل و استیکر رول و شیت</option>
-                </template>
-              </select>
+                :options="editingProduct.division === 'packaging'
+                  ? [
+                      { value: 'hardbox', label: 'هاردباکس و جعبه سخت لوکس' },
+                      { value: 'folding_carton', label: 'جعبه مقوایی و ایندربرد بهداشتی' },
+                      { value: 'laminated_carton', label: 'کارتن لمینتی و فلوت‌دار صادراتی' },
+                      { value: 'shopping_bag', label: 'ساک دستی و شاپینگ بگ تبلیغاتی' },
+                      { value: 'flexible_pouch', label: 'لفاف پلیمری، پاکت زیپ‌کیپ و ساشه' }
+                    ]
+                  : [
+                      { value: 'catalog_brochure', label: 'کاتالوگ جامع و بروشور چندلت' },
+                      { value: 'folder_stationery', label: 'فولدر، پوشه و ست اوراق اداری' },
+                      { value: 'calendar_planner', label: 'سررسید، سالنامه و تقویم رومیزی' },
+                      { value: 'business_card', label: 'کارت ویزیت لوکس و ضمانت‌نامه' },
+                      { value: 'book_magazine', label: 'کتابچه، مجله و نشریات' },
+                      { value: 'label_sticker', label: 'لیبل و استیکر رول و شیت' }
+                    ]"
+              />
             </div>
           </div>
         </div>
@@ -643,19 +640,19 @@
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
               <label class="block text-sm font-bold text-slate-800">دستور ربات‌ها (Robots)</label>
-              <select v-model="editingProduct.seo.robots" dir="ltr" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none">
-                <option value="index, follow">index, follow</option>
-                <option value="noindex, follow">noindex, follow</option>
-                <option value="noindex, nofollow">noindex, nofollow</option>
-              </select>
+              <DashSelect
+                v-model="editingProduct.seo.robots"
+                dir="ltr"
+                :options="['index, follow', 'noindex, follow', 'noindex, nofollow']"
+              />
             </div>
             <div class="space-y-1.5">
               <label class="block text-sm font-bold text-slate-800">نوع اسکیما (JSON-LD)</label>
-              <select v-model="editingProduct.seo.schemaType" dir="ltr" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none">
-                <option value="Product">Product</option>
-                <option value="Service">Service</option>
-                <option value="CreativeWork">CreativeWork</option>
-              </select>
+              <DashSelect
+                v-model="editingProduct.seo.schemaType"
+                dir="ltr"
+                :options="['Product', 'Service', 'CreativeWork']"
+              />
             </div>
           </div>
 
@@ -715,6 +712,8 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { openMediaStudio } from '@/store/adminEditStore'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+
+import DashSelect from '~/components/dash/DashSelect.vue'
 
 definePageMeta({
   layout: 'dash'

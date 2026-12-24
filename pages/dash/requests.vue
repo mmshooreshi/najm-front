@@ -76,14 +76,17 @@
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
         </div>
 
-        <select
-          v-model="dateFilter"
-          class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700"
-        >
-          <option value="all">همه تاریخ‌ها</option>
-          <option value="today">ثبت امروز ({{ todayCount }})</option>
-          <option value="unanswered_urgent">پیگیری فوری ({{ urgentFollowUpCount }})</option>
-        </select>
+        <div class="w-48 shrink-0">
+          <DashSelect
+            v-model="dateFilter"
+            size="sm"
+            :options="[
+              { value: 'all', label: 'همه تاریخ‌ها' },
+              { value: 'today', label: `ثبت امروز (${todayCount})` },
+              { value: 'unanswered_urgent', label: `پیگیری فوری (${urgentFollowUpCount})` }
+            ]"
+          />
+        </div>
       </div>
     </div>
 
@@ -134,17 +137,20 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <select
-              :value="req.status"
-              @change="onStatusSelect(req, ($event.target as HTMLSelectElement).value)"
-              class="h-8 px-2.5 rounded-lg border text-[11px] font-bold cursor-pointer bg-slate-50 border-slate-200 text-slate-800"
-            >
-              <option value="new">جدید</option>
-              <option value="called_no_answer">تماس بی‌پاسخ</option>
-              <option value="contacted">در حال پیگیری</option>
-              <option value="completed">تکمیل / پیش‌فاکتور</option>
-              <option value="cancelled">انصراف</option>
-            </select>
+            <div class="w-36 shrink-0">
+              <DashSelect
+                :model-value="req.status"
+                size="sm"
+                :options="[
+                  { value: 'new', label: 'جدید' },
+                  { value: 'called_no_answer', label: 'تماس بی‌پاسخ' },
+                  { value: 'contacted', label: 'در حال پیگیری' },
+                  { value: 'completed', label: 'تکمیل / پیش‌فاکتور' },
+                  { value: 'cancelled', label: 'انصراف' }
+                ]"
+                @change="(val: string) => onStatusSelect(req, val)"
+              />
+            </div>
 
             <a
               :href="`tel:${req.phone}`"
@@ -346,6 +352,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+
+import DashSelect from '~/components/dash/DashSelect.vue'
 
 definePageMeta({
   layout: 'dash'
