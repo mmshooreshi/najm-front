@@ -1,5 +1,5 @@
 // middleware/locale.global.ts
-import { defineNuxtRouteMiddleware, navigateTo } from '#app'
+import { defineNuxtRouteMiddleware, navigateTo, useCookie } from '#app'
 import { useLocale } from '~/composables/useLocale'
 
 export default defineNuxtRouteMiddleware((to, from) => {
@@ -26,33 +26,34 @@ export default defineNuxtRouteMiddleware((to, from) => {
   }
 
   // URL Authority: synchronize language state with the current URL prefix
-  const { language, localePath } = useLocale()
+  const { localePath } = useLocale()
+  const languageCookie = useCookie<string>('language', { default: () => 'FA', sameSite: 'lax', path: '/' })
+  const cookieLang = (languageCookie.value || 'FA').toUpperCase()
 
   if (to.path === '/en' || to.path.startsWith('/en/')) {
-    if (language.value !== 'EN') {
-      language.value = 'EN'
+    if (cookieLang !== 'EN') {
+      languageCookie.value = 'EN'
     }
   } else if (to.path === '/ar' || to.path.startsWith('/ar/')) {
-    if (language.value !== 'AR') {
-      language.value = 'AR'
+    if (cookieLang !== 'AR') {
+      languageCookie.value = 'AR'
     }
   } else {
-    // If user is actively in Arabic or English session and navigated internally,
-    // preserve their locale automatically!
+    // Only preserve AR/EN for internal un-prefixed links when the cookie wasn't explicitly switched to FA
     if (
-      (language.value === 'AR' || language.value === 'EN') &&
+      (cookieLang === 'AR' || cookieLang === 'EN') &&
       from?.path &&
-      (from.path.startsWith('/ar') || from.path.startsWith('/en'))
+      (from.path === '/ar' || from.path.startsWith('/ar/') || from.path === '/en' || from.path.startsWith('/en/'))
     ) {
-      const target = localePath(to.fullPath, language.value)
+      const target = localePath(to.fullPath, cookieLang)
       if (target !== to.fullPath) {
         return navigateTo(target)
       }
     }
 
     // Un-prefixed root route is Persian default
-    if (language.value !== 'FA') {
-      language.value = 'FA'
+    if (cookieLang !== 'FA') {
+      languageCookie.value = 'FA'
     }
   }
 })
