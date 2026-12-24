@@ -1,6 +1,6 @@
 // server/api/admin/bot/config.get.ts
 import { defineEventHandler, getCookie, getHeader, createError } from 'h3'
-import { readBotConfig } from '~/server/utils/botGateway'
+import { readBotConfig, readBotLogs } from '~/server/utils/botGateway'
 
 export default defineEventHandler((event) => {
   const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
@@ -8,5 +8,5 @@ export default defineEventHandler((event) => {
   if (!token && !isDev) {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
-  return { ok: true, config: readBotConfig() }
+  return { ok: true, config: readBotConfig(), logs: readBotLogs() }
 })
