@@ -8,12 +8,21 @@ export default defineEventHandler(async (event) => {
   if (!token && !isDev) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
 
   const cfg = await readMailConfigAsync()
+  const safeMailboxConfigs: Record<string, { hasPassword: boolean; displayName: string; signature: string }> = {}
+  for (const [mb, ov] of Object.entries(cfg.mailboxConfigs || {})) {
+    safeMailboxConfigs[mb] = {
+      hasPassword: Boolean(ov?.password),
+      displayName: ov?.displayName || '',
+      signature: ov?.signature || ''
+    }
+  }
   return {
     ok: true,
     config: {
       ...cfg,
       hasPassword: Boolean(cfg.password),
-      password: ''
+      password: '',
+      mailboxConfigs: safeMailboxConfigs
     }
   }
 })

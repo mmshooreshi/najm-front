@@ -11,5 +11,15 @@ export default defineEventHandler(async (event) => {
   if (!body?.to || !body?.subject) {
     return { ok: false, error: 'گیرنده و موضوع ایمیل الزامی است.' }
   }
-  return sendEmailViaJmap(String(body.to), String(body.subject), String(body.body || ''), body.from ? String(body.from) : undefined)
+  return sendEmailViaJmap(
+    String(body.to),
+    String(body.subject),
+    String(body.body || ''),
+    body.from ? String(body.from) : undefined,
+    {
+      cc: body.cc ? String(body.cc) : undefined,
+      bcc: body.bcc ? String(body.bcc) : undefined,
+      htmlBody: body.htmlBody ? String(body.htmlBody) : undefined
+    }
+  )
 })

@@ -2,6 +2,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+export interface MailboxOverride {
+  password?: string
+  displayName?: string
+  signature?: string
+}
+
 export interface MailSystemConfig {
   jmapUrl: string
   webmailUrl: string
@@ -10,6 +16,7 @@ export interface MailSystemConfig {
   primaryEmail: string
   password: string
   mailboxes: string[]
+  mailboxConfigs?: Record<string, MailboxOverride>
 }
 
 const CONFIG_PATH = path.resolve(process.cwd(), '.data', 'mail_config.json')
@@ -50,10 +57,23 @@ export function readMailConfig(): MailSystemConfig {
 
 export function writeMailConfig(cfg: Partial<MailSystemConfig>): MailSystemConfig {
   const current = readMailConfig()
+  const mergedOverrides: Record<string, MailboxOverride> = {
+    ...(current.mailboxConfigs || {})
+  }
+  if (cfg.mailboxConfigs && typeof cfg.mailboxConfigs === 'object') {
+    for (const [mb, ov] of Object.entries(cfg.mailboxConfigs)) {
+      mergedOverrides[mb] = {
+        ...(mergedOverrides[mb] || {}),
+        ...(ov || {}),
+        password: ov?.password ? ov.password : mergedOverrides[mb]?.password
+      }
+    }
+  }
   const next: MailSystemConfig = {
     ...current,
     ...(cfg || {}),
-    password: cfg.password !== undefined && cfg.password !== '' ? cfg.password : current.password
+    password: cfg.password !== undefined && cfg.password !== '' ? cfg.password : current.password,
+    mailboxConfigs: mergedOverrides
   }
   try {
     const dir = path.dirname(CONFIG_PATH)
@@ -116,20 +136,25 @@ export async function writeMailConfigAsync(cfg: Partial<MailSystemConfig>): Prom
   return next
 }
 
+function getMailboxPassword(cfg: MailSystemConfig, email: string): string {
+  return cfg.mailboxConfigs?.[email]?.password || cfg.password || ''
+}
+
 export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
   const cfg = await readMailConfigAsync()
   const user = mailboxEmail || cfg.primaryEmail
-  if (!cfg.jmapUrl || !user || !cfg.password) {
+  const pass = getMailboxPassword(cfg, user)
+  if (!cfg.jmapUrl || !user || !pass) {
     return {
       ok: false,
       configured: false,
-      error: 'اطلاعات اتصال سرور ایمیل (Stalwart JMAP) هنوز تنظیم نشده است.',
+      error: `گذرواژه صندوق ${user} هنوز تنظیم نشده است.`,
       messages: []
     }
   }
 
   const headers = {
-    Authorization: buildAuthHeader(user, cfg.password),
+    Authorization: buildAuthHeader(user, pass),
     'Content-Type': 'application/json'
   }
 
@@ -155,7 +180,8 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
             {
               accountId,
               '#ids': { resultOf: 'q1', name: 'Email/query', path: '/ids' },
-              properties: ['id', 'subject', 'from', 'to', 'receivedAt', 'preview', 'keywords']
+              properties: ['id', 'subject', 'from', 'to', 'cc', 'receivedAt', 'preview', 'keywords', 'textBody', 'bodyValues'],
+              fetchTextBodyValues: true
             },
             'g1'
           ]
@@ -164,16 +190,22 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
     })
 
     const list = queryRes?.methodResponses?.[1]?.[1]?.list || []
-    const messages = list.map((m: any) => ({
-      id: m.id,
-      subject: m.subject || '(بدون موضوع)',
-      from: m.from?.[0]?.name || m.from?.[0]?.email || 'ناشناس',
-      fromEmail: m.from?.[0]?.email || '',
-      to: m.to?.map((t: any) => t.email).join(', ') || user,
-      receivedAt: m.receivedAt,
-      preview: m.preview || '',
-      unread: !m.keywords?.['$seen']
-    }))
+    const messages = list.map((m: any) => {
+      const partId = m.textBody?.[0]?.partId
+      const fullText = (partId && m.bodyValues?.[partId]?.value) || m.preview || ''
+      return {
+        id: m.id,
+        subject: m.subject || '(بدون موضوع)',
+        from: m.from?.[0]?.name || m.from?.[0]?.email || 'ناشناس',
+        fromEmail: m.from?.[0]?.email || '',
+        to: m.to?.map((t: any) => t.email).join(', ') || user,
+        cc: m.cc?.map((c: any) => c.email).join(', ') || '',
+        receivedAt: m.receivedAt,
+        preview: m.preview || '',
+        body: fullText,
+        unread: !m.keywords?.['$seen']
+      }
+    })
 
     return { ok: true, configured: true, messages }
   } catch (err: any) {
@@ -186,15 +218,22 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
   }
 }
 
-export async function sendEmailViaJmap(to: string, subject: string, textBody: string, fromEmail?: string) {
+export async function sendEmailViaJmap(
+  to: string,
+  subject: string,
+  textBody: string,
+  fromEmail?: string,
+  opts?: { cc?: string; bcc?: string; htmlBody?: string }
+) {
   const cfg = await readMailConfigAsync()
   const user = fromEmail || cfg.primaryEmail
-  if (!cfg.jmapUrl || !user || !cfg.password) {
-    return { ok: false, error: 'اطلاعات اتصال سرور ایمیل تنظیم نشده است.' }
+  const pass = getMailboxPassword(cfg, user)
+  if (!cfg.jmapUrl || !user || !pass) {
+    return { ok: false, error: `گذرواژه صندوق ${user} تنظیم نشده است.` }
   }
 
   const headers = {
-    Authorization: buildAuthHeader(user, cfg.password),
+    Authorization: buildAuthHeader(user, pass),
     'Content-Type': 'application/json'
   }
 
@@ -227,6 +266,17 @@ export async function sendEmailViaJmap(to: string, subject: string, textBody: st
       return { ok: false, error: 'صندوق ارسال یا هویت فرستنده در JMAP یافت نشد.' }
     }
 
+    const parseAddr = (raw?: string) =>
+      (raw || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((email) => ({ email }))
+
+    const ccList = parseAddr(opts?.cc)
+    const bccList = parseAddr(opts?.bcc)
+    const senderName = cfg.mailboxConfigs?.[user]?.displayName || undefined
+
     const mailboxIds: Record<string, boolean> = { [draftsMb]: true }
     const sendRes: any = await $fetch(apiUrl, {
       method: 'POST',
@@ -242,11 +292,17 @@ export async function sendEmailViaJmap(to: string, subject: string, textBody: st
               create: {
                 draft1: {
                   mailboxIds,
-                  from: [{ email: user }],
-                  to: [{ email: to }],
+                  from: [{ email: user, ...(senderName ? { name: senderName } : {}) }],
+                  to: parseAddr(to),
+                  ...(ccList.length ? { cc: ccList } : {}),
+                  ...(bccList.length ? { bcc: bccList } : {}),
                   subject,
-                  bodyValues: { body1: { value: textBody, charset: 'utf-8' } },
-                  textBody: [{ partId: 'body1', type: 'text/plain' }]
+                  bodyValues: {
+                    body1: { value: textBody, charset: 'utf-8' },
+                    ...(opts?.htmlBody ? { html1: { value: opts.htmlBody, charset: 'utf-8' } } : {})
+                  },
+                  textBody: [{ partId: 'body1', type: 'text/plain' }],
+                  ...(opts?.htmlBody ? { htmlBody: [{ partId: 'html1', type: 'text/html' }] } : {})
                 }
               }
             },
