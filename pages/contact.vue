@@ -34,9 +34,9 @@
           <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
             <Icon name="mdi:phone-in-talk-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <h3 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'phoneLabel'">
+          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'phoneLabel'">
             {{ uiContent.phoneLabel || 'تماس تلفنی مستقیم' }}
-          </h3>
+          </h2>
           <p class="text-xs text-gray-500 mb-3 sm:mb-4" v-editable="'phoneSub'">{{ uiContent.phoneSub || 'پاسخگویی در ساعات کاری' }}</p>
         </div>
         <div class="space-y-2 border-t border-gray-100 pt-3 sm:pt-4">
@@ -62,9 +62,9 @@
           <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
             <Icon name="mdi:email-fast-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <h3 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'emailLabel'">
+          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'emailLabel'">
             {{ uiContent.emailLabel || 'مکاتبه و ارسال فایل' }}
-          </h3>
+          </h2>
           <p class="text-xs text-gray-500 mb-3 sm:mb-4" v-editable="'emailSub'">{{ uiContent.emailSub || 'ارسال فایل‌های طراحی' }}</p>
         </div>
         <div class="space-y-2 border-t border-gray-100 pt-3 sm:pt-4">
@@ -83,9 +83,9 @@
           <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
             <Icon name="mdi:map-marker-radius-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <h3 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'addressLabel'">
+          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'addressLabel'">
             {{ uiContent.addressLabel || 'دفتر مرکزی و کارخانه' }}
-          </h3>
+          </h2>
           <p class="text-xs text-gray-600 leading-relaxed mb-3 break-words" v-editable="'address'">
             {{ uiContent.address }}
           </p>
@@ -108,15 +108,15 @@
           <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
             <Icon name="mdi:clock-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <h3 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'hoursLabel'">
+          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'hoursLabel'">
             {{ uiContent.hoursLabel || 'ساعات کاری' }}
-          </h3>
+          </h2>
           <p class="text-xs text-gray-600 leading-relaxed mb-3 break-words" v-editable="'hours'">
             {{ uiContent.hours }}
           </p>
         </div>
         <div class="border-t border-gray-100 pt-3">
-          <span class="inline-flex items-center gap-1.5 text-xs text-emerald-600 font-bold" v-editable="'hoursSub'">
+          <span class="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-bold" v-editable="'hoursSub'">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             {{ uiContent.hoursSub || 'واحد فنی فعال است' }}
           </span>
