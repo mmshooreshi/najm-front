@@ -20,8 +20,18 @@ export default defineNuxtPlugin((nuxtApp) => {
   })
 
   // Prevent browser from restoring scroll position to where user was down the page
-  if (typeof window !== 'undefined' && 'scrollRestoration' in history) {
-    history.scrollRestoration = 'manual'
+  if (typeof window !== 'undefined') {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual'
+    }
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      nuxtApp.hook('app:mounted', () => {
+        if (!window.location.hash) {
+          window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+        }
+      })
+    }
   }
 
   // Once route resolves, reset horizontal offset to prevent mobile layout shift

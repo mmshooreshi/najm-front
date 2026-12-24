@@ -26,27 +26,27 @@
         </div>
 
         <!-- Quick Search & Actions -->
-        <div class="w-full lg:w-80 space-y-3 shrink-0">
+        <div class="w-full lg:w-96 space-y-3 shrink-0">
           <div class="relative">
             <input
               v-model="searchQuery"
               type="text"
-              :placeholder="uiContent.searchPlaceholder || 'جستجوی نام محصول...'"
-              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition shadow-inner"
+              :placeholder="uiContent.searchPlaceholder || 'جستجوی نام محصول، متریال یا نوع جعبه...'"
+              class="w-full h-12 pl-11 pr-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
             />
             <Icon name="mdi:magnify" class="w-5 h-5 text-gray-400 absolute left-3.5 top-3.5" />
           </div>
 
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex items-center gap-2.5 text-sm">
             <NuxtLink
               to="/catalog"
-              class="flex-1 py-2.5 px-3 rounded-xl bg-najmgrey hover:bg-gray-200 text-gray-800 text-center font-bold text-d4 transition"
+              class="flex-1 h-11 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-gray-800 flex items-center justify-center font-bold text-d4 transition"
             >
               <span v-editable="'downloadCatalogBtn'">{{ uiContent.downloadCatalogBtn || 'دانلود کاتالوگ PDF' }}</span>
             </NuxtLink>
             <NuxtLink
               to="/contact"
-              class="flex-1 py-2.5 px-3 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-center font-bold text-d4 transition shadow-xs"
+              class="flex-1 h-11 px-4 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white flex items-center justify-center font-bold text-d4 transition shadow-xs"
             >
               <span v-editable="'quoteBtn'">{{ uiContent.quoteBtn || 'استعلام تیراژ' }}</span>
             </NuxtLink>
@@ -56,19 +56,19 @@
     </section>
 
     <!-- Filter Toolbar & View Mode Switcher -->
-    <section class="sticky top-16 z-20 bg-white/90 backdrop-blur-md border-y border-najmborder/40 shadow-2xs py-3 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <section class="sticky top-16 z-20 bg-white/95 backdrop-blur-md border-y border-slate-200/80 shadow-xs py-3.5 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         <!-- Category Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap w-full md:w-auto pb-1 md:pb-0 navcont">
+        <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap min-w-0 flex-1 pb-1 lg:pb-0 navcont">
           <button
             v-for="cat in categories"
             :key="cat.id"
             @click="selectedCategory = cat.id"
-            class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer text-d4"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer text-d4 shrink-0"
             :class="[
               selectedCategory === cat.id
-                ? 'bg-najmgreen text-white shadow-xs'
-                : 'bg-najmgrey text-gray-700 hover:bg-gray-200'
+                ? 'bg-najmgreen text-white shadow-sm'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             ]"
           >
             {{ cat.label }}
@@ -76,22 +76,26 @@
         </div>
 
         <!-- Controls: Sorter & Grid/List View -->
-        <div class="flex items-center justify-between w-full md:w-auto gap-3 shrink-0">
+        <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0 pt-1 lg:pt-0 border-t lg:border-t-0 border-slate-100">
           <!-- Sort Dropdown -->
-          <div class="flex items-center gap-1.5 text-xs text-gray-600">
-            <span class="text-d4 font-bold hidden sm:inline">{{ isRTL ? 'مرتب‌سازی:' : 'Sort by:' }}</span>
-            <select
-              v-model="sortBy"
-              class="px-3 py-1.5 rounded-xl bg-najmgrey/80 border border-najmborder/40 text-xs font-bold text-gray-800 focus:outline-none focus:border-najmgreen transition cursor-pointer text-d4"
-            >
-              <option value="popular">{{ isRTL ? 'محبوب‌ترین و پرفروش' : 'Most Popular' }}</option>
-              <option value="minQtyAsc">{{ isRTL ? 'حداقل تیراژ (کم به زیاد)' : 'Min Run (Low to High)' }}</option>
-              <option value="leadTime">{{ isRTL ? 'سریع‌ترین زمان تولید' : 'Fastest Turnaround' }}</option>
-            </select>
+          <div class="flex items-center gap-2 text-xs text-slate-600">
+            <span class="text-d4 font-bold whitespace-nowrap">{{ isRTL ? 'مرتب‌سازی:' : 'Sort by:' }}</span>
+            <div class="w-48">
+              <DashSelect
+                v-model="sortBy"
+                size="sm"
+                :dir="isRTL ? 'rtl' : 'ltr'"
+                :options="[
+                  { value: 'popular', label: isRTL ? 'محبوب‌ترین و پرفروش' : 'Most Popular' },
+                  { value: 'minQtyAsc', label: isRTL ? 'حداقل تیراژ (کم به زیاد)' : 'Min Run (Low to High)' },
+                  { value: 'leadTime', label: isRTL ? 'سریع‌ترین زمان تولید' : 'Fastest Turnaround' }
+                ]"
+              />
+            </div>
           </div>
 
           <!-- View Mode -->
-          <div class="flex items-center gap-1 bg-najmgrey p-1 rounded-xl">
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
             <button
               @click="viewMode = 'grid'"
               class="p-1.5 rounded-lg transition cursor-pointer"
@@ -129,63 +133,63 @@
         <div
           v-for="prod in filteredProducts"
           :key="prod.id"
-          class="bg-white rounded-3xl p-4 border border-najmborder/40 shadow-xs hover:shadow-md hover:border-najmgreen transition-all duration-300 flex flex-col justify-between group"
+          class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:shadow-lg hover:border-najmgreen/60 transition-all duration-300 flex flex-col justify-between group"
         >
-          <div class="space-y-3">
+          <div class="space-y-4">
             <!-- Product Mockup Visual with Badges -->
-            <div class="relative aspect-square rounded-2xl bg-[#F7F9FA] border border-gray-100 overflow-hidden flex items-center justify-center p-4">
+            <div class="relative aspect-square rounded-2xl bg-[#F7F9FA] border border-slate-100 overflow-hidden flex items-center justify-center p-5">
               <img
                 :src="prod.image"
                 :alt="prod.title"
-                class="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500"
+                class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
-              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-md bg-white/90 backdrop-blur-md text-[10px] font-bold text-gray-800 border border-gray-200 text-d4 shadow-2xs">
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-md text-[11px] font-bold text-slate-800 border border-slate-200/80 text-d4 shadow-2xs">
                 {{ prod.categoryLabel }}
               </span>
-              <span v-if="prod.badge" class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-najmgreen text-white text-[10px] font-bold text-d4 shadow-2xs">
+              <span v-if="prod.badge" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-najmgreen text-white text-[11px] font-bold text-d4 shadow-2xs">
                 {{ prod.badge }}
               </span>
             </div>
 
             <!-- Product Title & Details -->
-            <div class="space-y-1.5 text-right">
-              <h3 class="text-sm sm:text-base font-bold text-gray-900 text-d4 group-hover:text-najmgreen transition-colors leading-snug">
+            <div class="space-y-1.5" :class="isRTL ? 'text-right' : 'text-left'">
+              <h3 class="text-base font-bold text-slate-900 text-d4 group-hover:text-najmgreen transition-colors leading-snug">
                 {{ prod.title }}
               </h3>
-              <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+              <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed">
                 {{ prod.description }}
               </p>
             </div>
 
             <!-- Technical Specifications Tags -->
-            <div class="pt-2 border-t border-gray-100 space-y-1.5 text-[11px]">
-              <div class="flex items-center justify-between text-gray-600">
-                <span class="text-gray-400">{{ isRTL ? 'متریال:' : 'Material:' }}</span>
-                <span class="font-bold text-gray-800">{{ prod.material }}</span>
+            <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-100 space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">{{ isRTL ? 'متریال:' : 'Material:' }}</span>
+                <span class="font-bold text-slate-800 truncate">{{ prod.material }}</span>
               </div>
-              <div class="flex items-center justify-between text-gray-600">
-                <span class="text-gray-400">{{ isRTL ? 'حداقل سفارش:' : 'Min Order:' }}</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">{{ isRTL ? 'حداقل سفارش:' : 'Min Order:' }}</span>
                 <span class="font-bold text-najmgreen">{{ prod.minQty }}</span>
               </div>
-              <div class="flex items-center justify-between text-gray-600">
-                <span class="text-gray-400">{{ isRTL ? 'زمان تحویل:' : 'Lead Time:' }}</span>
-                <span class="text-gray-700">{{ prod.leadTime }}</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">{{ isRTL ? 'زمان تحویل:' : 'Lead Time:' }}</span>
+                <span class="font-medium text-slate-700">{{ prod.leadTime }}</span>
               </div>
             </div>
           </div>
 
           <!-- Bottom Action Buttons -->
-          <div class="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2">
+          <div class="mt-4 pt-3 flex items-center gap-2">
             <NuxtLink
               :to="prod.to || '/contact'"
-              class="flex-1 py-2 px-3 rounded-xl bg-najmgrey hover:bg-najmgreen hover:text-white text-gray-800 text-xs font-bold text-center transition text-d4"
+              class="flex-1 h-10 px-4 rounded-xl bg-slate-100 hover:bg-najmgreen hover:text-white text-slate-800 text-xs sm:text-sm font-bold flex items-center justify-center transition text-d4"
             >
               {{ isRTL ? 'مشاهده و سفارش' : 'View & Order' }}
             </NuxtLink>
             <NuxtLink
               to="/contact"
-              class="p-2 rounded-xl bg-najmgrey hover:bg-gray-200 text-gray-700 transition"
+              class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shrink-0"
               :title="isRTL ? 'درخواست استعلام قیمت فوری' : 'Quick Quote'"
             >
               <Icon name="mdi:phone-outline" class="w-4 h-4" />
@@ -300,6 +304,7 @@ import { useDynamicProducts } from '~/composables/useDynamicData'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
+import DashSelect from '~/components/dash/DashSelect.vue'
 
 definePageMeta({
   layout: 'default'
