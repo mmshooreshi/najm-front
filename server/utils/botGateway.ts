@@ -19,12 +19,21 @@ export interface BotTarget {
   enabled: boolean
 }
 
+export interface BotPresetTemplate {
+  id: string
+  title: string
+  tag: string
+  text: string
+}
+
 export interface BotDispatchLog {
   timestamp: string
   platform: string
   targetLabel: string
+  chatId?: string
   eventKey: string
   ok: boolean
+  messageId?: number | string
   detail?: string
 }
 
@@ -46,7 +55,14 @@ export interface BotGatewayConfig {
   }
   targets: BotTarget[]
   events: Record<BotEventKey, boolean>
+  templates: BotPresetTemplate[]
 }
+
+const PB_SERVER_URL = process.env.PB_URL || 'http://188.212.98.234:8090'
+const PB_SUPERUSER_TOKEN =
+  process.env.PB_SUPERUSER_TOKEN ||
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
+const PB_CONFIG_SLUG = 'bot-config'
 
 const CONFIG_PATH = path.resolve(process.cwd(), '.data', 'bot_config.json')
 const LOGS_PATH = path.resolve(process.cwd(), '.data', 'bot_logs.json')
@@ -60,6 +76,27 @@ const DEFAULT_EVENTS: Record<BotEventKey, boolean> = {
   daily_digest: false,
   ui_error: false
 }
+
+const DEFAULT_TEMPLATES: BotPresetTemplate[] = [
+  {
+    id: 'quote',
+    title: 'ارسال پیش‌فاکتور چاپی',
+    tag: 'فروش',
+    text: 'سلام [نام] گرامی، وقت بخیر.\nپیش‌فاکتور استعلام قیمت سفارش جعبه/کارتن شما محاسبه و آماده گردید. لطفاً جهت هماهنگی با ما در ارتباط باشید.'
+  },
+  {
+    id: 'mockup',
+    title: 'آماده شدن ماکت و قالب',
+    tag: 'طراحی',
+    text: 'سلام [نام] عزیز.\nماکت ابعادی دقیق جعبه درخواستی شما آماده شد. جهت بررسی خطوط تا و برش با شما هماهنگ می‌شویم.'
+  },
+  {
+    id: 'ready',
+    title: 'آماده شدن سفارش و بارگیری',
+    tag: 'تحویل',
+    text: 'سلام [نام] عزیز.\nسفارش بسته‌بندی شما تولید و در انبار مجتمع چاپ نجم آماده بارگیری می‌باشد.'
+  }
+]
 
 const DEFAULT_CONFIG: BotGatewayConfig = {
   bale: {
@@ -78,39 +115,101 @@ const DEFAULT_CONFIG: BotGatewayConfig = {
     defaultPhone: '09333204203'
   },
   targets: [],
-  events: { ...DEFAULT_EVENTS }
+  events: { ...DEFAULT_EVENTS },
+  templates: [...DEFAULT_TEMPLATES]
+}
+
+function mergeConfig(raw: any): BotGatewayConfig {
+  return {
+    bale: { ...DEFAULT_CONFIG.bale, ...(raw?.bale || {}) },
+    telegram: { ...DEFAULT_CONFIG.telegram, ...(raw?.telegram || {}) },
+    whatsapp: { ...DEFAULT_CONFIG.whatsapp, ...(raw?.whatsapp || {}) },
+    targets: Array.isArray(raw?.targets) ? raw.targets : [],
+    events: { ...DEFAULT_EVENTS, ...(raw?.events || {}) },
+    templates: Array.isArray(raw?.templates) && raw.templates.length > 0 ? raw.templates : [...DEFAULT_TEMPLATES]
+  }
 }
 
 export function readBotConfig(): BotGatewayConfig {
   try {
     if (fs.existsSync(CONFIG_PATH)) {
-      const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'))
-      return {
-        bale: { ...DEFAULT_CONFIG.bale, ...(raw?.bale || {}) },
-        telegram: { ...DEFAULT_CONFIG.telegram, ...(raw?.telegram || {}) },
-        whatsapp: { ...DEFAULT_CONFIG.whatsapp, ...(raw?.whatsapp || {}) },
-        targets: Array.isArray(raw?.targets) ? raw.targets : [],
-        events: { ...DEFAULT_EVENTS, ...(raw?.events || {}) }
+      return mergeConfig(JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8')))
+    }
+  } catch {}
+  return mergeConfig({})
+}
+
+export async function readBotConfigAsync(): Promise<BotGatewayConfig> {
+  try {
+    const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+      headers: { Authorization: PB_SUPERUSER_TOKEN },
+      query: { filter: `slug="${PB_CONFIG_SLUG}"` },
+      timeout: 3500
+    }).catch(() => null)
+    const item = res?.items?.[0]
+    if (item?.uiData) {
+      let data = item.uiData
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data) } catch {}
+      }
+      if (data && typeof data === 'object') {
+        const merged = mergeConfig(data)
+        try {
+          const dir = path.dirname(CONFIG_PATH)
+          if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+          fs.writeFileSync(CONFIG_PATH, JSON.stringify(merged, null, 2), 'utf-8')
+        } catch {}
+        return merged
       }
     }
   } catch {}
-  return JSON.parse(JSON.stringify(DEFAULT_CONFIG))
+  return readBotConfig()
 }
 
-export function writeBotConfig(cfg: Partial<BotGatewayConfig>): BotGatewayConfig {
-  const current = readBotConfig()
-  const next: BotGatewayConfig = {
+export async function writeBotConfigAsync(cfg: Partial<BotGatewayConfig>): Promise<BotGatewayConfig> {
+  const current = await readBotConfigAsync()
+  const next = mergeConfig({
+    ...current,
+    ...cfg,
     bale: { ...current.bale, ...(cfg.bale || {}) },
     telegram: { ...current.telegram, ...(cfg.telegram || {}) },
     whatsapp: { ...current.whatsapp, ...(cfg.whatsapp || {}) },
     targets: Array.isArray(cfg.targets) ? cfg.targets : current.targets,
-    events: { ...current.events, ...(cfg.events || {}) }
-  }
+    events: { ...current.events, ...(cfg.events || {}) },
+    templates: Array.isArray(cfg.templates) ? cfg.templates : current.templates
+  })
+
   try {
     const dir = path.dirname(CONFIG_PATH)
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
     fs.writeFileSync(CONFIG_PATH, JSON.stringify(next, null, 2), 'utf-8')
   } catch {}
+
+  // Persist to PocketBase so Vercel serverless lambdas share the exact same config
+  try {
+    const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+      headers: { Authorization: PB_SUPERUSER_TOKEN },
+      query: { filter: `slug="${PB_CONFIG_SLUG}"` },
+      timeout: 4000
+    }).catch(() => null)
+    const existing = res?.items?.[0]
+    if (existing?.id) {
+      await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${existing.id}`, {
+        method: 'PATCH',
+        headers: { Authorization: PB_SUPERUSER_TOKEN },
+        body: { uiData: next, title: 'Bot Gateway Config' },
+        timeout: 4000
+      })
+    } else {
+      await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+        method: 'POST',
+        headers: { Authorization: PB_SUPERUSER_TOKEN },
+        body: { slug: PB_CONFIG_SLUG, title: 'Bot Gateway Config', uiData: next },
+        timeout: 4000
+      })
+    }
+  } catch {}
+
   return next
 }
 
@@ -118,7 +217,7 @@ export function readBotLogs(): BotDispatchLog[] {
   try {
     if (fs.existsSync(LOGS_PATH)) {
       const raw = JSON.parse(fs.readFileSync(LOGS_PATH, 'utf-8'))
-      if (Array.isArray(raw)) return raw.slice(0, 20)
+      if (Array.isArray(raw)) return raw.slice(0, 25)
     }
   } catch {}
   return []
@@ -128,7 +227,7 @@ function appendBotLog(entry: BotDispatchLog) {
   try {
     const dir = path.dirname(LOGS_PATH)
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
-    const list = [entry, ...readBotLogs()].slice(0, 20)
+    const list = [entry, ...readBotLogs()].slice(0, 25)
     fs.writeFileSync(LOGS_PATH, JSON.stringify(list, null, 2), 'utf-8')
   } catch {}
 }
@@ -169,7 +268,7 @@ async function sendMessengerBotMessage(
   text: string,
   replyMarkup?: any
 ) {
-  if (!botToken || !chatId) return { ok: false, error: 'Missing token or chatId' }
+  if (!botToken || !chatId) return { ok: false, error: 'توکن یا Chat ID خالی است' }
   try {
     const res: any = await $fetch(`${baseUrl}/bot${botToken}/sendMessage`, {
       method: 'POST',
@@ -178,11 +277,17 @@ async function sendMessengerBotMessage(
         text,
         ...(replyMarkup ? { reply_markup: replyMarkup } : {})
       },
-      timeout: 5000
+      timeout: 6000
     })
-    return { ok: Boolean(res?.ok), data: res }
+    return {
+      ok: Boolean(res?.ok),
+      messageId: res?.result?.message_id,
+      chatTitle: res?.result?.chat?.title || res?.result?.chat?.first_name || res?.result?.chat?.username || chatId,
+      data: res
+    }
   } catch (err: any) {
-    return { ok: false, error: err?.message || 'Send failed' }
+    const desc = err?.data?.description || err?.response?._data?.description || err?.message || 'Send failed'
+    return { ok: false, error: desc }
   }
 }
 
@@ -203,40 +308,52 @@ export async function dispatchBotMessage(
   replyMarkup?: any,
   extraPayload?: any
 ) {
-  const cfg = readBotConfig()
+  const cfg = await readBotConfigAsync()
   if (eventKey !== 'new_lead' && !cfg.events?.[eventKey]) {
-    return { skipped: true }
+    return { ok: false, skipped: true, reason: `رویداد ${eventKey} غیرفعال است`, results: [] }
   }
-  if (eventKey === 'new_lead' && cfg.events?.new_lead === false) {
-    return { skipped: true }
+  if (eventKey === 'new_lead' && cfg.events?.new_lead === false && !extraPayload?.forceTest) {
+    return { ok: false, skipped: true, reason: 'رویداد ثبت استعلام غیرفعال است', results: [] }
   }
 
   const targets = resolveTargets(cfg)
   const results: any[] = []
 
   for (const target of targets) {
-    if (target.platform === 'bale' && cfg.bale.enabled && cfg.bale.botToken) {
-      const r = await sendMessengerBotMessage('https://tapi.bale.ai', cfg.bale.botToken, target.chatId, text, replyMarkup)
+    if (target.platform === 'bale') {
+      if (!cfg.bale.enabled || !cfg.bale.botToken) {
+        results.push({ targetId: target.id, platform: 'bale', label: target.label, chatId: target.chatId, ok: false, error: 'ربات بله غیرفعال است یا توکن ندارد' })
+        continue
+      }
+      const r: any = await sendMessengerBotMessage('https://tapi.bale.ai', cfg.bale.botToken, target.chatId, text, replyMarkup)
       appendBotLog({
         timestamp: new Date().toISOString(),
         platform: 'bale',
         targetLabel: target.label || target.chatId,
+        chatId: target.chatId,
         eventKey,
         ok: r.ok,
-        detail: r.ok ? 'ارسال شد' : r.error
+        messageId: r.messageId,
+        detail: r.ok ? `ارسال شد (#${r.messageId || '-'})` : r.error
       })
-      results.push({ target: target.id, ...r })
-    } else if (target.platform === 'telegram' && cfg.telegram.enabled && cfg.telegram.botToken) {
-      const r = await sendMessengerBotMessage('https://api.telegram.org', cfg.telegram.botToken, target.chatId, text, replyMarkup)
+      results.push({ targetId: target.id, platform: 'bale', label: target.label, chatId: target.chatId, ...r })
+    } else if (target.platform === 'telegram') {
+      if (!cfg.telegram.enabled || !cfg.telegram.botToken) {
+        results.push({ targetId: target.id, platform: 'telegram', label: target.label, chatId: target.chatId, ok: false, error: 'ربات تلگرام غیرفعال است یا توکن ندارد' })
+        continue
+      }
+      const r: any = await sendMessengerBotMessage('https://api.telegram.org', cfg.telegram.botToken, target.chatId, text, replyMarkup)
       appendBotLog({
         timestamp: new Date().toISOString(),
         platform: 'telegram',
         targetLabel: target.label || target.chatId,
+        chatId: target.chatId,
         eventKey,
         ok: r.ok,
-        detail: r.ok ? 'ارسال شد' : r.error
+        messageId: r.messageId,
+        detail: r.ok ? `ارسال شد (#${r.messageId || '-'})` : r.error
       })
-      results.push({ target: target.id, ...r })
+      results.push({ targetId: target.id, platform: 'telegram', label: target.label, chatId: target.chatId, ...r })
     }
   }
 
@@ -255,7 +372,7 @@ export async function dispatchBotMessage(
         ok: true,
         detail: 'ارسال شد'
       })
-      results.push({ target: 'whatsapp', ok: true, data: res })
+      results.push({ targetId: 'whatsapp', platform: 'whatsapp', label: 'WhatsApp Webhook', ok: true, data: res })
     } catch (err: any) {
       appendBotLog({
         timestamp: new Date().toISOString(),
@@ -265,21 +382,40 @@ export async function dispatchBotMessage(
         ok: false,
         detail: err?.message || 'Webhook failed'
       })
-      results.push({ target: 'whatsapp', ok: false, error: err?.message })
+      results.push({ targetId: 'whatsapp', platform: 'whatsapp', label: 'WhatsApp Webhook', ok: false, error: err?.message })
     }
   }
 
-  return results
+  return { ok: results.some((r) => r.ok), results }
 }
 
-export async function notifyNewLead(lead: any) {
+export async function notifyNewLead(lead: any, forceTest = false) {
   const text = buildLeadMessage(lead)
   const keyboard = lead?.id ? buildInlineKeyboard(String(lead.id)) : undefined
-  return dispatchBotMessage('new_lead', text, keyboard, { lead })
+  return dispatchBotMessage('new_lead', text, keyboard, { lead, forceTest })
+}
+
+export async function sendDirectBotMessage(platform: 'bale' | 'telegram', chatId: string, text: string) {
+  const cfg = await readBotConfigAsync()
+  const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
+  const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
+  if (!token) return { ok: false, error: `توکن ربات ${platform === 'bale' ? 'بله' : 'تلگرام'} تنظیم نشده است.` }
+  const res: any = await sendMessengerBotMessage(baseUrl, token, chatId, text)
+  appendBotLog({
+    timestamp: new Date().toISOString(),
+    platform,
+    targetLabel: `ارسال مستقیم (${chatId})`,
+    chatId,
+    eventKey: 'direct_message',
+    ok: res.ok,
+    messageId: res.messageId,
+    detail: res.ok ? `ارسال شد (#${res.messageId || '-'})` : res.error
+  })
+  return res
 }
 
 export async function discoverBotChats(platform: 'bale' | 'telegram', tokenOverride?: string) {
-  const cfg = readBotConfig()
+  const cfg = await readBotConfigAsync()
   const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
   const token = tokenOverride || (platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken)
   if (!token) {
@@ -295,7 +431,7 @@ export async function discoverBotChats(platform: 'bale' | 'telegram', tokenOverr
     try {
       const updRes: any = await $fetch(`${baseUrl}/bot${token}/getUpdates?limit=30`, { timeout: 5000 })
       updates = Array.isArray(updRes?.result) ? updRes.result : []
-    } catch (err: any) {
+    } catch {
       webhookWarning = 'اگر وب‌هوک فعال باشد، getUpdates ممکن است خالی باشد؛ کافی است یک پیام به ربات یا گروه بفرستید.'
     }
 
@@ -328,7 +464,7 @@ export async function discoverBotChats(platform: 'bale' | 'telegram', tokenOverr
 }
 
 export async function registerBotWebhook(platform: 'bale' | 'telegram', webhookUrl: string) {
-  const cfg = readBotConfig()
+  const cfg = await readBotConfigAsync()
   const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
   const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
   if (!token) {
@@ -351,7 +487,7 @@ export async function sendMessengerReply(
   chatId: string | number,
   text: string
 ) {
-  const cfg = readBotConfig()
+  const cfg = await readBotConfigAsync()
   const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
   const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
   if (!token || !chatId) return { ok: false }

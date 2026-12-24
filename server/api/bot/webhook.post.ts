@@ -1,7 +1,7 @@
 // server/api/bot/webhook.post.ts
 import { defineEventHandler, readBody } from 'h3'
 import { updateLead, getAllLeads } from '~/server/utils/leadsStore'
-import { readBotConfig, sendMessengerReply } from '~/server/utils/botGateway'
+import { readBotConfigAsync, sendMessengerReply } from '~/server/utils/botGateway'
 import { getTrafficStatsOverview } from '~/server/utils/telemetryDb'
 
 const STATUS_LABELS: Record<string, string> = {
@@ -12,7 +12,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event).catch(() => null)
-  const cfg = readBotConfig()
+  const cfg = await readBotConfigAsync()
 
   // 1) Handle text commands (/stats, /leads, /help)
   const message = body?.message

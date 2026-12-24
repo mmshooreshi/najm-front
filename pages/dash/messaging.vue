@@ -20,11 +20,11 @@
           </button>
           <button
             type="button"
-            @click="activeSection = 'whatsapp'"
+            @click="activeSection = 'compose'"
             class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer"
-            :class="activeSection === 'whatsapp' ? 'bg-najmgreen text-white' : 'text-slate-600 hover:text-slate-900'"
+            :class="activeSection === 'compose' ? 'bg-najmgreen text-white' : 'text-slate-600 hover:text-slate-900'"
           >
-            ارسال سریع به مشتری
+            ارسال سریع و پریست‌ها
           </button>
         </div>
 
@@ -243,6 +243,28 @@
           هنوز گیرنده‌ای اضافه نشده است — از دکمهٔ «getUpdates و یافتن چت» در بالا استفاده کنید یا دستی اضافه کنید.
         </div>
 
+        <!-- Detailed Per-Target Test Delivery Results -->
+        <div v-if="lastTestResults.length > 0" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-[11px] font-bold text-slate-700">نتیجهٔ دقیق ارسال آزمایشی:</div>
+          <div class="space-y-1.5">
+            <div
+              v-for="(res, rIdx) in lastTestResults"
+              :key="rIdx"
+              class="p-2 rounded-lg border text-[11px] flex flex-wrap items-center justify-between gap-2"
+              :class="res.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'"
+            >
+              <div class="flex items-center gap-2">
+                <span class="font-bold">{{ res.ok ? '✓ ارسال موفق' : '✕ ناموفق' }}</span>
+                <span>{{ res.label || res.chatTitle || res.chatId }}</span>
+                <span class="font-mono text-[10px] opacity-75" dir="ltr">({{ res.platform }} · {{ res.chatId }})</span>
+              </div>
+              <span class="font-mono text-[10px]" dir="ltr">
+                {{ res.ok ? `message_id: ${res.messageId || '-'}` : res.error }}
+              </span>
+            </div>
+          </div>
+        </div>
+
         <!-- Manual Quick Add Target -->
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
           <select v-model="newTarget.platform" class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
@@ -320,34 +342,118 @@
       </div>
     </template>
 
-    <!-- SECTION 2: QUICK CUSTOMER WHATSAPP SENDER -->
-    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
-        <span class="text-xs font-bold text-slate-500">انتخاب متن آماده:</span>
-        <div class="space-y-2">
+    <!-- SECTION 2: MULTI-CHANNEL COMPOSER & EDITABLE PRESETS -->
+    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+      <!-- Editable Presets Column -->
+      <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <span class="font-bold text-slate-800">پریست‌های آماده (قابل ویرایش و افزودن)</span>
           <button
-            v-for="tpl in templates"
-            :key="tpl.id"
             type="button"
-            @click="selectTemplate(tpl)"
-            class="w-full p-3 rounded-xl text-right transition-all cursor-pointer space-y-1 border"
-            :class="selectedTemplateId === tpl.id
-              ? 'bg-najmgreen text-white border-emerald-300 font-bold shadow-xs'
-              : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:text-slate-900'"
+            @click="addNewPreset"
+            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] cursor-pointer"
           >
-            <div class="flex items-center justify-between text-xs">
-              <span>{{ tpl.title }}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-900/10">{{ tpl.tag }}</span>
-            </div>
-            <p class="text-[11px] opacity-80 line-clamp-2 leading-relaxed font-normal">{{ tpl.text }}</p>
+            + پریست جدید
           </button>
+        </div>
+
+        <div class="space-y-2 max-h-[460px] overflow-y-auto">
+          <div
+            v-for="(tpl, tIdx) in botConfig.templates"
+            :key="tpl.id"
+            class="rounded-xl border transition-all p-3 space-y-2"
+            :class="selectedTemplateId === tpl.id
+              ? 'bg-emerald-50/70 border-najmgreen'
+              : 'bg-slate-50 border-slate-200/80'"
+          >
+            <template v-if="editingPresetId === tpl.id">
+              <div class="grid grid-cols-2 gap-2">
+                <input v-model="tpl.title" type="text" placeholder="عنوان پریست" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-bold" />
+                <input v-model="tpl.tag" type="text" placeholder="برچسب (فروش، طراحی...)" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+              </div>
+              <textarea v-model="tpl.text" rows="3" class="w-full p-2 rounded-lg bg-white border border-slate-200 text-xs leading-relaxed" />
+              <div class="flex justify-end gap-1.5">
+                <button
+                  type="button"
+                  @click="savePresetEdits(tpl)"
+                  class="px-3 py-1 rounded-lg bg-najmgreen text-white font-bold text-[11px] cursor-pointer"
+                >
+                  ذخیره پریست
+                </button>
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  @click="selectTemplate(tpl)"
+                  class="font-bold text-slate-900 hover:text-najmgreen text-right flex-1 cursor-pointer truncate"
+                >
+                  {{ tpl.title }}
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">{{ tpl.tag }}</span>
+                  <button
+                    type="button"
+                    @click="editingPresetId = tpl.id"
+                    class="px-2 py-0.5 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[10px] text-slate-700 cursor-pointer"
+                  >
+                    ویرایش
+                  </button>
+                  <button
+                    type="button"
+                    @click="deletePreset(tIdx)"
+                    class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-50 border border-slate-200 text-[10px] text-rose-600 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+              <p @click="selectTemplate(tpl)" class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed cursor-pointer">
+                {{ tpl.text }}
+              </p>
+            </template>
+          </div>
         </div>
       </div>
 
-      <div class="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 space-y-4 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Multi-Channel Composer -->
+      <div class="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <span class="text-sm font-bold text-slate-900">ارسال مستقیم پیام به تلگرام، بله یا واتس‌اپ</span>
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100">
+            <button
+              type="button"
+              @click="sendChannel = 'telegram'"
+              class="px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer transition"
+              :class="sendChannel === 'telegram' ? 'bg-sky-600 text-white' : 'text-slate-600'"
+            >
+              ربات تلگرام
+            </button>
+            <button
+              type="button"
+              @click="sendChannel = 'bale'"
+              class="px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer transition"
+              :class="sendChannel === 'bale' ? 'bg-emerald-700 text-white' : 'text-slate-600'"
+            >
+              ربات بله
+            </button>
+            <button
+              type="button"
+              @click="sendChannel = 'whatsapp'"
+              class="px-2.5 py-1 rounded-lg font-bold text-[11px] cursor-pointer transition"
+              :class="sendChannel === 'whatsapp' ? 'bg-emerald-600 text-white' : 'text-slate-600'"
+            >
+              واتس‌اپ
+            </button>
+          </div>
+        </div>
+
+        <!-- Target Inputs based on channel -->
+        <div v-if="sendChannel === 'whatsapp'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
-            <label class="font-bold text-slate-700">نام مشتری:</label>
+            <label class="font-bold text-slate-700">نام مشتری (جایگزین [نام]):</label>
             <input v-model="customerName" type="text" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200" />
           </div>
           <div class="space-y-1">
@@ -355,15 +461,53 @@
             <input v-model="customerPhone" type="text" dir="ltr" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono" />
           </div>
         </div>
+
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700">نام مخاطب (اختیاری برای [نام]):</label>
+            <input v-model="customerName" type="text" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700">گیرنده در {{ sendChannel === 'bale' ? 'بله' : 'تلگرام' }} (Chat ID):</label>
+            <div class="flex gap-1.5">
+              <input v-model="directChatId" type="text" dir="ltr" placeholder="مثلاً 333379709" class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono" />
+              <select
+                v-if="channelTargets.length > 0"
+                @change="(e: any) => { if (e.target.value) directChatId = e.target.value }"
+                class="h-9 px-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] max-w-[130px]"
+              >
+                <option value="">انتخاب سریع...</option>
+                <option v-for="t in channelTargets" :key="t.id" :value="t.chatId">{{ t.label }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <textarea v-model="messageBody" rows="6" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 leading-relaxed"></textarea>
+
+        <div v-if="directSendResult" class="p-2.5 rounded-xl border text-[11px] flex items-center justify-between" :class="directSendResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'">
+          <span>{{ directSendResult.ok ? `✓ پیام ارسال شد (message_id: ${directSendResult.messageId || '-'})` : `✕ خطا: ${directSendResult.error}` }}</span>
+        </div>
+
         <div class="flex items-center gap-2">
           <button
+            v-if="sendChannel === 'whatsapp'"
             type="button"
             @click="openWhatsApp"
             :disabled="!cleanPhone"
-            class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer disabled:opacity-40"
           >
-            <span>ارسال در واتس‌اپ</span>
+            ارسال در واتس‌اپ
+          </button>
+          <button
+            v-else
+            type="button"
+            @click="sendDirectViaBot"
+            :disabled="isSendingDirect || !directChatId"
+            class="flex-1 px-4 py-2.5 rounded-xl text-white font-bold cursor-pointer disabled:opacity-40"
+            :class="sendChannel === 'telegram' ? 'bg-sky-600 hover:bg-sky-500' : 'bg-emerald-700 hover:bg-emerald-600'"
+          >
+            {{ isSendingDirect ? 'در حال ارسال...' : `ارسال مستقیم با ربات ${sendChannel === 'telegram' ? 'تلگرام' : 'بله'}` }}
           </button>
           <button
             type="button"
@@ -414,6 +558,7 @@ const botConfig = ref<any>({
 })
 
 const botLogs = ref<any[]>([])
+const lastTestResults = ref<any[]>([])
 const isSavingBot = ref(false)
 const isTestingBot = ref(false)
 
@@ -433,6 +578,9 @@ async function loadBotConfig() {
     const res: any = await $fetch('/api/admin/bot/config')
     if (res?.ok && res.config) {
       botConfig.value = res.config
+      if (!messageBody.value && Array.isArray(res.config.templates) && res.config.templates[0]) {
+        selectTemplate(res.config.templates[0])
+      }
     }
     if (Array.isArray(res?.logs)) {
       botLogs.value = res.logs
@@ -523,11 +671,17 @@ async function saveBotSettings() {
 
 async function sendTestBotPing() {
   isTestingBot.value = true
+  lastTestResults.value = []
   try {
     await saveBotSettings()
-    await $fetch('/api/admin/bot/test', { method: 'POST' })
-    await loadBotConfig()
-    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'تست ارسال انجام شد. وضعیت را در لاگ پایین ببینید.' } }))
+    const res: any = await $fetch('/api/admin/bot/test', { method: 'POST' })
+    lastTestResults.value = Array.isArray(res?.results) ? res.results : []
+    if (Array.isArray(res?.logs)) botLogs.value = res.logs
+    if (res?.ok) {
+      window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'تست ارسال موفق بود. جزئیات در جدول نمایش داده شد.' } }))
+    } else {
+      window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: res?.error || 'ارسال به یک یا چند گیرنده ناموفق بود.' } }))
+    }
   } catch {
     window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: 'ارسال تست ناموفق بود.' } }))
   } finally {
@@ -554,36 +708,69 @@ async function registerWebhook(platform: 'bale' | 'telegram') {
   }
 }
 
-// WhatsApp quick sender
+// Multi-channel quick sender & editable presets
 const customerName = ref('مهندس حسینی')
 const customerPhone = ref('09123456789')
 const selectedTemplateId = ref('quote')
+const editingPresetId = ref<string | null>(null)
+const sendChannel = ref<'telegram' | 'bale' | 'whatsapp'>('telegram')
+const directChatId = ref('')
+const isSendingDirect = ref(false)
+const directSendResult = ref<any>(null)
 const messageBody = ref('')
-const templates = [
-  {
-    id: 'quote',
-    title: 'ارسال پیش‌فاکتور چاپی',
-    tag: 'فروش',
-    text: 'سلام [نام] گرامی، وقت بخیر.\nپیش‌فاکتور استعلام قیمت سفارش جعبه/کارتن شما محاسبه و آماده گردید. لطفاً جهت هماهنگی با ما در ارتباط باشید.'
-  },
-  {
-    id: 'mockup',
-    title: 'آماده شدن ماکت و قالب',
-    tag: 'طراحی',
-    text: 'سلام [نام] عزیز.\nماکت ابعادی دقیق جعبه درخواستی شما آماده شد. جهت بررسی خطوط تا و برش با شما هماهنگ می‌شویم.'
-  },
-  {
-    id: 'ready',
-    title: 'آماده شدن سفارش و بارگیری',
-    tag: 'تحویل',
-    text: 'سلام [نام] عزیز.\nسفارش بسته‌بندی شما تولید و در انبار مجتمع چاپ نجم آماده بارگیری می‌باشد.'
-  }
-]
-selectTemplate(templates[0])
+
+const channelTargets = computed(() =>
+  (botConfig.value.targets || []).filter((t: any) => t.platform === sendChannel.value)
+)
+
 function selectTemplate(tpl: any) {
   selectedTemplateId.value = tpl.id
-  messageBody.value = tpl.text.replace(/\[نام\]/g, customerName.value || 'مشتری')
+  messageBody.value = (tpl.text || '').replace(/\[نام\]/g, customerName.value || 'مشتری')
 }
+
+function addNewPreset() {
+  const id = `tpl-${Date.now()}`
+  const item = { id, title: 'پریست جدید', tag: 'عمومی', text: 'سلام [نام] عزیز،\n' }
+  if (!Array.isArray(botConfig.value.templates)) botConfig.value.templates = []
+  botConfig.value.templates.unshift(item)
+  editingPresetId.value = id
+  selectTemplate(item)
+}
+
+async function savePresetEdits(tpl: any) {
+  editingPresetId.value = null
+  selectTemplate(tpl)
+  await saveBotSettings()
+}
+
+async function deletePreset(idx: number) {
+  botConfig.value.templates.splice(idx, 1)
+  await saveBotSettings()
+}
+
+async function sendDirectViaBot() {
+  if (!directChatId.value.trim() || !messageBody.value.trim()) return
+  isSendingDirect.value = true
+  directSendResult.value = null
+  try {
+    await saveBotSettings()
+    const res: any = await $fetch('/api/admin/bot/send', {
+      method: 'POST',
+      body: {
+        platform: sendChannel.value,
+        chatId: directChatId.value.trim(),
+        text: messageBody.value
+      }
+    })
+    directSendResult.value = res
+    if (Array.isArray(res?.logs)) botLogs.value = res.logs
+  } catch {
+    directSendResult.value = { ok: false, error: 'خطا در ارسال پیام' }
+  } finally {
+    isSendingDirect.value = false
+  }
+}
+
 const cleanPhone = computed(() => (customerPhone.value || '').trim().replace(/^0/, '98'))
 function openWhatsApp() {
   if (!cleanPhone.value) return

@@ -1,6 +1,6 @@
 // server/api/admin/bot/config.post.ts
 import { defineEventHandler, readBody, getCookie, getHeader, createError } from 'h3'
-import { writeBotConfig } from '~/server/utils/botGateway'
+import { writeBotConfigAsync } from '~/server/utils/botGateway'
 
 export default defineEventHandler(async (event) => {
   const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
@@ -9,6 +9,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
   const body = await readBody(event)
-  const updated = writeBotConfig(body || {})
+  const updated = await writeBotConfigAsync(body || {})
   return { ok: true, config: updated }
 })
