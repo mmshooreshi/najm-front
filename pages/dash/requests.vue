@@ -28,7 +28,7 @@
           class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
           :class="activeTab === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
         >
-          همه ({{ requests.length }})
+          همه ({{ activeRequestsCount }})
         </button>
         <button
           type="button"
@@ -62,6 +62,14 @@
           :class="activeTab === 'completed' ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
         >
           تکمیل ({{ completedCount }})
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'archived'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
+          :class="activeTab === 'archived' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+        >
+          آرشیو ({{ archivedCount }})
         </button>
       </div>
 
@@ -103,12 +111,14 @@
       <div
         v-for="req in filteredRequests"
         :key="req.id"
-        class="rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all overflow-hidden"
+        @click="expandedId = expandedId === req.id ? null : req.id"
+        class="rounded-2xl bg-white border border-slate-200 hover:border-najmgreen/60 hover:bg-emerald-50/15 hover:shadow-md transition-all duration-150 overflow-hidden cursor-pointer group"
+        :class="expandedId === req.id ? 'border-najmgreen/70 shadow-md ring-1 ring-najmgreen/15' : ''"
       >
         <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-start gap-3 min-w-0 flex-1">
             <div
-              class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+              class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-transform group-hover:scale-105"
               :class="req.status === 'new' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : req.status === 'called_no_answer' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'"
             >
               {{ (req.name || 'م').charAt(0) }}
@@ -116,19 +126,22 @@
 
             <div class="min-w-0 space-y-1 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-bold text-slate-900">{{ req.name || 'کاربر سایت' }}</span>
+                <span class="text-sm font-bold text-slate-900 group-hover:text-najmgreen transition-colors">{{ req.name || 'کاربر سایت' }}</span>
                 <span v-if="req.company" class="text-xs text-slate-500">({{ req.company }})</span>
-                <span v-if="req.mockupRequested" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                <span v-if="req.mockupRequested" class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/70 text-[10px] font-bold">
                   درخواست ماکت
+                </span>
+                <span v-if="req.archived" class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold">
+                  آرشیوشده
                 </span>
                 <span class="text-[11px] text-slate-400">{{ getRelativeTimeText(req) }}</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                <a :href="`tel:${req.phone}`" class="font-mono font-bold text-najmgreen hover:underline" dir="ltr">
+                <a :href="`tel:${req.phone}`" @click.stop class="font-mono font-bold text-najmgreen hover:underline" dir="ltr">
                   {{ req.phone }}
                 </a>
-                <span>{{ formatCategory(req.category) }}</span>
+                <span class="font-medium text-slate-800">{{ formatCategory(req.category) }}</span>
                 <span class="font-mono text-slate-500">{{ req.quantity || 'تیراژ نامشخص' }}</span>
                 <span v-if="req.timeSlot" class="text-slate-500">{{ req.timeSlot }}</span>
                 <span class="text-[11px] text-slate-400 font-mono">{{ req.created || formatDateTime(req.createdAt) }}</span>
@@ -136,7 +149,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0" @click.stop>
             <div class="w-36 shrink-0">
               <DashSelect
                 :model-value="req.status"
@@ -154,7 +167,7 @@
 
             <a
               :href="`tel:${req.phone}`"
-              class="h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center transition"
+              class="h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-800 hover:scale-[1.03] active:scale-[0.98] text-white text-[11px] font-bold flex items-center transition"
             >
               تماس
             </a>
@@ -162,7 +175,7 @@
             <button
               type="button"
               @click="recordMissedCall(req)"
-              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:border-rose-200 text-slate-700 hover:text-rose-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
             >
               بی‌پاسخ
             </button>
@@ -170,7 +183,7 @@
             <button
               type="button"
               @click="openSmsModal(req)"
-              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
             >
               پیامک
             </button>
@@ -179,25 +192,49 @@
               :href="getWhatsAppUrl(req)"
               target="_blank"
               rel="noopener"
-              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 text-[11px] font-bold flex items-center transition"
+              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 border border-slate-200 text-[11px] font-bold flex items-center transition hover:scale-[1.03] active:scale-[0.98]"
             >
               واتساپ
             </a>
 
-            <button
-              type="button"
-              @click="expandedId = expandedId === req.id ? null : req.id"
-              class="h-8 px-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+            <span
+              class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 group-hover:text-najmgreen transition-transform duration-200"
+              :class="expandedId === req.id ? 'rotate-180 text-najmgreen' : ''"
+              title="کلیک برای باز/بسته کردن جزئیات"
             >
-              {{ expandedId === req.id ? 'بستن' : 'جزئیات' }}
-            </button>
+              ▾
+            </span>
           </div>
         </div>
 
-        <!-- Expandable Details -->
-        <div v-if="expandedId === req.id" class="px-4 pb-4 pt-3 border-t border-slate-100 bg-slate-50/70 space-y-3 text-xs">
-          <div v-if="req.description" class="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
+        <!-- Expandable Rich Details -->
+        <div v-if="expandedId === req.id" @click.stop class="px-5 pb-5 pt-4 border-t border-slate-100 bg-slate-50/80 space-y-4 text-xs cursor-default">
+          <div v-if="req.description" class="p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
             <span class="font-bold text-slate-900">توضیحات مشتری: </span>{{ req.description }}
+          </div>
+
+          <!-- Structured Info Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
+              <div class="text-[11px] text-slate-400">محصول و تیراژ</div>
+              <div class="font-bold text-slate-900">{{ formatCategory(req.category) }}</div>
+              <div class="text-slate-600 font-mono">{{ req.quantity || 'تیراژ نامشخص' }}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
+              <div class="text-[11px] text-slate-400">زمان مناسب و ماکت</div>
+              <div class="font-bold text-slate-900">{{ req.timeSlot || 'تعیین نشده' }}</div>
+              <div class="text-slate-600">ماکت سه‌بعدی: <strong>{{ req.mockupRequested ? 'بله' : 'خیر' }}</strong></div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
+              <div class="text-[11px] text-slate-400">منبع ورود و مسیر کاربر</div>
+              <div class="font-bold text-slate-900 truncate" dir="ltr">{{ req.referer || 'ورود مستقیم' }}</div>
+              <div class="text-slate-600 truncate">{{ req.journey || 'صفحه اصلی' }} · {{ req.timeOnSite || '—' }}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
+              <div class="text-[11px] text-slate-400">سوابق پیگیری و دستگاه</div>
+              <div class="font-bold text-slate-900">تلاش تماس: {{ req.callAttempts || 0 }} بار · پیامک: {{ req.smsLogs?.length || 0 }}</div>
+              <div class="text-slate-600 truncate" dir="ltr">{{ req.device || req.userAgent || 'نامشخص' }}</div>
+            </div>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
@@ -206,40 +243,23 @@
               type="text"
               placeholder="یادداشت داخلی تیم فروش (مثلاً: پیش‌فاکتور ارسال شد)..."
               @keyup.enter="saveNotes(req)"
-              class="flex-1 h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs"
+              class="flex-1 h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-xs focus:border-najmgreen focus:outline-none"
             />
             <button
               type="button"
               @click="saveNotes(req)"
-              class="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+              class="h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 hover:scale-[1.02] text-white font-bold text-xs cursor-pointer transition"
             >
               ذخیره یادداشت
             </button>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-            <div class="flex flex-wrap items-center gap-3">
-              <span>مسیر: <strong class="text-slate-700">{{ req.journey || 'صفحه اصلی' }}</strong></span>
-              <span>منبع: <strong class="text-slate-700">{{ req.referer || 'ورود مستقیم' }}</strong></span>
-              <span>مدت حضور: <strong class="text-slate-700">{{ req.timeOnSite || '—' }}</strong></span>
-              <span v-if="req.callAttempts > 0">تلاش تماس: <strong class="text-slate-700">{{ req.callAttempts }}</strong></span>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button
-                v-if="deleteConfirmId !== req.id"
-                type="button"
-                @click="deleteConfirmId = req.id"
-                class="text-rose-600 hover:underline font-bold cursor-pointer"
-              >
-                حذف درخواست
-              </button>
-              <div v-else class="flex items-center gap-1.5">
-                <span class="text-rose-700 font-bold">حذف شود؟</span>
-                <button type="button" @click="deleteRequest(req.id)" class="px-2 py-0.5 rounded bg-rose-600 text-white cursor-pointer">بله</button>
-                <button type="button" @click="deleteConfirmId = null" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 cursor-pointer">خیر</button>
-              </div>
-            </div>
+            <button
+              type="button"
+              @click="toggleArchiveLead(req)"
+              class="h-10 px-4 rounded-xl border font-bold text-xs cursor-pointer transition hover:scale-[1.02]"
+              :class="req.archived ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'"
+            >
+              {{ req.archived ? 'خارج کردن از آرشیو' : 'آرشیو درخواست' }}
+            </button>
           </div>
         </div>
       </div>
@@ -392,11 +412,27 @@ const smsTemplates = [
   }
 ]
 
-// Counters
-const newCount = computed(() => requests.value.filter(r => r.status === 'new').length)
-const noAnswerCount = computed(() => requests.value.filter(r => r.status === 'called_no_answer').length)
-const contactedCount = computed(() => requests.value.filter(r => r.status === 'contacted').length)
-const completedCount = computed(() => requests.value.filter(r => r.status === 'completed').length)
+// Counters (active non-archived vs archived)
+const activeRequestsCount = computed(() => requests.value.filter(r => !r.archived).length)
+const newCount = computed(() => requests.value.filter(r => !r.archived && r.status === 'new').length)
+const noAnswerCount = computed(() => requests.value.filter(r => !r.archived && r.status === 'called_no_answer').length)
+const contactedCount = computed(() => requests.value.filter(r => !r.archived && r.status === 'contacted').length)
+const completedCount = computed(() => requests.value.filter(r => !r.archived && r.status === 'completed').length)
+const archivedCount = computed(() => requests.value.filter(r => Boolean(r.archived)).length)
+
+async function toggleArchiveLead(req: any) {
+  const nextVal = !req.archived
+  try {
+    await $fetch(`/api/admin/requests/${req.id}`, {
+      method: 'PATCH',
+      body: { archived: nextVal }
+    })
+    req.archived = nextVal
+    if (expandedId.value === req.id) expandedId.value = null
+  } catch (err) {
+    console.error('Failed to archive lead:', err)
+  }
+}
 
 const todayCount = computed(() => {
   return requests.value.filter(r => isToday(r)).length
@@ -417,8 +453,13 @@ function isToday(req: any): boolean {
 // Filtered Requests
 const filteredRequests = computed(() => {
   return requests.value.filter(r => {
-    // Tab filter
-    if (activeTab.value !== 'all' && r.status !== activeTab.value) return false
+    // Archive filter
+    if (activeTab.value === 'archived') {
+      if (!r.archived) return false
+    } else {
+      if (r.archived) return false
+      if (activeTab.value !== 'all' && r.status !== activeTab.value) return false
+    }
 
     // Date filter
     if (dateFilter.value === 'today' && !isToday(r)) return false
