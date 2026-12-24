@@ -20,6 +20,18 @@ const LEAD_STATUS_FA: Record<string, string> = {
   cancelled: 'انصراف'
 }
 
+const CATEGORY_FA: Record<string, string> = {
+  hardbox: 'هاردباکس لوکس',
+  'folding-carton': 'جعبه مقوایی و ایندربرد',
+  folding_carton: 'جعبه مقوایی و ایندربرد',
+  'laminated-carton': 'کارتن لمینتی صادراتی',
+  laminated_carton: 'کارتن لمینتی صادراتی',
+  'shopping-bag': 'ساک دستی تبلیغاتی',
+  shopping_bag: 'ساک دستی تبلیغاتی',
+  catalog_brochure: 'کاتالوگ و بروشور',
+  'offset-print': 'چاپ افست اختصاصی'
+}
+
 function toFa(val: number | string) {
   return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
 }
@@ -28,7 +40,13 @@ function formatDurationFa(sec = 0) {
   if (sec < 60) return `${toFa(Math.round(sec))} ثانیه`
   const m = Math.floor(sec / 60)
   const s = Math.round(sec % 60)
-  return `${toFa(m)} دقیقه و ${toFa(s)} ثانیه`
+  return `${toFa(m)} د ${toFa(s)} ث`
+}
+
+function getUniqueOnlineCount(live: any): number {
+  const list = live?.active_sessions || []
+  if (list.length === 0) return live?.active_visitors || 0
+  return new Set(list.map((s: any) => s.fingerprint || s.ip_hash || s.session_id)).size
 }
 
 const MAIN_MENU_KEYBOARD = {
@@ -58,15 +76,21 @@ async function buildStatsReport(range: '24h' | 'all' = '24h') {
   await ensureTelemetryHydrated(true)
   const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })
   const live = getLiveRealTimeStats(15, true)
+  const onlineCount = getUniqueOnlineCount(live)
   const allStats = range === '24h' ? getTrafficStatsOverview({ timeRange: 'all', excludeAdmin: true }) : stats
 
-  const topPages = (stats.top_pages || []).slice(0, 3)
-  const topSources = (stats.source_breakdown || []).slice(0, 3)
+  const topPages = [...(stats.page_interactions || [])]
+    .sort((a: any, b: any) => (b.views || 0) - (a.views || 0))
+    .slice(0, 4)
+  const topSources = (stats.source_breakdown || []).slice(0, 4)
+  const topDevices = (stats.device_breakdown || []).slice(0, 3)
+
   const title = range === '24h' ? '📊 گزارش ۲۴ ساعت گذشته چاپ نجم' : '📈 گزارش کل تاریخچه چاپ نجم'
 
   const lines = [
     title,
-    `🟢 کاربران آنلاین هم‌اکنون: ${toFa(live.active_visitors || 0)} نفر`,
+    '━━━━━━━━━━━━━━━━',
+    `🟢 آنلاین هم‌اکنون: ${toFa(onlineCount)} کاربر یکتا`,
     '',
     `• نشست‌ها: ${toFa(stats.total_sessions)}`,
     `• بازدید صفحات: ${toFa(stats.total_pageviews)}`,
@@ -77,20 +101,27 @@ async function buildStatsReport(range: '24h' | 'all' = '24h') {
   ]
 
   if (range === '24h' && allStats.total_sessions > stats.total_sessions) {
-    lines.push(`• مجموع کل تاریخچه: ${toFa(allStats.total_sessions)} نشست / ${toFa(allStats.total_pageviews)} بازدید`)
+    lines.push(`• کل تاریخچه: ${toFa(allStats.total_sessions)} نشست / ${toFa(allStats.total_pageviews)} بازدید`)
   }
 
   if (topPages.length > 0) {
     lines.push('', '🔥 صفحات پربازدید:')
     for (const p of topPages) {
-      lines.push(`  – ${p.url || '/'}: ${toFa(p.count)} بازدید`)
+      lines.push(`  ▸ ${p.url || '/'} — ${toFa(p.views || 0)} بازدید`)
     }
   }
 
   if (topSources.length > 0) {
     lines.push('', '🌐 کانال‌های ورودی:')
     for (const s of topSources) {
-      lines.push(`  – ${s.label}: ${toFa(s.count)} ورود (${toFa(s.percentage)}٪)`)
+      lines.push(`  ▸ ${s.label}: ${toFa(s.count)} (${toFa(s.percentage)}٪)`)
+    }
+  }
+
+  if (topDevices.length > 0) {
+    lines.push('', '📱 دستگاه‌ها:')
+    for (const d of topDevices) {
+      lines.push(`  ▸ ${d.device}: ${toFa(d.count)} (${toFa(d.percentage)}٪)`)
     }
   }
 
@@ -100,25 +131,37 @@ async function buildStatsReport(range: '24h' | 'all' = '24h') {
 async function buildLiveReport() {
   await ensureTelemetryHydrated(true)
   const live = getLiveRealTimeStats(15, true)
+  const onlineCount = getUniqueOnlineCount(live)
+
   const lines = [
     '🟢 وضعیت زنده سایت چاپ نجم (۱۵ دقیقه اخیر)',
-    `• کاربران آنلاین: ${toFa(live.active_visitors || 0)} نفر`,
+    '━━━━━━━━━━━━━━━━',
+    `• کاربران یکتای آنلاین: ${toFa(onlineCount)} نفر`,
     `• صفحات فعال: ${toFa(live.active_pages?.length || 0)}`
   ]
 
   if (live.active_pages && live.active_pages.length > 0) {
     lines.push('', '👁 صفحات در حال مشاهده:')
     for (const p of live.active_pages.slice(0, 5)) {
-      lines.push(`  – ${p.url || '/'}: ${toFa(p.active_users)} کاربر`)
+      lines.push(`  ▸ ${p.url || '/'} — ${toFa(p.count ?? 1)} بازدید فعال`)
     }
   } else {
     lines.push('', 'در ۱۵ دقیقه اخیر بازدیدکننده‌ای در سایت نبوده است.')
   }
 
-  if (live.live_events && live.live_events.length > 0) {
+  const recentUrls = Array.from(
+    new Set(
+      (live.live_events || []).map((ev: any) => {
+        const typeLabel = ev.event_name === 'page_view' || ev.event_name === 'pageview' ? 'مشاهده' : ev.event_name
+        return `${typeLabel} ${ev.url || '/'}`
+      })
+    )
+  ).slice(0, 4)
+
+  if (recentUrls.length > 0) {
     lines.push('', '⚡ آخرین تعاملات:')
-    for (const ev of live.live_events.slice(0, 4)) {
-      lines.push(`  – ${ev.label || ev.event_name} در ${ev.url || '/'}`)
+    for (const item of recentUrls) {
+      lines.push(`  ▸ ${item}`)
     }
   }
 
@@ -128,43 +171,51 @@ async function buildLiveReport() {
 async function buildPagesReport() {
   await ensureTelemetryHydrated(true)
   const stats = getTrafficStatsOverview({ timeRange: 'all', excludeAdmin: true })
-  const pages = (stats.top_pages || []).slice(0, 8)
+  const pages = [...(stats.page_interactions || [])]
+    .sort((a: any, b: any) => (b.views || 0) - (a.views || 0))
+    .slice(0, 8)
+
   if (pages.length === 0) {
     return '🔥 هنوز آماری برای صفحات ثبت نشده است.'
   }
-  const lines = ['🔥 ۸ صفحه پربازدید سایت چاپ نجم:']
+
+  const lines = ['🔥 صفحات پربازدید سایت چاپ نجم', '━━━━━━━━━━━━━━━━']
   pages.forEach((p: any, i: number) => {
-    lines.push(`${toFa(i + 1)}. ${p.url || '/'} — ${toFa(p.count)} بازدید`)
+    const avgSec = p.dwell_sec ? ` · مکث ${formatDurationFa(p.dwell_sec)}` : ''
+    const taps = p.taps ? ` · ${toFa(p.taps)} کلیک` : ''
+    lines.push(`${toFa(i + 1)}. ${p.url || '/'}\n   👁 ${toFa(p.views || 0)} بازدید${avgSec}${taps}`)
   })
   return lines.join('\n')
 }
 
 async function buildLeadsReport() {
   const leads = await getAllLeads().catch(() => [])
-  const newCount = leads.filter((l: any) => l.status === 'new').length
-  const noAnsCount = leads.filter((l: any) => l.status === 'called_no_answer').length
-  const contactedCount = leads.filter((l: any) => l.status === 'contacted').length
-  const completedCount = leads.filter((l: any) => l.status === 'completed').length
+  const activeLeads = leads.filter((l: any) => !l.archived)
+  const newCount = activeLeads.filter((l: any) => l.status === 'new').length
+  const noAnsCount = activeLeads.filter((l: any) => l.status === 'called_no_answer').length
+  const contactedCount = activeLeads.filter((l: any) => l.status === 'contacted').length
+  const completedCount = activeLeads.filter((l: any) => l.status === 'completed').length
 
   const lines = [
-    '📥 گزارش استعلام‌ها و لیدهای CRM:',
-    `• کل درخواست‌ها: ${toFa(leads.length)}`,
-    `• جدید (نیازمند تماس): ${toFa(newCount)}`,
-    `• تماس بی‌پاسخ: ${toFa(noAnsCount)}`,
-    `• در حال پیگیری: ${toFa(contactedCount)}`,
-    `• پیش‌فاکتور / تکمیل: ${toFa(completedCount)}`
+    '📥 گزارش استعلام‌ها و لیدهای CRM',
+    '━━━━━━━━━━━━━━━━',
+    `• کل استعلام‌های فعال: ${toFa(activeLeads.length)}`,
+    `• جدید: ${toFa(newCount)}  |  بی‌پاسخ: ${toFa(noAnsCount)}`,
+    `• در حال پیگیری: ${toFa(contactedCount)}  |  تکمیل: ${toFa(completedCount)}`
   ]
 
-  const priorityLeads = leads.filter((l: any) => l.status === 'new' || l.status === 'called_no_answer').slice(0, 5)
-  const recentList = priorityLeads.length > 0 ? priorityLeads : leads.slice(0, 5)
+  const priorityLeads = activeLeads.filter((l: any) => l.status === 'new' || l.status === 'called_no_answer').slice(0, 5)
+  const recentList = priorityLeads.length > 0 ? priorityLeads : activeLeads.slice(0, 5)
 
   if (recentList.length > 0) {
-    lines.push('', '📋 آخرین درخواست‌ها:')
+    lines.push('', '📋 آخرین درخواست‌های نیازمند پیگیری:')
     recentList.forEach((l: any, i: number) => {
       const st = LEAD_STATUS_FA[l.status] || l.status || 'جدید'
-      const prod = l.category || l.productContext || 'مشاوره'
-      lines.push(`${toFa(i + 1)}. ${l.name || 'مشتری'} (${st})`)
-      lines.push(`   📞 ${l.phone || '---'} · 📦 ${prod} · 🔢 ${l.quantity || '-'}`)
+      const rawCat = l.category || l.productContext || ''
+      const prod = CATEGORY_FA[rawCat] || rawCat || 'مشاوره بسته‌بندی'
+      lines.push(`\n${toFa(i + 1)}. ${l.name || 'مشتری'} (${st})`)
+      lines.push(`   📞 ${l.phone || '---'}`)
+      lines.push(`   📦 ${prod}  |  🔢 ${l.quantity || '-'}`)
       if (l.timeSlot) lines.push(`   ⏰ ${l.timeSlot}`)
     })
   }
@@ -241,15 +292,14 @@ export default defineEventHandler(async (event) => {
     if (txt.startsWith('/help') || txt.startsWith('/start')) {
       const reply = [
         '🤖 دستیار هوشمند مجتمع چاپ و بسته‌بندی نجم',
+        '━━━━━━━━━━━━━━━━',
+        '📊 /stats — گزارش ۲۴ ساعت اخیر + صفحات و منابع',
+        '🟢 /live — کاربران یکتای آنلاین هم‌اکنون',
+        '📥 /leads — لیست استعلام‌ها و ثبت فوری وضعیت',
+        '🔥 /pages — ۸ صفحه پربازدید سایت',
+        '📈 /all — گزارش کل تاریخچه سایت',
         '',
-        'دستورات سریع:',
-        '/stats — گزارش کامل ۲۴ ساعت اخیر + صفحات و منابع',
-        '/live — کاربران آنلاین و صفحات فعال هم‌اکنون',
-        '/leads — لیست آخرین استعلام‌ها و ثبت سریع وضعیت',
-        '/pages — ۸ صفحه پربازدید سایت',
-        '/all — گزارش کل تاریخچه سایت',
-        '',
-        'همچنین از دکمه‌های زیر می‌توانید مستقیم گزارش بگیرید:'
+        'از دکمه‌های زیر هم می‌توانید سریع گزارش بگیرید:'
       ].join('\n')
       await sendMessengerReply(platform, chatId, reply, MAIN_MENU_KEYBOARD)
       return { ok: true, command: 'help' }
