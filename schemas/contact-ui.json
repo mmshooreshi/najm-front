@@ -34,7 +34,26 @@
       "submitting": "در حال ارسال اطلاعات...",
       "successTitle": "درخواست شما با موفقیت ثبت شد!",
       "successDesc": "کارشناسان مهندسی فروش چاپ نجم به زودی با شما تماس خواهند گرفت."
-    }
+    },
+    "directoryBadge": "ارتباط مستقیم با واحدها",
+    "directoryTitle": "فهرست تماس مدیران و مسئولان چاپ نجم",
+    "fixedLandlines": [
+      { "raw": "02166797911", "display": "۰۲۱-۶۶۷۹۷۹۱۱" },
+      { "raw": "02166797912", "display": "۰۲۱-۶۶۷۹۷۹۱۲" },
+      { "raw": "02166797913", "display": "۰۲۱-۶۶۷۹۷۹۱۳" }
+    ],
+    "departmentDirectory": [
+      { "name": "آقای مسعود درویش‌توانگر", "role": "مدیریت چاپخانه", "tel": "09126139374", "display": "۰۹۱۲۶۱۳۹۳۷۴" },
+      { "name": "آقای سعید درویش‌توانگر", "role": "مدیریت سالن چاپ و امور فنی چاپ", "tel": "02166797911", "display": "تلفن ثابت" },
+      { "name": "آقای مهندس شاهی", "role": "مدیریت تعمیرات و امور فنی دستگاه‌ها", "tel": "02166797911", "display": "تلفن ثابت" },
+      { "name": "آقای سعید وجدانی", "role": "مدیر بازاریابی", "tel": "09125308769", "display": "۰۹۱۲۵۳۰۸۷۶۹" },
+      { "name": "آقای رحمان‌پور", "role": "هماهنگی سفارش مشتری و تحویل به سالن چاپ", "tel": "09333204203", "display": "۰۹۳۳۳۲۰۴۲۰۳" },
+      { "name": "خانم پیری", "role": "هماهنگی سفارش مشتری و تحویل به سالن چاپ", "tel": "02166797911", "display": "تلفن ثابت" },
+      { "name": "خانم کلهیدری", "role": "مسئول واحد طراحی و اصلاح فایل‌های مشتری", "tel": "02166797911", "display": "تلفن ثابت" },
+      { "name": "آقای رحمانی", "role": "جعبه‌سازی، کارتن‌سازی، لترپرس و خدمات پس از چاپ", "tel": "02166797911", "display": "تلفن ثابت" },
+      { "name": "آقای برهمند", "role": "ساخت ماکت و صحافی", "tel": "09358941335", "display": "۰۹۳۵۸۹۴۱۳۳۵" },
+      { "name": "خانم حسن‌پور", "role": "مسئول امور مالی", "tel": "02166797911", "display": "تلفن ثابت" }
+    ]
   },
   "EN": {
     "badge": "Contact & Technical Advisory",
@@ -52,8 +71,8 @@
     "copyAddressBtn": "Copy Address",
     "copiedText": "Address Copied!",
     "hoursLabel": "Working Hours",
-    "hoursSub": "Saturday to Thursday",
-    "hours": "Sat – Wed: 08:00 – 17:30 | Thu: 08:00 – 13:00",
+    "hoursSub": "Sat – Wed 08:30–17:30, Thu 08:30–12:30",
+    "hours": "Sat – Wed: 08:30 – 17:30 | Thu: 08:30 – 12:30 | Fri: Closed",
     "form": {
       "title": "Online Project & Quote Inquiry",
       "subtitle": "Submit your packaging requirements and our engineers will provide an accurate estimation.",
@@ -71,7 +90,26 @@
       "submitting": "Submitting Inquiry...",
       "successTitle": "Your Inquiry Has Been Received!",
       "successDesc": "A Najm technical packaging specialist will reach out shortly."
-    }
+    },
+    "directoryBadge": "Direct Department Directory",
+    "directoryTitle": "Najm Management & Department Contacts",
+    "fixedLandlines": [
+      { "raw": "+982166797911", "display": "+98 21 6679 7911" },
+      { "raw": "+982166797912", "display": "+98 21 6679 7912" },
+      { "raw": "+982166797913", "display": "+98 21 6679 7913" }
+    ],
+    "departmentDirectory": [
+      { "name": "Masoud Darvish-Tavangar", "role": "Managing Director", "tel": "+989126139374", "display": "0912 613 9374" },
+      { "name": "Saeed Darvish-Tavangar", "role": "Print Hall & Technical Operations", "tel": "+982166797911", "display": "Landline" },
+      { "name": "Eng. Shahi", "role": "Maintenance & Machinery Engineering", "tel": "+982166797911", "display": "Landline" },
+      { "name": "Saeed Vojdani", "role": "Marketing Manager", "tel": "+989125308769", "display": "0912 530 8769" },
+      { "name": "Mr. Rahmanpour", "role": "Order Coordination & Press Dispatch", "tel": "+989333204203", "display": "0933 320 4203" },
+      { "name": "Ms. Piri", "role": "Order Coordination & Press Dispatch", "tel": "+982166797911", "display": "Landline" },
+      { "name": "Ms. Kalheidari", "role": "Design & Pre-Press File Preparation", "tel": "+982166797911", "display": "Landline" },
+      { "name": "Mr. Rahmani", "role": "Box Making, Letterpress & Finishing", "tel": "+982166797911", "display": "Landline" },
+      { "name": "Mr. Barahmand", "role": "Mockup & Binding", "tel": "+989358941335", "display": "0935 894 1335" },
+      { "name": "Ms. Hasanpour", "role": "Finance & Accounting", "tel": "+982166797911", "display": "Landline" }
+    ]
   },
   "AR": {
     "badge": "طرق التواصل والاستشارة الفنية",
@@ -89,8 +127,8 @@
     "copyAddressBtn": "نسخ العنوان",
     "copiedText": "تم نسخ العنوان!",
     "hoursLabel": "ساعات العمل والاستقبال",
-    "hoursSub": "من السبت إلى الخميس",
-    "hours": "السبت إلى الأربعاء: 08:00 – 17:30 | الخميس: 08:00 – 13:00",
+    "hoursSub": "السبت – الأربعاء ٨:٣٠–١٧:٣٠، الخميس ٨:٣٠–١٢:٣٠",
+    "hours": "السبت إلى الأربعاء: ٨:٣٠ – ١٧:٣٠ | الخميس: ٨:٣٠ – ١٢:٣٠ | الجمعة: مغلق",
     "form": {
       "title": "نموذج استعلام الأسعار والمشاريع عبر الإنترنت",
       "subtitle": "أدخل تفاصيل مشروعك وسيقوم مهندسو الطباعة بالتواصل معك لتقديم عرض سعر دقيق.",
@@ -108,6 +146,25 @@
       "submitting": "جاري إرسال الطلب...",
       "successTitle": "تم تسجيل طلبك بنجاح!",
       "successDesc": "سيتواصل معك مهندسو المبيعات الفنية في مطبعة نجم في أقرب وقت."
-    }
+    },
+    "directoryBadge": "التواصل المباشر مع الأقسام",
+    "directoryTitle": "قائمة اتصال المدراء ومسؤولي الأقسام في مطبعة نجم",
+    "fixedLandlines": [
+      { "raw": "+982166797911", "display": "+98 21 6679 7911" },
+      { "raw": "+982166797912", "display": "+98 21 6679 7912" },
+      { "raw": "+982166797913", "display": "+98 21 6679 7913" }
+    ],
+    "departmentDirectory": [
+      { "name": "السيد مسعود درويش توانغر", "role": "إدارة المطبعة", "tel": "+989126139374", "display": "٠٩١٢٦١٣٩٣٧٤" },
+      { "name": "السيد سعيد درويش توانغر", "role": "إدارة صالة الطباعة والشؤون الفنية", "tel": "+982166797911", "display": "هاتف ثابت" },
+      { "name": "المهندس شاهي", "role": "إدارة الصيانة والشؤون الفنية للماكينات", "tel": "+982166797911", "display": "هاتف ثابت" },
+      { "name": "السيد سعيد وجداني", "role": "مدير التسويق", "tel": "+989125308769", "display": "٠٩١٢٥٣٠٨٧٦٩" },
+      { "name": "السيد رحمان بور", "role": "تنسيق طلبات العملاء والتسليم لصالة الطباعة", "tel": "+989333204203", "display": "٠٩٣٣٣٢٠٤٢٠٣" },
+      { "name": "السيدة بيري", "role": "تنسيق طلبات العملاء والتسليم لصالة الطباعة", "tel": "+982166797911", "display": "هاتف ثابت" },
+      { "name": "السيدة كلهيدري", "role": "مسؤولة قسم التصميم وتجهيز ملفات العملاء", "tel": "+982166797911", "display": "هاتف ثابت" },
+      { "name": "السيد رحماني", "role": "صناعة العلب والكرتون واللتربرس وخدمات ما بعد الطباعة", "tel": "+982166797911", "display": "هاتف ثابت" },
+      { "name": "السيد برهمند", "role": "تصنيع النماذج (الماكيت) والتجليد", "tel": "+989358941335", "display": "٠٩٣٥٨٩٤١٣٣٥" },
+      { "name": "السيدة حسن بور", "role": "مسؤولة الشؤون المالية", "tel": "+982166797911", "display": "هاتف ثابت" }
+    ]
   }
 }

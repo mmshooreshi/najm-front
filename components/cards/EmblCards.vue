@@ -1,6 +1,6 @@
 <!-- components/cards/EmblCards.vue -->
 <template>
-  <div :key="isRTL" :dir="isRTL ? 'rtl' : 'ltr'" ref="emblContainer" class="relative overflow-x-visible absolute py-6">
+  <div :key="isRTL" :dir="isRTL ? 'rtl' : 'ltr'" ref="emblContainer" class="relative overflow-x-visible py-6">
     <div class="overflow-visible w-full touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
       <div class="flex">
         <div v-for="(card, idx) in cards" :key="card.id" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
@@ -37,6 +37,7 @@
       <div class="flex gap-2">
         <!-- PREV BUTTON (Left Arrow) -->
         <button
+          type="button"
           class="bg-white/60 active:scale-105 active:bg-white hover:bg-white rounded-xl p-3 disabled:opacity-30 disabled:cursor-default w-10 h-10 flex items-center justify-center cursor-pointer"
           :disabled="!canScrollPrev" @click="scrollPrev" aria-label="Prev Slide">
           <svg :class="[isRTL ? 'rotate-180' : '']" class="transition-transform" viewBox="0 0 24 24" height="16">
@@ -47,6 +48,7 @@
 
         <!-- NEXT BUTTON (Right Arrow) -->
         <button
+          type="button"
           class="bg-white/60 active:scale-105 active:bg-white hover:bg-white rounded-xl p-3 disabled:opacity-10 disabled:cursor-default w-10 h-10 flex items-center justify-center cursor-pointer"
           :disabled="!canScrollNext" @click="scrollNext" aria-label="Next slide">
           <svg :class="[isRTL ? 'rotate-180' : '']" class="transition-transform" viewBox="0 0 24 24" height="16">
@@ -108,9 +110,34 @@ const selectedIndex = ref(0)
 const canScrollPrev = ref(false)
 const canScrollNext = ref(false)
 
-const scrollPrev = () => embla.value && embla.value.scrollPrev()
-const scrollNext = () => embla.value && embla.value.scrollNext()
-const scrollTo = (index) => embla.value && embla.value.scrollTo(index)
+let resumeAutoScrollTimer = null
+function pauseThenResumeAutoScroll() {
+  if (autoScrollPlugin?.stop) {
+    autoScrollPlugin.stop()
+  }
+  if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
+  resumeAutoScrollTimer = setTimeout(() => {
+    if (autoScrollPlugin?.play) {
+      autoScrollPlugin.play()
+    }
+  }, 1800)
+}
+
+const scrollPrev = () => {
+  if (!embla.value) return
+  pauseThenResumeAutoScroll()
+  embla.value.scrollPrev()
+}
+const scrollNext = () => {
+  if (!embla.value) return
+  pauseThenResumeAutoScroll()
+  embla.value.scrollNext()
+}
+const scrollTo = (index) => {
+  if (!embla.value) return
+  pauseThenResumeAutoScroll()
+  embla.value.scrollTo(index)
+}
 
 // Configuration for Instagram-style window
 const MAX_VISIBLE_DOTS = 8

@@ -595,14 +595,14 @@
           "children": [
             {
               "id": 1,
-              "name": "چاپ",
+              "name": "Printing",
               "slug": "printing",
               "type": "label",
               "order": 1,
               "children": [
                 {
                   "id": 1,
-                  "name": "سربرگ",
+                  "name": "Letterheads",
                   "slug": "letterhead",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -612,7 +612,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "پاکت‌نامه",
+                  "name": "Envelopes",
                   "slug": "envelopes",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -622,7 +622,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "کارت ویزیت",
+                  "name": "Business Cards",
                   "slug": "business-cards",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -632,7 +632,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "بروشور و کاتالوگ",
+                  "name": "Brochures & Catalogs",
                   "slug": "brochures-catalogs",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -642,7 +642,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "کتاب و مجلات",
+                  "name": "Books & Magazines",
                   "slug": "books-magazines",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -652,7 +652,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "تقویم و سررسید",
+                  "name": "Calendars & Planners",
                   "slug": "calendars-planners",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -662,7 +662,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "پوستر و تراکت",
+                  "name": "Posters & Flyers",
                   "slug": "posters-flyers",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -672,7 +672,7 @@
                 },
                 {
                   "id": 8,
-                  "name": "لیبل و استیکر",
+                  "name": "Labels & Stickers",
                   "slug": "labels-stickers",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -682,7 +682,7 @@
                 },
                 {
                   "id": 9,
-                  "name": "سربرگ و تقویم",
+                  "name": "Letterheads & Calendars",
                   "slug": "letterhead-calendars",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -791,7 +791,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "کارت ویزیت",
+                  "name": "Business Cards",
                   "slug": "business-card-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -801,7 +801,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "بروشور و کاتالوگ",
+                  "name": "Brochures & Catalogs",
                   "slug": "brochure-catalog-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -811,7 +811,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "کتاب و مجلات",
+                  "name": "Books & Magazines",
                   "slug": "book-magazine-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -821,7 +821,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "تقویم و سررسید",
+                  "name": "Calendars & Planners",
                   "slug": "calendar-planner-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -831,7 +831,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "پوستر و تراکت",
+                  "name": "Posters & Flyers",
                   "slug": "poster-flyer-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1189,14 +1189,14 @@
           "children": [
             {
               "id": 1,
-              "name": "چاپ",
+              "name": "الطباعة",
               "slug": "printing",
               "type": "label",
               "order": 1,
               "children": [
                 {
                   "id": 1,
-                  "name": "سربرگ",
+                  "name": "الورق الرسمي",
                   "slug": "letterhead",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1206,7 +1206,7 @@
                 },
                 {
                   "id": 2,
-                  "name": "پاکت‌نامه",
+                  "name": "الأظرف",
                   "slug": "envelopes",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1216,7 +1216,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "کارت ویزیت",
+                  "name": "بطاقات العمل",
                   "slug": "business-cards",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1226,7 +1226,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "بروشور و کاتالوگ",
+                  "name": "الكتيبات والكتالوجات",
                   "slug": "brochures-catalogs",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1236,7 +1236,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "کتاب و مجلات",
+                  "name": "الكتب والمجلات",
                   "slug": "books-magazines",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1246,7 +1246,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "تقویم و سررسید",
+                  "name": "التقاويم والمفكرات",
                   "slug": "calendars-planners",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1256,7 +1256,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "پوستر و تراکت",
+                  "name": "الملصقات والمنشورات",
                   "slug": "posters-flyers",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1266,7 +1266,7 @@
                 },
                 {
                   "id": 8,
-                  "name": "لیبل و استیکر",
+                  "name": "الملصقات والستيكرات",
                   "slug": "labels-stickers",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1276,7 +1276,7 @@
                 },
                 {
                   "id": 9,
-                  "name": "سربرگ و تقویم",
+                  "name": "الورق الرسمي والتقاويم",
                   "slug": "letterhead-calendars",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1385,7 +1385,7 @@
                 },
                 {
                   "id": 3,
-                  "name": "کارت ویزیت",
+                  "name": "بطاقات العمل",
                   "slug": "business-card-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1395,7 +1395,7 @@
                 },
                 {
                   "id": 4,
-                  "name": "بروشور و کاتالوگ",
+                  "name": "الكتيبات والكتالوجات",
                   "slug": "brochure-catalog-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1405,7 +1405,7 @@
                 },
                 {
                   "id": 5,
-                  "name": "کتاب و مجلات",
+                  "name": "الكتب والمجلات",
                   "slug": "book-magazine-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1415,7 +1415,7 @@
                 },
                 {
                   "id": 6,
-                  "name": "تقویم و سررسید",
+                  "name": "التقاويم والمفكرات",
                   "slug": "calendar-planner-packaging",
                   "type": "link-simple-xs",
                   "count": 5,
@@ -1425,7 +1425,7 @@
                 },
                 {
                   "id": 7,
-                  "name": "پوستر و تراکت",
+                  "name": "الملصقات والمنشورات",
                   "slug": "poster-flyer-packaging",
                   "type": "link-simple-xs",
                   "count": 5,

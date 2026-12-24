@@ -1,6 +1,6 @@
 // composables/useLocale.ts
-import { computed } from 'vue'
-import { useCookie, useRoute } from '#app'
+import { computed, nextTick } from 'vue'
+import { useCookie, useRoute, navigateTo } from '#app'
 
 export const useLocale = () => {
   const route = useRoute()
@@ -91,7 +91,7 @@ export const useLocale = () => {
    * On public pages: navigates to the equivalent localized path (/en/..., /ar/..., or /...).
    * On admin pages (/dash/*): updates state/cookie in-place without navigating away.
    */
-  function setLocale(newLang: string) {
+  async function setLocale(newLang: string) {
     if (!newLang) return
     const upper = newLang.toUpperCase()
     languageCookie.value = upper
@@ -109,7 +109,12 @@ export const useLocale = () => {
         ) {
           const target = localePath(currentPath, upper)
           if (target !== currentPath) {
-            window.location.href = target
+            const savedY = window.scrollY
+            await navigateTo(target, { replace: true })
+            await nextTick()
+            requestAnimationFrame(() => {
+              window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior })
+            })
           }
         }
       } catch {}

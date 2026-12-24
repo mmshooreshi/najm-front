@@ -21,83 +21,38 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import gsap from 'gsap'
-import { ScrollSmoother } from 'gsap/ScrollSmoother'
+import { onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useMenu } from '~/composables/useMenu'
 
 const { isMenuOpen: menuOpen } = useMenu()
-let smootherInstance: ScrollSmoother | null = null
-let contentResizeObserver: ResizeObserver | null = null
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
 
 function scheduleScrollRefresh() {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
-    ScrollTrigger.refresh()
-  }, 100)
+    try { ScrollTrigger.refresh() } catch {}
+  }, 150)
 }
 
 onMounted(async () => {
   await nextTick()
-
-  // Detect touch devices (iOS Safari, Android Chrome, tablets) and search crawlers
-  const isTouchOrCrawler =
-    typeof window !== 'undefined' &&
-    (ScrollTrigger.isTouch === 1 ||
-      'ontouchstart' in window ||
-      navigator.maxTouchPoints > 0 ||
-      window.matchMedia('(pointer: coarse)').matches ||
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Googlebot|bingbot|Baiduspider/i.test(navigator.userAgent))
-
-  // On desktop pointer/mouse environments, enable refined ScrollSmoother
-  // On mobile/touch devices or crawlers, NEVER hijack scroll: allow native compositor momentum scrolling!
-  if (!isTouchOrCrawler) {
-    smootherInstance = ScrollSmoother.create({
-      wrapper: '#smooth-wrapper',
-      content: '#smooth-content',
-      smooth: 1,
-      effects: true,
-      smoothTouch: false,
-    })
-
-    // On desktop with ScrollSmoother, continuously synchronize scroll boundaries as dynamic content loads
-    const contentEl = document.getElementById('smooth-content')
-    if (contentEl && typeof ResizeObserver !== 'undefined') {
-      contentResizeObserver = new ResizeObserver(() => {
-        scheduleScrollRefresh()
-      })
-      contentResizeObserver.observe(contentEl)
-    }
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('load', scheduleScrollRefresh, { passive: true })
-      if ('fonts' in document) {
-        document.fonts.ready.then(scheduleScrollRefresh).catch(() => {})
-      }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('load', scheduleScrollRefresh, { passive: true })
+    if ('fonts' in document) {
+      document.fonts.ready.then(scheduleScrollRefresh).catch(() => {})
     }
   }
-
-  // Initial trigger calculation for entry transitions
-  ScrollTrigger.refresh()
+  try { ScrollTrigger.refresh() } catch {}
 })
 
 onBeforeUnmount(() => {
-  if (contentResizeObserver) {
-    contentResizeObserver.disconnect()
-    contentResizeObserver = null
-  }
   if (typeof window !== 'undefined') {
     window.removeEventListener('load', scheduleScrollRefresh)
   }
   if (refreshTimer) {
     clearTimeout(refreshTimer)
     refreshTimer = null
-  }
-  if (smootherInstance) {
-    smootherInstance.kill()
-    smootherInstance = null
   }
 })
 </script>

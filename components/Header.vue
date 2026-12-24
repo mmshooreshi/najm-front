@@ -2,11 +2,11 @@
 <template>
   <header
     :dir="isRTL ? 'rtl' : 'ltr'"
-    class="fixed top-0 z-50 w-full transition-transform duration-300"
-    :class="direction === 'down' && !menuOpen && !searchIsOpen ? '-translate-y-full' : 'translate-y-0'"
+    class="fixed top-0 z-50 w-full transition-transform duration-300 will-change-transform"
+    :class="direction === 'down' && !menuOpen && !searchIsOpen ? 'max-md:translate-y-0 md:-translate-y-full' : 'translate-y-0'"
   >
     <!-- Header Bar -->
-    <div class="w-full bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-xs px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between transition-all duration-300">
+    <div class="w-full bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-xs px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between transition-colors duration-200">
 
       <!-- Start Side: Brand Logo -->
       <div class="flex items-center flex-shrink-0">
@@ -14,7 +14,7 @@
       </div>
 
       <!-- Center: Adaptive Desktop Navigation (4 items on lg, 5 items on xl) -->
-      <div class="hidden lg:flex items-center justify-center flex-1 px-4 max-w-2xl transition-all duration-300">
+      <div class="hidden lg:flex items-center justify-center flex-1 px-4 max-w-2xl">
         <NavLinks v-if="!searchIsOpen" />
       </div>
 
