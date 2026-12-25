@@ -61,15 +61,24 @@ export function usePageUI(
 } {
   const { language } = useLocale()
 
-  // Only restore unsaved localStorage drafts when actively editing (never override live pages for visitors)
+  // Only restore unsaved localStorage drafts when actively in Visual Edit Mode (never pollute normal browsing for admins or visitors)
+  const isActivelyEditing = () =>
+    typeof window !== 'undefined' &&
+    (Boolean(adminEditState.editMode) ||
+      window.location.search.includes('edit=true') ||
+      window.location.search.includes('edit=1'))
+
   if (typeof window !== 'undefined' && slug) {
-    const isEditing = window.location.search.includes('edit=true') ||
-      Boolean(adminEditState.canEdit) ||
-      document.cookie.includes('pb_admin')
-    if (isEditing) {
-      import('@/store/adminEditStore').then((m) => m.loadDraftFromLocalStorage(slug)).catch(() => {})
+    if (isActivelyEditing()) {
+      import('@/store/adminEditStore').then((m) => m.loadDraftFromLocalStorage(slug, data.value?.updated)).catch(() => {})
       void loadLocalSchema(slug)
     }
+    watch(() => adminEditState.editMode, (editing) => {
+      if (editing) {
+        import('@/store/adminEditStore').then((m) => m.loadDraftFromLocalStorage(slug, data.value?.updated)).catch(() => {})
+        void loadLocalSchema(slug)
+      }
+    })
   }
 
   // Fetch from unified Nuxt server endpoint connecting to live PocketBase
@@ -101,16 +110,14 @@ export function usePageUI(
       if (!hasUsableRemoteContent(data.value, language.value || 'FA')) {
         void loadLocalSchema(slug)
       }
-      const isEditing = window.location.search.includes('edit=true') ||
-        Boolean(adminEditState.canEdit) ||
-        document.cookie.includes('pb_admin')
-      if (isEditing) {
+      if (isActivelyEditing()) {
         try {
-          const fresh = await $fetch<{ ok: boolean, uiData: AllUi, title?: string }>(`/api/content/${slug}?_t=${Date.now()}`, {
+          const fresh = await $fetch<{ ok: boolean, uiData: AllUi, title?: string, updated?: string }>(`/api/content/${slug}?_t=${Date.now()}`, {
             cache: 'no-store'
           })
           if (fresh?.ok && fresh.uiData) {
             data.value = fresh
+            import('@/store/adminEditStore').then((m) => m.loadDraftFromLocalStorage(slug, fresh.updated)).catch(() => {})
           }
         } catch {
           refresh().catch(() => {})
@@ -124,7 +131,8 @@ export function usePageUI(
     const remoteAll: AllUi = data.value?.uiData ?? {}
     const needsLocalFallback = !hasUsableRemoteContent(data.value, language.value || 'FA')
     const local: AllUi = needsLocalFallback ? getLocalSchema(slug) : {}
-    const clientOverride = adminEditState.clientOverrides?.[slug] ?? {}
+    // Apply unpublished clientOverrides ONLY while Visual Edit Mode is active
+    const clientOverride = adminEditState.editMode ? (adminEditState.clientOverrides?.[slug] ?? {}) : {}
 
     // Union of languages present in remote, local, and live clientOverrides
     const langs = new Set<string>([

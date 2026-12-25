@@ -99,13 +99,35 @@ export function saveDraftToLocalStorage(slug?: string) {
   }, 150)
 }
 
-export function loadDraftFromLocalStorage(slug: string): boolean {
+export function loadDraftFromLocalStorage(slug: string, remoteUpdated?: string): boolean {
   if (typeof window === 'undefined' || !slug) return false
   try {
     const raw = localStorage.getItem(DRAFT_STORAGE_PREFIX + slug)
     if (!raw) return false
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object') return false
+
+    // Discard stale localStorage drafts that predate the latest published PocketBase record
+    if (remoteUpdated && parsed.updatedAt) {
+      const remoteTs = Date.parse(remoteUpdated)
+      const localTs = Date.parse(parsed.updatedAt)
+      if (!Number.isNaN(remoteTs) && !Number.isNaN(localTs) && remoteTs > localTs) {
+        localStorage.removeItem(DRAFT_STORAGE_PREFIX + slug)
+        return false
+      }
+    }
+
+    // Auto-heal cross-locale polluted menu drafts (e.g. Arabic "الكتالوج" saved into FA bucket on language switch)
+    if (slug === 'menu') {
+      const arCrossTerms = new Set(['الكتالوج', 'المنتجات والتغليف', 'طباعة الأوفست', 'حول الشركة', 'اتصل بنا'])
+      const faBuckets = [parsed.clientOverrides?.fa, parsed.clientOverrides?.FA]
+      for (const b of faBuckets) {
+        if (Array.isArray(b?.headerNav) && b.headerNav.some((item: any) => arCrossTerms.has(String(item?.name || '').trim()))) {
+          localStorage.removeItem(DRAFT_STORAGE_PREFIX + slug)
+          return false
+        }
+      }
+    }
 
     // Auto-heal corrupted drafts for menu where products tab was overwritten with child item "سربرگ"
     if (slug === 'menu') {

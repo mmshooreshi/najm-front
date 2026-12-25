@@ -688,6 +688,8 @@ export function setupAdminEdit(nuxtApp: NuxtApp) {
       let inputDebounceTimer: any = null
 
       const onInput = () => {
+        ;(el as any)._isDirtyInput = true
+        const editLang = (el as any)._focusedLang || state.language
         // Fast in-memory text reading without forced innerText layout reflow
         const text = getText(el)
 
@@ -698,7 +700,7 @@ export function setupAdminEdit(nuxtApp: NuxtApp) {
         // Debounce store updates so rapid keystrokes (e.g. "aaaaaa") have 0ms latency and 0 CPU thrashing
         if (inputDebounceTimer) clearTimeout(inputDebounceTimer)
         inputDebounceTimer = setTimeout(() => {
-          setDraftValue(path, state.language, text, targetSlug, false)
+          setDraftValue(path, editLang, text, targetSlug, false)
         }, 200)
       }
 
@@ -713,6 +715,8 @@ export function setupAdminEdit(nuxtApp: NuxtApp) {
 
       const onFocus = () => {
         (el as any)._isFocused = true
+        ;(el as any)._focusedLang = state.language
+        ;(el as any)._isDirtyInput = false
         activeEditingEl = el
 
         // GSAP SplitText revert bridge: safely revert any split spans before typing
@@ -736,16 +740,17 @@ export function setupAdminEdit(nuxtApp: NuxtApp) {
           clearTimeout(inputDebounceTimer)
           inputDebounceTimer = null
         }
-        (el as any)._isFocused = false
+        const wasDirty = Boolean((el as any)._isDirtyInput)
+        const editLang = (el as any)._focusedLang || state.language
+        ;(el as any)._isFocused = false
+        ;(el as any)._isDirtyInput = false
         setEditingActive(null, false)
-        const text = getText(el)
-        if (state.editMode) {
-          // On blur, sync to clientOverrides so reactive inspectors & other components update safely
-          setDraftValue(path, state.language, text, targetSlug, true)
-        } else {
-          setValueSilently(path, state.language, text, targetSlug)
+        if (wasDirty && state.editMode) {
+          const text = getText(el)
+          // Only persist to draft if user actually typed/edited content, locked to the locale active on focus
+          setDraftValue(path, editLang, text, targetSlug, true)
         }
-        updateElementState(el, path, state.language)
+        updateElementState(el, path, editLang)
 
         if ((el as any)._hadSplit) {
           (el as any)._hadSplit = false

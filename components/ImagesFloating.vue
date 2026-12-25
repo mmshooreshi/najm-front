@@ -268,6 +268,9 @@ let hoveredImage = null
 let touchSelectedImage = null
 let mouseEffectX = 0
 let mouseEffectY = 0
+let targetMouseEffectX = 0
+let targetMouseEffectY = 0
+let currentSpeedVal = baseSpeed.value
 let cachedSliderRect = null
 
 const getCurrentSpeed = () =>
@@ -419,7 +422,18 @@ const animate = () => {
     ))
 
   if (!isMotionPaused) {
-    globalTimeVal += dtSec
+    const clampedDtSec = Math.min(dtSec, 0.05)
+    globalTimeVal += clampedDtSec
+
+    // Smoothly interpolate parallax & auto-scroll speed to prevent any jump on mouseenter/mouseleave
+    const parallaxEase = 1 - Math.exp(-clampedDtSec * 5.5)
+    mouseEffectX += (targetMouseEffectX - mouseEffectX) * parallaxEase
+    mouseEffectY += (targetMouseEffectY - mouseEffectY) * parallaxEase
+    if (Math.abs(mouseEffectX) < 0.001 && targetMouseEffectX === 0) mouseEffectX = 0
+    if (Math.abs(mouseEffectY) < 0.001 && targetMouseEffectY === 0) mouseEffectY = 0
+
+    const speedEase = 1 - Math.exp(-clampedDtSec * 5)
+    currentSpeedVal += (getCurrentSpeed() - currentSpeedVal) * speedEase
 
     // Auto-scroll / swipe inertia logic…
     if (!isSwipingVal) {
@@ -428,10 +442,10 @@ const animate = () => {
         swipeVelocity.value *= inertiaFriction.value
         if (Math.abs(swipeVelocity.value) < inertiaThreshold.value) {
           swipeInertiaActive.value = false
-          swipeVelocity.value = getCurrentSpeed()
+          swipeVelocity.value = currentSpeedVal
         }
       } else {
-        translateXVal += getCurrentSpeed()
+        translateXVal += currentSpeedVal * (clampedDtSec * 60)
       }
     }
 
@@ -554,8 +568,8 @@ const handleMouseEnter = () => {
 
 const handleMouseLeave = () => {
   isHoveredVal = false
-  mouseEffectX = 0
-  mouseEffectY = 0
+  targetMouseEffectX = 0
+  targetMouseEffectY = 0
   cachedSliderRect = null
   touchSelectedImage = null
   clearAllHovers()
@@ -619,8 +633,12 @@ const calculateParallax = (event) => {
   }
   const rect = cachedSliderRect
   if (!rect.width || !rect.height) return
-  mouseEffectX = (((event.clientX - rect.left) - rect.width / 2) / (rect.width / 2)) * 10
-  mouseEffectY = (((event.clientY - rect.top) - rect.height / 2) / (rect.height / 2)) * 10
+  const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) - rect.width / 2) / (rect.width / 2)))
+  const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) - rect.height / 2) / (rect.height / 2)))
+  // Smooth 2D boundary-zero envelope: 0px across all 4 perimeter edges so entering/exiting grab zone never shifts items
+  const envelope = (1 - nx * nx) * (1 - ny * ny)
+  targetMouseEffectX = nx * envelope * 14
+  targetMouseEffectY = ny * envelope * 14
 }
 
 const throttledParallax = useThrottleFn(calculateParallax, 16)
