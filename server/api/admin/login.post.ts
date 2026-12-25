@@ -40,8 +40,15 @@ export default defineEventHandler(async (event) => {
   let adminId = ''
   let permissions: DashPermissionsMap | undefined
 
-  // Check admin directory first (for active flag, granular permissions, and local fallback password)
-  const dir = await readAdminDirectory().catch(() => ({ updatedAt: '', admins: [] }))
+  const withTimeout = <T>(p: Promise<T>, ms: number, fallback: T): Promise<T> =>
+    Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
+
+  // Check admin directory first (bounded timeout so login never hangs)
+  const dir = await withTimeout(
+    readAdminDirectory().catch(() => ({ updatedAt: '', admins: [] })),
+    3000,
+    { updatedAt: '', admins: [] }
+  )
   const dirEntry = dir.admins.find((a) => a.email.trim().toLowerCase() === normalizedEmail)
 
   if (dirEntry && !dirEntry.active) {
@@ -163,28 +170,35 @@ export default defineEventHandler(async (event) => {
     permissions: finalPermissions
   }, sessionMaxAge)
 
-  // Update lastLoginAt, loginCount, and write login activity event
+  // Update lastLoginAt, loginCount, and write login activity event in parallel (bounded to 2.5s)
+  const postLoginTasks: Promise<any>[] = []
   if (dirEntry) {
     dirEntry.lastLoginAt = new Date().toISOString()
     dirEntry.lastSeenAt = dirEntry.lastLoginAt
     dirEntry.lastSection = defaultRoute
     dirEntry.loginCount = (dirEntry.loginCount || 0) + 1
-    await saveAdminDirectory(dir).catch(() => {})
+    postLoginTasks.push(saveAdminDirectory(dir).catch(() => {}))
   }
 
-  await logAdminActivity({
-    type: 'login',
-    adminId: adminId || normalizedEmail,
-    adminName: displayName,
-    adminEmail: normalizedEmail,
-    role: profile.id,
-    section: defaultRoute,
-    detail: isSuperAdmin ? 'ورود سوپر ادمین' : 'ورود ادمین',
-    ip: getRequestIP(event, { xForwardedFor: true }) || '',
-    userAgent: getHeader(event, 'user-agent') || ''
-  }).catch(() => {})
+  postLoginTasks.push(
+    logAdminActivity({
+      type: 'login',
+      adminId: adminId || normalizedEmail,
+      adminName: displayName,
+      adminEmail: normalizedEmail,
+      role: profile.id,
+      section: defaultRoute,
+      detail: isSuperAdmin ? 'ورود سوپر ادمین' : 'ورود ادمین',
+      ip: getRequestIP(event, { xForwardedFor: true }) || '',
+      userAgent: getHeader(event, 'user-agent') || ''
+    }).catch(() => {})
+  )
 
-  await registerOwnerSignal(event, { label: `ادمین (${displayName})` }).catch(() => {})
+  postLoginTasks.push(
+    registerOwnerSignal(event, { label: `ادمین (${displayName})` }).catch(() => {})
+  )
+
+  await withTimeout(Promise.allSettled(postLoginTasks), 2500, [])
 
   return { ok: true, role: profile.id, isSuperAdmin, defaultRoute }
 })
