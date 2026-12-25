@@ -1,7 +1,7 @@
 <!-- components/cards/EmblCards.vue -->
 <template>
   <div :key="isRTL" :dir="isRTL ? 'rtl' : 'ltr'" ref="emblContainer" class="relative overflow-visible py-6">
-    <div class="overflow-visible relative left-1/2 -translate-x-1/2 w-screen touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
+    <div class="overflow-visible relative left-1/2 -translate-x-1/2 w-[calc(100vw+900px)] touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
       <div class="flex">
         <div v-for="(card, idx) in safeCards" :key="card.id" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
           class="embla-slide shrink-0 grow-0 basis-[80%] md:basis-[70%] mx-2 h-[300px] md:h-[400px] max-h-[400px] max-w-[500px] bg-najmgrey relative rounded-[1.5rem] overflow-visible sm:max-w-[400px] sm:h-[400px] sm:min-h-[400px] sm:min-w-[300px] max-w-[80vw] h-[55vw] min-h-[260px] min-w-[220px] cursor-grab active:cursor-grabbing select-none">
@@ -142,8 +142,8 @@ const selectedIndex = ref(0)
 const canScrollPrev = ref(false)
 const canScrollNext = ref(false)
 
-const NORMAL_SCROLL_SPEED = 1.35
-const SLOW_SCROLL_SPEED = 0.45
+const NORMAL_SCROLL_SPEED = 1.25
+const SLOW_SCROLL_SPEED = 0.5
 
 let resumeAutoScrollTimer = null
 function setAutoScrollSpeed(speed) {
@@ -152,7 +152,7 @@ function setAutoScrollSpeed(speed) {
   }
 }
 
-function slowThenRestoreAutoScroll(delayMs = 1400) {
+function slowThenRestoreAutoScroll(delayMs = 1200) {
   setAutoScrollSpeed(SLOW_SCROLL_SPEED)
   if (autoScrollPlugin && !autoScrollPlugin.isPlaying?.() && embla.value) {
     autoScrollPlugin.play()
@@ -166,21 +166,25 @@ function slowThenRestoreAutoScroll(delayMs = 1400) {
   }, delayMs)
 }
 
-const scrollPrev = () => {
+function navigateWithPause(action) {
   if (!embla.value) return
-  slowThenRestoreAutoScroll(1800)
-  embla.value.scrollPrev()
+  // Temporarily yield AutoScroll's scrollBody so Embla's spring transition executes scrollPrev/scrollNext/scrollTo
+  if (autoScrollPlugin?.isPlaying?.()) {
+    autoScrollPlugin.stop()
+  }
+  action()
+  if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
+  resumeAutoScrollTimer = setTimeout(() => {
+    setAutoScrollSpeed(NORMAL_SCROLL_SPEED)
+    if (autoScrollPlugin?.play && embla.value) {
+      autoScrollPlugin.play()
+    }
+  }, 1100)
 }
-const scrollNext = () => {
-  if (!embla.value) return
-  slowThenRestoreAutoScroll(1800)
-  embla.value.scrollNext()
-}
-const scrollTo = (index) => {
-  if (!embla.value) return
-  slowThenRestoreAutoScroll(1800)
-  embla.value.scrollTo(index)
-}
+
+const scrollPrev = () => navigateWithPause(() => embla.value.scrollPrev())
+const scrollNext = () => navigateWithPause(() => embla.value.scrollNext())
+const scrollTo = (index) => navigateWithPause(() => embla.value.scrollTo(index))
 
 // Smooth Instagram-style sliding dot track (zero sudden jumps on fast swipes)
 const MAX_VISIBLE_DOTS = 7
