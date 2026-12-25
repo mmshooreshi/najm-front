@@ -8,12 +8,18 @@
     ]"
   >
     <!-- Brand -->
-    <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200 shrink-0">
-      <NuxtLink to="/dash" class="flex items-center gap-3 overflow-hidden group" @click="onNavClick">
-        <div class="w-9 h-9 rounded-xl bg-najmgreen flex items-center justify-center text-white font-bold text-base shrink-0 group-hover:scale-105 transition-transform">
+    <div
+      class="h-16 flex items-center border-b border-slate-200 shrink-0 transition-all duration-200"
+      :class="isCollapsed && !isMobile ? 'px-2 justify-center gap-1.5' : 'px-4 justify-between'"
+    >
+      <NuxtLink to="/dash" class="flex items-center gap-3 overflow-hidden group shrink-0" @click="onNavClick">
+        <div
+          class="rounded-xl bg-najmgreen flex items-center justify-center text-white font-bold shrink-0 group-hover:scale-105 transition-all"
+          :class="isCollapsed && !isMobile ? 'w-8 h-8 text-sm' : 'w-9 h-9 text-base'"
+        >
           ن
         </div>
-        <div v-if="!isCollapsed" class="truncate font-bold text-sm text-slate-900 font-d4">
+        <div v-if="!isCollapsed || isMobile" class="truncate font-bold text-sm text-slate-900 font-d4">
           چاپ و بسته‌بندی نجم
         </div>
       </NuxtLink>
@@ -22,10 +28,11 @@
         v-if="!isMobile"
         type="button"
         @click="isCollapsed = !isCollapsed"
-        class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border border-slate-200"
-        :title="isCollapsed ? 'باز کردن' : 'بستن'"
+        class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer border border-slate-200 shrink-0"
+        :class="isCollapsed ? 'w-6 h-8' : 'w-7 h-7'"
+        :title="isCollapsed ? 'باز کردن منو' : 'بستن منو'"
       >
-        <AdminIcon :name="isCollapsed ? 'chevron-right' : 'chevron-left'" class="w-3.5 h-3.5" />
+        <AdminIcon :name="isCollapsed ? 'chevron-left' : 'chevron-right'" class="w-3.5 h-3.5" />
       </button>
 
       <button
@@ -40,22 +47,25 @@
     </div>
 
     <!-- Navigation Menu -->
-    <nav class="flex-1 overflow-y-auto p-3 space-y-1 custom-scrollbar">
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1.5 custom-scrollbar">
       <NuxtLink
         v-for="item in navItems"
         :key="item.to"
         :to="item.to"
         @click="onNavClick"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 group cursor-pointer"
-        :class="route.path === item.to || (item.to !== '/dash' && route.path.startsWith(item.to))
-          ? 'bg-najmgreen text-white shadow-xs font-bold'
-          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'"
+        class="flex items-center rounded-xl text-xs font-semibold transition-all duration-150 group cursor-pointer"
+        :class="[
+          isCollapsed && !isMobile ? 'w-10 h-10 mx-auto justify-center px-0' : 'gap-3 px-3 py-2.5',
+          route.path === item.to || (item.to !== '/dash' && route.path.startsWith(item.to))
+            ? 'bg-najmgreen text-white shadow-xs font-bold'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+        ]"
         :title="isCollapsed ? item.label : ''"
       >
         <AdminIcon :name="item.icon" class="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
-        <span v-if="!isCollapsed" class="truncate font-d4">{{ item.label }}</span>
+        <span v-if="!isCollapsed || isMobile" class="truncate font-d4">{{ item.label }}</span>
         <span
-          v-if="!isCollapsed && item.badge"
+          v-if="(!isCollapsed || isMobile) && item.badge"
           class="mr-auto px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-200/80 text-slate-700"
         >
           {{ item.badge }}
@@ -69,18 +79,22 @@
         v-if="canVisualEdit"
         to="/?edit=true"
         target="_blank"
-        class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition-all duration-150"
+        :title="isCollapsed && !isMobile ? 'ویرایش بصری سایت' : ''"
+        class="flex items-center rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition-all duration-150"
+        :class="isCollapsed && !isMobile ? 'w-10 h-10 mx-auto justify-center px-0' : 'gap-2.5 w-full px-3 py-2'"
       >
         <AdminIcon name="sparkles" class="w-4 h-4 text-emerald-600 shrink-0" />
-        <span v-if="!isCollapsed" class="truncate font-d4">ویرایش بصری سایت</span>
+        <span v-if="!isCollapsed || isMobile" class="truncate font-d4">ویرایش بصری سایت</span>
       </NuxtLink>
 
       <NuxtLink
         to="/"
-        class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs transition-colors"
+        :title="isCollapsed && !isMobile ? 'مشاهده سایت' : ''"
+        class="flex items-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs transition-colors"
+        :class="isCollapsed && !isMobile ? 'w-10 h-10 mx-auto justify-center px-0' : 'gap-2.5 w-full px-3 py-2'"
       >
         <AdminIcon name="link" class="w-3.5 h-3.5 shrink-0" />
-        <span v-if="!isCollapsed" class="truncate font-d4">مشاهده سایت</span>
+        <span v-if="!isCollapsed || isMobile" class="truncate font-d4">مشاهده سایت</span>
       </NuxtLink>
     </div>
   </aside>
