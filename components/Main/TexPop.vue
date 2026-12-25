@@ -15,10 +15,10 @@ const isRTL = ref(language.value === 'FA' || language.value === 'AR')
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase)
 
-// Define custom easing curves for smoother animation
-CustomEase.create("easeHighlightIn", "0.22, 1, 0.36, 1")    // gentle S-curve
-CustomEase.create("easeHighlightOut", "0.5, 0, 0.75, 0")    // sharper fade-out curve
-CustomEase.create("easeLineIn", "0.33, 1, 0.68, 1")         // smoother line reveal
+// Define custom easing curves for smoother, snappier animation
+CustomEase.create("easeHighlightIn", "0.34, 1.4, 0.64, 1")
+CustomEase.create("easeHighlightOut", "0.5, 0, 0.75, 0")
+CustomEase.create("easeLineIn", "0.22, 1, 0.36, 1")
 
 interface HighlightItem {
   label: string
@@ -60,24 +60,24 @@ const props = withDefaults(defineProps<{
 const localHighlights = ref<HighlightItem[]>([])
 const localParagraphes = ref<ParagraphItem[]>([])
 
-// Centralized animation settings
+// Centralized animation settings (fast, crisp entrance)
 const animationConfig = {
   eases: {
     highlight: { forward: "easeHighlightIn", backward: "easeHighlightOut" },
     lines:     { forward: "easeLineIn", backward: "power1.in" }
   },
   durations: {
-    bounce:                 props.bounceDuration ?? 0.7,
-    highlightScaleDown:     0.6,
-    lineFull:               0.4,
-    lineVertical:           0.4,
-    lineVerticalLabel:      0.3,
-    paragraphLine:          0.4,
-    pause:                  0.4
+    bounce:                 0.32,
+    highlightScaleDown:     0.14,
+    lineFull:               0.24,
+    lineVertical:           0.24,
+    lineVerticalLabel:      0.2,
+    paragraphLine:          0.26,
+    pause:                  0.06
   },
   staggers: {
-    lineFull:  0.04,
-    paragraph: 0.1
+    lineFull:  0.025,
+    paragraph: 0.04
   }
 }
 
@@ -130,21 +130,21 @@ const paragraphRefs = ref<HTMLElement[]>([])
     // console.log('Visible?', isVisible.value, 'Ratio:', intersectionRatio.value)
 
     if (entry.isIntersecting) {
-      // fade in container
-      gsap.to(sectionRef.value, { opacity: 1, duration: 0.5, ease: 'power1.out' })
-      // restart & play your timeline
+      // fade in container quickly
+      gsap.to(sectionRef.value, { opacity: 1, duration: 0.2, ease: 'power1.out' })
+      // play timeline crisply
       tlHighlights.play()
 
     } else {
       // fade out container
-      gsap.to(sectionRef.value, { opacity: 0, duration: 0.4, ease: 'power1.in' })
+      gsap.to(sectionRef.value, { opacity: 0, duration: 0.18, ease: 'power1.in' })
       // reverse in case mid-play
       tlHighlights.reverse()
     }
   },
   {
-    threshold: 0.15,
-    rootMargin: '-40px 0px -60px 0px',
+    threshold: 0.05,
+    rootMargin: '0px 0px -15px 0px',
   }
 )
 
@@ -187,24 +187,23 @@ const paragraphRefs = ref<HTMLElement[]>([])
 
   tlHighlights.pause()
 
-  // PASS 1: highlight bounce
+  // PASS 1: highlight bounce (overlapped so all 3 pills snap in briskly)
+  let pillCount = 0
   props.highlights.forEach((h, i) => {
-    if (h.label === 'break') { tlHighlights.to({}, { duration: 0.1 }); return }
+    if (h.label === 'break') { return }
     if (h.label) {
       const labelName = `hl-${i}`
-      tlHighlights.addLabel(labelName)
+      const insertAt = pillCount === 0 ? 0 : '-=0.16'
+      pillCount++
+      tlHighlights.addLabel(labelName, insertAt)
         .fromTo(
           highlightRefs.value[i]!,
-          { scale: 0, opacity: 0 },
-          { scale: bounceScale, opacity: 1, duration: animationConfig.durations.bounce,
+          { scale: 0.6, opacity: 0, y: 10 },
+          { scale: 1, opacity: 1, y: 0, duration: animationConfig.durations.bounce,
             ease: animationConfig.eases.highlight.forward
-          }
+          },
+          labelName
         )
-        .to(highlightRefs.value[i]!, {
-          scale: 1,
-          duration: animationConfig.durations.highlightScaleDown,
-          ease: animationConfig.eases.highlight.forward
-        })
     }
   })
 
@@ -225,15 +224,16 @@ const paragraphRefs = ref<HTMLElement[]>([])
     splitAndAnimateLines('vertical', tlHighlights, el, {
       duration: h.label ? animationConfig.durations.lineVerticalLabel : animationConfig.durations.lineVertical,
       stagger: 0,
-      at: h.label ? `${atLabel}+=0.1` : `${atLabel}-=0.2`
+      at: h.label ? `${atLabel}+=0.04` : `${atLabel}-=0.08`
     })
   })
 
-  // pause and paragraphs
+  // brief pause and snappy paragraphs
   tlHighlights.to({}, { duration: animationConfig.durations.pause })
   props.paragraphes.forEach((p, i) => {
     if (p.delay) {
-      const delaySec = parseFloat(p.delay) / (p.delay.endsWith('ms') ? 1000 : 1)
+      const rawSec = parseFloat(p.delay) / (p.delay.endsWith('ms') ? 1000 : 1)
+      const delaySec = Math.min(rawSec, 0.06)
       tlHighlights.to({}, { duration: delaySec, immediateRender: false })
     }
     const el = paragraphRefs.value[i]
@@ -242,7 +242,7 @@ const paragraphRefs = ref<HTMLElement[]>([])
       splitAndAnimateLines('vertical', tlHighlights, el, {
         duration: animationConfig.durations.paragraphLine,
         stagger: animationConfig.staggers.paragraph,
-        at: '>'
+        at: i === 0 ? '-=0.05' : '-=0.08'
       })
     }
   })

@@ -1,16 +1,11 @@
 <!-- components/scenes/SliderSqr.vue -->
 <template>
-  <div ref="containerEl" class="h-full w-full relative group">
-    <!-- Subtle Loading Shimmer Skeleton -->
-    <div
-      class="absolute inset-0 rounded-3xl bg-neutral-200/60 backdrop-blur-xs z-10 pointer-events-none transition-opacity duration-500 overflow-hidden"
-      :class="{ 'opacity-0': isLoaded, 'opacity-100 animate-pulse': !isLoaded }"
-    />
-
+  <div ref="containerEl" class="h-full w-full relative group rounded-3xl overflow-hidden bg-[#E7EEEC]">
     <Swiper
       ref="swiperRef"
       :modules="modules"
-      :loop="shouldLoop"
+      :loop="false"
+      :rewind="slides && slides.length > 1"
       :autoplay="{ delay: autoplayDelay, disableOnInteraction: false }"
       :effect="effect"
       :fadeEffect="{ crossFade }"
@@ -21,31 +16,31 @@
     >
       <SwiperSlide
         v-for="(slide, index) in slides"
-        :key="index"
-        class="relative flex flex-col items-center w-full h-full rounded-3xl overflow-hidden cursor-pointer"
+        :key="slide.image || index"
+        class="relative flex flex-col items-center w-full h-full rounded-3xl overflow-hidden cursor-pointer bg-[#E7EEEC]"
       >
-        <div class="transition-all duration-1000 group-hover:scale-105 w-full h-full">
-          <NuxtImg
-            v-if="!slide.image.endsWith('mp4')"
+        <div class="transition-transform duration-700 group-hover:scale-105 w-full h-full">
+          <img
+            v-if="!isVideoSlide(slide.image)"
             :src="slide.image"
             :alt="slide.alt"
             width="400"
             height="400"
-            sizes="xs:300px sm:400px md:400px"
-            format="webp"
-            quality="80"
-            loading="lazy"
+            :loading="isVisible ? 'eager' : 'lazy'"
             decoding="async"
             @load="onMediaLoad"
             class="w-full h-full object-cover rounded-3xl"
           />
           <video
             v-else
+            :ref="el => setVideoRef(el, index)"
             muted
             loop
-            :preload="isVisible && index === 0 ? 'metadata' : 'none'"
-            :autoPlay="isVisible && index === 0"
-            playsInline
+            playsinline
+            webkit-playsinline
+            :poster="getVideoPoster(slide.image)"
+            :preload="isVisible ? 'auto' : 'metadata'"
+            :autoplay="isVisible && activeSlideIndex === index"
             :src="isVisible ? slide.image : undefined"
             :aria-label="slide.alt"
             @loadeddata="onMediaLoad"
@@ -117,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount, computed, nextTick } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import 'swiper/css'
 import 'swiper/css/effect-fade'
@@ -178,7 +173,14 @@ const props = defineProps({
   },
 })
 
-const shouldLoop = computed(() => props.loop && Array.isArray(props.slides) && props.slides.length > 1)
+function isVideoSlide(src?: string): boolean {
+  return !!src && /\.mp4($|\?)/i.test(src)
+}
+
+function getVideoPoster(src?: string): string | undefined {
+  if (!src) return undefined
+  return src.replace(/\.mp4($|\?)/i, '.avif$1')
+}
 
 const swiperRef = ref<InstanceType<typeof Swiper> | null>(null)
 const instanceId = useId()
@@ -186,6 +188,27 @@ const paginationId = `sqr-pagination-${instanceId}`
 
 const swiperInstance = ref<any>(null)
 const isLoaded = ref(false)
+const activeSlideIndex = ref(0)
+const videoRefs: Record<number, HTMLVideoElement | null> = {}
+
+function setVideoRef(el: any, idx: number) {
+  videoRefs[idx] = el || null
+}
+
+function syncActiveSlideVideos() {
+  if (!isVisible.value) return
+  for (const [key, vid] of Object.entries(videoRefs)) {
+    if (!vid) continue
+    const idx = Number(key)
+    if (idx === activeSlideIndex.value) {
+      if (vid.paused) {
+        vid.play().catch(() => {})
+      }
+    } else if (!vid.paused) {
+      vid.pause()
+    }
+  }
+}
 
 function onMediaLoad() {
   isLoaded.value = true
@@ -193,22 +216,31 @@ function onMediaLoad() {
 
 function onSwiper(swiper: any) {
   swiperInstance.value = swiper
+  activeSlideIndex.value = swiper?.activeIndex || 0
   if (swiper.pagination) {
     swiper.pagination.init()
     swiper.pagination.render()
     swiper.pagination.update()
   }
   isLoaded.value = true
+  nextTick(syncActiveSlideVideos)
 }
 
-function onSlideChange(_swiper: any) {
-  // Silent slide change
+function onSlideChange(swiper: any) {
+  activeSlideIndex.value = swiper?.activeIndex || 0
+  syncActiveSlideVideos()
 }
 
 const isAutoplayPaused = ref(false)
 const containerEl = ref<HTMLElement | null>(null)
 const isVisible = ref(false)
 let intersectionObserver: IntersectionObserver | null = null
+
+watch(isVisible, (visible) => {
+  if (visible) {
+    nextTick(syncActiveSlideVideos)
+  }
+})
 
 function toggleAutoplay() {
   if (!swiperInstance.value) return
@@ -245,7 +277,7 @@ onMounted(() => {
             intersectionObserver?.disconnect()
           }
         },
-        { rootMargin: '200px' }
+        { rootMargin: '600px' }
       )
       intersectionObserver.observe(containerEl.value)
     } else {

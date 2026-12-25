@@ -34,6 +34,23 @@ function deepMerge(target: any, source: any): any {
   return result
 }
 
+function pickNonEmptyBucket(map: AllUi | undefined, lang: string): UiForLang {
+  if (!map || typeof map !== 'object') return {}
+  const lower = lang.toLowerCase()
+  const upper = lang.toUpperCase()
+  const candidates = [map[lower], map[upper], map[lang]]
+  for (const c of candidates) {
+    if (c && typeof c === 'object' && Object.keys(c).length > 0) return c
+  }
+  return {}
+}
+
+function hasUsableRemoteContent(payload: { ok?: boolean; uiData?: AllUi } | null | undefined, lang: string): boolean {
+  if (!payload?.ok || !payload.uiData || typeof payload.uiData !== 'object') return false
+  const bucket = pickNonEmptyBucket(payload.uiData, lang)
+  return Object.keys(bucket).length > 0
+}
+
 export function usePageUI(
   slug: string
 ): {
@@ -69,18 +86,19 @@ export function usePageUI(
 
   if (import.meta.server) {
     onServerPrefetch(async () => {
-      if (!data.value?.ok) {
+      // Always preload this single page's local schema on SSR when remote data is missing or empty for active locale
+      if (!hasUsableRemoteContent(data.value, language.value || 'FA')) {
         await loadLocalSchema(slug)
       }
     })
-  } else if (!data.value?.ok) {
+  } else if (!hasUsableRemoteContent(data.value, language.value || 'FA')) {
     void loadLocalSchema(slug)
   }
 
   // Revalidate on client mount if in admin edit mode or edit query is active
   if (typeof window !== 'undefined') {
     onMounted(async () => {
-      if (!data.value?.ok) {
+      if (!hasUsableRemoteContent(data.value, language.value || 'FA')) {
         void loadLocalSchema(slug)
       }
       const isEditing = window.location.search.includes('edit=true') ||
@@ -104,7 +122,8 @@ export function usePageUI(
   // Build a complete language->UI map with remote-first, local-fallback, and live admin overrides
   const allUi = computed<AllUi>(() => {
     const remoteAll: AllUi = data.value?.uiData ?? {}
-    const local: AllUi = data.value?.ok ? {} : getLocalSchema(slug)
+    const needsLocalFallback = !hasUsableRemoteContent(data.value, language.value || 'FA')
+    const local: AllUi = needsLocalFallback ? getLocalSchema(slug) : {}
     const clientOverride = adminEditState.clientOverrides?.[slug] ?? {}
 
     // Union of languages present in remote, local, and live clientOverrides
@@ -119,9 +138,9 @@ export function usePageUI(
     for (const lang of langs) {
       const lower = lang.toLowerCase()
       const upper = lang.toUpperCase()
-      const remoteUI = remoteAll?.[lower] || remoteAll?.[upper] || remoteAll?.[lang] || {}
-      const localUI = local?.[lower] || local?.[upper] || local?.[lang] || {}
-      const overrideUI = clientOverride?.[lower] || clientOverride?.[upper] || clientOverride?.[lang] || {}
+      const remoteUI = pickNonEmptyBucket(remoteAll, lang)
+      const localUI = pickNonEmptyBucket(local, lang)
+      const overrideUI = pickNonEmptyBucket(clientOverride, lang)
 
       let chosen = deepMerge(localUI, remoteUI)
       if (overrideUI && Object.keys(overrideUI).length > 0) {
@@ -138,7 +157,7 @@ export function usePageUI(
   // Current language view (for regular page rendering)
   const ui = computed<UiForLang>(() => {
     const lang = (language.value || 'FA').toLowerCase()
-    const chosen = allUi.value?.[lang] || allUi.value?.[lang.toUpperCase()] || {}
+    const chosen = pickNonEmptyBucket(allUi.value, lang)
     return chosen
   })
 

@@ -555,7 +555,7 @@ const dockTransformStyle = computed(() => {
 const commands = computed(() => [
   { id: 'toggle-edit', icon: 'pencil', label: state.editMode ? 'Disable Edit Mode (Preview)' : 'Enable Edit Mode', shortcut: '⌘E', action: () => (state.editMode = !state.editMode) },
   { id: 'toggle-motion', icon: state.isMotionPausedGlobally ? 'play' : 'pause', label: state.isMotionPausedGlobally ? 'Resume All Animations & Motions' : 'Pause / Freeze All Animations & Motions', shortcut: '⌘P', action: () => toggleGlobalMotionPaused() },
-  { id: 'media-studio', icon: 'sparkles', label: 'Open Media Studio & Asset Manager', shortcut: '', action: () => { state.mediaStudioOpen = true; if (!state.activeMediaInitialUrl) state.activeMediaInitialUrl = '/images/sections/cards/01.png' } },
+  { id: 'media-studio', icon: 'sparkles', label: 'Open Media Studio & Asset Manager', shortcut: '', action: () => { state.mediaStudioOpen = true; if (!state.activeMediaInitialUrl) state.activeMediaInitialUrl = '/videos/01.webp' } },
   { id: 'save', icon: 'save', label: 'Save Pending Changes', shortcut: '⌘S', action: () => saveDraft(true) },
   { id: 'seo-studio', icon: 'sparkles', label: 'Open SEO & AEO Studio (Meta & AI Search)', shortcut: '⌘M', action: () => (isSeoDrawerOpen.value = true) },
   { id: 'inspector', icon: 'diff', label: 'Open Unified Console (Hierarchy, Origin & Proof Lens)', shortcut: '⌘K', action: () => openUnifiedPanel('proof') },

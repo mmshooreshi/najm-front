@@ -1,6 +1,6 @@
 <!-- layouts/default.vue -->
 <template>
-  <div class="min-h-screen w-full relative">
+  <div class="min-h-[100svh] w-full relative">
     <!-- Background -->
     <BackgroundGradient />
 
@@ -8,11 +8,10 @@
     <Header
       :menu-open="menuOpen"
       @update:menu-open="menuOpen = $event"
-      class="fixed top-0 left-0 w-full z-50"
     />
 
     <!-- Page Wrapper -->
-    <div class="bg-najmback w-full overflow-x-clip touch-pan-y min-h-screen pt-16 flex flex-col justify-between">
+    <div class="bg-najmback w-full overflow-x-clip min-h-[100svh] pt-16 sm:pt-20 flex flex-col justify-between">
       <main class="w-full overflow-x-clip mx-auto flex-grow">
         <slot />
       </main>

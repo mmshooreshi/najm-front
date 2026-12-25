@@ -47,7 +47,7 @@ const initialSeedResources = [
     fileFormat: 'PDF',
     fileSize: '18.5 MB',
     icon: 'mdi:package-variant-closed',
-    downloadUrl: '/images/sections/cards/01.png',
+    downloadUrl: '/videos/01.webp',
     order: 2,
     locales: {
       fa: {
@@ -78,7 +78,7 @@ const initialSeedResources = [
     fileFormat: 'PDF',
     fileSize: '3.8 MB',
     icon: 'mdi:palette-swatch-outline',
-    downloadUrl: '/images/sections/cards/02.png',
+    downloadUrl: '/videos/07.webp',
     order: 3,
     locales: {
       fa: {
@@ -109,7 +109,7 @@ const initialSeedResources = [
     fileFormat: 'PDF',
     fileSize: '2.1 MB',
     icon: 'mdi:ruler-square',
-    downloadUrl: '/images/sections/cards/03.png',
+    downloadUrl: '/videos/09.webp',
     order: 4,
     locales: {
       fa: {

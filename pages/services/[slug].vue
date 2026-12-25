@@ -357,7 +357,7 @@ const faq = computed(() => ui.value?.faq ?? null)
 useAppSeo({
   title: computed(() => `${hero.value?.title || fallbackTitle.value} | چاپ و بسته‌بندی نجم`),
   description: computed(() => hero.value?.description || 'خدمات تخصصی چاپ و بسته‌بندی نجم'),
-  image: computed(() => hero.value?.topImage || '/images/sections/cards/01.png'),
+  image: computed(() => hero.value?.topImage || '/videos/09.webp'),
   type: 'service',
   slug: computed(() => `services/${serviceSlug.value}`),
   faqItems: computed(() => faq.value?.items || [])

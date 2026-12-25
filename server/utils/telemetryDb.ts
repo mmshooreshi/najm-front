@@ -825,9 +825,11 @@ export function getSessionList(
 
   const excludedFps = new Set(getExcludedFingerprints())
   const ownerReg = getOwnerRegistryCached()
+  const botFarmFps = detectBotFarmFingerprints(events)
 
   const sessionMap = new Map<string, {
     events: StoredAnalyticsEvent[]
+    hasPrimaryEvent: boolean
     urls: Set<string>
     tapCount: number
     referrer: string | null
@@ -846,9 +848,9 @@ export function getSessionList(
   }>()
 
   for (const ev of events) {
-    if (isBotUserAgent(ev.user_agent)) continue
-    // Exclude admin URLs if requested
-    if (excludeAdmin && (isAdminUrl(ev.url) || ev.is_admin)) continue
+    if (!shouldKeepEvent(ev, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFps, botFarmFps })) {
+      continue
+    }
 
     // Exclude custom fingerprints
     if (ev.fingerprint && excludeFps.has(ev.fingerprint)) continue
@@ -869,6 +871,7 @@ export function getSessionList(
     if (!sessionMap.has(sid)) {
       sessionMap.set(sid, {
         events: [],
+        hasPrimaryEvent: false,
         urls: new Set(),
         tapCount: 0,
         referrer: ev.referrer || null,
@@ -888,7 +891,10 @@ export function getSessionList(
     }
     const item = sessionMap.get(sid)!
     item.events.push(ev)
-    if (ev.url) item.urls.add(ev.url.split('?')[0])
+    if (ev.event_name !== 'heartbeat') {
+      item.hasPrimaryEvent = true
+      if (ev.url) item.urls.add(ev.url.split('?')[0])
+    }
     if (ev.event_name === 'tap_heat') item.tapCount++
     if (!item.referrer && ev.referrer) item.referrer = ev.referrer
     if (!item.userAgent && ev.user_agent) item.userAgent = ev.user_agent
@@ -930,8 +936,8 @@ export function getSessionList(
       continue
     }
 
-    // If session only had admin visits and has 0 public pages, omit when excludeAdmin is true
-    if (data.urls.size === 0) {
+    // Omit heartbeat-only or admin-only phantom sessions with zero real views/interactions
+    if (!data.hasPrimaryEvent || data.urls.size === 0) {
       continue
     }
 

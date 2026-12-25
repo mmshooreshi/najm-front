@@ -4,13 +4,13 @@
     <h1 class="sr-only">یه راهکار خلاقانه برای چاپ و بسته‌بندی مورد نیاز شما | مجتمع چاپ و بسته‌بندی نجم</h1>
     <HighlightedMotion
       :key="language"
-      :initialDelay="0.15"
-      :speed="2"
+      :initialDelay="0.06"
+      :speed="1.3"
       start="top top"
       :markers="false"
       :highlights="highlights"
-      :bounce-scale="1.1"
-      :bounce-duration="0.2"
+      :bounce-scale="1.12"
+      :bounce-duration="0.45"
       :type-speed="20"
       animation-type="split"
       :scrub="false"

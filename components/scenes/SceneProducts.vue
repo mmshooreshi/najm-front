@@ -5,14 +5,14 @@
     <SceneHeading hideLabel :data="data" align="center" path="sceneProducts" />
 
     <!-- Type Toggle -->
-    <div class="w-max mx-auto cursor-pointer">
+    <div class="w-max mx-auto cursor-pointer flex items-center gap-1.5">
       <button
         v-for="type in types"
         :key="type"
         @click.prevent="toggleType(type)"
-        class="mx-1 px-6 py-[15px] rounded-[35px] text-sm transition-all"
+        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all"
         :class="[selectedType === type
-          ? 'bg-najmgreen text-white'
+          ? 'bg-najmgreen text-white shadow-xs'
           : 'bg-transparent text-black hover:bg-gray-300/40']"
       >
         <span v-editable="`sceneProducts.types.${type}`">{{ data.types?.[type] }}</span>
@@ -20,20 +20,20 @@
     </div>
 
     <!-- Tabs -->
-    <div class="relative w-full max-w-full my-3">
+    <div class="relative w-full max-w-full my-1">
       <div
         ref="tabsContainer"
-        class="tabs-container -mx-4 px-4 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 w-auto lg:w-full flex flex-nowrap lg:flex-wrap gap-2.5 whitespace-nowrap lg:whitespace-normal overflow-x-auto lg:overflow-visible py-2 justify-start lg:justify-center no-scrollbar"
+        class="tabs-container -mx-4 px-4 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 w-auto lg:w-full flex flex-nowrap lg:flex-wrap gap-2 whitespace-nowrap lg:whitespace-normal overflow-x-auto lg:overflow-visible py-1.5 justify-start lg:justify-center no-scrollbar"
       >
         <button
           v-for="(group, i) in uniqueGroups"
           :key="`${selectedType}-${group}-${i}`"
           @click="selectTab(i, group)"
           type="button"
-          class="transition-all duration-200 rounded-3xl border text-xs px-5 py-2.5 hover:bg-najmgreen/10 active:scale-95 shrink-0 cursor-pointer select-none"
+          class="transition-all duration-200 rounded-full border text-[11px] sm:text-xs px-3.5 py-1.5 hover:bg-najmgreen/10 active:scale-95 shrink-0 cursor-pointer select-none"
           :class="[activeTab === i
-            ? 'border-[#014439] !bg-najmgreen !text-white shadow-sm'
-            : 'border-[#C2D3D1] text-gray-700 bg-white/50 hover:bg-white']"
+            ? 'border-[#014439] !bg-najmgreen !text-white shadow-xs'
+            : 'border-[#C2D3D1] text-gray-700 bg-white/60 hover:bg-white']"
         >
           <span v-editable="`sceneProducts.groups.${selectedType}.${i}`">{{ group }}</span>
         </button>

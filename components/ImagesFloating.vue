@@ -21,8 +21,9 @@
            :style="getInitialStyle(image, index)"
            @dragstart.prevent>
         <div
+          :ref="el => setHoverLayerRef(el, index)"
           class="w-full h-full"
-          :style="getHoverLayerStyle(image)"
+          :style="getInitialHoverLayerStyle(image)"
         >
           <InlineSvgMask
             v-memotion-pop-pop="{ delay: (index + 5) % 5 * 0.1, duration: 0.4, disabled: index < 5 }"
@@ -145,8 +146,12 @@ import InlineSvgMask from '~/components/InlineSvgMask.vue'
 const slider = ref(null)
 const isVisible = useElementVisibility(slider)
 const itemEls = []
+const hoverLayerEls = []
 const setItemRef = (el, index) => {
   itemEls[index] = el || null
+}
+const setHoverLayerRef = (el, index) => {
+  hoverLayerEls[index] = el || null
 }
 
 let images = [
@@ -257,16 +262,16 @@ const nonHoveredOpacity = ref(0.6)
 const parallaxMultiplier = ref(1)
 
 const showSettings = ref(false)
-const isHovered = ref(false)
-const isSwiping = ref(false)
-const hoveredImageRef = ref(null)
+let isHoveredVal = false
+let isSwipingVal = false
+let hoveredImage = null
+let touchSelectedImage = null
 let mouseEffectX = 0
 let mouseEffectY = 0
 let cachedSliderRect = null
 
-const speed = computed(() =>
-  isHovered.value ? acceleratedSpeed.value : baseSpeed.value
-)
+const getCurrentSpeed = () =>
+  isHoveredVal ? acceleratedSpeed.value : baseSpeed.value
 
 ///////////////////////////////////////////
 // Helper Functions for Position & Style
@@ -288,10 +293,12 @@ const isInViewport = (image) => {
   return effectiveX + image.width + 50 > 0
 }
 
-// Deterministic SSR/initial layout (GPU transform, zero layout shift)
+// Deterministic SSR/initial layout + live fallback (if parent ever re-renders, uses current live coords, never resets to 0!)
 const getInitialStyle = (image, index) => {
-  const verticalOffset = Math.sin(index) * verticalAmplitude.value
-  const y = (image.top + verticalOffset).toFixed(2)
+  const effectiveX = getEffectiveX(image.left, 1)
+  const verticalOffset = Math.sin(globalTimeVal * verticalSpeedFactor.value + index) * verticalAmplitude.value
+  const x = (effectiveX + mouseEffectX * parallaxMultiplier.value).toFixed(2)
+  const y = (image.top + verticalOffset + mouseEffectY * parallaxMultiplier.value).toFixed(2)
   return {
     width: `${image.width}px`,
     height: `${image.height}px`,
@@ -299,29 +306,55 @@ const getInitialStyle = (image, index) => {
     top: '0px',
     right: 'auto',
     position: 'absolute',
-    zIndex: image.baseZIndex,
-    transform: `translate3d(${image.left}px, ${y}px, 0)`,
-    transition: `opacity ${hoverTransitionDuration.value}s ease-out, filter ${hoverTransitionDuration.value}s ease-out`,
+    zIndex: image.hovered ? image.baseZIndex + hoverZIndexOffset.value : image.baseZIndex,
+    transform: `translate3d(${x}px, ${y}px, 0)`,
+    transition: `opacity ${hoverTransitionDuration.value}s ease-out`
   }
 }
 
-const getHoverLayerStyle = (image) => {
-  const activeHover = hoveredImageRef.value
-  const isThisHovered = activeHover === image
-  const rot = isThisHovered && image.hoverRotate !== undefined ? image.hoverRotate : image.rotate
-  const scale = isThisHovered ? (image.scale || 1) : 1
-  const style = {
-    transform: `rotate(${rot}deg) scale(${scale})`,
-    transition: `transform ${hoverTransitionDuration.value}s ease-out`,
+const getInitialHoverLayerStyle = (image) => {
+  return {
+    transform: `rotate(${image.rotate}deg) scale(1)`,
+    transition: `transform ${hoverTransitionDuration.value}s ease-out, opacity ${hoverTransitionDuration.value}s ease-out, filter ${hoverTransitionDuration.value}s ease-out`,
     transformOrigin: 'center center',
     opacity: 1,
     filter: 'none'
   }
-  if (activeHover && !isThisHovered) {
-    style.filter = `blur(${nonHoveredBlur.value}px)`
-    style.opacity = nonHoveredOpacity.value
+}
+
+// Direct DOM hover/focus styles: ZERO Vue template re-renders, so live item transforms are NEVER overwritten!
+const applyHoverStyles = () => {
+  const activeHover = hoveredImage
+  const zOff = hoverZIndexOffset.value
+  const blurVal = nonHoveredBlur.value
+  const dimOpacity = String(nonHoveredOpacity.value)
+
+  for (let i = 0; i < images.length; i++) {
+    const img = images[i]
+    const layerEl = hoverLayerEls[i]
+    const itemEl = itemEls[i]
+    const isThisHovered = activeHover === img
+
+    if (layerEl) {
+      const rot = isThisHovered && img.hoverRotate !== undefined ? img.hoverRotate : img.rotate
+      const scale = isThisHovered ? (img.scale || 1.35) : 1
+      layerEl.style.transform = `rotate(${rot}deg) scale(${scale})`
+      if (activeHover && !isThisHovered) {
+        layerEl.style.filter = `blur(${blurVal}px)`
+        layerEl.style.opacity = dimOpacity
+      } else {
+        layerEl.style.filter = 'none'
+        layerEl.style.opacity = '1'
+      }
+    }
+
+    if (itemEl) {
+      const targetZ = String(isThisHovered ? img.baseZIndex + zOff : img.baseZIndex)
+      if (itemEl.style.zIndex !== targetZ) {
+        itemEl.style.zIndex = targetZ
+      }
+    }
   }
-  return style
 }
 
 const applyFrameTransforms = () => {
@@ -389,16 +422,16 @@ const animate = () => {
     globalTimeVal += dtSec
 
     // Auto-scroll / swipe inertia logic…
-    if (!isSwiping.value) {
+    if (!isSwipingVal) {
       if (swipeInertiaActive.value) {
         translateXVal += swipeVelocity.value * dt
         swipeVelocity.value *= inertiaFriction.value
         if (Math.abs(swipeVelocity.value) < inertiaThreshold.value) {
           swipeInertiaActive.value = false
-          swipeVelocity.value = speed.value
+          swipeVelocity.value = getCurrentSpeed()
         }
       } else {
-        translateXVal += speed.value
+        translateXVal += getCurrentSpeed()
       }
     }
 
@@ -423,12 +456,15 @@ let startTouchY = 0
 let startTranslateX = 0
 let isScrollingY = false
 
+let touchStartTargetEl = null
+
 const handleTouchStart = (event) => {
   if (!event.touches || !event.touches[0]) return
-  isSwiping.value = true
+  isSwipingVal = true
   swipeInertiaActive.value = false
   startTouchX = event.touches[0].clientX
   startTouchY = event.touches[0].clientY
+  touchStartTargetEl = event.target instanceof Element ? event.target.closest('.image-item') : null
   startTranslateX = translateXVal
   lastTouchX.value = event.touches[0].clientX
   lastTouchTime.value = performance.now()
@@ -437,7 +473,7 @@ const handleTouchStart = (event) => {
 }
 
 const handleTouchMove = (event) => {
-  if (!isSwiping.value || !event.touches || !event.touches[0] || isScrollingY) return
+  if (!isSwipingVal || !event.touches || !event.touches[0] || isScrollingY) return
 
   const currentX = event.touches[0].clientX
   const currentY = event.touches[0].clientY
@@ -446,9 +482,9 @@ const handleTouchMove = (event) => {
 
   // If vertical movement dominates, the user is scrolling the page vertically!
   // Release swiping immediately so native compositor scroll continues without stutter.
-  if (!isRealSwipe.value && Math.abs(deltaY) > Math.abs(deltaX)) {
+  if (!isRealSwipe.value && Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 6) {
     isScrollingY = true
-    isSwiping.value = false
+    isSwipingVal = false
     return
   }
 
@@ -457,6 +493,7 @@ const handleTouchMove = (event) => {
   // Only engage horizontal swipe if horizontal movement is dominant
   if (!isRealSwipe.value && Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
     isRealSwipe.value = true
+    if (hoveredImage) clearAllHovers()
   }
 
   if (isRealSwipe.value) {
@@ -471,7 +508,8 @@ const handleTouchMove = (event) => {
 }
 
 const handleTouchEnd = () => {
-  isSwiping.value = false
+  const wasTap = !isRealSwipe.value && !isScrollingY
+  isSwipingVal = false
   isScrollingY = false
   if (!isRealSwipe.value) {
     swipeVelocity.value = 0
@@ -479,6 +517,26 @@ const handleTouchEnd = () => {
     swipeInertiaActive.value = true
   }
   isRealSwipe.value = false
+
+  if (wasTap) {
+    const itemEl = touchStartTargetEl || (typeof document !== 'undefined' ? document.elementFromPoint(startTouchX, startTouchY)?.closest('.image-item') : null)
+    const idxStr = itemEl?.getAttribute('data-index')
+    const idx = idxStr !== null && idxStr !== undefined ? parseInt(idxStr, 10) : -1
+    if (idx >= 0 && images[idx]) {
+      const targetImg = images[idx]
+      if (touchSelectedImage === targetImg) {
+        touchSelectedImage = null
+        clearAllHovers()
+      } else {
+        touchSelectedImage = targetImg
+        handleElementHover(targetImg)
+      }
+    } else if (touchSelectedImage) {
+      touchSelectedImage = null
+      clearAllHovers()
+    }
+  }
+  touchStartTargetEl = null
 }
 
 ///////////////////////////////////////////
@@ -488,18 +546,19 @@ const handleTouchEnd = () => {
 let isMouseDown = false
 
 const handleMouseEnter = () => {
-  isHovered.value = true
+  isHoveredVal = true
   if (slider.value) {
     cachedSliderRect = slider.value.getBoundingClientRect()
   }
 }
 
 const handleMouseLeave = () => {
-  isHovered.value = false
+  isHoveredVal = false
   mouseEffectX = 0
   mouseEffectY = 0
   cachedSliderRect = null
-  images.forEach(img => resetElement(img))
+  touchSelectedImage = null
+  clearAllHovers()
 }
 
 const checkHoverAtPoint = (clientX, clientY) => {
@@ -510,23 +569,17 @@ const checkHoverAtPoint = (clientX, clientY) => {
     const idxStr = imageItem.getAttribute('data-index')
     const idx = idxStr !== null ? parseInt(idxStr, 10) : -1
     if (idx >= 0 && images[idx]) {
-      images.forEach((img, i) => {
-        if (i === idx) {
-          handleElementHover(img)
-        } else {
-          resetElement(img)
-        }
-      })
+      handleElementHover(images[idx])
       return
     }
   }
-  images.forEach(img => resetElement(img))
+  clearAllHovers()
 }
 
 const handleMouseDown = (event) => {
   if (event.button !== 0) return
   isMouseDown = true
-  isSwiping.value = true
+  isSwipingVal = true
   swipeInertiaActive.value = false
   startTouchX = event.clientX
   startTranslateX = translateXVal
@@ -542,7 +595,7 @@ const handleMouseDown = (event) => {
 const handleWindowMouseUp = (event) => {
   if (!isMouseDown) return
   isMouseDown = false
-  isSwiping.value = false
+  isSwipingVal = false
   if (typeof window !== 'undefined') {
     window.removeEventListener('mouseup', handleWindowMouseUp)
   }
@@ -581,7 +634,7 @@ const handleMouseMove = (event) => {
     if (!isRealSwipe.value && Math.abs(deltaX) > 4) {
       isRealSwipe.value = true
       // While actively dragging, un-hover images so they don't block the view
-      images.forEach(img => resetElement(img))
+      clearAllHovers()
     }
 
     if (isRealSwipe.value) {
@@ -602,25 +655,52 @@ const handleMouseMove = (event) => {
 // Image Hover Effects
 ///////////////////////////////////////////
 
+const clearAllHovers = () => {
+  for (let i = 0; i < images.length; i++) {
+    images[i].hovered = false
+    images[i].scale = 1
+    images[i].hoverRotate = undefined
+  }
+  hoveredImage = null
+  applyHoverStyles()
+}
+
 const handleElementHover = (image) => {
   // Only suppress hover while the mouse button is actively held down and dragging
   if (isMouseDown && isRealSwipe.value) return
-  if (!image.hovered) {
-    image.hovered = true
-    image.scale = 1.4
-    image.hoverRotate = image.rotate + 10
-    hoveredImageRef.value = image
+  if (hoveredImage === image && image.hovered) return
+  for (let i = 0; i < images.length; i++) {
+    if (images[i] !== image) {
+      images[i].hovered = false
+      images[i].scale = 1
+      images[i].hoverRotate = undefined
+    }
   }
+  image.hovered = true
+  image.scale = 1.35
+  image.hoverRotate = image.rotate + 10
+  hoveredImage = image
+  applyHoverStyles()
 }
 
 const resetElement = (image) => {
+  if (touchSelectedImage === image) return
   if (image.hovered || image.scale !== 1 || image.hoverRotate !== undefined) {
     image.hovered = false
     image.scale = 1
     image.hoverRotate = undefined
-    if (hoveredImageRef.value === image) {
-      hoveredImageRef.value = null
+    if (hoveredImage === image) {
+      hoveredImage = null
     }
+    applyHoverStyles()
+  }
+}
+
+const onDocumentPointerDown = (e) => {
+  if (!touchSelectedImage || !slider.value) return
+  if (!slider.value.contains(e.target)) {
+    touchSelectedImage = null
+    clearAllHovers()
   }
 }
 
@@ -656,6 +736,7 @@ onMounted(() => {
     window.addEventListener('admin:motion-global-toggle', onMotionToggle)
     window.addEventListener('admin:motion-resume', onMotionToggle)
     window.addEventListener('admin:motion-freeze', onMotionFreeze)
+    document.addEventListener('pointerdown', onDocumentPointerDown, { passive: true })
   }
 })
 
@@ -666,6 +747,7 @@ onUnmounted(() => {
     window.removeEventListener('admin:motion-global-toggle', onMotionToggle)
     window.removeEventListener('admin:motion-resume', onMotionToggle)
     window.removeEventListener('admin:motion-freeze', onMotionFreeze)
+    document.removeEventListener('pointerdown', onDocumentPointerDown)
   }
 })
 </script>

@@ -134,7 +134,7 @@ const fallbackPost = {
   title: 'مقایسه جامع مقوای ایندربرد و پشت طوسی در بسته‌بندی دارویی و بهداشتی',
   excerpt: 'بررسی تفاوت‌های بهداشتی، گرماژ، سفتی و رفتار مقوا در برابر رطوبت و تیغ دایکات در خطوط بسته‌بندی تمام‌اتوماتیک.',
   categoryLabel: 'متریال و مقوا',
-  image: '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg',
+  image: '/videos/09.webp',
   date: '۲۵ اردیبهشت ۱۴۰۴',
   readTime: '۶ دقیقه',
   author: 'واحد مهندسی متریال نجم'

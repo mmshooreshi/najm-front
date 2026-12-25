@@ -7,7 +7,7 @@
     <!-- Header / Trigger -->
     <button
       type="button"
-      class="w-full flex items-center justify-between py-3.5 px-4 sm:px-5 text-sm font-bold text-gray-800 transition-colors select-none cursor-pointer active:scale-[0.99]"
+      class="w-full flex items-center justify-between py-3.5 px-4 sm:px-5 text-sm font-bold text-gray-800 transition-colors select-none cursor-pointer active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-najmgreen/35 rounded-2xl"
       :class="{ '!text-najmgreen': openValue }"
       @click="toggleOpen"
     >
@@ -43,7 +43,7 @@
                 :key="pane.slug || idx"
                 type="button"
                 @click="activeTab = idx"
-                class="px-4 sm:px-6 py-1.5 rounded-full font-bold text-center transition-all duration-200 cursor-pointer whitespace-nowrap"
+                class="px-4 sm:px-6 py-1.5 rounded-full font-bold text-center transition-all duration-200 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-najmgreen/35"
                 :class="activeTab === idx ? 'bg-najmgreen text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
               >
                 <span v-if="editPanesPath" v-editable="`${editPanesPath}.${idx}.name`">{{ pane.name }}</span>

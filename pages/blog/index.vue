@@ -136,7 +136,7 @@ const fallbackPosts = [
     excerpt: 'کدام مقوا برای بسته‌بندی محصولات شما مناسب‌تر است؟ بررسی تفاوت‌های بهداشتی، گرماژ، سفتی و رفتار مقوا در برابر رطوبت و تیغ دایکات.',
     category: 'materials',
     categoryLabel: 'متریال و مقوا',
-    image: '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg',
+    image: '/videos/09.webp',
     date: '۲۵ اردیبهشت ۱۴۰۴',
     readTime: '۶ دقیقه',
     author: 'مهندسی متریال نجم'
@@ -148,7 +148,7 @@ const fallbackPosts = [
     excerpt: 'چگونه با ترکیب جلوه‌های ویژه پس از چاپ، ارزش ادراک‌شده برند را ارتقا دهیم؟ نکات کلیدی برای جلوگیری از خطای هم‌پوشانی طلا و سلفون.',
     category: 'finishing',
     categoryLabel: 'تکنیک‌های چاپ',
-    image: '/images/svg/floating-square-gIft-box-mockup-2-6828.svg',
+    image: '/videos/01.webp',
     date: '۱۸ اردیبهشت ۱۴۰۴',
     readTime: '۸ دقیقه',
     author: 'تیم تحقیق و توسعه'

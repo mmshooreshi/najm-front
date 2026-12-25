@@ -55,15 +55,9 @@
           :subtitle="card.subtitle"
           :icon="card.icon"
           :variant="card.variant"
+          action-label="خلاصه ▾"
+          @action="openKpiPreview(card.key)"
         />
-        <button
-          type="button"
-          @click.stop="openKpiPreview(card.key)"
-          class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200/80 text-[11px] font-bold shadow-2xs transition cursor-pointer"
-          title="مشاهده خلاصه سریع"
-        >
-          خلاصه ▾
-        </button>
       </div>
     </div>
 
@@ -98,7 +92,7 @@
         </NuxtLink>
         <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition space-y-1 col-span-2 lg:col-span-1">
           <div class="text-xs text-slate-500">نرخ پرش</div>
-          <div class="text-2xl font-bold text-amber-700">{{ formatFa(trafficStats.bounce_rate || 0) }}٪</div>
+          <div class="text-2xl font-bold text-amber-700">{{ formatFa(trafficStats.bounce_rate_pct ?? trafficStats.bounce_rate ?? 0) }}٪</div>
         </NuxtLink>
       </div>
 
@@ -109,12 +103,12 @@
             <span class="font-bold text-slate-800">صفحات پربازدید هفته</span>
             <span class="text-slate-400">کلیک برای مشاهده تحلیل</span>
           </div>
-          <div v-if="!trafficStats.top_pages?.length" class="py-4 text-center text-xs text-slate-400">
+          <div v-if="!topPagesList.length" class="py-4 text-center text-xs text-slate-400">
             هنوز بازدیدی در این بازه ثبت نشده است.
           </div>
           <div v-else class="space-y-2">
             <NuxtLink
-              v-for="pg in trafficStats.top_pages.slice(0, 4)"
+              v-for="pg in topPagesList.slice(0, 4)"
               :key="pg.url"
               to="/dash/traffic"
               class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-slate-200/70 hover:border-najmgreen transition text-xs"
@@ -411,6 +405,18 @@ const kpiCards = computed(() => [
     to: '/dash/media'
   }
 ])
+
+const topPagesList = computed(() => {
+  const s = trafficStats.value || {}
+  if (Array.isArray(s.top_pages) && s.top_pages.length) return s.top_pages
+  if (Array.isArray(s.page_interactions) && s.page_interactions.length) {
+    return s.page_interactions.map((pg: any) => ({
+      url: pg.url || '/',
+      count: pg.views || pg.count || pg.visitors || 0
+    }))
+  }
+  return []
+})
 
 const activeKpiMeta = computed(() =>
   kpiCards.value.find(c => c.key === kpiPreviewKey.value) || null

@@ -484,14 +484,16 @@ const activeTab = ref(0)
 const activeItem = ref<number | null>(null)
 
 watch(
-  language,
+  [language, () => homeUI?.value?.sceneFaq],
   () => {
     const newData = homeUI?.value?.sceneFaq ?? {}
     data.value = {
-      heading: newData.heading,
-      categories: newData.categories || []
+      heading: newData.heading || '',
+      categories: Array.isArray(newData.categories) ? newData.categories : []
     }
-    activeTab.value = 0
+    if (activeTab.value >= data.value.categories.length) {
+      activeTab.value = 0
+    }
     activeItem.value = null
   },
   { immediate: true }

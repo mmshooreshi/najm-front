@@ -3,9 +3,9 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 bg-najmback">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 mb-6" :class="isRTL ? 'text-right' : 'text-left'">
-      <NuxtLink to="/" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
       <span>/</span>
-      <NuxtLink to="/products" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
       <span>/</span>
       <span class="text-gray-800 font-medium">{{ isRTL ? 'بسته‌بندی و جعبه‌سازی' : 'Packaging & Boxes' }}</span>
     </nav>
@@ -14,14 +14,14 @@
     <div class="bg-white rounded-3xl p-5 sm:p-10 shadow-xs border border-najmborder/40 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
       <!-- Media Gallery -->
       <div class="space-y-4">
-        <div class="aspect-4/3 rounded-2xl overflow-hidden bg-najmgrey relative group border border-najmborder/30">
+        <div class="aspect-4/3 rounded-2xl overflow-hidden bg-[#F7F9FA] relative group border border-najmborder/30 flex items-center justify-center p-3 sm:p-5">
           <img
-            :src="selectedImage || product.image || '/images/products/cardboard-boxes.png'"
+            :src="selectedImage || product.image || '/videos/09.webp'"
             :alt="product.title"
-            class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+            class="w-full h-full object-contain group-hover:scale-103 transition-transform duration-500"
           />
           <div class="absolute top-3 right-3">
-            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/90 backdrop-blur-md text-najmgreen shadow-xs border border-gray-100" v-editable="'badge'">
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/95 backdrop-blur-md text-najmgreen shadow-xs border border-gray-100" v-editable="'badge'">
               {{ product.badge || (isRTL ? 'تولید صنعتی' : 'Industrial Run') }}
             </span>
           </div>
@@ -32,10 +32,10 @@
             v-for="(img, idx) in product.gallery"
             :key="idx"
             @click="selectedImage = img"
-            class="w-16 h-16 rounded-xl overflow-hidden border-2 transition shrink-0"
-            :class="selectedImage === img ? 'border-najmgreen' : 'border-transparent opacity-70 hover:opacity-100'"
+            class="w-16 h-16 rounded-xl overflow-hidden border-2 bg-[#F7F9FA] p-1 transition shrink-0 cursor-pointer"
+            :class="(selectedImage || product.image) === img ? 'border-najmgreen opacity-100' : 'border-gray-200/70 opacity-70 hover:opacity-100'"
           >
-            <img :src="img" class="w-full h-full object-cover" />
+            <img :src="img" :alt="product.title" class="w-full h-full object-contain" />
           </button>
         </div>
       </div>
@@ -156,7 +156,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
@@ -179,71 +179,342 @@ const { ui, allUi } = usePageUI(pageSlug.value)
 useAdminEditable(pageSlug.value, allUi)
 
 const selectedImage = ref<string | null>(null)
+watch(slug, () => {
+  selectedImage.value = null
+})
 
-const slugLabelsByLang: Record<string, Record<string, string>> = {
-  FA: {
-    boxes: 'چاپ جعبه مقوایی اختصاصی',
-    labels: 'چاپ لیبل و برچسب صنعتی',
-    'hard-box': 'ساخت هاردباکس لوکس و سخت',
-    'shopping-bags': 'چاپ ساک دستی تبلیغاتی و فروشگاهی'
+interface PackagingPreset {
+  category: string
+  badge: string
+  title: string
+  description: string
+  minOrder: string
+  leadTime: string
+  printType: string
+  materialsTitle: string
+  materials: string[]
+  finishesTitle: string
+  finishes: string[]
+  inquiryBtn: string
+  specs: { dimensions: string; strength: string; glue: string; coating: string }
+}
+
+const packagingMediaBySlug: Record<string, { image: string; gallery: string[] }> = {
+  boxes: {
+    image: '/videos/09.webp',
+    gallery: ['/videos/09.webp', '/videos/22.webp', '/videos/14.webp', '/videos/08.webp', '/videos/32.webp']
   },
-  EN: {
-    boxes: 'Custom Cardboard Box Printing',
-    labels: 'Industrial Label & Sticker Printing',
-    'hard-box': 'Luxury Rigid Hardboxes',
-    'shopping-bags': 'Custom Retail Shopping Bags'
+  'hard-box': {
+    image: '/videos/01.webp',
+    gallery: ['/videos/01.webp', '/videos/02.webp', '/videos/28.webp', '/videos/30.webp', '/videos/10.webp']
   },
-  AR: {
-    boxes: 'طباعة وتصنيع علب الكرتون المخصصة',
-    labels: 'طباعة الملصقات والليبل الصناعي',
-    'hard-box': 'تصنيع علب الهاردبوكس الفاخرة',
-    'shopping-bags': 'طباعة الأكياس الورقية الفاخرة'
+  'shopping-bags': {
+    image: '/videos/16.webp',
+    gallery: ['/videos/16.webp', '/videos/30.webp', '/videos/06.webp', '/videos/27.webp']
+  },
+  labels: {
+    image: '/videos/03.webp',
+    gallery: ['/videos/03.webp', '/videos/25.webp', '/videos/26.webp', '/videos/12.webp']
+  },
+  'business-card-packaging': {
+    image: '/videos/21.webp',
+    gallery: ['/videos/21.webp', '/videos/12.webp', '/videos/02.webp']
+  },
+  'brochure-catalog-packaging': {
+    image: '/videos/07.webp',
+    gallery: ['/videos/07.webp', '/videos/18.webp', '/videos/27.webp']
+  },
+  'book-magazine-packaging': {
+    image: '/videos/18.webp',
+    gallery: ['/videos/18.webp', '/videos/07.webp', '/videos/01.webp']
+  },
+  'calendar-planner-packaging': {
+    image: '/videos/04.webp',
+    gallery: ['/videos/04.webp', '/videos/27.webp', '/videos/10.webp']
+  },
+  'poster-flyer-packaging': {
+    image: '/videos/25.webp',
+    gallery: ['/videos/25.webp', '/videos/26.webp', '/videos/17.webp']
   }
 }
 
-const fallbackPackaging = {
-  title: 'چاپ جعبه مقوایی اختصاصی',
-  name: 'چاپ جعبه مقوایی اختصاصی در تهران',
-  category: 'بسته‌بندی و جعبه‌سازی صنعتی',
-  badge: 'بسته‌بندی و جعبه‌سازی',
-  description: 'چاپ و ساخت جعبه مقوایی با ابعاد و طرح اختصاصی، همراه با ماکت پیش از چاپ. برای استعلام قیمت، ابعاد و تیراژ را بفرستید.',
-  minOrder: 'بر اساس نوع و ابعاد جعبه',
-  leadTime: 'بر اساس تیراژ و خدمات تکمیلی',
-  printType: 'افست ۵ رنگ هایدلبرگ',
-  materialsTitle: 'متریال و گرماژهای قابل سفارش:',
-  materials: [
-    'ایندربرد بهداشتی ۲۵۰ تا ۳۵۰ گرم',
-    'پشت طوسی دوبلکس ۲۸۰ تا ۴۰۰ گرم',
-    'کرافت سنگین طبیعی ۲۳۰ تا ۳۰۰ گرم',
-    'مقوای متالایز نقره‌ای و طلایی'
-  ],
-  finishesTitle: 'خدمات تکمیلی پس از چاپ:',
-  finishes: [
-    'سلفون حرارتی مات و براق',
-    'یووی موضعی و شنی',
-    'طلاکوب و نقره‌کوب دیجیتال',
-    'خطوط بریل دارویی (Braille)'
-  ],
-  specs: {
-    dimensions: 'کاملاً نامحدود بر اساس ساختار محصول شما',
-    strength: 'تست فشار و خمش استاندارد (BCT / ECT)',
-    glue: 'چسب گرم و سرد خطی / لاک‌باتم اتوماتیک',
-    coating: 'سلفون مات، براق، ضدخش و واتربیس'
+const packagingSlugPresets: Record<string, Record<string, PackagingPreset>> = {
+  FA: {
+    boxes: {
+      category: 'بسته‌بندی و جعبه‌سازی صنعتی',
+      badge: 'دایکات و خط‌تای دقیق',
+      title: 'چاپ جعبه مقوایی اختصاصی',
+      description: 'چاپ و ساخت جعبه مقوایی با ابعاد، دایکات و گرماژ اختصاصی همراه با ماکت سه‌بعدی پیش از چاپ برای خطوط بسته‌بندی دستی و اتوماتیک.',
+      minOrder: '۱,۰۰۰ عدد به بالا',
+      leadTime: '۵ الی ۷ روز کاری',
+      printType: 'افست ۵ رنگ هایدلبرگ',
+      materialsTitle: 'متریال و گرماژهای قابل سفارش:',
+      materials: ['ایندربرد بهداشتی ۲۵۰ تا ۳۵۰ گرم', 'پشت طوسی دوبلکس ۲۸۰ تا ۴۰۰ گرم', 'کرافت سنگین طبیعی ۲۳۰ تا ۳۰۰ گرم', 'مقوای متالایز نقره‌ای و طلایی'],
+      finishesTitle: 'خدمات تکمیلی پس از چاپ:',
+      finishes: ['سلفون حرارتی مات و براق', 'یووی موضعی و شنی', 'طلاکوب و نقره‌کوب دیجیتال', 'خطوط بریل دارویی (Braille)'],
+      inquiryBtn: 'درخواست استعلام قیمت و ابعاد',
+      specs: {
+        dimensions: 'کاملاً سفارشی بر اساس ابعاد محصول',
+        strength: 'تست فشار و خمش استاندارد (BCT / ECT)',
+        glue: 'چسب گرم و سرد خطی / لاک‌باتم اتوماتیک',
+        coating: 'سلفون مات، براق، مخملی و واتربیس'
+      }
+    },
+    'hard-box': {
+      category: 'بسته‌بندی لوکس و صادراتی',
+      badge: 'مغزی ۲ تا ۳ میلی‌متر',
+      title: 'ساخت هاردباکس لوکس و سخت',
+      description: 'تولید انواع هاردباکس مگنتی، کشویی و تلسکوپی با روکش گلاسه، گالینگور و فوم یا مخمل داخلی اختصاصی برای محصولات لوکس و صادراتی.',
+      minOrder: '۵۰۰ عدد به بالا',
+      leadTime: '۷ الی ۱۲ روز کاری',
+      printType: 'افست + لمینت و صحافی سخت',
+      materialsTitle: 'ساختار و متریال‌های قابل سفارش:',
+      materials: ['مقوای کرجی فشرده ۲ و ۳ میل', 'روکش گالینگور و کاغذ بافت‌دار', 'گلاسه ۱۳۵ تا ۱۵۰ گرم با چاپ افست', 'فوم EVA و مخمل جیر داخلی'],
+      finishesTitle: 'خدمات تکمیلی لوکس:',
+      finishes: ['طلاکوب و نقره‌کوب گرم', 'برجسته‌سازی امباس و دِباس', 'قفل مگنتی مخفی نئودیمیوم', 'سلفون مخملی سافت‌تاچ'],
+      inquiryBtn: 'استعلام قیمت هاردباکس',
+      specs: {
+        dimensions: 'سفارشی با جایگاه فوم و مقسم داخلی',
+        strength: 'مقاومت بالا برای ارسال و صادرات',
+        glue: 'لمینت و مونتاژ تمام‌اتوماتیک گوشه',
+        coating: 'سلفون مخملی، مات و ضدخش'
+      }
+    },
+    'shopping-bags': {
+      category: 'بسته‌بندی فروشگاهی و تبلیغاتی',
+      badge: 'تقویت کفی و لبه',
+      title: 'چاپ ساک دستی تبلیغاتی و فروشگاهی',
+      description: 'تولید ساک دستی گلاسه، ایندربرد و کرافت با چاپ اختصاصی برند، تقویت مقوای کفی و بندهای روبانی، کنفی یا پیچی مقاوم.',
+      minOrder: '۱,۰۰۰ عدد به بالا',
+      leadTime: '۵ الی ۸ روز کاری',
+      printType: 'افست ۵ رنگ هایدلبرگ',
+      materialsTitle: 'کاغذ و متریال‌های قابل سفارش:',
+      materials: ['گلاسه ۲۰۰ تا ۲۵۰ گرم', 'ایندربرد ۲۵۰ تا ۳۰۰ گرم', 'کرافت ۱۲۰ تا ۱۷۰ گرم وارداتی', 'مقوای کفی ۳۵۰ گرم دوبل'],
+      finishesTitle: 'بند و خدمات تکمیلی:',
+      finishes: ['بند روبان ساتن یا قیطانی', 'دسته دایکات موزی یا کاغذی پیچی', 'طلاکوب لوگو و یووی موضعی', 'سلفون مات و براق حرارتی'],
+      inquiryBtn: 'استعلام قیمت ساک دستی',
+      specs: {
+        dimensions: 'ابعاد استاندارد و اختصاصی عمودی/افقی',
+        strength: 'تحمل وزن بالا با تقویت کفی و عطف',
+        glue: 'چسب گرم مقاوم درز بغل و کفی',
+        coating: 'سلفون حرارتی مات، براق یا مخملی'
+      }
+    },
+    labels: {
+      category: 'لیبل و برچسب صنعتی',
+      badge: 'مقاوم در برابر رطوبت و روغن',
+      title: 'چاپ لیبل و برچسب صنعتی',
+      description: 'چاپ لیبل پشت‌چسب‌دار، لیبل شیشه‌ای (Clear)، متالایز و امنیتی به صورت شیت و رول با دایکات دقیق برای خطوط تولید اتوماتیک.',
+      minOrder: '۲,۰۰۰ عدد به بالا',
+      leadTime: '۳ الی ۶ روز کاری',
+      printType: 'افست یووی / فلکسو روتاری',
+      materialsTitle: 'جنس و لیبل‌های قابل سفارش:',
+      materials: ['لیبل کاغذی گلاسه پشت‌چسب‌دار', 'لیبل PVC ضدآب سفید و شفاف', 'لیبل متالایز نقره‌ای و طلایی', 'لیبل هولوگرام و پلمپ امنیتی'],
+      finishesTitle: 'برش و پوشش محافظ:',
+      finishes: ['نیم‌تیغ اختصاصی هر شکل', 'سلفون محافظ مات و براق', 'یووی موضعی برجسته', 'طلاکوب گرم یا سرد'],
+      inquiryBtn: 'استعلام قیمت لیبل و برچسب',
+      specs: {
+        dimensions: 'دایکات آزاد و قالب‌های صنعتی سفارشی',
+        strength: 'چسبندگی قوی روی شیشه، PET و کارتن',
+        glue: 'چسب اکریلیک و هات‌ملت صنعتی',
+        coating: 'ورنی و سلفون ضدسایش و ضدآب'
+      }
+    }
   },
-  inquiryBtn: 'درخواست استعلام قیمت و ابعاد',
-  downloadDieCutBtn: 'دانلود کاتالوگ و قالب تیغ',
-  image: '/images/products/boxes.jpg'
+  EN: {
+    boxes: {
+      category: 'Industrial Packaging & Folding Cartons',
+      badge: 'Precision Die-Cut',
+      title: 'Custom Cardboard Box Printing',
+      description: 'Custom folding cartons with exact dielines, structural engineering, and pre-press 3D mockups for manual and automated packing lines.',
+      minOrder: '1,000+ pcs',
+      leadTime: '5–7 business days',
+      printType: '5-Color Heidelberg Offset',
+      materialsTitle: 'Available Materials & Calipers:',
+      materials: ['300–350gsm Food/Pharma SBS Board', '280–400gsm Greyback Duplex Board', '250–300gsm Natural Virgin Kraft', 'Metallized Gold/Silver Board'],
+      finishesTitle: 'Post-Press Finishing Options:',
+      finishes: ['Matte / Gloss Thermal Lamination', 'Spot UV & Textured UV', 'Hot/Digital Foil Stamping', 'Pharma Braille Embossing'],
+      inquiryBtn: 'Request Quote & Custom Sizing',
+      specs: {
+        dimensions: 'Fully custom to exact product dieline',
+        strength: 'Standard ECT/BCT crush & fold tested',
+        glue: 'Automated hot/cold melt & crash-lock base',
+        coating: 'Matte, gloss, soft-touch & aqueous'
+      }
+    },
+    'hard-box': {
+      category: 'Luxury Rigid Packaging',
+      badge: '2–3mm Rigid Greyboard',
+      title: 'Luxury Rigid Hardboxes',
+      description: 'Magnetic book-style, drawer, and two-piece telescopic rigid boxes wrapped with fine coated art paper or textured specialty wrap and custom foam inserts.',
+      minOrder: '500+ pcs',
+      leadTime: '7–12 business days',
+      printType: 'Offset + Rigid Wrapping',
+      materialsTitle: 'Core & Wrap Materials:',
+      materials: ['2mm–3mm High-Density Chipboard', 'Textured Specialty Bookcloth', '135–150gsm Art Paper Wrap', 'Custom Die-Cut EVA / Velvet Foam'],
+      finishesTitle: 'Luxury Finishing:',
+      finishes: ['Hot Foil Stamping', 'Deep Embossing / Debossing', 'Hidden Neodymium Magnets', 'Soft-Touch Velvet Lamination'],
+      inquiryBtn: 'Request Rigid Box Quote',
+      specs: {
+        dimensions: 'Bespoke structure with custom trays',
+        strength: 'Export-grade crush protection',
+        glue: 'Precision automated rigid corner stay',
+        coating: 'Soft-touch matte & anti-scuff film'
+      }
+    },
+    'shopping-bags': {
+      category: 'Retail & Event Packaging',
+      badge: 'Reinforced Base & Top',
+      title: 'Custom Retail Shopping Bags',
+      description: 'Custom-printed art paper and virgin kraft boutique bags featuring reinforced turn-top collars, bottom board inserts, and satin ribbon or twisted cord handles.',
+      minOrder: '1,000+ pcs',
+      leadTime: '5–8 business days',
+      printType: '5-Color Heidelberg Offset',
+      materialsTitle: 'Bag Paper Grades:',
+      materials: ['200–250gsm Coated Art Paper', '250–300gsm SBS Paperboard', '120–170gsm Imported Kraft', '350gsm Reinforced Base Insert'],
+      finishesTitle: 'Handles & Finishing:',
+      finishes: ['Satin Ribbon / Rope Handles', 'Die-Cut or Twisted Paper Handles', 'Gold Foil Logo & Spot UV', 'Matte / Gloss Thermal Lamination'],
+      inquiryBtn: 'Request Shopping Bag Quote',
+      specs: {
+        dimensions: 'Standard & custom portrait/landscape',
+        strength: 'Heavy-duty gusset & base board',
+        glue: 'Industrial hot-melt side & base bond',
+        coating: 'Matte, gloss, or velvet lamination'
+      }
+    },
+    labels: {
+      category: 'Industrial Labels & Stickers',
+      badge: 'Waterproof & Oil-Resistant',
+      title: 'Industrial Label & Sticker Printing',
+      description: 'Sheet and roll-fed adhesive labels across coated, clear BOPP, metallized, and tamper-evident stocks with kiss-cut precision.',
+      minOrder: '2,000+ pcs',
+      leadTime: '3–6 business days',
+      printType: 'UV Offset / Rotary Flexo',
+      materialsTitle: 'Label Stocks:',
+      materials: ['Gloss Coated Paper Sticker', 'Waterproof White / Clear PVC', 'Metallized Silver / Gold PP', 'Security Hologram & Tamper Seal'],
+      finishesTitle: 'Die-Cut & Protection:',
+      finishes: ['Custom Shape Kiss-Cut', 'Protective Matte/Gloss Film', 'Raised Spot UV', 'Hot / Cold Foil Accent'],
+      inquiryBtn: 'Request Label Quote',
+      specs: {
+        dimensions: 'Custom roll or sheet die-cut shapes',
+        strength: 'High-tack bond for glass, PET & board',
+        glue: 'Industrial acrylic & hot-melt adhesive',
+        coating: 'Abrasion & moisture-resistant varnish'
+      }
+    }
+  },
+  AR: {
+    boxes: {
+      category: 'التغليف وتصنيع العلب الصناعي',
+      badge: 'قص داي-كت دقيق',
+      title: 'طباعة وتصنيع علب الكرتون المخصصة',
+      description: 'طباعة وتصنيع علب الكرتون بمقاسات وتصميم مخصص مع نموذج أولي قبل الطباعة لخطوط التعبئة اليدوية والأوتوماتيكية.',
+      minOrder: '١,٠٠٠+ قطعة',
+      leadTime: '٥ إلى ٧ أيام عمل',
+      printType: 'أوفست هايدلبرغ ٥ ألوان',
+      materialsTitle: 'الخامات والأوزان المتوفرة:',
+      materials: ['كرتون إندربرد صحي ٢٥٠–٣٥٠ جم', 'كرتون دوبلكس ٢٨٠–٤٠٠ جم', 'كرتون كرافت طبيعي ٢٣٠–٣٠٠ جم', 'ورق ميتالايز فضي وذهبي'],
+      finishesTitle: 'خدمات ما بعد الطباعة:',
+      finishes: ['سلفون حراري مطفي ولامع', 'يو في موضعي بارز', 'بصمة ذهبية وفضية', 'طباعة برايل للأدوية'],
+      inquiryBtn: 'طلب تسعير ومقاسات مخصصة',
+      specs: {
+        dimensions: 'مقاسات مخصصة بالكامل حسب المنتج',
+        strength: 'اختبار ضغط وصلابة قياسي',
+        glue: 'لصق حراري وقفل أوتوماتيكي',
+        coating: 'سلفون مطفي، لامع ومخملي'
+      }
+    },
+    'hard-box': {
+      category: 'علب الهاردبوكس الفاخرة',
+      badge: 'كرتون صلب ٢–٣ مم',
+      title: 'تصنيع علب الهاردبوكس الفاخرة',
+      description: 'تصنيع علب صلبة مغناطيسية وسحب وقطعتين مع تغليف كوشيه أو ورق فاخر وبطانة إسفنج ومخمل داخلية.',
+      minOrder: '٥٠٠+ قطعة',
+      leadTime: '٧ إلى ١٢ يوم عمل',
+      printType: 'أوفست + تجليد وتغليف صلب',
+      materialsTitle: 'الخامات المتاحة:',
+      materials: ['كرتون رمادي صلب ٢–٣ مم', 'ورق ملمس فاخر وتغليف خاص', 'كوشيه ١٣٥–١٥٠ جم', 'بطانة فوم EVA ومخمل'],
+      finishesTitle: 'اللمسات الفاخرة:',
+      finishes: ['بصمة ذهبية وفضية ساخنة', 'نقش بارز وغائر', 'قفل مغناطيسي مخفي', 'سلفون مخملي ناعم'],
+      inquiryBtn: 'طلب تسعير الهاردبوكس',
+      specs: {
+        dimensions: 'تصميم داخلي مخصص للمنتج',
+        strength: 'متانة عالية للشحن والتصدير',
+        glue: 'تجليد وتثبيت زوايا أوتوماتيكي',
+        coating: 'سلفون مخملي مقاوم للخدش'
+      }
+    },
+    'shopping-bags': {
+      category: 'أكياس المتاجر والعلامات التجارية',
+      badge: 'قاعدة وحواف مقواة',
+      title: 'طباعة الأكياس الورقية الفاخرة',
+      description: 'أكياس تسوق ورقية فاخرة من الكوشيه والكرافت مع تقوية القاعدة ومقابض ساتان أو حبل مضفور متينة.',
+      minOrder: '١,٠٠٠+ قطعة',
+      leadTime: '٥ إلى ٨ أيام عمل',
+      printType: 'أوفست هايدلبرغ ٥ ألوان',
+      materialsTitle: 'خامات الأكياس:',
+      materials: ['كوشيه ٢٠٠–٢٥٠ جم', 'كرتون إندربرد ٢٥٠–٣٠٠ جم', 'كرافت مستورد ١٢٠–١٧٠ جم', 'مقوى قاعدة ٣٥٠ جم'],
+      finishesTitle: 'المقابض والتشطيب:',
+      finishes: ['شرائط ساتان أو حبال مجدولة', 'مقبض مقصوص أو ورقي مبروم', 'بصمة ذهبية ويو في موضعي', 'سلفون مطفي ولامع'],
+      inquiryBtn: 'طلب تسعير الأكياس الورقية',
+      specs: {
+        dimensions: 'مقاسات عمودية وأفقية مخصصة',
+        strength: 'تحمل أوزان عالية مع تقوية القاعدة',
+        glue: 'لصق حراري متين للجوانب والقاعدة',
+        coating: 'سلفون حراري مطفي أو مخملي'
+      }
+    },
+    labels: {
+      category: 'الملصقات والليبل الصناعي',
+      badge: 'مقاوم للماء والزيوت',
+      title: 'طباعة الملصقات والليبل الصناعي',
+      description: 'طباعة ملصقات لاصقة ورقية وشفافة PVC وميتالايز بنظام الفرخ والرول مع قص دقيق لخطوط الإنتاج.',
+      minOrder: '٢,٠٠٠+ قطعة',
+      leadTime: '٣ إلى ٦ أيام عمل',
+      printType: 'أوفست يو في / فلكسو',
+      materialsTitle: 'خامات الملصقات:',
+      materials: ['ستيكر ورقي كوشيه', 'ليبل PVC شفاف وأبيض مقاوم للماء', 'ليبل ميتالايز فضي وذهبي', 'ملصقات أمان وهولوغرام'],
+      finishesTitle: 'القص والحماية:',
+      finishes: ['قص خاص بأي شكل', 'سلفون حماية مطفي ولامع', 'يو في موضعي بارز', 'بصمة ذهبية وفضية'],
+      inquiryBtn: 'طلب تسعير الملصقات',
+      specs: {
+        dimensions: 'رول أو فرخ حسب الطلب',
+        strength: 'لاصق قوي للزجاج والبلاستيك',
+        glue: 'غراء صناعي عالي الثبات',
+        coating: 'ورنيش وسلفون مقاوم للخدش'
+      }
+    }
+  }
 }
+
+const fallbackSlugAliases: Record<string, string> = {
+  'business-card-packaging': 'hard-box',
+  'brochure-catalog-packaging': 'boxes',
+  'book-magazine-packaging': 'boxes',
+  'calendar-planner-packaging': 'boxes',
+  'poster-flyer-packaging': 'boxes'
+}
+
+const hasLocalizedRemoteOverride = computed(() => {
+  const remoteKeys = Object.keys(ui.value || {}).filter(k => ui.value?.[k])
+  return remoteKeys.length > 0 && language.value === 'FA'
+})
 
 const product = computed(() => {
   const lang = (language.value || 'FA').toUpperCase()
-  const mappedTitle = slugLabelsByLang[lang]?.[slug.value] || slugLabelsByLang.FA[slug.value] || fallbackPackaging.title
-  const resolvedTitle = ui.value?.title || ui.value?.name || mappedTitle
+  const presetKey = packagingSlugPresets[lang]?.[slug.value]
+    ? slug.value
+    : (fallbackSlugAliases[slug.value] || 'boxes')
+  const langPreset = packagingSlugPresets[lang]?.[presetKey] || packagingSlugPresets.FA.boxes
+  const media = packagingMediaBySlug[slug.value] || packagingMediaBySlug[presetKey] || packagingMediaBySlug.boxes
+  const remote = hasLocalizedRemoteOverride.value ? (ui.value || {}) : {}
+
   return {
-    ...fallbackPackaging,
-    ...(ui.value || {}),
-    title: resolvedTitle,
-    name: ui.value?.name || resolvedTitle
+    ...langPreset,
+    ...media,
+    ...remote,
+    image: remote.image && !String(remote.image).includes('/images/products/') ? remote.image : media.image,
+    gallery: Array.isArray(remote.gallery) && remote.gallery.length ? remote.gallery : media.gallery
   }
 })
 

@@ -157,13 +157,12 @@
       <InternalAuthorityPills />
     </div>
 
-    <!-- Bottom Copyright & Brand Bar (Thinnest possible, responsive flex row on desktop, flex col on mobile) -->
+    <!-- Bottom Copyright & Brand Bar (Generous iOS bottom-bar & safe-area clearance so nothing is ever clipped) -->
     <div
-      class="mt-4 border-t border-white/15"
-      :class="[extraBottomSpace ? 'pb-24 sm:pb-28' : '']"
-      :style="{ paddingBottom: extraBottomSpace ? undefined : 'max(0.65rem, env(safe-area-inset-bottom, 0.65rem))' }"
+      class="mt-4 border-t border-white/15 bg-najmgreen"
+      :class="[extraBottomSpace ? 'pb-28 sm:pb-32' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-4']"
     >
-      <div class="max-w-screen-xl mx-auto px-4 md:px-8 lg:px-12 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-4 text-[11px] md:text-xs text-white/80 font-d4 leading-normal">
+      <div class="max-w-screen-xl mx-auto px-4 md:px-8 lg:px-12 py-3 flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-4 text-[11px] md:text-xs text-white/80 font-d4 leading-normal">
         <span 
           class="font-normal text-center"
           :class="isRTL ? 'md:text-right' : 'md:text-left'"

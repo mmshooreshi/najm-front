@@ -12,6 +12,7 @@ const LEGACY_SLUG = 'telemetry-events'
 
 let collectionStatus: 'unknown' | 'collection' | 'legacy' = 'unknown'
 let ensurePromise: Promise<'collection' | 'legacy'> | null = null
+let inflightHydratePromise: Promise<number> | null = null
 let lastHydrateAt = 0
 let lastSyncAt = 0
 let legacyMigrated = false
@@ -147,10 +148,13 @@ async function ensureTelemetryCollection(): Promise<'collection' | 'legacy'> {
           void migrateLegacyBlobToCollection().catch(() => {})
           return 'collection'
         }
+        // Only fall back to legacy when collection creation explicitly returned an error response
+        collectionStatus = 'legacy'
+        return 'legacy'
       }
     } catch {}
 
-    collectionStatus = 'legacy'
+    // Keep 'unknown' on transient timeouts so subsequent requests can retry collection mode
     return 'legacy'
   })().finally(() => {
     ensurePromise = null
@@ -317,53 +321,87 @@ export async function syncEventsToPocketBase(newEvents: StoredAnalyticsEvent[]):
  * Hydrate local SQLite cache from PocketBase so every Vercel serverless lambda
  * sees the exact same complete dataset without fluctuating counts.
  */
-export async function hydrateEventsFromPocketBase(force = false, maxPages = 10): Promise<number> {
+export async function hydrateEventsFromPocketBase(force = false, maxPages = 6): Promise<number> {
+  // Share a single in-flight promise so concurrent dashboard requests (traffic + sessions + live)
+  // never skip hydration while another request is still fetching from PocketBase.
+  if (inflightHydratePromise) {
+    return inflightHydratePromise
+  }
+
   const now = Date.now()
   if (!force && now - lastHydrateAt < 2500) {
     return 0
   }
-  lastHydrateAt = now
 
-  try {
-    const mode = await ensureTelemetryCollection()
-    if (mode === 'collection') {
-      // Opportunistically flush any queued failed writes before reading
-      await flushRetryQueue().catch(() => {})
+  inflightHydratePromise = (async () => {
+    try {
+      if (pendingRetryQueue.length > 0) {
+        void flushRetryQueue().catch(() => {})
+      }
+
+      // Fast-path: query telemetry_events collection directly without an extra schema pre-flight RTT
       const collected: StoredAnalyticsEvent[] = []
-      for (let page = 1; page <= maxPages; page++) {
-        const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
-          headers: { Authorization: PB_SUPERUSER_TOKEN },
-          query: { page, perPage: 500, sort: '-timestamp' },
-          timeout: 4500
-        }).catch(() => null)
+      let collectionReachable = collectionStatus === 'collection'
 
-        const items = Array.isArray(res?.items) ? res.items : []
-        for (const r of items) {
-          const ev = recordToEvent(r)
-          if (ev) collected.push(ev)
+      if (collectionStatus !== 'legacy') {
+        for (let page = 1; page <= maxPages; page++) {
+          const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
+            headers: { Authorization: PB_SUPERUSER_TOKEN },
+            query: { page, perPage: 500, sort: '-timestamp' },
+            timeout: 3500
+          }).catch(() => null)
+
+          if (!res || !Array.isArray(res?.items)) {
+            break
+          }
+
+          collectionReachable = true
+          collectionStatus = 'collection'
+          for (const r of res.items) {
+            const ev = recordToEvent(r)
+            if (ev) collected.push(ev)
+          }
+          if (res.items.length < 500) break
         }
-        if (items.length < 500) break
       }
 
       if (collected.length > 0) {
         insertBatch(collected)
+        lastHydrateAt = Date.now()
         return collected.length
       }
 
-      // If collection was freshly created and empty, check legacy blob too
+      if (!collectionReachable) {
+        const mode = await ensureTelemetryCollection()
+        if (mode === 'collection') {
+          const retryRes: any = await $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
+            headers: { Authorization: PB_SUPERUSER_TOKEN },
+            query: { page: 1, perPage: 500, sort: '-timestamp' },
+            timeout: 3500
+          }).catch(() => null)
+          if (Array.isArray(retryRes?.items) && retryRes.items.length > 0) {
+            const extra = retryRes.items.map(recordToEvent).filter(Boolean) as StoredAnalyticsEvent[]
+            insertBatch(extra)
+            lastHydrateAt = Date.now()
+            return extra.length
+          }
+        }
+      }
+
       const { events: legacy } = await fetchLegacyBlob()
       if (legacy.length > 0) {
         insertBatch(legacy)
+        lastHydrateAt = Date.now()
         return legacy.length
       }
-      return 0
-    }
 
-    const { events } = await fetchLegacyBlob()
-    if (events.length > 0) {
-      insertBatch(events)
-      return events.length
+      return 0
+    } catch {
+      return 0
+    } finally {
+      inflightHydratePromise = null
     }
-  } catch {}
-  return 0
+  })()
+
+  return inflightHydratePromise
 }

@@ -3,7 +3,7 @@
     <section
       ref="sectionRef"
       :dir="isRTL ? 'rtl' : 'ltr'"
-      :class="[isRTL ? 'rtl text-right' : 'ltr text-left']"
+      :class="[isRTL ? 'rtl text-right' : 'ltr text-left', isInitialized ? 'opacity-100' : 'opacity-0']"
       class="max-w-xl mx-auto space-y-0 p-0 sm:p-2 leading-relaxed flex flex-wrap justify-center w-full"
     >
       <template v-for="(h, i) in highlights" :key="i">
@@ -34,7 +34,7 @@
       <div class="basis-full h-0"></div>
     </section>
 
-    <div v-if="paragraphes.length" class="flex flex-col w-full mt-8 max-w-xl mx-auto">
+    <div v-if="(paragraphes || []).length" class="flex flex-col w-full mt-8 max-w-xl mx-auto">
       <template v-for="(p, i) in paragraphes" :key="i">
         <p
           :ref="el => (paragraphRefs[i] = el as HTMLElement | null)"
@@ -108,13 +108,14 @@ const animationConfig = {
     lines: { forward: "power3.out", backward: "power2.in" }
   },
   durations: {
-    bounce: 0.48,
-    lineVertical: 0.42,
-    paragraphLine: 0.38
+    bounce: 0.46,
+    lineVertical: 0.38,
+    paragraphLine: 0.34,
+    pause: 0.12
   },
   staggers: {
-    lineWords: 0.035,
-    paragraph: 0.08
+    lineWords: 0.04,
+    paragraph: 0.06
   }
 }
 
@@ -210,12 +211,13 @@ function runHighlightAnimation() {
       const target = highlightRefs.value[i]
       if (target) {
         const rot = h.rotation ? parseFloat(h.rotation) : 0
-        gsap.set(target, { scale: 0.84, opacity: 0, rotate: rot - 5 })
+        gsap.set(target, { scale: 0.65, opacity: 0, y: 12, rotate: rot - 6 })
         tlHighlights.to(
           target,
           {
             scale: 1,
             opacity: 1,
+            y: 0,
             rotate: rot,
             duration: animationConfig.durations.bounce,
             ease: 'popSpring',

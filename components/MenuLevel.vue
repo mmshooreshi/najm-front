@@ -2,7 +2,7 @@
 <template>
   <div class="space-y-1">
     <div
-      v-for="(item, idx) in items || []"
+      v-for="(item, idx) in normalizedItems"
       :key="item?.id || idx"
       class="relative group/menuitem transition-all duration-200"
       :class="{
@@ -29,6 +29,7 @@
             <!-- Tabbed pane slot -->
             <template #pane="{ pane, paneIndex }">
               <MenuLevel
+                v-if="pane"
                 :items="pane.children"
                 :parent-slug="fullSlug(pane)"
                 :parent-path="parentPath ? `${parentPath}.${idx}.children.${paneIndex ?? 0}.children` : ''"
@@ -299,10 +300,25 @@ const emit = defineEmits<{
 }>()
 
 const props = defineProps<{
-  items?: Array<any>
+  items?: Array<any> | string
   parentSlug?: string
   parentPath?: string
 }>()
+
+const normalizedItems = computed<Array<any>>(() => {
+  const raw = props.items
+  if (Array.isArray(raw)) return raw.filter((it) => it && typeof it === 'object')
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim()
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed)
+        if (Array.isArray(parsed)) return parsed.filter((it) => it && typeof it === 'object')
+      } catch {}
+    }
+  }
+  return []
+})
 
 const { language, localePath } = useLocale()
 
@@ -509,7 +525,7 @@ function countGrandchildrenTrue(children: Array<any> = []) {
 }
 
 const trueCounts = computed<Record<string | number, number>>(() =>
-  (props.items || []).reduce((acc, item) => {
+  normalizedItems.value.reduce((acc, item) => {
     if (item.type === 'accordion' && Array.isArray(item.children)) {
       acc[item.id] = countGrandchildrenTrue(item.children)
     }

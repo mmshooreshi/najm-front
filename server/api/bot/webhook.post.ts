@@ -111,7 +111,10 @@ const MAIN_MENU_KEYBOARD = {
 async function ensureTelemetryHydrated(force = false) {
   try {
     await flushBuffer()
-    await hydrateEventsFromPocketBase(force)
+    await Promise.race([
+      hydrateEventsFromPocketBase(force, 2),
+      new Promise<void>((resolve) => setTimeout(resolve, 3000))
+    ])
   } catch {}
 }
 
@@ -140,7 +143,7 @@ async function sendOrEditReply(
       if (edited) return
     }
   }
-  await sendMessengerReply(platform, chatId, text, replyMarkup)
+  await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
 }
 
 async function buildStatsReport(range: '24h' | '7d' | 'all' = '24h') {
@@ -489,157 +492,162 @@ function detectPlatform(cfg: any, chatId: string | number): 'bale' | 'telegram' 
 }
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event).catch(() => null)
-  const cfg = await readBotConfigAsync()
+  try {
+    const body = await readBody(event).catch(() => null)
+    const cfg = await readBotConfigAsync()
 
-  // 1) Handle text commands (/stats, /7d, /all, /live, /users, /funnel, /leads, /pages, /help, /start)
-  const message = body?.message
-  if (message?.text && message?.chat?.id) {
-    const txt = String(message.text).trim().toLowerCase()
-    const chatId = message.chat.id
-    const platform = detectPlatform(cfg, chatId)
+    // 1) Handle text commands (/stats, /7d, /all, /live, /users, /funnel, /leads, /pages, /help, /start)
+    const message = body?.message
+    if (message?.text && message?.chat?.id) {
+      const txt = String(message.text).trim().toLowerCase()
+      const chatId = message.chat.id
+      const platform = detectPlatform(cfg, chatId)
 
-    if (txt.startsWith('/stats')) {
-      await sendMessengerReply(platform, chatId, await buildStatsReport('24h'), MAIN_MENU_KEYBOARD)
-      return { ok: true, command: 'stats' }
-    }
-    if (txt.startsWith('/7d')) {
-      await sendMessengerReply(platform, chatId, await buildStatsReport('7d'), MAIN_MENU_KEYBOARD)
-      return { ok: true, command: '7d' }
-    }
-    if (txt.startsWith('/all')) {
-      await sendMessengerReply(platform, chatId, await buildStatsReport('all'), MAIN_MENU_KEYBOARD)
-      return { ok: true, command: 'all' }
-    }
-    if (txt.startsWith('/live')) {
-      await sendMessengerReply(platform, chatId, await buildLiveReport(), MAIN_MENU_KEYBOARD)
-      return { ok: true, command: 'live' }
-    }
-    if (txt.startsWith('/funnel')) {
-      await sendMessengerReply(platform, chatId, await buildFunnelReport(), MAIN_MENU_KEYBOARD)
-      return { ok: true, command: 'funnel' }
-    }
-    if (txt.startsWith('/users')) {
-      const { text, replyMarkup } = await buildUsersListReport(0)
-      await sendMessengerReply(platform, chatId, text, replyMarkup)
-      return { ok: true, command: 'users' }
-    }
-    if (txt.startsWith('/pages')) {
-      await sendMessengerReply(platform, chatId, await buildPagesReport(), MAIN_MENU_KEYBOARD)
-      return { ok: true, command: 'pages' }
-    }
-    if (txt.startsWith('/leads')) {
-      const { text, replyMarkup } = await buildLeadsReport()
-      await sendMessengerReply(platform, chatId, text, replyMarkup)
-      return { ok: true, command: 'leads' }
-    }
-    if (txt.startsWith('/help') || txt.startsWith('/start')) {
-      const reply = [
-        '🤖 دستیار هوشمند آمار و CRM مجتمع چاپ و بسته‌بندی نجم',
-        '━━━━━━━━━━━━━━━━',
-        '📊 /stats — گزارش ۲۴ ساعت اخیر + قیف و سرعت',
-        '📅 /7d — گزارش ۷ روز اخیر',
-        '📈 /all — گزارش کل تاریخچه سایت',
-        '🟢 /live — کاربران یکتای آنلاین هم‌اکنون',
-        '👥 /users — لیست اشخاص، پروفایل کامل و مسیرها',
-        '🎯 /funnel — قیف تبدیل، بازگشت، وب‌وایتالز و خطاها',
-        '🔥 /pages — ۸ صفحه پربازدید سایت',
-        '📥 /leads — لیست استعلام‌ها و ثبت فوری وضعیت',
-        '',
-        'از دکمه‌های زیر هم می‌توانید سریع گزارش بگیرید:'
-      ].join('\n')
-      await sendMessengerReply(platform, chatId, reply, MAIN_MENU_KEYBOARD)
-      return { ok: true, command: 'help' }
-    }
-  }
-
-  // 2) Handle inline button callback_query
-  const callback = body?.callback_query
-  if (!callback?.data) {
-    return { ok: true, ignored: true }
-  }
-
-  const dataStr = String(callback.data)
-  const chatId = callback.message?.chat?.id
-  const msgId = callback.message?.message_id as number | undefined
-  const platform = chatId ? detectPlatform(cfg, chatId) : 'telegram'
-
-  const answerCb = async (text: string) => {
-    if (!callback.id) return
-    const targetBase = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
-    const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
-    if (token) {
-      await $fetch(`${targetBase}/bot${token}/answerCallbackQuery`, {
-        method: 'POST',
-        body: { callback_query_id: callback.id, text },
-        timeout: 4000
-      }).catch(() => {})
-    }
-  }
-
-  if (dataStr.startsWith('cmd:') && chatId) {
-    const cmd = dataStr.slice(4)
-    await answerCb('در حال دریافت...')
-    if (cmd === 'stats') {
-      await sendOrEditReply(cfg, platform, chatId, await buildStatsReport('24h'), MAIN_MENU_KEYBOARD, msgId)
-    } else if (cmd === '7d') {
-      await sendOrEditReply(cfg, platform, chatId, await buildStatsReport('7d'), MAIN_MENU_KEYBOARD, msgId)
-    } else if (cmd === 'all') {
-      await sendOrEditReply(cfg, platform, chatId, await buildStatsReport('all'), MAIN_MENU_KEYBOARD, msgId)
-    } else if (cmd === 'live') {
-      await sendOrEditReply(cfg, platform, chatId, await buildLiveReport(), MAIN_MENU_KEYBOARD, msgId)
-    } else if (cmd === 'funnel') {
-      await sendOrEditReply(cfg, platform, chatId, await buildFunnelReport(), MAIN_MENU_KEYBOARD, msgId)
-    } else if (cmd === 'pages') {
-      await sendOrEditReply(cfg, platform, chatId, await buildPagesReport(), MAIN_MENU_KEYBOARD, msgId)
-    } else if (cmd.startsWith('users:')) {
-      const page = Number(cmd.split(':')[1] || 0) || 0
-      const { text, replyMarkup } = await buildUsersListReport(page)
-      await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
-    } else if (cmd.startsWith('user:')) {
-      const shortId = cmd.slice(5)
-      const { text, replyMarkup } = await buildUserDossierReport(shortId)
-      await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
-    } else if (cmd.startsWith('excl:')) {
-      const shortId = cmd.slice(5)
-      const detail = getUniqueUserDetail(shortId, { timeRange: 'all', excludeAdmin: false, includeExcluded: true })
-      if (detail?.fingerprint) {
-        const excludedList = getExcludedFingerprints()
-        if (excludedList.includes(detail.fingerprint)) {
-          removeExcludedFingerprint(detail.fingerprint)
-        } else {
-          addExcludedFingerprint(detail.fingerprint)
-        }
+      if (txt.startsWith('/stats')) {
+        await sendMessengerReply(platform, chatId, await buildStatsReport('24h'), MAIN_MENU_KEYBOARD, undefined, cfg)
+        return { ok: true, command: 'stats' }
       }
-      const { text, replyMarkup } = await buildUserDossierReport(shortId)
-      await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
-    } else if (cmd === 'leads') {
-      const { text, replyMarkup } = await buildLeadsReport()
-      await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
-    } else {
-      await sendOrEditReply(cfg, platform, chatId, '🤖 منوی دستیار چاپ نجم:', MAIN_MENU_KEYBOARD, msgId)
+      if (txt.startsWith('/7d')) {
+        await sendMessengerReply(platform, chatId, await buildStatsReport('7d'), MAIN_MENU_KEYBOARD, undefined, cfg)
+        return { ok: true, command: '7d' }
+      }
+      if (txt.startsWith('/all')) {
+        await sendMessengerReply(platform, chatId, await buildStatsReport('all'), MAIN_MENU_KEYBOARD, undefined, cfg)
+        return { ok: true, command: 'all' }
+      }
+      if (txt.startsWith('/live')) {
+        await sendMessengerReply(platform, chatId, await buildLiveReport(), MAIN_MENU_KEYBOARD, undefined, cfg)
+        return { ok: true, command: 'live' }
+      }
+      if (txt.startsWith('/funnel')) {
+        await sendMessengerReply(platform, chatId, await buildFunnelReport(), MAIN_MENU_KEYBOARD, undefined, cfg)
+        return { ok: true, command: 'funnel' }
+      }
+      if (txt.startsWith('/users')) {
+        const { text, replyMarkup } = await buildUsersListReport(0)
+        await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
+        return { ok: true, command: 'users' }
+      }
+      if (txt.startsWith('/pages')) {
+        await sendMessengerReply(platform, chatId, await buildPagesReport(), MAIN_MENU_KEYBOARD, undefined, cfg)
+        return { ok: true, command: 'pages' }
+      }
+      if (txt.startsWith('/leads')) {
+        const { text, replyMarkup } = await buildLeadsReport()
+        await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
+        return { ok: true, command: 'leads' }
+      }
+      if (txt.startsWith('/help') || txt.startsWith('/start')) {
+        const reply = [
+          '🤖 دستیار هوشمند آمار و CRM مجتمع چاپ و بسته‌بندی نجم',
+          '━━━━━━━━━━━━━━━━',
+          '📊 /stats — گزارش ۲۴ ساعت اخیر + قیف و سرعت',
+          '📅 /7d — گزارش ۷ روز اخیر',
+          '📈 /all — گزارش کل تاریخچه سایت',
+          '🟢 /live — کاربران یکتای آنلاین هم‌اکنون',
+          '👥 /users — لیست اشخاص، پروفایل کامل و مسیرها',
+          '🎯 /funnel — قیف تبدیل، بازگشت، وب‌وایتالز و خطاها',
+          '🔥 /pages — ۸ صفحه پربازدید سایت',
+          '📥 /leads — لیست استعلام‌ها و ثبت فوری وضعیت',
+          '',
+          'از دکمه‌های زیر هم می‌توانید سریع گزارش بگیرید:'
+        ].join('\n')
+        await sendMessengerReply(platform, chatId, reply, MAIN_MENU_KEYBOARD, undefined, cfg)
+        return { ok: true, command: 'help' }
+      }
     }
-    return { ok: true, command: cmd }
+
+    // 2) Handle inline button callback_query
+    const callback = body?.callback_query
+    if (!callback?.data) {
+      return { ok: true, ignored: true }
+    }
+
+    const dataStr = String(callback.data)
+    const chatId = callback.message?.chat?.id
+    const msgId = callback.message?.message_id as number | undefined
+    const platform = chatId ? detectPlatform(cfg, chatId) : 'telegram'
+
+    const answerCb = async (text: string) => {
+      if (!callback.id) return
+      const targetBase = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
+      const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
+      if (token) {
+        await $fetch(`${targetBase}/bot${token}/answerCallbackQuery`, {
+          method: 'POST',
+          body: { callback_query_id: callback.id, text },
+          timeout: 4000
+        }).catch(() => {})
+      }
+    }
+
+    if (dataStr.startsWith('cmd:') && chatId) {
+      const cmd = dataStr.slice(4)
+      await answerCb('در حال دریافت...')
+      if (cmd === 'stats') {
+        await sendOrEditReply(cfg, platform, chatId, await buildStatsReport('24h'), MAIN_MENU_KEYBOARD, msgId)
+      } else if (cmd === '7d') {
+        await sendOrEditReply(cfg, platform, chatId, await buildStatsReport('7d'), MAIN_MENU_KEYBOARD, msgId)
+      } else if (cmd === 'all') {
+        await sendOrEditReply(cfg, platform, chatId, await buildStatsReport('all'), MAIN_MENU_KEYBOARD, msgId)
+      } else if (cmd === 'live') {
+        await sendOrEditReply(cfg, platform, chatId, await buildLiveReport(), MAIN_MENU_KEYBOARD, msgId)
+      } else if (cmd === 'funnel') {
+        await sendOrEditReply(cfg, platform, chatId, await buildFunnelReport(), MAIN_MENU_KEYBOARD, msgId)
+      } else if (cmd === 'pages') {
+        await sendOrEditReply(cfg, platform, chatId, await buildPagesReport(), MAIN_MENU_KEYBOARD, msgId)
+      } else if (cmd.startsWith('users:')) {
+        const page = Number(cmd.split(':')[1] || 0) || 0
+        const { text, replyMarkup } = await buildUsersListReport(page)
+        await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
+      } else if (cmd.startsWith('user:')) {
+        const shortId = cmd.slice(5)
+        const { text, replyMarkup } = await buildUserDossierReport(shortId)
+        await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
+      } else if (cmd.startsWith('excl:')) {
+        const shortId = cmd.slice(5)
+        const detail = getUniqueUserDetail(shortId, { timeRange: 'all', excludeAdmin: false, includeExcluded: true })
+        if (detail?.fingerprint) {
+          const excludedList = getExcludedFingerprints()
+          if (excludedList.includes(detail.fingerprint)) {
+            removeExcludedFingerprint(detail.fingerprint)
+          } else {
+            addExcludedFingerprint(detail.fingerprint)
+          }
+        }
+        const { text, replyMarkup } = await buildUserDossierReport(shortId)
+        await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
+      } else if (cmd === 'leads') {
+        const { text, replyMarkup } = await buildLeadsReport()
+        await sendOrEditReply(cfg, platform, chatId, text, replyMarkup, msgId)
+      } else {
+        await sendOrEditReply(cfg, platform, chatId, '🤖 منوی دستیار چاپ نجم:', MAIN_MENU_KEYBOARD, msgId)
+      }
+      return { ok: true, command: cmd }
+    }
+
+    if (!dataStr.startsWith('lead:')) {
+      return { ok: true, ignored: true }
+    }
+
+    const [, leadId, nextStatus] = dataStr.split(':')
+    if (!leadId || !nextStatus) {
+      return { ok: false, error: 'Invalid callback payload' }
+    }
+
+    const updated = await updateLead(leadId, { status: nextStatus as any })
+    const answerText = updated
+      ? STATUS_LABELS[nextStatus] || 'وضعیت در داشبورد به‌روزرسانی شد'
+      : 'درخواست یافت نشد'
+
+    await answerCb(answerText)
+    if (chatId && updated) {
+      await sendMessengerReply(platform, chatId, `✅ ${answerText} (کد ${ltr(leadId)})`, undefined, undefined, cfg)
+    }
+
+    return { ok: Boolean(updated), leadId, status: nextStatus }
+  } catch (err) {
+    console.error('[BotWebhook] Handler error:', err)
+    return { ok: true, handledError: true }
   }
-
-  if (!dataStr.startsWith('lead:')) {
-    return { ok: true, ignored: true }
-  }
-
-  const [, leadId, nextStatus] = dataStr.split(':')
-  if (!leadId || !nextStatus) {
-    return { ok: false, error: 'Invalid callback payload' }
-  }
-
-  const updated = await updateLead(leadId, { status: nextStatus as any })
-  const answerText = updated
-    ? STATUS_LABELS[nextStatus] || 'وضعیت در داشبورد به‌روزرسانی شد'
-    : 'درخواست یافت نشد'
-
-  await answerCb(answerText)
-  if (chatId && updated) {
-    await sendMessengerReply(platform, chatId, `✅ ${answerText} (کد ${ltr(leadId)})`)
-  }
-
-  return { ok: Boolean(updated), leadId, status: nextStatus }
 })

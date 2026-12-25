@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
       let items = res.items
         .map((b: any) => {
           const seo = b.seo && typeof b.seo === 'object' ? b.seo : {}
-          const fallbackImage = seo.image || '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg'
+          const fallbackImage = seo.image || '/videos/09.webp'
           return {
             id: b.id,
             slug: b.slug || b.id,

@@ -138,12 +138,12 @@ const defaultProduct = {
   description: 'تولید انواع جعبه‌های دارویی، آرایشی، فست‌فود و هاردباکس‌های مگنتی با استانداردهای بین‌المللی چاپ و خط‌برش دقیق.',
   minOrder: '۱,۰۰۰ عدد',
   leadTime: '۷ روز کاری',
-  image: '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg',
+  image: '/videos/01.webp',
   gallery: [
-    '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg',
-    '/images/svg/floating-square-gIft-box-mockup-2-6828.svg',
-    '/images/svg/free-kraft-paper-shopping-bag-mockup-1.svg',
-    '/images/svg/Free-Facial-Tissue-Box-Mockup-1.svg'
+    '/videos/01.webp',
+    '/videos/09.webp',
+    '/videos/16.webp',
+    '/videos/23.webp'
   ],
   materials: ['ایندربرد ۲۵۰ الی ۳۵۰ گرم', 'کرافت سنگین', 'مقوای فلوت‌دار سه لایه', 'گلاسه سنگین'],
   finishes: ['سلفون مات و براق حرارتی', 'یووی موضعی برجسته', 'طلاکوب و نقره‌کوب گرم', 'برجسته‌سازی امباس']

@@ -1,15 +1,14 @@
 <!-- layouts/home.vue -->
 <!-- Layout.vue -->
 <template>
-  <div class="min-h-screen w-full relative">
+  <div class="min-h-[100svh] w-full relative">
     <Header
       :menu-open="menuOpen"
       @update:menu-open="menuOpen = $event"
-      class="fixed top-0 left-0 w-full z-50"
     />
 
-    <div id="smooth-wrapper" class="relative min-h-screen bg-najmback overflow-x-clip">
-      <div id="smooth-content" class="w-full max-w-full pt-16">
+    <div id="smooth-wrapper" class="relative min-h-[100svh] bg-najmback overflow-x-clip">
+      <div id="smooth-content" class="w-full max-w-full pt-16 sm:pt-20">
         <main id="main-content" class="containerCustom gap-0 px-4 md:px-8 mx-auto flex flex-col min-h-[calc(100svh-64px)]">
           <slot />
         </main>

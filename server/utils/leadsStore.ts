@@ -99,7 +99,7 @@ export async function getAllLeads(): Promise<any[]> {
   try {
     const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
       headers: { Authorization: PB_SUPERUSER_TOKEN },
-      timeout: 4000
+      timeout: 3000
     }).catch(() => null)
 
     if (res && res.uiData) {

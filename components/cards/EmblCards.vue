@@ -3,7 +3,7 @@
   <div :key="isRTL" :dir="isRTL ? 'rtl' : 'ltr'" ref="emblContainer" class="relative overflow-x-visible py-6">
     <div class="overflow-visible w-full touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
       <div class="flex">
-        <div v-for="(card, idx) in cards" :key="card.id" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
+        <div v-for="(card, idx) in safeCards" :key="card.id" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
           class="embla-slide shrink-0 grow-0 basis-[80%] md:basis-[70%] mx-2 h-[300px] md:h-[400px] max-h-[400px] max-w-[500px] bg-najmgrey relative rounded-[1.5rem] overflow-visible sm:max-w-[400px] sm:h-[400px] sm:min-h-[400px] sm:min-w-[300px] max-w-[80vw] h-[55vw] min-h-[260px] min-w-[220px] cursor-grab active:cursor-grabbing select-none">
           <NuxtImg
             v-gsap.magnetic
@@ -58,22 +58,33 @@
         </button>
       </div>
 
-      <div ref="dotsContainerRef" class="flex gap-1 items-center justify-center h-8" :dir="isRTL ? 'rtl' : 'ltr'">
-        <button
-          v-for="(card, index) in cards"
-          :key="card.id"
-          @click="scrollTo(index)"
-          v-show="shouldShowDot(index)"
-          class="p-3 -m-2 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none min-w-[48px] min-h-[48px]"
-          :aria-label="`Go to slide ${index + 1}`"
+      <div
+        v-if="safeCards.length > 1"
+        ref="dotsContainerRef"
+        class="relative overflow-hidden h-8 flex items-center"
+        :style="{ width: `${dotsViewportWidth}px` }"
+        dir="ltr"
+      >
+        <div
+          class="flex items-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+          :style="{ transform: `translate3d(${dotsTrackOffset}px, 0, 0)` }"
         >
-          <span
-            :class="[
-              'rounded-full transition-[background-color,opacity] duration-300 ease-out group-hover:bg-najmgreen block',
-              getDotClasses(index)
-            ]"
-          />
-        </button>
+          <button
+            v-for="(card, index) in safeCards"
+            :key="card.id"
+            type="button"
+            @click="scrollTo(index)"
+            class="w-6 h-8 shrink-0 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none"
+            :aria-label="`Go to slide ${index + 1}`"
+          >
+            <span
+              :class="[
+                'rounded-full transition-[width,height,background-color,opacity,transform] duration-300 ease-out group-hover:bg-najmgreen block',
+                getDotClasses(index)
+              ]"
+            />
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -98,7 +109,7 @@ const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const props = defineProps({
   cards: {
     type: Array,
-    required: true
+    default: () => []
   },
   stackIds: {
     type: Array,
@@ -106,21 +117,23 @@ const props = defineProps({
   }
 })
 
+const safeCards = computed(() => (Array.isArray(props.cards) ? props.cards : []))
+
 const selectedIndex = ref(0)
 const canScrollPrev = ref(false)
 const canScrollNext = ref(false)
 
 let resumeAutoScrollTimer = null
-function pauseThenResumeAutoScroll() {
+function pauseThenResumeAutoScroll(delayMs = 2200) {
   if (autoScrollPlugin?.stop) {
     autoScrollPlugin.stop()
   }
   if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
   resumeAutoScrollTimer = setTimeout(() => {
-    if (autoScrollPlugin?.play) {
+    if (autoScrollPlugin?.play && embla.value) {
       autoScrollPlugin.play()
     }
-  }, 1800)
+  }, delayMs)
 }
 
 const scrollPrev = () => {
@@ -139,59 +152,60 @@ const scrollTo = (index) => {
   embla.value.scrollTo(index)
 }
 
-// Configuration for Instagram-style window
-const MAX_VISIBLE_DOTS = 8
+// Smooth Instagram-style sliding dot track (zero sudden jumps on fast swipes)
+const MAX_VISIBLE_DOTS = 7
+const DOT_STEP_PX = 24
 
-// Calculate the start index of the sliding window
 const windowStart = computed(() => {
-  const total = props.cards.length
+  const total = safeCards.value.length
   if (total <= MAX_VISIBLE_DOTS) return 0
-
-  let start = selectedIndex.value - 2
+  const half = Math.floor(MAX_VISIBLE_DOTS / 2)
+  let start = selectedIndex.value - half
   if (start < 0) start = 0
   if (start > total - MAX_VISIBLE_DOTS) start = total - MAX_VISIBLE_DOTS
-
   return start
 })
 
-// Helper to determine if a dot is within the visible window
-const shouldShowDot = (index) => {
-  return index >= windowStart.value && index < windowStart.value + MAX_VISIBLE_DOTS
-}
+const dotsViewportWidth = computed(() => {
+  const visibleCount = Math.min(safeCards.value.length, MAX_VISIBLE_DOTS)
+  return visibleCount * DOT_STEP_PX
+})
 
-// Helper to generate classes based on position and selection
+const dotsTrackOffset = computed(() => {
+  return -(windowStart.value * DOT_STEP_PX)
+})
+
 const getDotClasses = (index) => {
+  const total = safeCards.value.length
   const isSelected = selectedIndex.value === index
-
-  let classes = isSelected ? 'bg-najmgreen' : 'bg-gray-300/70'
-
   if (isSelected) {
-    classes += ' w-6 h-2 opacity-100'
-  } else {
-    const isEdgeDot = index === windowStart.value || index === windowStart.value + MAX_VISIBLE_DOTS - 1
-    const isEndorStart = index === props.cards.length || index === 0
-
-    if (isEdgeDot && props.cards.length > MAX_VISIBLE_DOTS && !isEndorStart) {
-      classes += ' w-1.5 h-1.5 opacity-60'
-    } else {
-      classes += ' w-2 h-2'
-    }
+    return 'bg-najmgreen w-5 h-2 opacity-100 scale-100'
   }
-
-  return classes
+  const distFromStart = index - windowStart.value
+  const distFromEnd = (windowStart.value + MAX_VISIBLE_DOTS - 1) - index
+  const isEdge = total > MAX_VISIBLE_DOTS && (
+    (distFromStart === 0 && windowStart.value > 0) ||
+    (distFromEnd === 0 && windowStart.value + MAX_VISIBLE_DOTS < total)
+  )
+  if (isEdge) {
+    return 'bg-gray-300/70 w-1.5 h-1.5 opacity-55 scale-90'
+  }
+  return 'bg-gray-300/80 w-2 h-2 opacity-85 scale-100'
 }
 
 const onSelect = () => {
   if (!embla.value) return
-
+  const list = safeCards.value
   selectedIndex.value = embla.value.selectedScrollSnap()
   canScrollPrev.value = embla.value.canScrollPrev()
   canScrollNext.value = embla.value.canScrollNext()
 
-  const start = Math.max(0, selectedIndex.value - 2)
-  const end = Math.min(props.cards.length, start + 5)
-  const visible = props.cards.slice(start, end).map(c => c.id)
-  emit('visibleStackChanged', visible)
+  if (list.length > 0) {
+    const start = Math.max(0, selectedIndex.value - 2)
+    const end = Math.min(list.length, start + 5)
+    const visible = list.slice(start, end).map(c => c.id)
+    emit('visibleStackChanged', visible)
+  }
 }
 
 let autoScrollPlugin
@@ -203,9 +217,7 @@ function onImageEnter() {
 }
 
 function onImageLeave() {
-  if (autoScrollPlugin && !autoScrollPlugin.isPlaying?.()) {
-    autoScrollPlugin.play()
-  }
+  pauseThenResumeAutoScroll(600)
 }
 
 function onImageTouchStart() {
@@ -215,13 +227,7 @@ function onImageTouchStart() {
 }
 
 function onImageTouchEnd() {
-  if (autoScrollPlugin && !autoScrollPlugin.isPlaying?.()) {
-    setTimeout(() => {
-      if (autoScrollPlugin && !autoScrollPlugin.isPlaying?.()) {
-        autoScrollPlugin.play()
-      }
-    }, 800)
-  }
+  pauseThenResumeAutoScroll(1800)
 }
 
 const initializeEmbla = () => {
@@ -229,12 +235,13 @@ const initializeEmbla = () => {
     embla.value.destroy()
     embla.value = null
   }
+  if (!viewportRef.value || safeCards.value.length === 0) return
 
   autoScrollPlugin = AutoScroll({
-    speed: 1.1, // silky-smooth, continuous linear marquee
-    startDelay: 400,
-    stopOnMouseEnter: false, // Motion stops only when mouse/tap is specifically on the photo itself!
-    stopOnInteraction: false,
+    speed: 0.9,
+    startDelay: 500,
+    stopOnMouseEnter: false,
+    stopOnInteraction: true,
     playOnInit: true
   })
 
@@ -242,7 +249,7 @@ const initializeEmbla = () => {
     viewportRef.value,
     {
       draggable: true,
-      speed: 10,
+      duration: 24,
       align: 'center',
       dragFree: true,
       direction: isRTL.value ? 'rtl' : 'ltr',
@@ -252,13 +259,14 @@ const initializeEmbla = () => {
   )
 
   embla.value.on('select', onSelect)
+  embla.value.on('pointerDown', () => pauseThenResumeAutoScroll(2600))
+  embla.value.on('settle', () => pauseThenResumeAutoScroll(2200))
   onSelect()
 }
 
-// Watch for RTL changes, wait for the new HTML to render, then restart Embla
-watch(isRTL, async () => {
-  await nextTick() // Wait for Vue to finish swapping the HTML elements
-  initializeEmbla() // Re-attach Embla to the new HTML
+watch([isRTL, () => safeCards.value.length], async () => {
+  await nextTick()
+  initializeEmbla()
 })
 
 onMounted(() => {

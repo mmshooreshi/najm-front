@@ -162,33 +162,88 @@ export function setByPath(root: any, pathStr: string, value: any): void {
 }
 
 /**
+ * Recursively heals any stringified JSON arrays (e.g. corrupted PocketBase menu `children: "[{...}]"`)
+ * without touching regular prose strings.
+ */
+export function sanitizeNestedJsonArrays<T = any>(value: T): T {
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (trimmed.startsWith('[{') && trimmed.endsWith('}]')) {
+      try {
+        const parsed = JSON.parse(trimmed)
+        if (Array.isArray(parsed)) {
+          return sanitizeNestedJsonArrays(parsed) as T
+        }
+      } catch {}
+    }
+    return value
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeNestedJsonArrays(item)) as T
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, any> = {}
+    for (const [k, v] of Object.entries(value as Record<string, any>)) {
+      out[k] = sanitizeNestedJsonArrays(v)
+    }
+    return out as T
+  }
+  return value
+}
+
+/**
+ * Checks whether a normalized uiData map actually contains non-empty content in at least one locale.
+ */
+export function hasNonEmptyUiData(uiData: Record<string, any> | null | undefined): boolean {
+  if (!uiData || typeof uiData !== 'object') return false
+  const keys = Object.keys(uiData)
+  if (keys.length === 0) return false
+  const langKeys = ['fa', 'FA', 'en', 'EN', 'ar', 'AR']
+  const hasAnyLangKey = keys.some((k) => langKeys.includes(k))
+  if (hasAnyLangKey) {
+    return langKeys.some((k) => {
+      const bucket = uiData[k]
+      return bucket && typeof bucket === 'object' && Object.keys(bucket).length > 0
+    })
+  }
+  return true
+}
+
+/**
  * Normalizes an arbitrary UI data structure so it is guaranteed to have
  * trilingual root language keys ('fa', 'en', 'ar' / 'FA', 'EN', 'AR').
  */
 export function normalizeLanguageRoots(rawUi: Record<string, any>, fallbackSlug?: string): Record<string, any> {
-  if (!rawUi || typeof rawUi !== 'object') return {}
+  if (!rawUi || typeof rawUi !== 'object' || Object.keys(rawUi).length === 0) return {}
 
-  const hasLangRoots = !!(rawUi.fa || rawUi.FA || rawUi.en || rawUi.EN || rawUi.ar || rawUi.AR)
+  const cleanUi = sanitizeNestedJsonArrays(rawUi)
+  const pickNonEmpty = (a: any, b: any) => {
+    if (a && typeof a === 'object' && Object.keys(a).length > 0) return a
+    if (b && typeof b === 'object' && Object.keys(b).length > 0) return b
+    return undefined
+  }
+
+  const hasLangRoots = !!(cleanUi.fa || cleanUi.FA || cleanUi.en || cleanUi.EN || cleanUi.ar || cleanUi.AR)
   if (hasLangRoots) {
-    const norm: Record<string, any> = { ...rawUi }
-    if (norm.FA && !norm.fa) norm.fa = norm.FA
-    if (norm.fa && !norm.FA) norm.FA = norm.fa
-    if (norm.EN && !norm.en) norm.en = norm.EN
-    if (norm.en && !norm.EN) norm.EN = norm.en
-    if (norm.AR && !norm.ar) norm.ar = norm.AR
-    if (norm.ar && !norm.AR) norm.AR = norm.ar
-    return norm
+    const norm: Record<string, any> = { ...cleanUi }
+    const faVal = pickNonEmpty(norm.fa, norm.FA)
+    const enVal = pickNonEmpty(norm.en, norm.EN)
+    const arVal = pickNonEmpty(norm.ar, norm.AR)
+    if (faVal) { norm.fa = faVal; norm.FA = faVal }
+    if (enVal) { norm.en = enVal; norm.EN = enVal }
+    if (arVal) { norm.ar = arVal; norm.AR = arVal }
+    return hasNonEmptyUiData(norm) ? norm : {}
   }
 
   // Flat structure encountered (e.g. legacy menu record with products/services at root)
-  const fallback = fallbackSlug ? getLocalFallbackSchema(fallbackSlug) : {}
+  const fallback = fallbackSlug ? sanitizeNestedJsonArrays(getLocalFallbackSchema(fallbackSlug)) : {}
   const wrapped: Record<string, any> = {
-    fa: { ...rawUi },
-    FA: { ...rawUi },
-    en: fallback?.en || fallback?.EN || { ...rawUi },
-    EN: fallback?.EN || fallback?.en || { ...rawUi },
-    ar: fallback?.ar || fallback?.AR || { ...rawUi },
-    AR: fallback?.AR || fallback?.ar || { ...rawUi }
+    fa: { ...cleanUi },
+    FA: { ...cleanUi },
+    en: pickNonEmpty(fallback?.en, fallback?.EN) || { ...cleanUi },
+    EN: pickNonEmpty(fallback?.EN, fallback?.en) || { ...cleanUi },
+    ar: pickNonEmpty(fallback?.ar, fallback?.AR) || { ...cleanUi },
+    AR: pickNonEmpty(fallback?.AR, fallback?.ar) || { ...cleanUi }
   }
   return wrapped
 }

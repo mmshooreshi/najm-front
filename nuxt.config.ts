@@ -27,7 +27,7 @@ export default defineNuxtConfig({
         { name: 'robots', content: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' },
         {
           name: 'viewport',
-          content: 'width=device-width, initial-scale=1'
+          content: 'width=device-width, initial-scale=1, viewport-fit=cover'
         },
         { name: 'theme-color', content: '#115247' },
         { name: 'author', content: 'مجتمع چاپ و بسته‌بندی نجم' },

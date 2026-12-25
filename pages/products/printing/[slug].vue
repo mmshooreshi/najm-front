@@ -3,9 +3,9 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 flex-wrap" :class="isRTL ? 'text-right' : 'text-left'">
-      <NuxtLink to="/" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
       <span>/</span>
-      <NuxtLink to="/products" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
       <span>/</span>
       <span class="text-gray-400">{{ isRTL ? 'چاپ تجاری و اداری' : 'Commercial & Office Printing' }}</span>
       <span>/</span>
@@ -16,15 +16,27 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 bg-white rounded-3xl p-5 sm:p-10 shadow-xs border border-najmborder/40 items-start">
       <!-- Media Gallery -->
       <div class="lg:col-span-6 space-y-4">
-        <div class="rounded-3xl overflow-hidden bg-najmgrey/50 border border-najmborder/40 aspect-square flex items-center justify-center relative group p-4 sm:p-6">
-          <NuxtImg
-            :src="selectedImage || product.image || '/images/products/catalog.jpg'"
+        <div class="rounded-3xl overflow-hidden bg-[#F7F9FA] border border-najmborder/40 aspect-square flex items-center justify-center relative group p-4 sm:p-6">
+          <img
+            :src="selectedImage || product.image || '/videos/07.webp'"
             :alt="product.name"
             class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
           />
           <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-najmgreen text-white text-xs font-bold text-d4 shadow-2xs">
             {{ isRTL ? 'چاپ افست هایدلبرگ' : 'Heidelberg Offset' }}
           </span>
+        </div>
+
+        <div v-if="product.gallery?.length" class="flex gap-2 overflow-x-auto pb-1">
+          <button
+            v-for="(img, idx) in product.gallery"
+            :key="idx"
+            @click="selectedImage = img"
+            class="w-16 h-16 rounded-xl overflow-hidden border-2 bg-[#F7F9FA] p-1 transition shrink-0 cursor-pointer"
+            :class="(selectedImage || product.image) === img ? 'border-najmgreen opacity-100' : 'border-gray-200/70 opacity-70 hover:opacity-100'"
+          >
+            <img :src="img" :alt="product.name" class="w-full h-full object-contain" />
+          </button>
         </div>
 
         <div v-if="product.gallery?.length" class="flex gap-3 overflow-x-auto pb-2">
@@ -116,13 +128,13 @@
         <!-- Action CTA -->
         <div class="pt-4 flex flex-col sm:flex-row gap-3">
           <NuxtLink
-            to="/contact"
+            :to="localePath('/consultation')"
             class="flex-1 py-3 px-5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs text-center shadow-xs transition"
           >
             <span v-editable="'inquiryBtn'">{{ product.inquiryBtn || (isRTL ? 'استعلام تیراژ و قیمت چاپ' : 'Request Print Quote') }}</span>
           </NuxtLink>
           <NuxtLink
-            to="/resources/guide-cmyk-color-profile"
+            :to="localePath('/resources/guide-cmyk-color-profile')"
             class="py-3 px-5 rounded-2xl bg-najmgrey hover:bg-gray-200 text-gray-800 font-bold text-xs text-center transition flex items-center justify-center gap-2"
           >
             <Icon name="mdi:palette-swatch-outline" class="w-4 h-4" />
@@ -138,7 +150,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
@@ -150,7 +162,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const route = useRoute()
@@ -161,38 +173,204 @@ const { ui, allUi } = usePageUI(pageSlug.value)
 useAdminEditable(pageSlug.value, allUi)
 
 const selectedImage = ref<string | null>(null)
+watch(slug, () => {
+  selectedImage.value = null
+})
 
-const fallbackPrinting = {
-  name: 'سربرگ و ست اداری اختصاصی',
-  badge: 'خدمات چاپ تجاری، اداری و کاتالوگ',
-  description: 'چاپ سربرگ A4 و A5 بر روی انواع کاغذ تحریر ۸۰ و ۱۰۰ گرم خارجی و کاغذهای کتان و فانتزی با ثبات رنگی دقیق سازمانی.',
-  minOrder: '۱,۰۰۰ برگ',
-  leadTime: '۳ الی ۵ روز کاری',
-  printType: 'افست ۵ رنگ هایدلبرگ',
-  papersTitle: 'انواع کاغذ و گرماژ قابل سفارش:',
-  papers: [
-    'تحریر ۸۰ گرم اندونزی',
-    'تحریر ۱۰۰ گرم کتان فابریانو',
-    'کاغذ کتان آلمانی ۱۲۰ گرم',
-    'کاغذ فانتزی بافت‌دار زبر'
-  ],
-  finishesTitle: 'پوشش‌ها و صحافی:',
-  finishes: [
-    'چاپ پنتون اختصاصی',
-    'طلاکوب / نقره‌کوب لوگو',
-    'برجسته‌سازی (Emboss)',
-    'سرچسب و پرفراژ'
-  ],
-  inquiryBtn: 'استعلام تیراژ و قیمت چاپ',
-  guideBtn: 'راهنمای تنظیم رنگ CMYK',
-  image: '/images/products/letterhead.jpg'
+interface PrintingPreset {
+  name: string
+  badge: string
+  description: string
+  minOrder: string
+  leadTime: string
+  printType: string
+  papersTitle: string
+  papers: string[]
+  finishesTitle: string
+  finishes: string[]
+  inquiryBtn: string
+  guideBtn: string
+}
+
+const printingMediaBySlug: Record<string, { image: string; gallery: string[] }> = {
+  letterhead: {
+    image: '/images/sections/printing/Scene_Creator_Business_Stationery.jpg',
+    gallery: ['/images/sections/printing/Scene_Creator_Business_Stationery.jpg', '/videos/27.webp', '/videos/20.webp']
+  },
+  envelopes: {
+    image: '/videos/20.webp',
+    gallery: ['/videos/20.webp', '/videos/27.webp', '/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg']
+  },
+  'business-cards': {
+    image: '/videos/12.webp',
+    gallery: ['/videos/12.webp', '/videos/21.webp', '/videos/19.webp']
+  },
+  'brochures-catalogs': {
+    image: '/videos/07.webp',
+    gallery: ['/videos/07.webp', '/videos/18.webp', '/videos/27.webp']
+  },
+  'books-magazines': {
+    image: '/videos/18.webp',
+    gallery: ['/videos/18.webp', '/videos/07.webp', '/videos/32.webp']
+  },
+  'calendars-planners': {
+    image: '/videos/04.webp',
+    gallery: ['/videos/04.webp', '/videos/27.webp', '/videos/10.webp']
+  },
+  'posters-flyers': {
+    image: '/videos/25.webp',
+    gallery: ['/videos/25.webp', '/videos/26.webp', '/videos/18.webp']
+  },
+  'labels-stickers': {
+    image: '/videos/03.webp',
+    gallery: ['/videos/03.webp', '/videos/25.webp', '/videos/26.webp']
+  },
+  'letterhead-calendars': {
+    image: '/videos/27.webp',
+    gallery: ['/videos/27.webp', '/videos/04.webp', '/images/sections/printing/Scene_Creator_Business_Stationery.jpg']
+  },
+  'banners-stands': {
+    image: '/videos/26.webp',
+    gallery: ['/videos/26.webp', '/videos/25.webp', '/videos/07.webp']
+  },
+  'invitations-souvenirs': {
+    image: '/videos/17.webp',
+    gallery: ['/videos/17.webp', '/videos/20.webp', '/videos/02.webp']
+  },
+  folders: {
+    image: '/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg',
+    gallery: ['/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg', '/videos/18.webp', '/videos/27.webp']
+  },
+  'financial-documents': {
+    image: '/videos/27.webp',
+    gallery: ['/videos/27.webp', '/videos/20.webp', '/images/sections/printing/Scene_Creator_Business_Stationery.jpg']
+  },
+  manuals: {
+    image: '/videos/18.webp',
+    gallery: ['/videos/18.webp', '/videos/07.webp', '/videos/19.webp']
+  },
+  'warranty-cards': {
+    image: '/videos/19.webp',
+    gallery: ['/videos/19.webp', '/videos/12.webp', '/videos/21.webp']
+  },
+  'cd-dvd-cases': {
+    image: '/videos/21.webp',
+    gallery: ['/videos/21.webp', '/videos/01.webp', '/videos/12.webp']
+  }
+}
+
+const printingTitlesByLang: Record<string, Record<string, { name: string; badge: string; desc: string }>> = {
+  FA: {
+    letterhead: { name: 'سربرگ و ست اداری اختصاصی', badge: 'چاپ تجاری و اداری', desc: 'چاپ سربرگ A4 و A5 روی کاغذ تحریر ۸۰ و ۱۰۰ گرم خارجی و کتان فابریانو با ثبات رنگی دقیق سازمانی.' },
+    envelopes: { name: 'چاپ پاکت‌نامه ملخی و A4 سازمانی', badge: 'دایکات و چسب درب پاکت', desc: 'تولید پاکت‌نامه‌های رسمی با کاغذ تحریر، گلاسه، کرافت یا متالایز همراه با پنجره شفاف و نوار چسب دوطرفه.' },
+    'business-cards': { name: 'کارت ویزیت و کارت آویز اختصاصی', badge: 'گلاسه ۳۰۰، کتان و لمینت', desc: 'چاپ کارت ویزیت و تگ آویز برند با سلفون مخملی، یووی موضعی برجسته، طلاکوب و برش دایکات خاص.' },
+    'brochures-catalogs': { name: 'چاپ کاتالوگ و بروشور صنعتی', badge: 'افست ۵ رنگ هایدلبرگ', desc: 'چاپ کاتالوگ شرکتی و بروشورهای چندلت با دقت رنگ CMYK اروپایی، صحافی منگنه، چسب گرم PUR یا سیمی.' },
+    'books-magazines': { name: 'چاپ کتاب، مجله و نشریات سازمانی', badge: 'صحافی تمیز و تیراژ صنعتی', desc: 'چاپ نشریات، سالنامه‌های گزارش فعالیت و کتابچه‌های برند با کاغذ گلاسه و تحریر درجه یک.' },
+    'calendars-planners': { name: 'سررسید و تقویم رومیزی سازمانی', badge: 'هدیه تبلیغاتی اختصاصی', desc: 'طراحی و چاپ تقویم رومیزی پایه چوبی یا گالینگور و سررسیدهای اروپایی و وزیری با صفحات اختصاصی برند.' },
+    'posters-flyers': { name: 'چاپ پوستر، تراکت و آویز تبلیغاتی', badge: 'چاپ فوری افست', desc: 'چاپ تراکت و پوستر در ابعاد A5 تا ۵۰×۷۰ و آویزهای شلف‌تاکر فروشگاهی با رنگ‌های زنده و درخشان.' },
+    'labels-stickers': { name: 'لیبل، استیکر و برچسب تبلیغاتی', badge: 'برش دقیق و ضدآب', desc: 'چاپ استیکر و لیبل محصول روی کاغذ پشت‌چسب‌دار، شیشه‌ای و PVC همراه با نیم‌تیغ اختصاصی.' },
+    folders: { name: 'فولدر و پوشه مدیریتی جیب‌دار', badge: 'ایندربرد ۳۵۰ و گلاسه ۳۰۰', desc: 'تولید فولدرهای نمایشگاهی و اسناد قرارداد با جیب داخلی، جای کارت ویزیت و روکش سلفون مخملی.' },
+    'warranty-cards': { name: 'کارت گارانتی، ضمانت‌نامه و تگ امنیتی', badge: 'چاپ اسناد معتبر برند', desc: 'چاپ کارت ضمانت کالا با شماره‌زنی متغیر (بارکد/سریال)، لیبل اسکرچ و هولوگرام اصالت.' },
+    manuals: { name: 'چاپ دفترچه راهنمای محصول', badge: 'تا کردن و صحافی دقیق', desc: 'دفترچه راهنمای مصرف‌کننده لوازم خانگی، دارو و تجهیزات صنعتی روی کاغذ تحریر و گلاسه سبک.' },
+    'invitations-souvenirs': { name: 'کارت دعوت و یادبود رویدادهای شرکتی', badge: 'طلاکوب و برجسته‌سازی', desc: 'چاپ کارت‌های یادبود و دعوت رسمی روی مقوای فانتزی همراه با خدمات ویژه تکمیلی.' },
+    'financial-documents': { name: 'اوراق، فاکتور و اسناد مالی رسمی', badge: 'شماره‌زنی و پرفراژ اتوماتیک', desc: 'چاپ فرم‌های اداری، اسناد کاربن‌لس (NCR) دو یا چندنسخه‌ای با شماره‌گذاری سریال دقیق.' },
+    'banners-stands': { name: 'سازه و اقلام تبلیغاتی فروشگاهی', badge: 'پاپ‌آپ و دیسپلی رومیزی', desc: 'چاپ و لمینت استندهای رومیزی، شلف‌تاکر و استاپرهای فروشگاهی مقوایی.' },
+    'cd-dvd-cases': { name: 'پکیج و کاور اختصاصی مدیا و لوح فشرده', badge: 'دایکات و قفل کاور', desc: 'کاور و جعبه دی‌جی‌پک مقوایی جهت ارائه کاتالوگ‌های دیجیتال، نرم‌افزار و پکیج آموزشی.' },
+    'letterhead-calendars': { name: 'ست اداری کامل، سربرگ و تقویم', badge: 'پکیج هویت سازمانی', desc: 'طراحی و چاپ یکپارچه سربرگ، پاکت‌نامه، کارت ویزیت، فولدر و تقویم رومیزی با تطابق کامل رنگ برند.' }
+  },
+  EN: {
+    letterhead: { name: 'Custom Letterhead & Corporate Stationery', badge: 'Commercial & Office Print', desc: 'Precision A4 and A5 letterhead offset printing on 80–120gsm uncoated and cotton stocks with strict brand color consistency.' },
+    envelopes: { name: 'Corporate & DL Window Envelopes', badge: 'Die-Cut & Peel-and-Seal', desc: 'Custom business envelopes with die-cut windows, metallic interior security tint, and hot foil accents.' },
+    'business-cards': { name: 'Business Cards & Hang Tags', badge: '300–400gsm Stocks', desc: 'Luxury business cards and brand hang tags finished with soft-touch lamination, raised spot UV, and metallic foil.' },
+    'brochures-catalogs': { name: 'Industrial Catalogs & Brochures', badge: '5-Color Heidelberg Offset', desc: 'Sharp CMYK product catalogs and tri-fold brochures with saddle-stitch, PUR binding, or wire-o finishing.' },
+    'books-magazines': { name: 'Corporate Books & Magazines', badge: 'Industrial Binding Runs', desc: 'Annual reports, company magazines, and lookbooks printed on premium coated matte or uncoated stocks.' },
+    'calendars-planners': { name: 'Executive Planners & Desk Calendars', badge: 'Bespoke Corporate Gifts', desc: 'Custom hardcover notebooks, leatherette planners, and wooden/hardboard desk calendars.' },
+    'posters-flyers': { name: 'Posters, Flyers & Shelf Talkers', badge: 'Fast Commercial Offset', desc: 'High-impact promotional posters, flyers, and retail shelf wobblers in vivid calibrated inks.' },
+    'labels-stickers': { name: 'Promotional Labels & Stickers', badge: 'Waterproof & Kiss-Cut', desc: 'Adhesive stickers on paper, transparent vinyl, and metallized films tailored for retail branding.' },
+    folders: { name: 'Die-Cut Presentation Folders', badge: '350gsm SBS / 300gsm Coated', desc: 'Interlocking document folders with integrated business card slits and tactile matte lamination.' },
+    'warranty-cards': { name: 'Warranty Cards & Authenticity Tags', badge: 'Serialized Security Print', desc: 'Product guarantee cards supporting variable QR/serial numbering, scratch-off panels, and holograms.' },
+    manuals: { name: 'Product User Manuals & Guides', badge: 'Precision Folding & Binding', desc: 'Multi-language product inserts and instruction booklets folded cleanly for packaging lines.' },
+    'invitations-souvenirs': { name: 'Corporate Invitations & Event Cards', badge: 'Foil & Blind Embossing', desc: 'Exhibition and gala invitations on textured cotton cards paired with matching custom envelopes.' },
+    'financial-documents': { name: 'NCR Forms & Financial Stationery', badge: 'Serial Numbering & Perforation', desc: 'Multi-part carbonless forms, receipts, and corporate invoices printed with precision perforation.' },
+    'banners-stands': { name: 'POS Displays & Shelf Stoppers', badge: 'Laminated Board Displays', desc: 'Point-of-sale counter displays, hang tags, and rigid promotional signage.' },
+    'cd-dvd-cases': { name: 'Digipak & Media Sleeves', badge: 'Custom Folding Sleeves', desc: 'Cardboard sleeves and multi-panel digipaks for software kits and digital archives.' },
+    'letterhead-calendars': { name: 'Complete Stationery & Calendar Suite', badge: 'Unified Brand Kit', desc: 'Color-matched letterheads, envelopes, folders, cards, and desk calendars produced in one run.' }
+  },
+  AR: {
+    letterhead: { name: 'ورق مراسلات ومطبوعات مكتبية مخصصة', badge: 'طباعة تجارية وإدارية', desc: 'طباعة أوراق المراسلات A4 وA5 على ورق تحرير ٨٠–١٢٠ جم وورق قطني بثبات لوني عالٍ لهوية شركتك.' },
+    envelopes: { name: 'مظاريف رسمية ومراسلات الشركات', badge: 'قص خاص وشريط لاصق', desc: 'مظاريف شركات مطبوعة بالكامل بمقاسات أمريكية وA4 مع نوافذ شفافة وبصمة ذهبية.' },
+    'business-cards': { name: 'بطاقات العمل والتعليقات المخصصة', badge: 'ورق مقوى ٣٠٠–٤٠٠ جم', desc: 'بطاقات عمل فاخرة وتاج ملابس مع سلفون مخملي ويو في بارز وبصمة حرارية.' },
+    'brochures-catalogs': { name: 'طباعة الكتالوجات والبروشورات الصناعية', badge: 'أوفست هايدلبرغ ٥ ألوان', desc: 'كتالوجات شركات وبروشورات طي ثلاثي بدقة ألوان عالية وتجليد حراري أو دبوس.' },
+    'books-magazines': { name: 'طباعة الكتب والمجلات المؤسسية', badge: 'تجليد احترافي وكميات تجارية', desc: 'تقارير سنوية ومجلات ومنشورات مطبوعة على أجود أنواع ورق الكوشيه والتحرير.' },
+    'calendars-planners': { name: 'أجندات ومفكرات وتقاويم مكتبية', badge: 'هدايا دعائية للشركات', desc: 'تقاويم مكتبية ومفكرات سنوية بغلاف فاخر وتصميم مخصص لشعار شركتك.' },
+    'posters-flyers': { name: 'طباعة البوسترات والفلاير الإعلانية', badge: 'أوفست تجاري سريع', desc: 'بوسترات ومطويات وفواصل رفوف بألوان زاهية وورق كوشيه لامع ومطفي.' },
+    'labels-stickers': { name: 'طباعة الملصقات والستيكر الإعلاني', badge: 'مقاوم للماء وقص مخصص', desc: 'ملصقات ورقية وبلاستيكية شفافة ومعدنية مقصوصة بدقة لتغليف المنتجات.' },
+    folders: { name: 'ملفات وفولدرات تقديمية بجيب داخلي', badge: 'إندربرد ٣٥٠ جم', desc: 'حافظات عقود وملفات شركات مع جيب للبطاقات وسلفون مخملي ناعم الملمس.' },
+    'warranty-cards': { name: 'بطاقات الضمان وشهادات الأصالة', badge: 'طباعة برقم تسلسلي', desc: 'بطاقات ضمان مع طباعة رموز QR وأرقام متسلسلة وهولوغرام حماية.' },
+    manuals: { name: 'طباعة كتيبات الاستخدام والدليل الفني', badge: 'طي وتجليد دقيق', desc: 'كتيبات إرشادات للأجهزة والأدوية بمقاسات متعددة تناسب خطوط التعبئة.' },
+    'invitations-souvenirs': { name: 'بطاقات الدعوة والمناسبات الرسمية', badge: 'بصمة ذهبية ونقش بارز', desc: 'بطاقات دعوة للمعارض والفعاليات على ورق قطني فاخر مع مظاريف مطابقة.' },
+    'financial-documents': { name: 'فواتير وسندات ومستندات مالية', badge: 'ترقيم متسلسل وتخريم', desc: 'نماذج مالية وفواتير مكربنة متعددة النسخ بدقة طباعة وترقيم عالية.' },
+    'banners-stands': { name: 'ستاندات وعروض نقاط البيع الورقية', badge: 'مقوى مع سلفون حماية', desc: 'ستاندات عرض مكتبية ولوحات دعائية مقواة للمتاجر والمعارض.' },
+    'cd-dvd-cases': { name: 'أغلفة وأكياس الأقراص والميديا', badge: 'قص داي-كت خاص', desc: 'أغلفة كرتونية مخصصة للبرامج والكتالوجات الرقمية.' },
+    'letterhead-calendars': { name: 'طقم المطبوعات الإدارية والتقويم المتكامل', badge: 'هوية مؤسسية موحدة', desc: 'طباعة ورق المراسلات والمظاريف والفولدرات والتقويم الموحد بألوان مطابقة تماماً.' }
+  }
+}
+
+const fallbackPrintingByLang: Record<string, Omit<PrintingPreset, 'name' | 'badge' | 'description'>> = {
+  FA: {
+    minOrder: '۱,۰۰۰ عدد / برگ',
+    leadTime: '۳ الی ۶ روز کاری',
+    printType: 'افست ۵ رنگ هایدلبرگ',
+    papersTitle: 'انواع کاغذ و گرماژ قابل سفارش:',
+    papers: ['تحریر ۸۰ و ۱۰۰ گرم اندونزی', 'گلاسه ۱۳۵ تا ۳۰۰ گرم براق و مات', 'کاغذ کتان آلمانی ۱۲۰ تا ۲۵۰ گرم', 'مقوای ایندربرد ۳۰۰ تا ۳۵۰ گرم'],
+    finishesTitle: 'پوشش‌ها و صحافی:',
+    finishes: ['چاپ پنتون اختصاصی', 'سلفون مخملی، مات و براق', 'طلاکوب / نقره‌کوب لوگو', 'یووی موضعی و صحافی چسب گرم PUR'],
+    inquiryBtn: 'استعلام تیراژ و قیمت چاپ',
+    guideBtn: 'راهنمای تنظیم رنگ CMYK'
+  },
+  EN: {
+    minOrder: '1,000+ pcs',
+    leadTime: '3–6 business days',
+    printType: '5-Color Heidelberg Offset',
+    papersTitle: 'Paper Grades & Weights:',
+    papers: ['80–120gsm Uncoated Woodfree', '135–300gsm Matte/Gloss Art Paper', '120–250gsm Cotton & Textured Stock', '300–350gsm SBS Paperboard'],
+    finishesTitle: 'Finishing & Binding:',
+    finishes: ['Exact Pantone Spot Color', 'Velvet, Matte & Gloss Lamination', 'Hot Gold/Silver Foil Stamping', 'Spot UV & PUR Perfect Binding'],
+    inquiryBtn: 'Request Print Quote',
+    guideBtn: 'CMYK Color Guide'
+  },
+  AR: {
+    minOrder: '١,٠٠٠+ نسخة',
+    leadTime: '٣ إلى ٦ أيام عمل',
+    printType: 'أوفست هايدلبرغ ٥ ألوان',
+    papersTitle: 'أنواع الورق والأوزان المتوفرة:',
+    papers: ['ورق تحرير ٨٠–١٢٠ جم', 'ورق كوشيه ١٣٥–٣٠٠ جم', 'ورق قطني فاخر ١٢٠–٢٥٠ جم', 'كرتون إندربرد ٣٠٠–٣٥٠ جم'],
+    finishesTitle: 'التشطيب والتجليد:',
+    finishes: ['ألوان بانتون مخصصة', 'سلفون مخملي ومطفي ولامع', 'بصمة ذهبية وفضية', 'يو في موضعي وتجليد PUR'],
+    inquiryBtn: 'طلب تسعير الكمية والطباعة',
+    guideBtn: 'دليل ضبط ألوان CMYK'
+  }
 }
 
 const product = computed(() => {
+  const lang = (language.value || 'FA').toUpperCase()
+  const base = fallbackPrintingByLang[lang] || fallbackPrintingByLang.FA
+  const titleEntry = printingTitlesByLang[lang]?.[slug.value]
+    || printingTitlesByLang.FA[slug.value]
+    || printingTitlesByLang[lang]?.letterhead
+    || printingTitlesByLang.FA.letterhead
+  const media = printingMediaBySlug[slug.value] || printingMediaBySlug.letterhead
+  const remote = language.value === 'FA' && ui.value ? ui.value : {}
+
   return {
-    ...fallbackPrinting,
-    ...(ui.value || {}),
-    name: ui.value?.name || slug.value.replace(/-/g, ' ') || fallbackPrinting.name
+    ...base,
+    name: titleEntry.name,
+    badge: titleEntry.badge,
+    description: titleEntry.desc,
+    ...media,
+    ...remote,
+    image: remote.image && !String(remote.image).includes('/images/products/') ? remote.image : media.image,
+    gallery: Array.isArray(remote.gallery) && remote.gallery.length ? remote.gallery : media.gallery
   }
 })
 

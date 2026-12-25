@@ -193,12 +193,18 @@ export function readBotConfig(): BotGatewayConfig {
   return mergeConfig({})
 }
 
+let botConfigCache: { value: BotGatewayConfig; expiresAt: number } | null = null
+const BOT_CONFIG_CACHE_TTL_MS = 30_000
+
 export async function readBotConfigAsync(): Promise<BotGatewayConfig> {
+  if (botConfigCache && Date.now() < botConfigCache.expiresAt) {
+    return botConfigCache.value
+  }
   try {
     const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
       headers: { Authorization: PB_SUPERUSER_TOKEN },
       query: { filter: `slug="${PB_CONFIG_SLUG}"` },
-      timeout: 3500
+      timeout: 2500
     }).catch(() => null)
     const item = res?.items?.[0]
     if (item?.uiData) {
@@ -208,6 +214,7 @@ export async function readBotConfigAsync(): Promise<BotGatewayConfig> {
       }
       if (data && typeof data === 'object') {
         const merged = mergeConfig(data)
+        botConfigCache = { value: merged, expiresAt: Date.now() + BOT_CONFIG_CACHE_TTL_MS }
         try {
           const dir = path.dirname(CONFIG_PATH)
           if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
@@ -217,7 +224,9 @@ export async function readBotConfigAsync(): Promise<BotGatewayConfig> {
       }
     }
   } catch {}
-  return readBotConfig()
+  const localCfg = readBotConfig()
+  botConfigCache = { value: localCfg, expiresAt: Date.now() + 5_000 }
+  return localCfg
 }
 
 export async function writeBotConfigAsync(cfg: Partial<BotGatewayConfig>): Promise<BotGatewayConfig> {
@@ -264,6 +273,7 @@ export async function writeBotConfigAsync(cfg: Partial<BotGatewayConfig>): Promi
     }
   } catch {}
 
+  botConfigCache = { value: next, expiresAt: Date.now() + BOT_CONFIG_CACHE_TTL_MS }
   return next
 }
 
@@ -573,9 +583,10 @@ export async function sendMessengerReply(
   chatId: string | number,
   text: string,
   replyMarkup?: any,
-  editMessageId?: number
+  editMessageId?: number,
+  cfgOverride?: BotGatewayConfig
 ) {
-  const cfg = await readBotConfigAsync()
+  const cfg = cfgOverride || await readBotConfigAsync()
   const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
   const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
   if (!token || !chatId) return { ok: false }

@@ -4,8 +4,8 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   overflow-x: clip;
-  overscroll-behavior-y: none;
-  background-color: #014439;
+  overscroll-behavior-y: auto;
+  background-color: #f7fafa;
 }
 
 :root {
@@ -13,12 +13,10 @@ html {
 }
 
 body {
-  min-height: 100vh;
   min-height: 100svh;
-  min-height: -webkit-fill-available;
   overflow-x: clip;
-  overscroll-behavior-y: none;
-  background-color: #014439;
+  overscroll-behavior-y: auto;
+  background-color: #f7fafa;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

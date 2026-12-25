@@ -12,7 +12,7 @@
 
     <!-- Embl cards: always visible -->
     <EmblCards
-      :cards="sceneProjects.cards"
+      :cards="Array.isArray(sceneProjects.cards) ? sceneProjects.cards : []"
       :stackIds="stackIds"
       @visibleStackChanged="$emit('visibleStackChanged', $event)"
     />

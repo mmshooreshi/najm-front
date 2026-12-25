@@ -103,26 +103,22 @@ const isHidden = computed(() => direction.value === 'down' && !menuOpen.value &&
 
 <style scoped>
 .najm-header {
-  will-change: transform, opacity;
+  will-change: transform;
+  contain: layout style;
+  overflow-anchor: none;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-/* Silky cushioned glide-in when returning upward */
+/* Silky cushioned glide-in when returning upward (transform-only: zero layer drop / zero scroll jump) */
 .najm-header--visible {
   transform: translate3d(0, 0, 0);
-  opacity: 1;
-  transition:
-    transform 480ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Clean, crisp tuck-away when scrolling downward */
 .najm-header--hidden {
   transform: translate3d(0, -104%, 0);
-  opacity: 0;
-  transition:
-    transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 </style>

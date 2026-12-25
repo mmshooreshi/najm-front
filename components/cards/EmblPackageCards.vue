@@ -90,19 +90,19 @@
         </button>
       </div>
 
-      <div v-if="showDots" class="flex gap-1.5 items-center justify-center">
+      <div v-if="showDots" class="flex gap-1 items-center justify-center">
         <button
           v-for="(pkg, idx) in packages"
           :key="pkg.id"
-          @pointerin="scrollTo(idx)"
+          type="button"
           @click="scrollTo(idx)"
-          class="p-3 -m-2 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none min-w-[48px] min-h-[48px]"
+          class="p-2 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none"
           :aria-label="`Go to slide ${idx + 1}`"
         >
           <span
             :style="{ backgroundColor: pkg.color }"
             :class="[
-              'h-2 rounded-2xl transition-[background-color,opacity] duration-300 ease-out group-hover:bg-najmgreen block',
+              'h-2 rounded-2xl transition-[width,background-color,opacity] duration-300 ease-out group-hover:bg-najmgreen block',
               selectedIndex === idx ? 'w-6 !bg-najmgreen' : 'w-2 bg-gray-300/40'
             ]"
           />

@@ -1,37 +1,34 @@
 <!-- components/cards/EmbleProductCards.vue -->
 <!-- EmbleProductCards.vue -->
 <template>
-    <div dir="rtl" class="relative overflow-x-visible py-0">
+    <div :dir="isRTL ? 'rtl' : 'ltr'" class="relative overflow-x-visible py-0">
       <div class="overflow-visible w-full touch-pan-y" ref="viewportRef">
-        <div  class="flex w-full"  >
+        <div class="flex w-full gap-3 sm:gap-4">
         <div
             v-for="(product, idx) in products"
             :key="product.id"
-         
-            class="relative flex-none w-4/5 mr-4 max-h-[430px] max-w-[267px]  flex-shrink-0 tak2"
+            class="relative flex-none w-[166px] sm:w-[184px] md:w-[196px] flex-shrink-0 tak2"
           >
-            <NuxtImg
-              :src="product.image"
-              :alt="product.name"
-              width="267"
-              height="267"
-              sizes="xs:220px sm:267px md:267px"
-              fit="contain"
-              format="webp"
-              quality="80"
-              loading="lazy"
-              decoding="async"
-              v-motion
-              :initial="{ scale: 0.8 }"
-              :visible="{ scale: 1 }"
-              :duration="150"
-              class="object-contain w-full h-[267px] rounded-[1.5rem]"
-            />
-            <div class="m-1 mt-4 flex flex-col gap-1.5">
-              <div class="font-bold text-d4 text-sm text-zinc-900 leading-snug" v-editable="`sceneProducts.items.${idx}.name`">{{ product.name }}</div>
-              <div class="text-d4 text-xs text-zinc-500 font-medium" v-editable="`sceneProducts.items.${idx}.subtitle`">{{ product.subtitle }}</div>
-              <div class="mt-1 flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 font-d4">
+            <div class="w-full h-[136px] sm:h-[150px] rounded-2xl bg-white/75 border border-najmborder/30 p-3 flex items-center justify-center overflow-hidden">
+              <NuxtImg
+                :src="product.image"
+                :alt="product.name"
+                width="180"
+                height="150"
+                sizes="xs:150px sm:170px md:180px"
+                fit="contain"
+                format="webp"
+                quality="80"
+                loading="lazy"
+                decoding="async"
+                class="object-contain max-w-full max-h-full"
+              />
+            </div>
+            <div class="px-1 mt-2.5 flex flex-col gap-1">
+              <div class="font-bold text-d4 text-xs sm:text-[13px] text-zinc-900 leading-snug line-clamp-1" v-editable="`sceneProducts.items.${idx}.name`">{{ product.name }}</div>
+              <div class="text-d4 text-[11px] text-zinc-500 font-medium" v-editable="`sceneProducts.items.${idx}.subtitle`">{{ product.subtitle }}</div>
+              <div class="mt-0.5 flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-najmgreen/8 text-najmgreen border border-najmgreen/15 font-d4">
                   {{ getLocalizedType(product.type) }}
                 </span>
               </div>
@@ -42,7 +39,7 @@
       </div >
   
       <!-- controls -->
-      <div class="flex items-center mt-10 px-2" :class="wrapperClass">
+      <div class="flex items-center mt-6 px-2" :class="wrapperClass">
         <div v-if="showArrows" class="flex gap-2">
           <button
             class="bg-white/60 active:scale-105 hover:bg-white rounded-xl p-3 disabled:opacity-30"
@@ -62,23 +59,19 @@
           </button>
         </div>
   
-        <div v-if="showDots" class="flex mx-auto gap-2">
-                  <!-- @pointerin="scrollTo(idx)"
-        @mouseenter="scrollTo(idx)" 
-          @touchstart.prevent="scrollTo(idx)"
-          -->
-
+        <div v-if="showDots" class="flex mx-auto gap-1 items-center">
           <button
             v-for="(product, idx) in products"
             :key="product.id"
+            type="button"
             @click="scrollTo(idx)"
-            class="p-3 -m-2 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none min-w-[48px] min-h-[48px]"
+            class="p-1.5 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none"
             :aria-label="`Go to slide ${idx + 1}`"
           >
             <span
               :class="[
-                'h-2 rounded-2xl transition-[background-color,opacity] duration-300 ease-out group-hover:bg-najmgreen block',
-                selectedIndex === idx ? 'bg-najmgreen w-6' : 'bg-gray-300/40 w-2'
+                'h-1.5 rounded-full transition-[width,background-color,opacity] duration-300 ease-out group-hover:bg-najmgreen block',
+                selectedIndex === idx ? 'bg-najmgreen w-5' : 'bg-gray-300/60 w-1.5'
               ]"
             />
           </button>
@@ -104,7 +97,7 @@ interface Product {
   type: string
 }
 
-const { language } = useLocale()
+const { language, isRTL } = useLocale()
 
 function getLocalizedType(type: string): string {
   const lang = (language.value || 'FA').toLowerCase()
@@ -171,15 +164,32 @@ defineExpose({
   onMounted(() => {
     if (!viewportRef.value) return
     embla.value = EmblaCarousel(viewportRef.value, {
-      containScroll: 'keepSnaps',
+      containScroll: 'trimSnaps',
       draggable: true,
       dragFree: true,
       loop: false,
       align: 'start',
-      direction: 'rtl'
+      direction: isRTL.value ? 'rtl' : 'ltr'
     })
     embla.value.on('init', onSelect)
     embla.value.on('select', onSelect)
+  })
+
+  watch(isRTL, async () => {
+    await nextTick()
+    if (!viewportRef.value) return
+    embla.value?.destroy()
+    embla.value = EmblaCarousel(viewportRef.value, {
+      containScroll: 'trimSnaps',
+      draggable: true,
+      dragFree: true,
+      loop: false,
+      align: 'start',
+      direction: isRTL.value ? 'rtl' : 'ltr'
+    })
+    embla.value.on('init', onSelect)
+    embla.value.on('select', onSelect)
+    onSelect()
   })
 
 

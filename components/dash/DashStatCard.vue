@@ -24,16 +24,27 @@
       </div>
     </div>
 
-    <!-- Subtitle / Trend Badge -->
-    <div v-if="subtitle || change !== undefined" class="relative z-10 mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+    <!-- Subtitle / Trend & Action Footer -->
+    <div v-if="subtitle || change !== undefined || actionLabel" class="relative z-10 mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
       <span class="text-slate-500 text-[11px] truncate">{{ subtitle }}</span>
-      <span
-        v-if="change !== undefined"
-        class="font-semibold text-[11px] px-1.5 py-0.5 rounded-md font-mono"
-        :class="change >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
-      >
-        {{ change >= 0 ? '+' : '' }}{{ change }}%
-      </span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span
+          v-if="change !== undefined"
+          class="font-semibold text-[11px] px-1.5 py-0.5 rounded-md font-mono"
+          :class="change >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+        >
+          {{ change >= 0 ? '+' : '' }}{{ change }}%
+        </span>
+        <button
+          v-if="actionLabel"
+          type="button"
+          @click.stop="$emit('action')"
+          class="px-2 py-0.5 rounded-lg bg-slate-100/90 hover:bg-slate-900 hover:text-white text-slate-600 border border-slate-200/80 text-[11px] font-bold transition cursor-pointer"
+          title="مشاهده خلاصه سریع"
+        >
+          {{ actionLabel }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -49,8 +60,13 @@ interface Props {
   unit?: string
   subtitle?: string
   change?: number
+  actionLabel?: string
   variant?: 'emerald' | 'amber' | 'cyan' | 'purple' | 'rose'
 }
+
+defineEmits<{
+  (e: 'action'): void
+}>()
 
 const props = withDefaults(defineProps<Props>(), {
   variant: 'emerald'

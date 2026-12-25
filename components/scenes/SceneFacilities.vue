@@ -7,7 +7,7 @@
     <r3col class="md:h-[400px]  items-stretch">
 
       <template #left>
-        <div v-memotion-pop-visible="{ delay: 1, duration: 0.4 }"   class="h-[300px] md:h-[400px] rounded-3xl w-full">
+        <div v-memotion-pop-visible="{ delay: 0.15, duration: 0.4 }" class="h-[300px] md:h-[400px] rounded-3xl w-full">
           <SliderSqr class="h-full w-full" :slides="data.facilitiesSlides" path="sceneFacilities.facilitiesSlides" paginationPosition="bottom left" />
 
           <!-- 2) SliderSqr just needs to be full -->
@@ -15,7 +15,7 @@
       </template>
 
       <template #center>
-        <div v-memotion-pop-visible="{ delay: 0.8, duration: 0.4 }"  class="h-[300px] md:h-[400px] rounded-3xl w-full  flex items-center justify-center">
+        <div v-memotion-pop-visible="{ delay: 0.1, duration: 0.4 }" class="h-[300px] md:h-[400px] rounded-3xl w-full flex items-center justify-center">
           <div class="h-[300px] md:h-[400px] relative w-full rounded-3xl overflow-hidden">
           <NuxtImg
             src="/images/sections/facilities/center.avif"
@@ -40,7 +40,7 @@
       </template>
 
       <template #right>
-        <div v-memotion-pop-visible="{ delay: 0.5, duration: 0.4 }"  class="h-[300px] md:h-[400px] rounded-3xl w-full">
+        <div v-memotion-pop-visible="{ delay: 0.05, duration: 0.4 }" class="h-[300px] md:h-[400px] rounded-3xl w-full">
           <SliderSqr hideArrows class="h-full w-full" :slides="data.machinesSlides" path="sceneFacilities.machinesSlides" paginationPosition="bottom left"/>
 
         </div>

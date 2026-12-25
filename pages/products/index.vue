@@ -395,7 +395,7 @@ const productList: ProductItem[] = [
     minQtyNum: 1000,
     leadTime: '۵ الی ۷ روز کاری',
     leadTimeDays: 7,
-    image: '/images/svg/open-paper-box-mockup-half-side-view-2-8943.svg',
+    image: '/videos/09.webp',
     badge: 'پرفروش‌ترین',
     to: '/products/packaging/boxes'
   },
@@ -410,9 +410,9 @@ const productList: ProductItem[] = [
     minQtyNum: 500,
     leadTime: '۱۰ الی ۱۴ روز کاری',
     leadTimeDays: 14,
-    image: '/images/svg/floating-square-gIft-box-mockup-2-6828.svg',
+    image: '/videos/01.webp',
     badge: 'کیفیت صادراتی',
-    to: '/products/packaging/boxes'
+    to: '/products/packaging/hard-box'
   },
   {
     id: 3,
@@ -425,27 +425,27 @@ const productList: ProductItem[] = [
     minQtyNum: 500,
     leadTime: '۷ الی ۱۰ روز کاری',
     leadTimeDays: 10,
-    image: '/images/svg/free-kraft-paper-shopping-bag-mockup-1.svg',
-    to: '/products/packaging/boxes'
+    image: '/videos/16.webp',
+    to: '/products/packaging/shopping-bags'
   },
   {
     id: 4,
     category: 'boxes',
-    categoryLabel: 'جعبه دستمال و مصرفی',
-    title: 'جعبه دستمال کاغذی و بسته‌بندی فست‌فود',
+    categoryLabel: 'جعبه مواد غذایی و دارو',
+    title: 'جعبه مقوایی فست‌فود، شیرینی و فودگرید',
     description: 'مقواهای بهداشتی فودگرید استاندارد با سلفون مات و یووی ضدروغن و ضدآب.',
     material: 'ایندربرد فودگرید مجاز',
     minQty: '۲,۰۰۰ عدد',
     minQtyNum: 2000,
     leadTime: '۶ الی ۸ روز کاری',
     leadTimeDays: 8,
-    image: '/images/svg/Free-Facial-Tissue-Box-Mockup-1.svg',
+    image: '/videos/22.webp',
     to: '/products/packaging/boxes'
   },
   {
     id: 5,
     category: 'boxes',
-    categoryLabel: 'کارتن پستی',
+    categoryLabel: 'کارتن پستی و لمینتی',
     title: 'جعبه کارتن پستی و ایفلوت ایکامرس',
     description: 'کارتن‌های سه لایه E-Flute با مقاومت فشاری بالا مناسب ارسال سفارشات آنلاین و پستی.',
     material: 'ایفلوت کرافت سه لایه',
@@ -453,7 +453,7 @@ const productList: ProductItem[] = [
     minQtyNum: 1000,
     leadTime: '۵ الی ۷ روز کاری',
     leadTimeDays: 7,
-    image: '/images/svg/kraft-paper-open-mailing-box-mockup-2-6737.svg',
+    image: '/videos/14.webp',
     to: '/products/packaging/boxes'
   },
   {
@@ -467,9 +467,9 @@ const productList: ProductItem[] = [
     minQtyNum: 300,
     leadTime: '۸ الی ۱۰ روز کاری',
     leadTimeDays: 10,
-    image: '/images/svg/Free-Floating-Hardcover-Book-Mockup-1.svg',
+    image: '/videos/07.webp',
     badge: 'صحافی PUR',
-    to: '/products/packaging/boxes'
+    to: '/products/printing/brochures-catalogs'
   },
   {
     id: 7,
@@ -483,21 +483,21 @@ const productList: ProductItem[] = [
     leadTime: '۴ الی ۶ روز کاری',
     leadTimeDays: 6,
     image: '/images/sections/printing/Scene_Creator_Business_Stationery.jpg',
-    to: '/products/packaging/boxes'
+    to: '/products/printing/letterhead'
   },
   {
     id: 8,
     category: 'labels',
-    categoryLabel: 'بسته‌بندی اختصاصی',
-    title: 'هولدر کاغذی لیوان و ظروف بیرون‌بر',
-    description: 'هولدرهای ارگونومیک بیرون‌بر با دایکات دسته‌دار از جنس کرافت فشرده مقاوم به وزن.',
-    material: 'کرافت سنگین بازیافت‌پذیر',
+    categoryLabel: 'لیبل و برچسب صنعتی',
+    title: 'لیبل رول و استیکر ضدآب بطری و دارو',
+    description: 'لیبل‌های پشت‌چسب‌دار گلاسه، شفاف و متالایز با دایکات دقیق برای خطوط بسته‌بندی اتوماتیک.',
+    material: 'فیلم PP / گلاسه پشت‌چسب‌دار',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
     leadTime: '۵ الی ۷ روز کاری',
     leadTimeDays: 7,
-    image: '/images/svg/Free-Coffee-Cup-Paper-Holder-Mockup-1.svg',
-    to: '/products/packaging/boxes'
+    image: '/videos/03.webp',
+    to: '/products/packaging/labels'
   },
   {
     id: 9,
@@ -510,36 +510,36 @@ const productList: ProductItem[] = [
     minQtyNum: 1000,
     leadTime: '۶ الی ۸ روز کاری',
     leadTimeDays: 8,
-    image: '/images/svg/cardboard-paper-box-with-handle-mockup-2-10296.svg',
+    image: '/videos/15.webp',
     to: '/products/packaging/boxes'
   },
   {
     id: 10,
-    category: 'labels',
-    categoryLabel: 'پکیجینگ کافه و فود',
-    title: 'بسته‌بندی پاکت دان قهوه و پاکت پنجره‌دار',
-    description: 'پاکت‌های ایستاده زیپ‌کیپ و کاغذی با لایه داخلی متالایز ضدبو و حفظ تازگی.',
-    material: 'کرافت + لایه فویل متالایز',
+    category: 'hardbox',
+    categoryLabel: 'جعبه عطر و هدیه خاص',
+    title: 'جعبه هاردباکس کشویی و عطر اختصاصی',
+    description: 'جعبه‌های سخت همراه با فوم و کاور داخلی دقیق برای بسته‌بندی طلا، عطر و هدایای مدیریتی.',
+    material: 'مقوای کرجی ۲ میل + مخمل',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
     leadTime: '۷ الی ۹ روز کاری',
     leadTimeDays: 9,
-    image: '/images/svg/Free-Coffee-Branding-PSD-Mockup-1.svg',
-    to: '/products/packaging/boxes'
+    image: '/videos/02.webp',
+    to: '/products/packaging/hard-box'
   },
   {
     id: 11,
     category: 'shopping-bags',
-    categoryLabel: 'بگ کرافت غذا',
-    title: 'پاکت کرافت فست‌فود و دلیوری بدون دسته',
-    description: 'بگ‌های غذایی بهداشتی با ته صاف (Square Bottom) با چاپ تک تا چهار رنگ گیاهی.',
-    material: 'کاغذ کرافت ۷۰ الی ۹۰ گرم',
-    minQty: '۲,۰۰۰ عدد',
-    minQtyNum: 2000,
+    categoryLabel: 'پکیج کامل برندینگ و بگ',
+    title: 'ست بسته‌بندی و ساک دستی نمایشگاهی برند',
+    description: 'تولید یکپارچه ساک دستی، جعبه، تقویم، کاتالوگ و پاکت با تطابق دقیق رنگ سازمانی.',
+    material: 'کرافت و ایندربرد ۳۰۰ گرم',
+    minQty: '۱,۰۰۰ عدد',
+    minQtyNum: 1000,
     leadTime: '۵ الی ۷ روز کاری',
     leadTimeDays: 7,
-    image: '/images/svg/Free-Lunch-Kraft-Paper-Bag-Mockup-1.svg',
-    to: '/products/packaging/boxes'
+    image: '/videos/27.webp',
+    to: '/products/packaging/shopping-bags'
   },
   {
     id: 12,
@@ -553,7 +553,7 @@ const productList: ProductItem[] = [
     leadTime: '۵ الی ۷ روز کاری',
     leadTimeDays: 7,
     image: '/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg',
-    to: '/products/packaging/boxes'
+    to: '/products/printing/folders'
   }
 ]
 

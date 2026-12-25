@@ -6,39 +6,69 @@ let lastY = 0
 let accDelta = 0
 let ticking = false
 let lastToggleAt = 0
-let cachedMaxScroll = 0
+let viewportResizeLockUntil = 0
+let lastRootBg: '#f7fafa' | '#014439' | '' = ''
 
-const DOWN_HIDE_THRESHOLD = 28
-const UP_SHOW_THRESHOLD = 16
-const TOP_PIN_OFFSET = 72
-const TOGGLE_COOLDOWN_MS = 180
+const DOWN_HIDE_THRESHOLD = 32
+const UP_SHOW_THRESHOLD = 20
+const TOP_PIN_OFFSET = 76
+const TOGGLE_COOLDOWN_MS = 240
 
-const refreshMaxScroll = () => {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return
-  const docEl = document.documentElement
-  cachedMaxScroll = Math.max(0, (docEl?.scrollHeight || 0) - window.innerHeight)
+const syncRootOverscrollColor = (currentY: number, maxScroll: number) => {
+  if (typeof document === 'undefined') return
+  // Keep light background near top so native pull-to-refresh looks clean;
+  // switch html background to Najm green near bottom so bottom bounce seamlessly blends with footer.
+  const target: '#f7fafa' | '#014439' =
+    maxScroll > 300 && currentY > maxScroll - Math.max(window.innerHeight, 600)
+      ? '#014439'
+      : '#f7fafa'
+  if (target !== lastRootBg) {
+    lastRootBg = target
+    document.documentElement.style.backgroundColor = target
+  }
+}
+
+const onViewportResize = () => {
+  // Ignore synthetic scrollY jumps caused by iOS Safari / Android Chrome URL & bottom bar show/hide
+  viewportResizeLockUntil = performance.now() + 280
+  if (typeof window !== 'undefined') {
+    lastY = Math.max(0, window.scrollY || window.pageYOffset || 0)
+    accDelta = 0
+  }
 }
 
 const update = () => {
   ticking = false
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
 
+  const now = performance.now()
   const rawY = window.scrollY || window.pageYOffset || 0
   const currentY = Math.max(0, rawY)
+  const docEl = document.documentElement
+  const maxScroll = Math.max(0, (docEl?.scrollHeight || 0) - window.innerHeight)
 
-  // Always show header smoothly near the top of the page
+  syncRootOverscrollColor(currentY, maxScroll)
+
+  // Always allow native pull-to-refresh at top & keep header visible
   if (currentY <= TOP_PIN_OFFSET) {
     if (scrollDirection.value !== 'up') {
       scrollDirection.value = 'up'
-      lastToggleAt = performance.now()
+      lastToggleAt = now
     }
     lastY = currentY
     accDelta = 0
     return
   }
 
-  // Ignore bottom rubber-band overscroll on iOS/Android mobile browsers (zero reflow: uses cachedMaxScroll)
-  if (cachedMaxScroll > 140 && rawY >= cachedMaxScroll - 4) {
+  // Ignore synthetic scroll deltas during mobile browser bar resize
+  if (now < viewportResizeLockUntil) {
+    lastY = currentY
+    accDelta = 0
+    return
+  }
+
+  // Lock bottom overscroll state (ignore rubber-band bounce at page bottom so header never flickers)
+  if (maxScroll > 140 && rawY >= maxScroll - 6) {
     lastY = currentY
     accDelta = 0
     return
@@ -47,10 +77,10 @@ const update = () => {
   const delta = currentY - lastY
   lastY = currentY
 
-  if (Math.abs(delta) < 1) return
+  if (Math.abs(delta) < 1.5) return
 
-  // Ignore minor downward bounce near the very bottom
-  if (cachedMaxScroll > 140 && currentY >= cachedMaxScroll - 24 && delta > 0 && scrollDirection.value === 'down') {
+  // Ignore minor bounce near the very bottom
+  if (maxScroll > 140 && currentY >= maxScroll - 32 && delta > 0 && scrollDirection.value === 'down') {
     accDelta = 0
     return
   }
@@ -61,10 +91,9 @@ const update = () => {
   }
   accDelta += delta
 
-  const now = performance.now()
   if (now - lastToggleAt < TOGGLE_COOLDOWN_MS) return
 
-  if (accDelta >= DOWN_HIDE_THRESHOLD && currentY > 88) {
+  if (accDelta >= DOWN_HIDE_THRESHOLD && currentY > 96) {
     if (scrollDirection.value !== 'down') {
       scrollDirection.value = 'down'
       lastToggleAt = now
@@ -90,15 +119,14 @@ export function useScrollDirection(_threshold = 18) {
   onMounted(() => {
     if (typeof window === 'undefined') return
     if (subscriberCount === 0) {
-      refreshMaxScroll()
       lastY = Math.max(0, window.scrollY || window.pageYOffset || 0)
       accDelta = 0
       if (lastY <= TOP_PIN_OFFSET) {
         scrollDirection.value = 'up'
       }
       window.addEventListener('scroll', onScroll, { passive: true })
-      window.addEventListener('resize', refreshMaxScroll, { passive: true })
-      window.addEventListener('orientationchange', refreshMaxScroll, { passive: true })
+      window.addEventListener('orientationchange', onViewportResize, { passive: true })
+      window.visualViewport?.addEventListener('resize', onViewportResize, { passive: true })
     }
     subscriberCount++
   })
@@ -109,8 +137,8 @@ export function useScrollDirection(_threshold = 18) {
     if (subscriberCount <= 0) {
       subscriberCount = 0
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', refreshMaxScroll)
-      window.removeEventListener('orientationchange', refreshMaxScroll)
+      window.removeEventListener('orientationchange', onViewportResize)
+      window.visualViewport?.removeEventListener('resize', onViewportResize)
       ticking = false
       accDelta = 0
     }
