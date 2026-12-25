@@ -1,9 +1,9 @@
 <!-- components/cards/EmblCards.vue -->
 <template>
   <div :key="isRTL" :dir="isRTL ? 'rtl' : 'ltr'" ref="emblContainer" class="relative overflow-visible py-6">
-    <div class="overflow-visible relative left-1/2 -translate-x-1/2 w-[calc(100vw+900px)] touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
+    <div class="overflow-visible relative left-1/2 -translate-x-1/2 w-screen touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
       <div class="flex">
-        <div v-for="(card, idx) in safeCards" :key="card.id" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
+        <div v-for="(card, idx) in renderedCards" :key="`${card.id}-${idx}`" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
           class="embla-slide shrink-0 grow-0 basis-[80%] md:basis-[70%] mx-2 h-[300px] md:h-[400px] max-h-[400px] max-w-[500px] bg-najmgrey relative rounded-[1.5rem] overflow-visible sm:max-w-[400px] sm:h-[400px] sm:min-h-[400px] sm:min-w-[300px] max-w-[80vw] h-[55vw] min-h-[260px] min-w-[220px] cursor-grab active:cursor-grabbing select-none">
           <img
             v-if="card.loop && (card.loop.includes('/videos/') || card.loop.includes('/videosOriginal/'))"
@@ -15,7 +15,7 @@
             loading="lazy"
             decoding="async"
             fetchpriority="low"
-            v-media-editable="`sceneProjects.cards.${idx}.loop`"
+            v-media-editable="`sceneProjects.cards.${idx % safeCards.length}.loop`"
             @mouseenter="onImageEnter"
             @mouseleave="onImageLeave"
             @touchstart.passive="onImageTouchStart"
@@ -36,7 +36,7 @@
             loading="lazy"
             decoding="async"
             fetchpriority="low"
-            v-media-editable="`sceneProjects.cards.${idx}.loop`"
+            v-media-editable="`sceneProjects.cards.${idx % safeCards.length}.loop`"
             @mouseenter="onImageEnter"
             @mouseleave="onImageLeave"
             @touchstart.passive="onImageTouchStart"
@@ -46,7 +46,7 @@
 
           <div v-gsap.magnetic :class="[isRTL ? 'right-6' : 'left-6']" :duration="100"
             class="projects-intro absolute z-10 bottom-6 bg-[#D6E6E3]/40 px-3 py-2 rounded-[1.5625rem] rounded-br-[0.3125rem] max-h-[85px] max-w-[210px] md:max-w-[260px] text-xs md:text-sm md:font-medium text-d4">
-            <span v-editable="`sceneProjects.cards.${idx}.text`">{{ card.text }}</span>
+            <span v-editable="`sceneProjects.cards.${idx % safeCards.length}.text`">{{ card.text }}</span>
           </div>
         </div>
       </div>
@@ -137,6 +137,11 @@ const props = defineProps({
 })
 
 const safeCards = computed(() => (Array.isArray(props.cards) ? props.cards : []))
+const renderedCards = computed(() => {
+  const list = safeCards.value
+  if (list.length === 0) return []
+  return list.length < 10 ? [...list, ...list] : list
+})
 
 const selectedIndex = ref(0)
 const canScrollPrev = ref(false)
@@ -230,7 +235,8 @@ const getDotClasses = (index) => {
 const onSelect = () => {
   if (!embla.value) return
   const list = safeCards.value
-  selectedIndex.value = embla.value.selectedScrollSnap()
+  const rawSnap = embla.value.selectedScrollSnap()
+  selectedIndex.value = list.length > 0 ? rawSnap % list.length : 0
   canScrollPrev.value = embla.value.canScrollPrev()
   canScrollNext.value = embla.value.canScrollNext()
 
