@@ -173,11 +173,58 @@ function rowToEvent(r: any): StoredAnalyticsEvent {
   }
 }
 
+const DATACENTER_BOT_CITIES = /\b(centreville|ashburn|boardman|council bluffs|maidstone|hillsboro|boydton|north charleston)\b/i
+
+/**
+ * Detect stealth rotating-proxy headless browser farms:
+ * A single container fingerprint spawning >= 3 distinct visitor_ids across >= 3 distinct IPs
+ * is a scraper/bot farm (a real human device never rotates 3+ IPs with 3+ fresh incognito visitor IDs).
+ */
+function detectBotFarmFingerprints(events: StoredAnalyticsEvent[]): Set<string> {
+  const fpStats = new Map<string, { vids: Set<string>; ips: Set<string> }>()
+  for (const ev of events) {
+    const fp = ev.fingerprint
+    if (!fp) continue
+    let st = fpStats.get(fp)
+    if (!st) {
+      st = { vids: new Set(), ips: new Set() }
+      fpStats.set(fp, st)
+    }
+    if (ev.visitor_id) st.vids.add(ev.visitor_id)
+    if (ev.ip_hash) st.ips.add(ev.ip_hash)
+  }
+
+  const botFps = new Set<string>()
+  for (const [fp, st] of fpStats.entries()) {
+    if (st.vids.size >= 3 && st.ips.size >= 3) {
+      botFps.add(fp)
+    }
+  }
+  return botFps
+}
+
+function isAutomatedDatacenterHit(ev: StoredAnalyticsEvent): boolean {
+  const ua = (ev.user_agent || '').toLowerCase()
+  if (ua.includes('x11; linux') && !ua.includes('android') && DATACENTER_BOT_CITIES.test(ev.region || '')) {
+    return true
+  }
+  return false
+}
+
 function shouldKeepEvent(
   ev: StoredAnalyticsEvent,
-  opts: { excludeAdmin?: boolean; includeExcluded?: boolean; onlyAdmin?: boolean; ownerReg?: ReturnType<typeof getOwnerRegistryCached>; localExcludedFps?: Set<string> }
+  opts: {
+    excludeAdmin?: boolean
+    includeExcluded?: boolean
+    onlyAdmin?: boolean
+    ownerReg?: ReturnType<typeof getOwnerRegistryCached>
+    localExcludedFps?: Set<string>
+    botFarmFps?: Set<string>
+  }
 ): boolean {
   if (isBotUserAgent(ev.user_agent)) return false
+  if (isAutomatedDatacenterHit(ev)) return false
+  if (ev.fingerprint && opts.botFarmFps?.has(ev.fingerprint)) return false
   const reg = opts.ownerReg || getOwnerRegistryCached()
   const isOwner =
     isOwnerActor(reg, {
@@ -388,13 +435,15 @@ export function getElementMetrics(targetUrl?: string, options?: { includeExclude
 
   const ownerReg = getOwnerRegistryCached()
   const localExcludedFps = new Set(getExcludedFingerprints())
+  const botFarmFps = detectBotFarmFingerprints(events)
   events = events.filter((ev) =>
     shouldKeepEvent(ev, {
       excludeAdmin: options?.excludeAdmin ?? true,
       includeExcluded: options?.includeExcluded ?? false,
       onlyAdmin: options?.onlyAdmin ?? false,
       ownerReg,
-      localExcludedFps
+      localExcludedFps,
+      botFarmFps
     })
   )
 
@@ -1074,13 +1123,15 @@ export function getFilteredTelemetryData(options: {
 
   const ownerReg = getOwnerRegistryCached()
   const localExcludedFps = new Set(getExcludedFingerprints())
+  const botFarmFps = detectBotFarmFingerprints(filtered)
   filtered = filtered.filter((ev) =>
     shouldKeepEvent(ev, {
       excludeAdmin,
       includeExcluded,
       onlyAdmin,
       ownerReg,
-      localExcludedFps
+      localExcludedFps,
+      botFarmFps
     })
   )
 
@@ -1158,12 +1209,13 @@ export function getTrafficStatsOverview(
     }
   }
 
-  // Filter out excluded events, owner actors, bots, admin URLs, and custom exclusions
+  // Filter out excluded events, owner actors, bots, bot farms, admin URLs, and custom exclusions
   const excludedFpSet = new Set(excludedFps)
   const ownerReg = getOwnerRegistryCached()
+  const botFarmFps = detectBotFarmFingerprints(events)
   events = events.filter((e) => {
     if (e.event_name === 'heartbeat') return false
-    if (!shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFpSet })) return false
+    if (!shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFpSet, botFarmFps })) return false
     if (e.fingerprint && excludeFps.has(e.fingerprint)) return false
     if (excludePages.some(p => e.url && e.url.startsWith(p))) return false
     return true
@@ -1611,7 +1663,7 @@ export function getTrafficStatsOverview(
 
   for (const ev of events) {
     const sid = ev.session_id
-    const fp = ev.visitor_id || ev.fingerprint || ev.ip_hash || sid
+    const fp = ev.fingerprint || ev.visitor_id || ev.ip_hash || sid
     if (!fpSessions.has(fp)) fpSessions.set(fp, new Set())
     fpSessions.get(fp)!.add(sid)
 
@@ -1768,9 +1820,10 @@ export function getLiveRealTimeStats(minutes = 5, excludeAdmin = true, includeEx
     recentEvents = fallbackMemoryEvents.filter(e => e.timestamp >= cutoff)
   }
 
-  // Filter exclusions, bots, and admin
+  // Filter exclusions, bots, bot farms, and admin
+  const liveBotFps = detectBotFarmFingerprints(recentEvents)
   recentEvents = recentEvents.filter((e) =>
-    shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFps })
+    shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFps, botFarmFps: liveBotFps })
   )
 
   // Get active sessions (deduplicated into unique visitors)
@@ -1825,7 +1878,7 @@ export function getLiveRealTimeStats(minutes = 5, excludeAdmin = true, includeEx
 }
 
 export function resolveSessionActorKey(s: Pick<SessionSummary, 'visitor_id' | 'fingerprint' | 'ip_hash' | 'session_id'>): string {
-  return s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
+  return s.fingerprint || s.visitor_id || s.ip_hash || s.session_id
 }
 
 export function computeShortActorId(actorKey: string): string {

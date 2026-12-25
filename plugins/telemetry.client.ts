@@ -5,8 +5,19 @@ import { resolveElementIdentity, scanAndTagPage, scheduleIdleScanAndTag } from '
 
 export default defineNuxtPlugin((nuxtApp) => {
   if (typeof window === 'undefined') return
-  // Skip headless browsers / automated crawlers immediately
+  // Skip headless browsers, stealth automation farms, and crawlers immediately
   if ((navigator as any).webdriver) return
+  if (
+    (window as any).__playwright ||
+    (window as any).__pw_manual ||
+    (window as any)._phantom ||
+    (window as any).callPhantom ||
+    (window as any).__nightmare
+  ) {
+    return
+  }
+  if (window.outerWidth === 0 && window.outerHeight === 0) return
+  if (Array.isArray(navigator.languages) && navigator.languages.length === 0) return
   const ua = navigator.userAgent || ''
   if (/bot\b|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(ua)) return
 

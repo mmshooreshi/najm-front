@@ -453,6 +453,7 @@ async function buildLeadsReport() {
       const rawCat = l.category || l.productContext || ''
       const prod = CATEGORY_FA[rawCat] || rawCat || 'مشاوره بسته‌بندی'
       lines.push(`\n${toFa(i + 1)}. ${l.name || 'مشتری'} (${st})`)
+      if (l.createdAtTehran) lines.push(`   🗓 ثبت: ${toFa(l.createdAtTehran)}`)
       lines.push(`   📞 ${ltr(l.phone || '---')}`)
       lines.push(`   📦 ${prod}  |  🔢 ${toFa(l.quantity || '-')}`)
       if (l.timeSlot) lines.push(`   ⏰ ${l.timeSlot}`)
