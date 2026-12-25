@@ -72,7 +72,8 @@ function decodeSignedToken<T extends { exp?: number }>(token?: string | null): T
 
 export function setSuperOriginCookie(
   event: H3Event,
-  input: { id: string; email: string; name: string; role?: DashRoleId }
+  input: { id: string; email: string; name: string; role?: DashRoleId },
+  maxAgeSeconds = 60 * 60 * 48
 ) {
   const now = Date.now()
   const payload: SuperOriginPayload = {
@@ -82,7 +83,7 @@ export function setSuperOriginCookie(
     role: input.role || 'owner',
     isSuperAdmin: true,
     issuedAt: now,
-    exp: now + 1000 * 60 * 60 * 48
+    exp: now + 1000 * maxAgeSeconds
   }
   const signed = encodeSignedToken(payload)
   setCookie(event, SUPER_ORIGIN_COOKIE, signed, {
@@ -90,7 +91,7 @@ export function setSuperOriginCookie(
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 48
+    maxAge: maxAgeSeconds
   })
 }
 
@@ -116,7 +117,8 @@ export function setDashProfileCookie(
     allowedRoutes?: string[]
     visualEdit?: boolean
     permissions?: DashPermissionsMap
-  }
+  },
+  maxAgeSeconds = 60 * 60 * 48
 ) {
   // Keep cookie compact to stay well under 4KB browser limit:
   // Store allowedRoutes + visualEdit + compact module view/action flags
@@ -149,7 +151,7 @@ export function setDashProfileCookie(
     secure: false,
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 48
+    maxAge: maxAgeSeconds
   })
 }
 

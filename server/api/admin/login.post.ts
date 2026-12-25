@@ -23,10 +23,11 @@ import {
 } from '~/utils/adminPermissions'
 
 export default defineEventHandler(async (event) => {
-  const { email, password } = await readBody(event)
+  const { email, password, rememberMe } = await readBody(event)
   if (!email || !password) {
     throw createError({ statusCode: 400, statusMessage: 'ایمیل و گذرواژه را وارد کنید.' })
   }
+  const sessionMaxAge = rememberMe ? 60 * 60 * 24 * 30 : 60 * 60 * 48
 
   const normalizedEmail = String(email).trim().toLowerCase()
   const pbUrl = useRuntimeConfig().public.pbUrl || process.env.PB_URL || 'http://188.212.98.234:8090'
@@ -137,7 +138,7 @@ export default defineEventHandler(async (event) => {
     secure: false,
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 48
+    maxAge: sessionMaxAge
   })
 
   if (isSuperAdmin) {
@@ -146,7 +147,7 @@ export default defineEventHandler(async (event) => {
       email: normalizedEmail,
       name: displayName,
       role: 'owner'
-    })
+    }, sessionMaxAge)
   }
 
   setDashProfileCookie(event, {
@@ -160,7 +161,7 @@ export default defineEventHandler(async (event) => {
     allowedRoutes,
     visualEdit: isSuperAdmin ? true : finalPermissions.visualEdit,
     permissions: finalPermissions
-  })
+  }, sessionMaxAge)
 
   // Update lastLoginAt, loginCount, and write login activity event
   if (dirEntry) {
