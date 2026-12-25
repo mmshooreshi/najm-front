@@ -43,7 +43,7 @@ import SceneHero from '~/components/scenes/SceneHero.vue'
 import { usePageUI } from '@/composables/ui/usePageUI'
 import { useAdminEditable } from '@/composables/useAdminEditable'
 
-const hydrateNearViewport = hydrateOnVisible({ rootMargin: '450px' })
+const hydrateNearViewport = hydrateOnVisible({ rootMargin: '150px' })
 
 const SceneServicesAndCapabilities = defineAsyncComponent({
   loader: () => import('@/components/scenes/SceneServicesAndCapabilities.vue'),

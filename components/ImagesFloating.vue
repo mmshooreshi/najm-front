@@ -140,11 +140,12 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { useThrottleFn, useElementVisibility } from '@vueuse/core'
+import { useThrottleFn } from '@vueuse/core'
 import InlineSvgMask from '~/components/InlineSvgMask.vue'
 
 const slider = ref(null)
-const isVisible = useElementVisibility(slider)
+const isVisible = ref(true)
+let sliderIo = null
 const itemEls = []
 const hoverLayerEls = []
 const setItemRef = (el, index) => {
@@ -751,6 +752,15 @@ onMounted(() => {
   lastFrameTime = performance.now()
   animationFrameId = requestAnimationFrame(animate)
   if (typeof window !== 'undefined') {
+    if (slider.value && 'IntersectionObserver' in window) {
+      sliderIo = new IntersectionObserver(
+        ([entry]) => {
+          isVisible.value = Boolean(entry?.isIntersecting)
+        },
+        { threshold: 0.01 }
+      )
+      sliderIo.observe(slider.value)
+    }
     window.addEventListener('admin:motion-global-toggle', onMotionToggle)
     window.addEventListener('admin:motion-resume', onMotionToggle)
     window.addEventListener('admin:motion-freeze', onMotionFreeze)
@@ -760,6 +770,8 @@ onMounted(() => {
 
 onUnmounted(() => {
   cancelAnimationFrame(animationFrameId)
+  sliderIo?.disconnect()
+  sliderIo = null
   if (typeof window !== 'undefined') {
     window.removeEventListener('mouseup', handleWindowMouseUp)
     window.removeEventListener('admin:motion-global-toggle', onMotionToggle)

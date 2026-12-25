@@ -38,23 +38,23 @@ function scheduleScrollRefresh() {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
     const run = () => {
-      try { ScrollTrigger.refresh() } catch {}
+      try {
+        if (ScrollTrigger.getAll().length > 0) {
+          ScrollTrigger.refresh()
+        }
+      } catch {}
     }
     if (typeof window !== 'undefined' && typeof (window as any).requestIdleCallback === 'function') {
-      ;(window as any).requestIdleCallback(run, { timeout: 1000 })
+      ;(window as any).requestIdleCallback(run, { timeout: 2000 })
     } else {
       run()
     }
-  }, 220)
+  }, 600)
 }
 
 onMounted(() => {
   if (typeof window !== 'undefined') {
-    window.addEventListener('load', scheduleScrollRefresh, { passive: true })
-    if ('fonts' in document) {
-      document.fonts.ready.then(scheduleScrollRefresh).catch(() => {})
-    }
-    scheduleScrollRefresh()
+    window.addEventListener('load', scheduleScrollRefresh, { passive: true, once: true })
   }
 })
 

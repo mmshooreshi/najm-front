@@ -86,24 +86,13 @@ const contentEl = ref(null)
 
 const isMounted = ref(false)
 
-onMounted(async () => {
+onMounted(() => {
   isMounted.value = true
-  await nextTick()
   const el = contentEl.value as HTMLElement | null
   if (!el) return
   if (props.isOpen) {
-    const fullH = el.scrollHeight
-    gsap.fromTo(
-      el,
-      { height: 0, opacity: 0 },
-      {
-        height: fullH,
-        opacity: 1,
-        ease: 'power2.out',
-        duration: 0.3,
-        onComplete: () => (el.style.height = 'auto')
-      }
-    )
+    el.style.height = 'auto'
+    el.style.opacity = '1'
   }
 })
 

@@ -294,6 +294,8 @@ watch(language, () => {
 })
 
 onMounted(async () => {
+  // Yield one paint frame so LCP Hero image renders immediately without SplitText blocking initial paint
+  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
   if (typeof document !== 'undefined' && (document as any).fonts) {
     const fontsApi = (document as any).fonts
     const heroFontReady = typeof fontsApi.check === 'function' && fontsApi.check('900 24px "IRANSansX-d4"')
