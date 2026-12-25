@@ -1,7 +1,7 @@
 <!-- components/cards/EmblCards.vue -->
 <template>
-  <div :key="isRTL" :dir="isRTL ? 'rtl' : 'ltr'" ref="emblContainer" class="relative overflow-x-visible py-6">
-    <div class="overflow-visible w-full touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
+  <div :key="isRTL" :dir="isRTL ? 'rtl' : 'ltr'" ref="emblContainer" class="relative overflow-visible py-6">
+    <div class="overflow-visible relative left-1/2 -translate-x-1/2 w-screen touch-pan-y cursor-grab active:cursor-grabbing select-none" ref="viewportRef">
       <div class="flex">
         <div v-for="(card, idx) in safeCards" :key="card.id" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
           class="embla-slide shrink-0 grow-0 basis-[80%] md:basis-[70%] mx-2 h-[300px] md:h-[400px] max-h-[400px] max-w-[500px] bg-najmgrey relative rounded-[1.5rem] overflow-visible sm:max-w-[400px] sm:h-[400px] sm:min-h-[400px] sm:min-w-[300px] max-w-[80vw] h-[55vw] min-h-[260px] min-w-[220px] cursor-grab active:cursor-grabbing select-none">
@@ -142,14 +142,25 @@ const selectedIndex = ref(0)
 const canScrollPrev = ref(false)
 const canScrollNext = ref(false)
 
+const NORMAL_SCROLL_SPEED = 1.35
+const SLOW_SCROLL_SPEED = 0.45
+
 let resumeAutoScrollTimer = null
-function pauseThenResumeAutoScroll(delayMs = 2200) {
-  if (autoScrollPlugin?.stop) {
-    autoScrollPlugin.stop()
+function setAutoScrollSpeed(speed) {
+  if (autoScrollPlugin?.options) {
+    autoScrollPlugin.options.speed = speed
+  }
+}
+
+function slowThenRestoreAutoScroll(delayMs = 1400) {
+  setAutoScrollSpeed(SLOW_SCROLL_SPEED)
+  if (autoScrollPlugin && !autoScrollPlugin.isPlaying?.() && embla.value) {
+    autoScrollPlugin.play()
   }
   if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
   resumeAutoScrollTimer = setTimeout(() => {
-    if (autoScrollPlugin?.play && embla.value) {
+    setAutoScrollSpeed(NORMAL_SCROLL_SPEED)
+    if (autoScrollPlugin?.play && embla.value && !autoScrollPlugin.isPlaying?.()) {
       autoScrollPlugin.play()
     }
   }, delayMs)
@@ -157,17 +168,17 @@ function pauseThenResumeAutoScroll(delayMs = 2200) {
 
 const scrollPrev = () => {
   if (!embla.value) return
-  pauseThenResumeAutoScroll()
+  slowThenRestoreAutoScroll(1800)
   embla.value.scrollPrev()
 }
 const scrollNext = () => {
   if (!embla.value) return
-  pauseThenResumeAutoScroll()
+  slowThenRestoreAutoScroll(1800)
   embla.value.scrollNext()
 }
 const scrollTo = (index) => {
   if (!embla.value) return
-  pauseThenResumeAutoScroll()
+  slowThenRestoreAutoScroll(1800)
   embla.value.scrollTo(index)
 }
 
@@ -230,23 +241,21 @@ const onSelect = () => {
 let autoScrollPlugin
 
 function onImageEnter() {
-  if (autoScrollPlugin?.isPlaying?.()) {
-    autoScrollPlugin.stop()
-  }
+  if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
+  setAutoScrollSpeed(SLOW_SCROLL_SPEED)
 }
 
 function onImageLeave() {
-  pauseThenResumeAutoScroll(600)
+  slowThenRestoreAutoScroll(400)
 }
 
 function onImageTouchStart() {
-  if (autoScrollPlugin?.isPlaying?.()) {
-    autoScrollPlugin.stop()
-  }
+  if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
+  setAutoScrollSpeed(SLOW_SCROLL_SPEED)
 }
 
 function onImageTouchEnd() {
-  pauseThenResumeAutoScroll(1800)
+  slowThenRestoreAutoScroll(1200)
 }
 
 const initializeEmbla = () => {
@@ -257,10 +266,10 @@ const initializeEmbla = () => {
   if (!viewportRef.value || safeCards.value.length === 0) return
 
   autoScrollPlugin = AutoScroll({
-    speed: 0.9,
-    startDelay: 500,
+    speed: NORMAL_SCROLL_SPEED,
+    startDelay: 400,
     stopOnMouseEnter: false,
-    stopOnInteraction: true,
+    stopOnInteraction: false,
     playOnInit: true
   })
 
@@ -278,8 +287,11 @@ const initializeEmbla = () => {
   )
 
   embla.value.on('select', onSelect)
-  embla.value.on('pointerDown', () => pauseThenResumeAutoScroll(2600))
-  embla.value.on('settle', () => pauseThenResumeAutoScroll(2200))
+  embla.value.on('pointerDown', () => {
+    if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
+    setAutoScrollSpeed(SLOW_SCROLL_SPEED)
+  })
+  embla.value.on('settle', () => slowThenRestoreAutoScroll(1200))
   onSelect()
 }
 
@@ -294,13 +306,11 @@ onMounted(() => {
   const dotsContainer = dotsContainerRef.value
   if (dotsContainer) {
     dotsContainer.addEventListener('mouseenter', () => {
-      if (autoScrollPlugin) autoScrollPlugin.stop()
+      if (resumeAutoScrollTimer) clearTimeout(resumeAutoScrollTimer)
+      setAutoScrollSpeed(SLOW_SCROLL_SPEED)
     })
     dotsContainer.addEventListener('mouseleave', () => {
-      if (!autoScrollPlugin || !embla.value) return
-      const slides = embla.value.slideNodes ? embla.value.slideNodes() : []
-      if (!slides.length) return
-      autoScrollPlugin.play()
+      slowThenRestoreAutoScroll(350)
     })
   }
 
@@ -324,6 +334,10 @@ onMounted(() => {
   window.addEventListener('admin:motion-global-toggle', onGlobalToggle)
 
   onBeforeUnmount(() => {
+    if (resumeAutoScrollTimer) {
+      clearTimeout(resumeAutoScrollTimer)
+      resumeAutoScrollTimer = null
+    }
     window.removeEventListener('admin:motion-element-freeze', onFreeze)
     window.removeEventListener('admin:motion-global-toggle', onGlobalToggle)
   })
