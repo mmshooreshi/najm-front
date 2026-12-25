@@ -56,10 +56,13 @@
     </section>
 
     <!-- Filter Toolbar & View Mode Switcher -->
-    <section class="sticky top-16 z-20 bg-white/95 backdrop-blur-md border-y border-slate-200/80 shadow-xs py-3.5 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+    <section
+      class="sticky z-30 bg-white/95 backdrop-blur-md border-y border-slate-200/80 shadow-xs py-3.5 px-4 sm:px-6 lg:px-8 transition-[top] duration-300 ease-out"
+      :class="isHeaderHidden ? 'top-0' : 'top-16 sm:top-20'"
+    >
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <!-- Category Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap min-w-0 flex-1 pb-1 lg:pb-0 navcont">
+        <div class="flex items-center gap-2 overflow-x-auto md:overflow-visible md:flex-wrap whitespace-nowrap md:whitespace-normal min-w-0 flex-1 pb-1 md:pb-0 no-scrollbar">
           <button
             v-for="cat in categories"
             :key="cat.id"
@@ -312,6 +315,10 @@ definePageMeta({
 
 const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
+
+import { useScrollDirection } from '~/composables/useScrollDirection'
+const { direction } = useScrollDirection()
+const isHeaderHidden = computed(() => direction.value === 'down')
 
 const searchQuery = ref('')
 const selectedCategory = ref('all')
