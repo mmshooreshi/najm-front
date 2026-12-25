@@ -17,6 +17,9 @@
 
     <!-- Main Workspace Area -->
     <div class="flex-1 flex flex-col min-w-0 min-h-0 pb-16 md:pb-0 md:h-screen md:overflow-hidden">
+      <!-- Impersonation / POV Banner (Rendered only when super admin is in POV mode) -->
+      <AdminImpersonationBanner />
+
       <!-- Header -->
       <DashHeader @open-mobile="isMobileMenuOpen = true" />
 
@@ -53,9 +56,27 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
 import DashSidebar from '~/components/dash/DashSidebar.vue'
 import DashHeader from '~/components/dash/DashHeader.vue'
 import DashMobileNav from '~/components/dash/DashMobileNav.vue'
+import AdminImpersonationBanner from '~/components/dash/AdminImpersonationBanner.vue'
+
+const route = useRoute()
+let lastPingKey = ''
+let lastPingTime = 0
+
+function sendSectionActivityPing(path: string) {
+  if (typeof window === 'undefined' || !path.startsWith('/dash')) return
+  const now = Date.now()
+  if (path === lastPingKey && now - lastPingTime < 30_000) return
+  lastPingKey = path
+  lastPingTime = now
+  $fetch('/api/admin/activity/ping', {
+    method: 'POST',
+    body: { path }
+  }).catch(() => {})
+}
 
 const isMobileMenuOpen = ref(false)
 const isMobile = ref(false)
@@ -91,7 +112,15 @@ onMounted(() => {
   checkMobile()
   window.addEventListener('resize', checkMobile, { passive: true })
   window.addEventListener('toast', onToastEvent)
+  sendSectionActivityPing(route.path)
 })
+
+watch(
+  () => route.path,
+  (newPath) => {
+    sendSectionActivityPing(newPath)
+  }
+)
 
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {

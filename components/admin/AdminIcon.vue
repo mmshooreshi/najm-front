@@ -1002,6 +1002,49 @@ const props = withDefaults(defineProps<{
     <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
   </svg>
 
+  <svg
+    v-else-if="name === 'shield'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
+  </svg>
+
+  <svg
+    v-else-if="name === 'key'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <circle cx="8" cy="15" r="4" />
+    <path d="M10.85 12.15l8.15 -8.15" />
+    <path d="M18 5l2 2" />
+    <path d="M15 8l2 2" />
+  </svg>
+
+  <svg
+    v-else-if="name === 'lock'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11v-4a4 4 0 1 1 8 0v4" />
+  </svg>
+
   <!-- FALLBACK DEFAULT (Sparkles / Dot) -->
   <svg
     v-else

@@ -76,6 +76,7 @@ const currentTitle = computed(() => {
   if (path.startsWith('/dash/blog')) return 'نوشته‌ها و مقالات'
   if (path.startsWith('/dash/media')) return 'رسانه‌ها و فایل‌ها'
   if (path.startsWith('/dash/backups')) return 'مدیریت بکاپ‌ها، بازیابی و رصد داده‌ها'
+  if (path.startsWith('/dash/admins')) return 'مدیریت ادمین‌ها، دسترسی‌ها و حالت POV'
   if (path.startsWith('/dash/settings')) return 'تنظیمات سایت و اطلاعات تماس'
   return 'پیشخوان'
 })

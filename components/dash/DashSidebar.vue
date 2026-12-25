@@ -109,7 +109,7 @@ function onNavClick() {
 
 const route = useRoute()
 const isCollapsed = ref(false)
-const { canVisualEdit, isRouteAllowed } = useDashRole()
+const { canVisualEdit, isRouteAllowed, isSuperAdmin } = useDashRole()
 
 const allNavItems = [
   { to: '/dash', icon: 'dashboard', label: 'پیشخوان' },
@@ -123,8 +123,11 @@ const allNavItems = [
   { to: '/dash/resources', icon: 'download', label: 'قالب‌های تیغ و دانلودها' },
   { to: '/dash/traffic', icon: 'chart-pie', label: 'آمار بازدید و ترافیک' },
   { to: '/dash/backups', icon: 'history', label: 'پشتیبان‌گیری و بازیابی' },
+  { to: '/dash/admins', icon: 'shield', label: 'مدیریت ادمین‌ها', superOnly: true },
   { to: '/dash/settings', icon: 'settings', label: 'تنظیمات سایت' }
 ]
 
-const navItems = computed(() => allNavItems.filter((item) => isRouteAllowed(item.to)))
+const navItems = computed(() =>
+  allNavItems.filter((item: any) => (item.superOnly ? isSuperAdmin.value : isRouteAllowed(item.to)))
+)
 </script>
