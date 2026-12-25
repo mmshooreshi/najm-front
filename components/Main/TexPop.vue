@@ -60,24 +60,24 @@ const props = withDefaults(defineProps<{
 const localHighlights = ref<HighlightItem[]>([])
 const localParagraphes = ref<ParagraphItem[]>([])
 
-// Centralized animation settings (fast, crisp entrance)
+// Centralized animation settings (smooth, balanced entrance)
 const animationConfig = {
   eases: {
     highlight: { forward: "easeHighlightIn", backward: "easeHighlightOut" },
     lines:     { forward: "easeLineIn", backward: "power1.in" }
   },
   durations: {
-    bounce:                 0.32,
-    highlightScaleDown:     0.14,
-    lineFull:               0.24,
-    lineVertical:           0.24,
-    lineVerticalLabel:      0.2,
-    paragraphLine:          0.26,
-    pause:                  0.06
+    bounce:                 0.44,
+    highlightScaleDown:     0.18,
+    lineFull:               0.34,
+    lineVertical:           0.34,
+    lineVerticalLabel:      0.28,
+    paragraphLine:          0.36,
+    pause:                  0.10
   },
   staggers: {
-    lineFull:  0.025,
-    paragraph: 0.04
+    lineFull:  0.035,
+    paragraph: 0.055
   }
 }
 
@@ -193,7 +193,7 @@ const paragraphRefs = ref<HTMLElement[]>([])
     if (h.label === 'break') { return }
     if (h.label) {
       const labelName = `hl-${i}`
-      const insertAt = pillCount === 0 ? 0 : '-=0.16'
+      const insertAt = pillCount === 0 ? 0 : '-=0.14'
       pillCount++
       tlHighlights.addLabel(labelName, insertAt)
         .fromTo(

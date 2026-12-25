@@ -1,6 +1,6 @@
 <!-- components/scenes/SceneCardsIntro.vue -->
 <template>
-  <div class="flex h-full w-full flex-col justify-center gap-6 pt-0 pb-8 md:pb-12">
+  <div class="flex h-full w-full flex-col justify-center gap-6 py-6 md:py-10">
     <ClientOnly>
       <TexPop
         :key="language"

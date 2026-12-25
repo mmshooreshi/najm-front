@@ -2,43 +2,15 @@
 <template>
   <section
     ref="sectionEl"
-    class="relative w-full pt-4 pb-20 md:pt-8 md:pb-28 bg-najmback"
+    class="relative w-full pt-16 pb-16 md:pt-24 md:pb-24 bg-najmback"
   >
     <SceneCardsIntroUsed />
 
-    <div
-      class="mx-auto flex max-w-6xl flex-col gap-16 px-4 md:flex-row md:items-start md:px-6 lg:px-8 mt-10 md:mt-20"
-    >
-      <!-- Left column: intro + simple card list -->
-      <div class="flex w-full flex-col gap-10 md:w-1/2">
-
-        <!-- <div
-          v-if="cardStates.length"
-          class="flex flex-wrap gap-4"
-        >
-          <div
-            v-for="card in cardStates"
-            :key="card.id"
-            class="card-preview relative inline-flex h-40 w-64 shrink-0 items-stretch overflow-hidden rounded-3xl border border-white/10 shadow-md backdrop-blur-sm"
-            :style="{ backgroundColor: card.bgColor }"
-          >
-            <img
-              :src="card.loop"
-              :alt="card.text"
-              class="h-full w-full object-cover"
-              loading="lazy"
-            />
-          </div>
-        </div> -->
-      </div>
-
-      <!-- Right column: projects -->
-      <div class="w-full">
-        <SceneProjects
-          :stackIds="stackIds"
-          @visibleStackChanged="syncStackIds"
-        />
-      </div>
+    <div class="mx-auto max-w-6xl px-4 md:px-6 lg:px-8 mt-4 md:mt-8">
+      <SceneProjects
+        :stackIds="stackIds"
+        @visibleStackChanged="syncStackIds"
+      />
     </div>
   </section>
 </template>
