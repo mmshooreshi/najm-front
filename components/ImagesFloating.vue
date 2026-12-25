@@ -30,7 +30,7 @@
             :height="image.height"
             :width="image.width"
             :priority="index === 1"
-            :eager="index < 5"
+            :eager="index < 4"
             :alt="image.name ? `نمونه بسته‌بندی ${image.name}` : 'نمونه جعبه و بسته‌بندی مقوایی'"
             class="opacity-100"
             :src="`/images/${image.src}`"

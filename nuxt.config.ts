@@ -1,5 +1,7 @@
 // nuxt.config.ts
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineNuxtConfig } from 'nuxt/config'
 import { fontPreloadLinks } from './utils/font-preload'
 // import ViteComponents from 'unplugin-vue-components/vite'
@@ -107,6 +109,30 @@ export default defineNuxtConfig({
   nitro: {
     // preset: process.env.VERCEL ? 'vercel' : undefined,
     compressPublicAssets: true,
+    virtual: {
+      '#internal/inline-client-css': () => {
+        if (process.env.NODE_ENV !== 'production') {
+          return 'export default {}'
+        }
+        const candidates = [
+          join(process.cwd(), '.nuxt/dist/client/_nuxt'),
+          join(process.cwd(), '.output/public/_nuxt')
+        ]
+        const clientAssetsDir = candidates.find((dir) => existsSync(dir))
+        const cssMap: Record<string, string> = {}
+        if (clientAssetsDir) {
+          for (const file of readdirSync(clientAssetsDir)) {
+            if (!file.endsWith('.css')) continue
+            const raw = readFileSync(join(clientAssetsDir, file), 'utf8')
+            if (!raw) continue
+            cssMap[file] = raw
+              .replace(/url\(\s*(['"]?)\.\.\//g, 'url($1/')
+              .replace(/<\/style/gi, '<\\/style')
+          }
+        }
+        return `export default ${JSON.stringify(cssMap)}`
+      }
+    }
     // prerender: {
     //   crawlLinks: false,
     //   routes: ['/'],

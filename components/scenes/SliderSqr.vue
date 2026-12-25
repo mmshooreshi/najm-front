@@ -27,6 +27,7 @@
             width="400"
             height="400"
             :loading="isVisible ? 'eager' : 'lazy'"
+            :fetchpriority="isVisible ? 'auto' : 'low'"
             decoding="async"
             @load="onMediaLoad"
             class="w-full h-full object-cover rounded-3xl"

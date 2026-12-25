@@ -13,7 +13,9 @@
           <slot />
         </main>
 
-        <Footer2 />
+        <div class="cv-auto-footer">
+          <Footer2 />
+        </div>
       </div>
     </div>
   </div>
@@ -75,6 +77,11 @@ onBeforeUnmount(() => {
 
 #smooth-content {
   overflow: visible;
+}
+
+.cv-auto-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
     /* containerCustom utility CSS */

@@ -5,7 +5,25 @@
       <div class="flex">
         <div v-for="(card, idx) in safeCards" :key="card.id" :data-id="card.id" :class="[isRTL ? 'rtl' : 'ltr']"
           class="embla-slide shrink-0 grow-0 basis-[80%] md:basis-[70%] mx-2 h-[300px] md:h-[400px] max-h-[400px] max-w-[500px] bg-najmgrey relative rounded-[1.5rem] overflow-visible sm:max-w-[400px] sm:h-[400px] sm:min-h-[400px] sm:min-w-[300px] max-w-[80vw] h-[55vw] min-h-[260px] min-w-[220px] cursor-grab active:cursor-grabbing select-none">
+          <img
+            v-if="card.loop && (card.loop.includes('/videos/') || card.loop.includes('/videosOriginal/'))"
+            v-gsap.magnetic
+            :src="card.loop"
+            :alt="card.text"
+            width="360"
+            height="360"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
+            v-media-editable="`sceneProjects.cards.${idx}.loop`"
+            @mouseenter="onImageEnter"
+            @mouseleave="onImageLeave"
+            @touchstart.passive="onImageTouchStart"
+            @touchend.passive="onImageTouchEnd"
+            class="object-contain h-full w-[80%] mx-auto rounded-[1.5rem] -mt-8 cursor-grab active:cursor-grabbing select-none"
+          />
           <NuxtImg
+            v-else
             v-gsap.magnetic
             :src="card.loop"
             :alt="card.text"
@@ -17,6 +35,7 @@
             quality="75"
             loading="lazy"
             decoding="async"
+            fetchpriority="low"
             v-media-editable="`sceneProjects.cards.${idx}.loop`"
             @mouseenter="onImageEnter"
             @mouseleave="onImageLeave"

@@ -33,6 +33,7 @@
           height="480"
           loading="lazy"
           decoding="async"
+          fetchpriority="low"
           class="w-auto max-w-full aspect-square transition-transform duration-200 hover:scale-105 h-full object-contain rounded-3xl md:inset-0 md:h-full"
         />
 

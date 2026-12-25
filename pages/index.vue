@@ -17,7 +17,7 @@
       <SceneApplicationsAndIndustries />
     </div>
 
-    <div class="section-snap">
+    <div class="section-snap cv-auto-section">
       <SceneFacilities />
     </div>
 
@@ -25,13 +25,13 @@
       <SceneProducts />
     </div>
 
-    <div class="section-snap">
+    <div class="section-snap cv-auto-section">
       <ScenePromo />
     </div>
 
     <SceneCustomers />
 
-    <div class="section-snap">
+    <div class="section-snap cv-auto-faq">
       <SceneFaq />
     </div>
   </div>
@@ -114,6 +114,16 @@ definePageMeta({
   position: relative;              /* make ::before sit on top */
   min-height: calc(100vh - 64px);
   min-height: calc(100svh - 64px);
+}
+
+.cv-auto-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+.cv-auto-faq {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 680px;
 }
 
 .section-snap.debug-grid::before {

@@ -85,7 +85,7 @@
       :loading="priority || eager ? 'eager' : 'lazy'"
       :fetchpriority="priority ? 'high' : 'auto'"
       :preload="priority ? { fetchPriority: 'high' } : false"
-      decoding="async"
+      :decoding="priority ? 'sync' : 'async'"
       draggable="false"
       class="relative z-10 w-full h-full object-contain pointer-events-auto select-none"
       :style="{
