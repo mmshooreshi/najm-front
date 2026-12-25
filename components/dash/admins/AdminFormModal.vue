@@ -131,7 +131,7 @@
             </label>
 
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input v-model="form.isSuperAdmin" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <input v-model="form.isSuperAdmin" @change="onSuperAdminChange" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
               <span class="text-xs font-bold text-slate-800">سطح سوپر ادمین (مدیریت ادمین‌ها و حالت POV)</span>
             </label>
 
@@ -436,7 +436,18 @@ function generatePassword() {
 function onRoleChange() {
   if (!isEdit.value) {
     form.permissions = buildDefaultPermissionsForRole(form.role)
-    if (form.role === 'owner') form.isSuperAdmin = true
+    if (form.role === 'owner') {
+      form.isSuperAdmin = true
+      form.permissions.visualEdit = true
+      toggleAllView(true)
+    }
+  }
+}
+
+function onSuperAdminChange() {
+  if (form.isSuperAdmin) {
+    form.permissions.visualEdit = true
+    toggleAllView(true)
   }
 }
 
@@ -446,14 +457,12 @@ function applyRolePreset() {
 
 function toggleAllView(val: boolean) {
   for (const mod of DASH_MODULES_CATALOG) {
-    const cur = form.permissions.modules[mod.id] || { view: false }
+    const cur = { ...(form.permissions.modules[mod.id] || { view: false }) }
     cur.view = val
-    if (!val) {
-      for (const act of mod.actions) {
-        if (act.key !== 'view') cur[act.key] = false
-      }
+    for (const act of mod.actions) {
+      cur[act.key] = val
     }
-    form.permissions.modules[mod.id] = { ...cur }
+    form.permissions.modules[mod.id] = cur
   }
 }
 

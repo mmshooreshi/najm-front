@@ -13,7 +13,8 @@ import {
 } from '~/server/utils/adminStore'
 import {
   readMailConfigAsync,
-  writeMailConfigAsync
+  writeMailConfigAsync,
+  createStalwartMailbox
 } from '~/server/utils/mailClient'
 import {
   buildDefaultPermissionsForRole,
@@ -53,6 +54,7 @@ export default defineEventHandler(async (event) => {
   // Optional: create/register corporate mailbox (@chapenajm.com)
   let mailboxAddress = String(body?.mailboxAddress || '').trim().toLowerCase()
   let mailboxCreated = false
+  let mailboxWarning: string | undefined
   if (body?.createMailbox) {
     const rawUser = String(body?.mailboxLocalPart || email.split('@')[0] || '')
       .trim()
@@ -60,6 +62,11 @@ export default defineEventHandler(async (event) => {
       .replace(/[^a-z0-9._-]/g, '')
     if (rawUser) {
       mailboxAddress = `${rawUser}@chapenajm.com`
+      const mbPass = String(body?.mailboxPassword || password)
+      const stalwartRes = await createStalwartMailbox(mailboxAddress, mbPass, name)
+      if (!stalwartRes.ok) {
+        mailboxWarning = stalwartRes.error
+      }
       try {
         const mailCfg = await readMailConfigAsync()
         const nextMailboxes = Array.from(new Set([...(mailCfg.mailboxes || []), mailboxAddress]))
@@ -68,13 +75,13 @@ export default defineEventHandler(async (event) => {
           ...(nextOverrides[mailboxAddress] || {}),
           displayName: name,
           signature: String(body?.mailboxSignature || `${name} — ${title}\nچاپ و بسته‌بندی نجم`).trim(),
-          ...(body?.mailboxPassword ? { password: String(body.mailboxPassword) } : {})
+          password: mbPass
         }
         await writeMailConfigAsync({
           mailboxes: nextMailboxes,
           mailboxConfigs: nextOverrides
         })
-        mailboxCreated = true
+        mailboxCreated = stalwartRes.ok
       } catch {}
     }
   }
@@ -147,6 +154,7 @@ export default defineEventHandler(async (event) => {
     pbSynced: pbSync.ok,
     pbWarning: pbSync.ok ? undefined : pbSync.error,
     mailboxCreated,
+    mailboxWarning,
     mailboxAddress: mailboxAddress || undefined
   }
 })

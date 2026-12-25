@@ -112,7 +112,7 @@ async function fetchPbPageDoc<T>(slug: string): Promise<T | null> {
   try {
     const filter = encodeURIComponent(`slug="${slug}"`)
     const res = await fetch(
-      `${PB_SERVER_URL}/api/collections/pages/records?filter=${filter}&perPage=5&sort=-updated`,
+      `${PB_SERVER_URL}/api/collections/pages/records?filter=${filter}&perPage=5`,
       {
         headers: { Authorization: PB_SUPERUSER_TOKEN },
         signal: AbortSignal.timeout(5000)
@@ -132,7 +132,7 @@ async function savePbPageDoc(slug: string, uiData: any): Promise<boolean> {
   try {
     const filter = encodeURIComponent(`slug="${slug}"`)
     const listRes = await fetch(
-      `${PB_SERVER_URL}/api/collections/pages/records?filter=${filter}&perPage=10&sort=-updated`,
+      `${PB_SERVER_URL}/api/collections/pages/records?filter=${filter}&perPage=10`,
       {
         headers: { Authorization: PB_SUPERUSER_TOKEN },
         signal: AbortSignal.timeout(5000)
@@ -184,6 +184,14 @@ const STAFF_EMAIL_MAP: Record<string, { email: string; mailboxAddress: string; l
     email: 'admin@chapenajm.com',
     mailboxAddress: 'm.tavangar@chapenajm.com',
     legacyEmails: ['info@chapenajm.com']
+  },
+  shooreshi: {
+    email: 'shooreshi@chapenajm.com',
+    mailboxAddress: 'shooreshi@chapenajm.com'
+  },
+  'h.safari': {
+    email: 'h.safari@chapenajm.com',
+    mailboxAddress: 'h.safari@chapenajm.com'
   },
   'saeed-dt': {
     email: 's.tavangar@chapenajm.com',

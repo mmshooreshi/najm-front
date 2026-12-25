@@ -349,3 +349,84 @@ export async function sendEmailViaJmap(
     return { ok: false, error: err?.message || 'ارسال ایمیل ناموفق بود.' }
   }
 }
+
+export async function createStalwartMailbox(
+  email: string,
+  password: string,
+  displayName?: string
+): Promise<{ ok: boolean; alreadyExists?: boolean; error?: string }> {
+  const localPart = email.split('@')[0]?.trim().toLowerCase()
+  if (!localPart || !password) {
+    return { ok: false, error: 'نام کاربری یا گذرواژه ایمیل نامعتبر است.' }
+  }
+  const cfg = await readMailConfigAsync()
+  const jmapUrl = cfg.jmapUrl || 'https://mail.chapenajm.com/jmap'
+  const adminUser = process.env.STALWART_ADMIN_USER || 'admin@chapenajm.com'
+  const adminPass = process.env.STALWART_ADMIN_PASS || '3vt8YPMBNtHtEpFk'
+  const authHeader = 'Basic ' + Buffer.from(`${adminUser}:${adminPass}`).toString('base64')
+
+  try {
+    const queryRes = await $fetch<any>(jmapUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: authHeader
+      },
+      body: {
+        using: ['urn:ietf:params:jmap:core'],
+        methodCalls: [['x:Account/query', { filter: { name: localPart }, limit: 1 }, 'q0']]
+      },
+      timeout: 8000
+    })
+
+    const existingIds: string[] = queryRes?.methodResponses?.[0]?.[1]?.ids || []
+    if (existingIds.length > 0) {
+      return { ok: true, alreadyExists: true }
+    }
+
+    const createRes = await $fetch<any>(jmapUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: authHeader
+      },
+      body: {
+        using: ['urn:ietf:params:jmap:core'],
+        methodCalls: [
+          [
+            'x:Account/set',
+            {
+              create: {
+                m1: {
+                  '@type': 'User',
+                  name: localPart,
+                  domainId: 'b',
+                  description: displayName || localPart,
+                  locale: 'fa-IR',
+                  timeZone: 'Asia/Tehran',
+                  roles: { '@type': 'User' },
+                  permissions: { '@type': 'Inherit' },
+                  encryptionAtRest: { '@type': 'Disabled' },
+                  credentials: {
+                    '0': { '@type': 'Password', secret: password }
+                  }
+                }
+              }
+            },
+            'c0'
+          ]
+        ]
+      },
+      timeout: 8000
+    })
+
+    const created = createRes?.methodResponses?.[0]?.[1]?.created?.m1
+    if (created?.id) {
+      return { ok: true }
+    }
+    const errObj = createRes?.methodResponses?.[0]?.[1]?.notCreated?.m1
+    return { ok: false, error: errObj?.description || 'خطا در ساخت صندوق روی سرور ایمیل' }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'خطا در ارتباط با سرور ایمیل' }
+  }
+}

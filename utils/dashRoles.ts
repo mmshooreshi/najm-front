@@ -88,6 +88,8 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
 
 export const NAJM_STAFF_DIRECTORY: DashStaffMember[] = [
   { id: 'masoud', name: 'مسعود درویش‌توانگر', title: 'مدیریت چاپخانه', role: 'owner', phone: '۰۹۱۲۶۱۳۹۳۷۴' },
+  { id: 'shooreshi', name: 'محمدمهدی شورشی', title: 'مدیریت کل و توسعه', role: 'owner', phone: 'تلفن ثابت' },
+  { id: 'h.safari', name: 'هومن صفری', title: 'مدیریت کل', role: 'owner', phone: 'تلفن ثابت' },
   { id: 'saeed-dt', name: 'سعید درویش‌توانگر', title: 'مدیریت سالن چاپ و امور فنی چاپ', role: 'production', phone: 'تلفن ثابت' },
   { id: 'shahi', name: 'مهندس شاهی', title: 'مدیریت تعمیرات و امور فنی دستگاه‌ها', role: 'production', phone: 'تلفن ثابت' },
   { id: 'vojdani', name: 'سعید وجدانی', title: 'مدیر بازاریابی', role: 'marketing', phone: '۰۹۱۲۵۳۰۸۷۶۹' },
