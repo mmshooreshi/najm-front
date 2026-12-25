@@ -140,7 +140,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
       return [
         { stepLabel: 'دانلود خط تیغ', title: 'قالب هاردباکس کتابی مگنتی (AI/PDF)', desc: 'قالب وکتور جعبه سخت لوکس زعفران، عطر و هدیه', href: '/resources/template-magnetic-rigid-box', icon: 'mdi:file-cad' },
         { stepLabel: 'خدمات تکمیلی', title: 'سلفون مخملی، طلاکوب و یووی موضعی', desc: 'جلوه‌های ویژه پس از چاپ و خطوط جعبه‌چسبانی', href: '/services/finishing-services', icon: 'mdi:gold' },
-        { stepLabel: 'نمونه‌سازی', title: 'درخواست ماکت فیزیکی رایگان ۴۸ ساعته', desc: 'بررسی ابعاد واقعی و جایگذاری فوم‌های محافظ', href: '/consultation', icon: 'mdi:cube-scan' }
+        { stepLabel: 'نمونه‌سازی', title: 'ساخت ماکت سفید جعبه پیش از چاپ', desc: 'بررسی دقیق ابعاد و جای‌گیری محصول پیش از قالب و چاپ', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
       ]
     }
 
@@ -202,7 +202,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
     return [
       { stepLabel: 'تجهیزات تولید', title: 'خط چاپ ۵ رنگ هایدلبرگ و دایکات بوبست', desc: 'مشاهده ماشین‌آلات تولید و ظرفیت روزانه کارخانه', href: '/facilities', icon: 'mdi:factory' },
       { stepLabel: 'خدمات تکمیلی', title: 'سلفون مات، براق، طلاکوب و یووی برجسته', desc: 'جلوه‌های بصری و پوشش‌های بهداشتی فودگرید', href: '/services/finishing-services', icon: 'mdi:gold' },
-      { stepLabel: 'نمونه‌سازی', title: 'درخواست ماکت فیزیکی سه‌بعدی رایگان', desc: 'تست قالب فیزیکی ظرف ۴۸ ساعت کاری', href: '/consultation', icon: 'mdi:cube-scan' }
+      { stepLabel: 'نمونه‌سازی', title: 'ساخت ماکت سفید جعبه پیش از چاپ', desc: 'تست اندازه و ساختار جعبه پیش از تولید انبوه', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
     ]
   }
 
@@ -210,7 +210,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
   if (props.type === 'resource') {
     return [
       { stepLabel: 'تولید صنعتی', title: 'استعلام تولید و تیراژ این قالب', desc: 'تولید با مقوای ایندربرد بهداشتی و چاپ ۵ رنگ', href: '/products/packaging/boxes', icon: 'mdi:package-variant' },
-      { stepLabel: 'نمونه اولیه', title: 'ساخت ماکت فیزیکی رایگان ظرف ۴۸ ساعت', desc: 'بررسی دقیق خط تا و تناسب با محصول شما', href: '/consultation', icon: 'mdi:cube-scan' },
+      { stepLabel: 'نمونه اولیه', title: 'ساخت ماکت جعبه پیش از چاپ', desc: 'بررسی دقیق خط تا و تناسب با محصول شما', href: '/services/box-mockup', icon: 'mdi:cube-scan' },
       { stepLabel: 'راهنمای طراحی', title: 'اصول تنظیم رنگ CMYK و لبه‌های برش', desc: 'دستورالعمل آماده‌سازی بی‌نقص فایل چاپ', href: '/resources/guides', icon: 'mdi:book-open-outline' }
     ]
   }

@@ -64,12 +64,12 @@ const { state } = useAdminEditable('home')
 // Google Search Vitrine, Sitelinks SearchBox, Knowledge Graph & FAQ Rich Results
 useAppSeo({
   title: {
-    fa: 'مجتمع چاپ و بسته‌بندی نجم | چاپ افست و جعبه‌سازی',
+    fa: 'چاپخانه و جعبه‌سازی در تهران | چاپ نجم',
     en: 'Najm Printing & Packaging | Offset Printing & Rigid Boxes',
     ar: 'مجمع نجم للطباعة والتغليف | طباعة أوفست وتغليف فاخر'
   },
   description: {
-    fa: 'مجتمع چاپ و بسته‌بندی نجم؛ طراحی و تولید انواع جعبه‌های مقوایی، هاردباکس و بسته‌بندی‌های لوکس با بالاترین کیفیت چاپ در تهران.',
+    fa: 'چاپ افست، جعبه‌سازی و خدمات پس از چاپ در تهران؛ از طراحی و ماکت تا تولید و تحویل. مشاوره و استعلام قیمت از چاپ نجم.',
     en: 'Najm Printing & Packaging Complex: Custom cardboard boxes, luxury rigid boxes, and premium packaging solutions with highest printing quality in Tehran.',
     ar: 'مجمع نجم للطباعة والتغليف: تصميم وتصنيع علب الكرتون الفاخرة، هاردبوكس، والتغليف الدوائي بأعلى معايير الجودة في طهران.'
   },

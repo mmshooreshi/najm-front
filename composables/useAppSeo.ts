@@ -244,7 +244,7 @@ export function useAppSeo(options: SeoOptions = {}) {
       },
       {
         question: 'مدت زمان نمونه‌سازی و تحویل نهایی سفارشات چقدر است؟',
-        answer: 'نمونه‌سازی ماکت فیزیکی رایگان ظرف ۴۸ ساعت و تولید نهایی سفارشات با تیراژ صنعتی ظرف ۵ الی ۷ روز کاری پس از تأیید نهایی انجام می‌پذیرد.'
+        answer: 'پس از نهایی شدن ابعاد و نوع جعبه، ماکت سفید و بدون چاپ برای جعبه‌های معمولی در همان روز و برای جعبه‌های خاص دو تا سه روز کاری آماده می‌شود.'
       },
       {
         question: 'آیا امکان سفارش بسته‌بندی‌های بهداشتی و دارویی وجود دارد؟',
@@ -537,10 +537,9 @@ export function useAppSeo(options: SeoOptions = {}) {
       )
     }
 
-    // 3. WebPage Node (Semantic page type resolution)
+    // 3. WebPage Node (Semantic page type resolution; FAQPage emitted cleanly once in node 6)
     const webPageType = pageType === 'about' ? 'AboutPage'
       : pageType === 'contact' ? 'ContactPage'
-      : pageType === 'faq' ? 'FAQPage'
       : pageType === 'product' ? 'ItemPage'
       : 'WebPage'
 
@@ -633,9 +632,6 @@ export function useAppSeo(options: SeoOptions = {}) {
         offers: {
           '@type': 'Offer',
           url: canonicalUrl.value,
-          priceCurrency: 'IRR',
-          price: '0',
-          priceValidUntil: '2026-12-31',
           availability: 'https://schema.org/InStock',
           seller: {
             '@id': `${baseUrl}/#organization`

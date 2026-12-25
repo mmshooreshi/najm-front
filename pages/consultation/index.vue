@@ -309,12 +309,12 @@ useAdminEditable('consultation', allUi)
 
 useAppSeo({
   title: {
-    fa: 'مشاوره و استعلام قیمت | مجتمع چاپ و بسته‌بندی نجم',
+    fa: 'استعلام قیمت چاپ جعبه و بسته‌بندی | چاپ نجم',
     en: 'Packaging Consultation & Quotes | Najm Printing',
     ar: 'استشارة واستعلام الأسعار | مجمع نجم للطباعة والتغليف'
   },
   description: {
-    fa: 'مشاوره رایگان مهندسی ساختار جعبه و بسته‌بندی، انتخاب گرماژ مقوا و استعلام هوشمند آنلاین هزینه و تیراژ چاپ افست در مجتمع چاپ نجم.',
+    fa: 'نوع محصول، ابعاد و تیراژ تقریبی را ثبت کنید تا کارشناسان چاپ نجم برای مشاوره و اعلام قیمت با شما تماس بگیرند.',
     en: 'Free structural packaging engineering consultation, paperboard selection, and online smart quotation for industrial offset printing and rigid boxes.',
     ar: 'استشارة هندسة التغليف واختيار نوعية الكرتون وحساب تكلفة الإنتاج والطباعة الأوفست في مجمع نجم للطباعة والتغليف.'
   },

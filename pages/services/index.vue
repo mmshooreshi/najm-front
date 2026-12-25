@@ -129,12 +129,20 @@ const servicesList = computed(() => {
   if (lang === 'EN') {
     return [
       {
+        slug: 'box-mockup',
+        icon: 'mdi:cube-outline',
+        step: 'Stage 01 • Prototyping',
+        title: 'Custom Box Mockup Before Printing',
+        desc: 'Inspect a physical white unprinted box mockup before mass production to verify product fit and folding structure.',
+        features: ['Same-Day Standard Mockups', '2–3 Days for Complex Boxes', 'Verified Fit Before Tooling']
+      },
+      {
         slug: 'design-and-layout',
         icon: 'mdi:ruler-square-compass',
-        step: 'Stage 01 • Pre-Press',
+        step: 'Stage 02 • Pre-Press',
         title: 'Structural Design & Dieline Engineering',
-        desc: 'Precision packaging dielines, 3D prototyping, and layout optimization to eliminate material waste.',
-        features: ['CAD Structural Dielines', 'Complimentary 48h Physical Dummy', 'Automated Sheet Imposition']
+        desc: 'Precision packaging dielines, structural prototyping, and layout optimization to eliminate material waste.',
+        features: ['CAD Structural Dielines', 'White Structural Box Mockups', 'Automated Sheet Imposition']
       },
       {
         slug: 'lithography-and-plates',
@@ -173,12 +181,20 @@ const servicesList = computed(() => {
   if (lang === 'AR') {
     return [
       {
+        slug: 'box-mockup',
+        icon: 'mdi:cube-outline',
+        step: 'المرحلة ٠١ • النمذجة',
+        title: 'تصنيع نموذج أولي للعلبة قبل الطباعة',
+        desc: 'احصل على نموذج أبيض هيكلي بدون طباعة قبل الإنتاج للتحقق من المقاس والهيكل وملاءمة المنتج.',
+        features: ['نموذج العلب العادية في نفس اليوم', 'العلب الخاصة خلال يومين إلى ٣ أيام', 'فحص المقاس قبل تصنيع القالب']
+      },
+      {
         slug: 'design-and-layout',
         icon: 'mdi:ruler-square-compass',
-        step: 'المرحلة ٠١ • ما قبل الطباعة',
+        step: 'المرحلة ٠٢ • ما قبل الطباعة',
         title: 'التصميم وهندسة الهياكل وقوالب الدايكات',
-        desc: 'تصميم دقيق لخطوط السكاکین، نماذج ثلاثية الأبعاد، وتوزيع النماذج لتقليل هدر الورق.',
-        features: ['تصميم قوالب السكاكين CAD', 'ماكيت فیزيائي مجاني خلال ۴۸ ساعة', 'توزيع النماذج آلياً']
+        desc: 'تصميم دقيق لخطوط السكاكين، نماذج هيكلية، وتوزيع النماذج لتقليل هدر الورق.',
+        features: ['تصميم قوالب السكاكين CAD', 'نماذج بيضاء هيكلية قبل الطباعة', 'توزيع النماذج آلياً']
       },
       {
         slug: 'lithography-and-plates',
@@ -216,12 +232,20 @@ const servicesList = computed(() => {
   }
   return [
     {
+      slug: 'box-mockup',
+      icon: 'mdi:cube-outline',
+      step: 'مرحله ۰۱ • نمونه‌سازی',
+      title: 'ساخت ماکت جعبه پیش از چاپ',
+      desc: 'پیش از طراحی و چاپ انبوه، ماکت سفید و بدون چاپ جعبه‌تان را در دست بگیرید و ابعاد و جای‌گیری محصول را بسنجید.',
+      features: ['ماکت جعبه‌های معمولی در همان روز', 'جعبه‌های خاص دو تا سه روز کاری', 'بررسی دقیق ابعاد پیش از ساخت قالب']
+    },
+    {
       slug: 'design-and-layout',
       icon: 'mdi:ruler-square-compass',
-      step: 'مرحله ۰۱ • پیش از چاپ',
+      step: 'مرحله ۰۲ • پیش از چاپ',
       title: 'طراحی ساختاری، مهندسی خط تیغ و ماکت‌سازی',
       desc: 'ترسیم دقیق خطوط تیغ و تا، شبیه‌سازی سه‌بعدی و چیدمان بهینه فرم‌های چاپی جهت به حداقل رساندن پرتی مقوا.',
-      features: ['طراحی خط تیغ استاندارد CAD', 'ساخت ماکت فیزیکی ظرف ۴۸ ساعت', 'فرم‌بندی نرم‌افزاری بهینه']
+      features: ['طراحی خط تیغ استاندارد CAD', 'ساخت ماکت سفید جعبه پیش از چاپ', 'فرم‌بندی نرم‌افزاری بهینه']
     },
     {
       slug: 'lithography-and-plates',

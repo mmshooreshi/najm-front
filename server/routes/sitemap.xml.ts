@@ -125,6 +125,11 @@ const routes: SitemapRoute[] = [
     "changefreq": "monthly"
   },
   {
+    "path": "/services/box-mockup",
+    "priority": "0.95",
+    "changefreq": "weekly"
+  },
+  {
     "path": "/services/pre-press",
     "priority": "0.85",
     "changefreq": "monthly"

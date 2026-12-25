@@ -105,17 +105,23 @@
         <!-- Action CTA -->
         <div class="pt-4 flex flex-col sm:flex-row gap-3">
           <NuxtLink
-            :to="localePath('/contact')"
+            :to="localePath('/consultation')"
+            data-track="packaging-box-cta-quote"
+            data-telemetry-label="استعلام قیمت جعبه مقوایی"
+            data-telemetry-cat="conversion"
             class="flex-1 py-3 px-5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs text-center shadow-xs transition text-d4"
           >
             <span v-editable="'inquiryBtn'">{{ product.inquiryBtn || (isRTL ? 'درخواست استعلام قیمت و ابعاد' : 'Request Quote & Custom Sizing') }}</span>
           </NuxtLink>
           <NuxtLink
-            :to="localePath('/catalog')"
-            class="py-3 px-5 rounded-2xl bg-najmgrey hover:bg-gray-200 text-gray-800 font-bold text-xs text-center transition flex items-center justify-center gap-2 text-d4"
+            :to="localePath('/services/box-mockup')"
+            data-track="packaging-box-link-mockup"
+            data-telemetry-label="لینک به ساخت ماکت جعبه"
+            data-telemetry-cat="conversion"
+            class="py-3 px-5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-najmgreen border border-najmgreen/20 font-bold text-xs text-center transition flex items-center justify-center gap-2 text-d4"
           >
-            <Icon name="mdi:download" class="w-4 h-4 text-najmgreen" />
-            <span v-editable="'downloadDieCutBtn'">{{ product.downloadDieCutBtn || (isRTL ? 'دانلود کاتالوگ و قالب تیغ' : 'Download Catalog & Die-Lines') }}</span>
+            <Icon name="mdi:cube-outline" class="w-4 h-4 text-najmgreen" />
+            <span>{{ language === 'EN' ? 'Pre-Press Box Mockup' : language === 'AR' ? 'نموذج أولي للعلبة قبل الطباعة' : 'ساخت ماکت جعبه پیش از چاپ' }}</span>
           </NuxtLink>
         </div>
       </div>
@@ -174,12 +180,35 @@ useAdminEditable(pageSlug.value, allUi)
 
 const selectedImage = ref<string | null>(null)
 
+const slugLabelsByLang: Record<string, Record<string, string>> = {
+  FA: {
+    boxes: 'چاپ جعبه مقوایی اختصاصی',
+    labels: 'چاپ لیبل و برچسب صنعتی',
+    'hard-box': 'ساخت هاردباکس لوکس و سخت',
+    'shopping-bags': 'چاپ ساک دستی تبلیغاتی و فروشگاهی'
+  },
+  EN: {
+    boxes: 'Custom Cardboard Box Printing',
+    labels: 'Industrial Label & Sticker Printing',
+    'hard-box': 'Luxury Rigid Hardboxes',
+    'shopping-bags': 'Custom Retail Shopping Bags'
+  },
+  AR: {
+    boxes: 'طباعة وتصنيع علب الكرتون المخصصة',
+    labels: 'طباعة الملصقات والليبل الصناعي',
+    'hard-box': 'تصنيع علب الهاردبوكس الفاخرة',
+    'shopping-bags': 'طباعة الأكياس الورقية الفاخرة'
+  }
+}
+
 const fallbackPackaging = {
-  name: 'جعبه‌های مقوایی دارویی، بهداشتی و غذایی',
-  badge: 'دسته‌بندی بسته‌بندی و جعبه‌سازی',
-  description: 'تولید انواع جعبه‌های مقوایی تاشو (Folding Cartons) با خطوط تیغ دقیق، قفل لاک‌باتم اتوماتیک و مقوای ایندربرد بهداشتی فودگرید.',
-  minOrder: '۳,۰۰۰ عدد',
-  leadTime: '۷ الی ۱۰ روز کاری',
+  title: 'چاپ جعبه مقوایی اختصاصی',
+  name: 'چاپ جعبه مقوایی اختصاصی در تهران',
+  category: 'بسته‌بندی و جعبه‌سازی صنعتی',
+  badge: 'بسته‌بندی و جعبه‌سازی',
+  description: 'چاپ و ساخت جعبه مقوایی با ابعاد و طرح اختصاصی، همراه با ماکت پیش از چاپ. برای استعلام قیمت، ابعاد و تیراژ را بفرستید.',
+  minOrder: 'بر اساس نوع و ابعاد جعبه',
+  leadTime: 'بر اساس تیراژ و خدمات تکمیلی',
   printType: 'افست ۵ رنگ هایدلبرگ',
   materialsTitle: 'متریال و گرماژهای قابل سفارش:',
   materials: [
@@ -207,16 +236,25 @@ const fallbackPackaging = {
 }
 
 const product = computed(() => {
+  const lang = (language.value || 'FA').toUpperCase()
+  const mappedTitle = slugLabelsByLang[lang]?.[slug.value] || slugLabelsByLang.FA[slug.value] || fallbackPackaging.title
+  const resolvedTitle = ui.value?.title || ui.value?.name || mappedTitle
   return {
     ...fallbackPackaging,
     ...(ui.value || {}),
-    name: ui.value?.name || slug.value.replace(/-/g, ' ') || fallbackPackaging.name
+    title: resolvedTitle,
+    name: ui.value?.name || resolvedTitle
   }
 })
 
 useAppSeo({
-  title: computed(() => product.value.name || (product.value as any).title),
-  description: computed(() => product.value.description),
+  title: computed(() => {
+    if (ui.value?.seo?.title) return ui.value.seo.title
+    const lang = (language.value || 'FA').toUpperCase()
+    if (slug.value === 'boxes' && lang === 'FA') return 'چاپ جعبه مقوایی اختصاصی در تهران'
+    return product.value.title || product.value.name
+  }),
+  description: computed(() => ui.value?.seo?.description || product.value.description),
   image: computed(() => product.value.image),
   type: 'product',
   slug: computed(() => `products/packaging/${slug.value}`)
