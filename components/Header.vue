@@ -2,8 +2,8 @@
 <template>
   <header
     :dir="isRTL ? 'rtl' : 'ltr'"
-    class="fixed top-0 z-50 w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform transform-gpu"
-    :class="direction === 'down' && !menuOpen && !searchIsOpen ? '-translate-y-full pointer-events-none' : 'translate-y-0 pointer-events-auto'"
+    class="najm-header fixed top-0 left-0 z-50 w-full"
+    :class="isHidden ? 'najm-header--hidden pointer-events-none' : 'najm-header--visible pointer-events-auto'"
   >
     <!-- Header Bar -->
     <div class="w-full bg-white/[0.97] md:bg-white/95 md:backdrop-blur-md border-b border-gray-100 shadow-xs px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between transition-colors duration-200">
@@ -97,4 +97,32 @@ const menuOpen = computed({
     emit('update:menuOpen', val)
   }
 })
+
+const isHidden = computed(() => direction.value === 'down' && !menuOpen.value && !searchIsOpen.value)
 </script>
+
+<style scoped>
+.najm-header {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Silky cushioned glide-in when returning upward */
+.najm-header--visible {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Clean, crisp tuck-away when scrolling downward */
+.najm-header--hidden {
+  transform: translate3d(0, -104%, 0);
+  opacity: 0;
+  transition:
+    transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+</style>

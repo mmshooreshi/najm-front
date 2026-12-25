@@ -8,6 +8,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 
 gsap.registerPlugin(MotionPathPlugin, ScrollTrigger, CustomEase)
+CustomEase.create('smoothPop', '0.25, 0.1, 0.25, 1')
+CustomEase.create('popUpEase', '0.25, 1.5, 0.5, 1')
 
 interface PopOptions {
   delay?: number    // seconds
@@ -20,25 +22,17 @@ interface PopOptions {
 
 const popVisible: Directive<HTMLElement, PopOptions> = {
   mounted(el, binding: DirectiveBinding<PopOptions>) {
-    // const { delay = 0, duration = 0.6, ease = 'power2.out' } = binding.value || {}
-    CustomEase.create('smoothPop', '0.25, 0.1, 0.25, 1')  // ease-in-out cubic-bezier
     const { delay = 0, duration = 0.6, ease = 'smoothPop', ystart = 20, xstart = 0 } = binding.value || {}
 
-
-    
-
     // Start hidden
-    gsap.set(el, { opacity: 0, scale: 0, y: ystart, x: xstart })
+    gsap.set(el, { opacity: 0, scale: 0.96, y: ystart, x: xstart })
 
-    // Observe visibility
+    // Observe visibility once (never re-trigger/stutter on vertical scroll)
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          gsap.to(el, { opacity: 1, scale: 1, y: 0, x:0, delay, duration, ease })
-        } else {
-          
-          // reset so we can replay
-          // gsap.set(el, { opacity: 0, scale: 0.8, y: ystart })
+          obs.unobserve(el)
+          gsap.to(el, { opacity: 1, scale: 1, y: 0, x: 0, delay, duration, ease, clearProps: 'transform' })
         }
       },
       { threshold: 0.01 }
@@ -65,8 +59,6 @@ interface PopUpOptions {
 const popPop: Directive<HTMLElement, PopUpOptions> = {
   mounted(el, { value }) {
     if (value?.disabled) return
-    // create a nice overshoot ease
-    CustomEase.create('popUpEase', '0.25, 1.5, 0.5, 1')
     const {
       delay = 0,
       duration = 0.6,
@@ -74,34 +66,30 @@ const popPop: Directive<HTMLElement, PopUpOptions> = {
     } = value || {}
 
     // start hidden and just below its final spot
-    gsap.set(el, { opacity: 0, scale: 0, y: 20 })
+    gsap.set(el, { opacity: 0, scale: 0.85, y: 16 })
 
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          obs.unobserve(el)
           const tl = gsap.timeline({ delay })
-          // 1) pop up past the target (overshoot), scaling and fading in
           tl.to(el, {
             y: -overshoot,
-            scale: 1.2,
+            scale: 1.08,
             opacity: 1,
             duration: duration * 0.6,
             ease: 'popUpEase'
           })
-          // 2) settle back down to y=0 and scale=1
           .to(el, {
             y: 0,
             scale: 1,
             duration: duration * 0.4,
-            ease: 'power1.out'
+            ease: 'power1.out',
+            clearProps: 'transform'
           })
-        } else {
-          // reset so it can play again
-          gsap.set(el, { clearProps: 'all' })
-          gsap.set(el, { opacity: 0, scale: 0, y: 20 })
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     )
 
     obs.observe(el)

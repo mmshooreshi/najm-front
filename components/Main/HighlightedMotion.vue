@@ -159,12 +159,17 @@ function runHighlightAnimation() {
     ;(el as any)._split = split
     splits.push(split)
 
-    tl.from(split.words, {
-      yPercent: 25,
-      opacity: 0.85,
+    gsap.set(split.words, {
+      opacity: 0,
+      y: 16
+    })
+    tl.to(split.words, {
+      y: 0,
+      opacity: 1,
       stagger: animationConfig.staggers.lineWords,
       duration: animationConfig.durations.lineVertical,
-      ease: animationConfig.eases.lines.forward
+      ease: 'fluidOut',
+      clearProps: 'transform'
     }, at)
   }
 
@@ -205,15 +210,15 @@ function runHighlightAnimation() {
       const target = highlightRefs.value[i]
       if (target) {
         const rot = h.rotation ? parseFloat(h.rotation) : 0
-        tlHighlights.fromTo(
+        gsap.set(target, { scale: 0.84, opacity: 0, rotate: rot - 5 })
+        tlHighlights.to(
           target,
-          { scale: 0.9, opacity: 0.9, rotate: rot - 4 },
           {
             scale: 1,
             opacity: 1,
             rotate: rot,
             duration: animationConfig.durations.bounce,
-            ease: animationConfig.eases.highlight.forward,
+            ease: 'popSpring',
             immediateRender: false,
             onComplete: () => {
               gsap.set(target, { clearProps: 'transform' })
@@ -285,6 +290,12 @@ watch(language, () => {
 })
 
 onMounted(async () => {
+  if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
+    await Promise.race([
+      (document as any).fonts.ready.catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 150))
+    ])
+  }
   await nextTick()
   runHighlightAnimation()
 

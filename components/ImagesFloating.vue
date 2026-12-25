@@ -345,8 +345,8 @@ const applyFrameTransforms = () => {
     }
     const verticalOffset = Math.sin(globalTimeVal * vFreq + i) * vAmp
     const scaleOffset = sAmp !== 0 ? 1 + Math.sin(globalTimeVal * sFreq + i) * sAmp : 1
-    const xPos = effectiveX + (image.offsetX || 0) + px
-    const yPos = image.top + verticalOffset + (image.offsetY || 0) + py
+    const xPos = effectiveX + px
+    const yPos = image.top + verticalOffset + py
     el.style.transform = scaleOffset !== 1
       ? `translate3d(${xPos}px, ${yPos}px, 0) scale(${scaleOffset})`
       : `translate3d(${xPos}px, ${yPos}px, 0)`
@@ -402,45 +402,7 @@ const animate = () => {
       }
     }
 
-    // Repulsion physics between images…
-    for (let i = 0; i < images.length; i++) {
-      for (let j = i + 1; j < images.length; j++) {
-        const imgA = images[i]
-        const imgB = images[j]
-        const centerAX = getEffectiveX(imgA.left, 1) + (imgA.offsetX || 0) + imgA.width / 2
-        const centerAY = imgA.top + (imgA.offsetY || 0) + imgA.height / 2
-        const centerBX = getEffectiveX(imgB.left, 1) + (imgB.offsetX || 0) + imgB.width / 2
-        const centerBY = imgB.top + (imgB.offsetY || 0) + imgB.height / 2
-
-        const dx = centerAX - centerBX
-        const dy = centerAY - centerBY
-        const distance = Math.sqrt(dx * dx + dy * dy)
-
-        const radiusA = (imgA.width + imgA.height) / 4
-        const radiusB = (imgB.width + imgB.height) / 4
-        const minDist = radiusA + radiusB
-
-        if (distance < minDist && distance > 0) {
-          const overlap = minDist - distance
-          const force = repulsionStrength.value * overlap
-          const fx = (dx / distance) * force
-          const fy = (dy / distance) * force
-
-          imgA.vx = (imgA.vx || 0) + fx * dtSec
-          imgA.vy = (imgA.vy || 0) + fy * dtSec
-          imgB.vx = (imgB.vx || 0) - fx * dtSec
-          imgB.vy = (imgB.vy || 0) - fy * dtSec
-        }
-      }
-    }
-
-    images.forEach(image => {
-      image.offsetX = (image.offsetX || 0) + (image.vx || 0) * dtSec
-      image.offsetY = (image.offsetY || 0) + (image.vy || 0) * dtSec
-      image.vx = (image.vx || 0) * damping.value
-      image.vy = (image.vy || 0) * damping.value
-    })
-
+    // Apply GPU transforms directly to DOM (keep curated positions intact)
     applyFrameTransforms()
   }
 

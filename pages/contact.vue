@@ -231,22 +231,22 @@
     </div>
 
     <!-- Management & Department Contact Directory -->
-    <section class="bg-white rounded-3xl p-6 sm:p-10 shadow-xs border border-najmborder/40 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
-        <div class="space-y-1">
+    <section class="bg-white rounded-3xl p-4 sm:p-6 md:p-10 shadow-xs border border-najmborder/40 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+        <div class="space-y-1.5 min-w-0">
           <span
             class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-najmgreen/10 text-najmgreen"
             v-editable="'directoryBadge'"
           >
             {{ uiContent.directoryBadge }}
           </span>
-          <h2 class="text-lg sm:text-2xl font-extrabold text-gray-900 text-d4" v-editable="'directoryTitle'">
+          <h2 class="text-lg sm:text-xl md:text-2xl font-extrabold text-gray-900 text-d4 leading-snug" v-editable="'directoryTitle'">
             {{ uiContent.directoryTitle }}
           </h2>
         </div>
 
         <!-- 3 Fixed Landlines -->
-        <div class="flex flex-wrap items-center gap-2" dir="ltr">
+        <div class="flex flex-wrap items-center gap-2 shrink-0" dir="ltr">
           <a
             v-for="(line, lIdx) in fixedLandlines"
             :key="lIdx"
@@ -259,24 +259,24 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
         <div
           v-for="(person, pIdx) in departmentDirectory"
           :key="pIdx"
           class="p-4 rounded-2xl bg-najmgrey/40 border border-najmborder/40 hover:border-najmgreen/40 hover:bg-white transition-all flex items-center justify-between gap-3"
         >
-          <div class="min-w-0 space-y-1">
-            <div class="text-xs sm:text-sm font-bold text-gray-900 text-d4 truncate" v-editable="`departmentDirectory.${pIdx}.name`">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-sm font-bold text-gray-900 text-d4 leading-snug break-words" v-editable="`departmentDirectory.${pIdx}.name`">
               {{ person.name }}
             </div>
-            <div class="text-[11px] text-gray-500 leading-snug" v-editable="`departmentDirectory.${pIdx}.role`">
+            <div class="text-xs text-gray-500 leading-relaxed break-words" v-editable="`departmentDirectory.${pIdx}.role`">
               {{ person.role }}
             </div>
           </div>
           <a
             :href="cleanPhoneUrl(person.tel || person.display || '')"
             dir="ltr"
-            class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-najmborder/60 hover:border-najmgreen hover:text-najmgreen text-gray-800 text-xs font-mono font-bold transition-colors shadow-2xs"
+            class="shrink-0 px-3 py-2 rounded-xl bg-white border border-najmborder/60 hover:border-najmgreen hover:text-najmgreen text-gray-800 text-xs font-mono font-bold transition-colors shadow-2xs whitespace-nowrap"
           >
             <span v-editable="`departmentDirectory.${pIdx}.display`">{{ person.display }}</span>
           </a>
