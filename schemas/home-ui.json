@@ -378,6 +378,38 @@
           "loop": "/videos/32.webp",
           "bgColor": "#FFF4F0",
           "text": "بسته‌بندی باید داستان برندم رو تعریف کنه — نه فقط محافظ باشه."
+        },
+        {
+          "id": 33,
+          "image": "/images/sections/cards/6.png",
+          "poster": "/videos/posters/33.avif",
+          "loop": "/videos/33.webp",
+          "bgColor": "#FFF4E6",
+          "text": "جعبه باید دسته‌دار و خوش‌فرم باشه — برای حمل راحت و هدیه دادن عالیه."
+        },
+        {
+          "id": 34,
+          "image": "/images/sections/cards/7.png",
+          "poster": "/videos/posters/34.avif",
+          "loop": "/videos/34.webp",
+          "bgColor": "#EBF4FF",
+          "text": "تقویم و ست اداری باید تمام سال روی میز مشتری بدرخشه — چاپ و صحافیش مهمه."
+        },
+        {
+          "id": 35,
+          "image": "/images/sections/cards/8.png",
+          "poster": "/videos/posters/35.avif",
+          "loop": "/videos/35.webp",
+          "bgColor": "#F3EEFF",
+          "text": "جعبه عطر باید قالب دقیق و فوم محافظ داشته باشه — حس لوکس بودن اولین شرطه."
+        },
+        {
+          "id": 36,
+          "image": "/images/sections/cards/9.png",
+          "poster": "/videos/posters/36.avif",
+          "loop": "/videos/36.webp",
+          "bgColor": "#E8F8F0",
+          "text": "جعبه استنددار می‌خوام که ساشه‌ها مرتب توش قرار بگیرن و راحت برداشته شن."
         }
       ]
     },
@@ -1162,6 +1194,38 @@
           "loop": "/videos/32.webp",
           "bgColor": "#FFF4F0",
           "text": "الصندوق يجب أن يحكي قصة، لا أن يكون مجرد غلاف."
+        },
+        {
+          "id": 33,
+          "image": "/images/sections/cards/6.png",
+          "poster": "/videos/posters/33.avif",
+          "loop": "/videos/33.webp",
+          "bgColor": "#FFF4E6",
+          "text": "أريد علبة بمقبض مدمج ومتين — سهلة الحمل ومثالية للتقديم كهدية."
+        },
+        {
+          "id": 34,
+          "image": "/images/sections/cards/7.png",
+          "poster": "/videos/posters/34.avif",
+          "loop": "/videos/34.webp",
+          "bgColor": "#EBF4FF",
+          "text": "التقويم المكتبي سيبقى على مكاتب عملائنا طوال العام — جودة الطباعة والتجليد أساسية."
+        },
+        {
+          "id": 35,
+          "image": "/images/sections/cards/8.png",
+          "poster": "/videos/posters/35.avif",
+          "loop": "/videos/35.webp",
+          "bgColor": "#F3EEFF",
+          "text": "علبة العطر تحتاج إلى قص دقيق وحماية مثالية — الإحساس بالفخامة هو الأساس."
+        },
+        {
+          "id": 36,
+          "image": "/images/sections/cards/9.png",
+          "poster": "/videos/posters/36.avif",
+          "loop": "/videos/36.webp",
+          "bgColor": "#E8F8F0",
+          "text": "أحتاج إلى علبة عرض تسهل سحب الأكياس وتبقيها مرتبة على الرف."
         }
       ]
     },
@@ -1946,6 +2010,38 @@
           "loop": "/videos/32.webp",
           "bgColor": "#FFF4F0",
           "text": "The box should tell a story — not just carry the product."
+        },
+        {
+          "id": 33,
+          "image": "/images/sections/cards/6.png",
+          "poster": "/videos/posters/33.avif",
+          "loop": "/videos/33.webp",
+          "bgColor": "#FFF4E6",
+          "text": "The box needs a sturdy built-in handle — easy to carry and ready for gifting."
+        },
+        {
+          "id": 34,
+          "image": "/images/sections/cards/7.png",
+          "poster": "/videos/posters/34.avif",
+          "loop": "/videos/34.webp",
+          "bgColor": "#EBF4FF",
+          "text": "Our corporate desk calendar stays on clients' desks all year — print and binding must shine."
+        },
+        {
+          "id": 35,
+          "image": "/images/sections/cards/8.png",
+          "poster": "/videos/posters/35.avif",
+          "loop": "/videos/35.webp",
+          "bgColor": "#F3EEFF",
+          "text": "Perfume packaging needs a precision die-cut fit — a luxury feel is non-negotiable."
+        },
+        {
+          "id": 36,
+          "image": "/images/sections/cards/9.png",
+          "poster": "/videos/posters/36.avif",
+          "loop": "/videos/36.webp",
+          "bgColor": "#E8F8F0",
+          "text": "I need a dispenser box that keeps sachets organized and easy to grab on the counter."
         }
       ]
     },
