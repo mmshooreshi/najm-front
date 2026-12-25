@@ -8,8 +8,8 @@
     <template v-if="canEdit">
       <AdminEditBar />
       <AdminMediaOverlay />
-      <AdminMediaStudioModal />
     </template>
+    <AdminMediaStudioModal v-if="canEdit || isDash" />
     <TelemetryLens v-if="hasAdmin" />
     <ConsultationModal v-if="isModalOpen" />
   </ClientOnly>

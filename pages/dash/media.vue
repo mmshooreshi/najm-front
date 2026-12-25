@@ -118,10 +118,10 @@
       </button>
     </div>
 
-    <!-- MAIN TWO-COLUMN WORKSPACE: FOLDER TREE (Left) + FILE EXPLORER (Right) -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:h-[calc(100vh-13.5rem)] lg:min-h-[520px] lg:overflow-hidden">
+    <!-- MAIN TWO-COLUMN WORKSPACE: FOLDER TREE (Right in RTL) + FILE EXPLORER (Left in RTL) -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
       <!-- 1. HIERARCHICAL COLLAPSIBLE FOLDER TREE (3 Cols) -->
-      <div class="md:col-span-4 lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-4 flex flex-col gap-3 shadow-xs lg:h-full lg:overflow-hidden">
+      <div class="md:col-span-4 lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-4 flex flex-col gap-3 shadow-xs md:sticky md:top-4">
         <!-- Smart DAM Views -->
         <div class="grid grid-cols-3 gap-1.5 shrink-0">
           <button
@@ -237,8 +237,8 @@
         </div>
       </div>
 
-      <!-- 2. FILE EXPLORER & CONTROLS (8-9 Cols, Independent Scroll) -->
-      <div class="md:col-span-8 lg:col-span-9 flex flex-col gap-3 lg:h-full lg:overflow-hidden">
+      <!-- 2. FILE EXPLORER & CONTROLS (8-9 Cols) -->
+      <div class="md:col-span-8 lg:col-span-9 flex flex-col gap-3 min-w-0">
         <!-- Interactive Breadcrumb Path Bar -->
         <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-1.5 text-xs text-slate-700 overflow-x-auto custom-scrollbar py-1">
@@ -295,10 +295,10 @@
         </div>
 
         <!-- Filter, Search & View Modes Bar -->
-        <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-col gap-2.5 shrink-0">
-          <div class="flex flex-col lg:flex-row items-center justify-between gap-2.5">
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col gap-3 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
             <!-- Search Input -->
-            <div class="relative w-full lg:w-72">
+            <div class="relative flex-1 min-w-[220px] max-w-md">
               <input
                 ref="searchInputRef"
                 v-model="searchQuery"
@@ -309,51 +309,54 @@
               <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-3 pointer-events-none" />
             </div>
 
-          <!-- Category Chips -->
-          <div class="flex items-center gap-1 overflow-x-auto w-full lg:w-auto p-1 rounded-xl bg-slate-50 border border-slate-200/80 custom-scrollbar text-xs font-d4">
+            <!-- View Switcher (Grid / Cards / List) -->
+            <div class="flex items-center p-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 shrink-0">
+              <button
+                type="button"
+                @click="viewMode = 'grid'"
+                class="p-1.5 rounded-lg cursor-pointer transition-colors"
+                :class="viewMode === 'grid' ? 'bg-najmgreen text-white font-bold' : 'hover:text-slate-900'"
+                title="نمایش شبکه‌ای متراکم"
+              >
+                <AdminIcon name="dashboard" class="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                @click="viewMode = 'cards'"
+                class="p-1.5 rounded-lg cursor-pointer transition-colors"
+                :class="viewMode === 'cards' ? 'bg-najmgreen text-white font-bold' : 'hover:text-slate-900'"
+                title="نمایش کارت همراه با جزئیات"
+              >
+                <AdminIcon name="layout" class="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                @click="viewMode = 'list'"
+                class="p-1.5 rounded-lg cursor-pointer transition-colors"
+                :class="viewMode === 'list' ? 'bg-najmgreen text-white font-bold' : 'hover:text-slate-900'"
+                title="نمایش سطری"
+              >
+                <AdminIcon name="file" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Chips (Wrapped cleanly, zero clipping) -->
+          <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-d4">
             <button
               v-for="cat in categories"
               :key="cat.id"
               type="button"
               @click="activeCategory = cat.id"
               class="px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
-              :class="activeCategory === cat.id ? 'bg-najmgreen text-white font-bold' : 'text-slate-500 hover:text-slate-900'"
+              :class="activeCategory === cat.id ? 'bg-najmgreen text-white font-bold shadow-2xs' : 'text-slate-600 hover:bg-white hover:text-slate-900'"
             >
               <span>{{ cat.label }}</span>
-              <span class="px-1 rounded-full text-[10px] bg-slate-900/10 font-mono">{{ toFa(getCategoryCount(cat.id)) }}</span>
+              <span
+                class="px-1.5 py-0.5 rounded-full text-[10px] font-mono"
+                :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700'"
+              >{{ toFa(getCategoryCount(cat.id)) }}</span>
             </button>
-          </div>
-
-          <!-- View Switcher (Grid / Cards / List) -->
-          <div class="flex items-center p-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 self-end lg:self-auto shrink-0">
-            <button
-              type="button"
-              @click="viewMode = 'grid'"
-              class="p-1.5 rounded-lg cursor-pointer transition-colors"
-              :class="viewMode === 'grid' ? 'bg-najmgreen text-white font-bold' : 'hover:text-slate-900'"
-              title="نمایش شبکه‌ای متراکم"
-            >
-              <AdminIcon name="dashboard" class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              @click="viewMode = 'cards'"
-              class="p-1.5 rounded-lg cursor-pointer transition-colors"
-              :class="viewMode === 'cards' ? 'bg-najmgreen text-white font-bold' : 'hover:text-slate-900'"
-              title="نمایش کارت همراه با جزئیات"
-            >
-              <AdminIcon name="layout" class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              @click="viewMode = 'list'"
-              class="p-1.5 rounded-lg cursor-pointer transition-colors"
-              :class="viewMode === 'list' ? 'bg-najmgreen text-white font-bold' : 'hover:text-slate-900'"
-              title="نمایش سطری"
-            >
-              <AdminIcon name="file" class="w-4 h-4" />
-            </button>
-          </div>
           </div>
 
           <!-- Tag Filter Pills -->
@@ -539,13 +542,19 @@
                 <span class="text-[10px] font-mono font-bold uppercase text-slate-700">{{ item.format }}</span>
               </div>
 
-              <!-- Selection Checkbox -->
-              <input
-                type="checkbox"
-                :checked="selectedFileIds.includes(item.id)"
-                @change="toggleSelectFile(item.id)"
-                class="absolute top-2 left-2 w-4 h-4 rounded accent-emerald-500 cursor-pointer z-20"
-              />
+              <!-- Selection Checkbox (Always above hover overlay) -->
+              <label
+                @click.stop
+                class="absolute top-1.5 left-1.5 p-1 rounded-lg bg-white/85 backdrop-blur-xs shadow-xs cursor-pointer z-30 flex items-center justify-center hover:bg-white transition"
+                title="انتخاب فایل"
+              >
+                <input
+                  type="checkbox"
+                  :checked="selectedFileIds.includes(item.id)"
+                  @change="toggleSelectFile(item.id)"
+                  class="w-4 h-4 rounded accent-emerald-600 cursor-pointer"
+                />
+              </label>
 
               <!-- Format Badge -->
               <span
