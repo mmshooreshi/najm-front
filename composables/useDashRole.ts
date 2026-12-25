@@ -28,22 +28,20 @@ export function useDashRole() {
 
   const parsedProfile = computed<DashProfileCookie>(() => {
     const raw = profileCookie.value
-    if (!raw) return { name: 'مدیر کل', role: 'owner', isSuperAdmin: true }
+    if (!raw) return { name: 'مدیر', role: 'owner', isSuperAdmin: false }
     let obj: any = raw
     if (typeof raw === 'string') {
       try {
         obj = JSON.parse(raw)
       } catch {
-        return { name: 'مدیر کل', role: 'owner', isSuperAdmin: true }
+        return { name: 'مدیر', role: 'owner', isSuperAdmin: false }
       }
     }
     const role = (obj?.role as DashRoleId) || 'owner'
     const isImpersonating = Boolean(obj?.isImpersonating)
     const isSuperAdmin = isImpersonating
       ? false
-      : obj?.isSuperAdmin !== undefined
-        ? Boolean(obj.isSuperAdmin)
-        : role === 'owner'
+      : Boolean(obj?.isSuperAdmin)
     return {
       id: obj?.id || '',
       name: obj?.name || 'مدیر',
