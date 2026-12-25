@@ -287,19 +287,33 @@
       </div>
 
       <!-- Reader Pane -->
-      <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 min-h-[420px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden">
+      <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 min-h-[420px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden select-text">
         <template v-if="selectedMessage">
-          <div class="border-b border-slate-100 pb-4 space-y-2">
-            <h2 class="text-lg font-bold text-slate-900">{{ selectedMessage.subject }}</h2>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
-              <span>از: <strong class="text-slate-800" dir="ltr">{{ selectedMessage.fromEmail || selectedMessage.from }}</strong></span>
-              <span dir="ltr">{{ formatMailDate(selectedMessage.receivedAt) }}</span>
+          <div class="border-b border-slate-100 pb-4 space-y-2 select-text">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="text-lg font-bold text-slate-900 select-text">{{ selectedMessage.subject }}</h2>
+              <button
+                type="button"
+                @click="copySelectedMessage"
+                class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer select-none"
+                :class="copiedMessage
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                  : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'"
+                title="کپی کل متن ایمیل"
+              >
+                <AdminIcon :name="copiedMessage ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                <span>{{ copiedMessage ? 'کپی شد' : 'کپی' }}</span>
+              </button>
             </div>
-            <div v-if="selectedMessage.to" class="text-xs text-slate-400" dir="ltr">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 select-text">
+              <span>از: <strong class="text-slate-800 select-text" dir="ltr">{{ selectedMessage.fromEmail || selectedMessage.from }}</strong></span>
+              <span dir="ltr" class="select-text">{{ formatMailDate(selectedMessage.receivedAt) }}</span>
+            </div>
+            <div v-if="selectedMessage.to" class="text-xs text-slate-400 select-text" dir="ltr">
               To: {{ selectedMessage.to }} <span v-if="selectedMessage.cc">· CC: {{ selectedMessage.cc }}</span>
             </div>
           </div>
-          <div class="py-5 text-base text-slate-700 leading-relaxed whitespace-pre-wrap flex-1 overflow-y-auto">
+          <div class="py-5 text-base text-slate-700 leading-relaxed whitespace-pre-wrap flex-1 overflow-y-auto select-text cursor-text">
             {{ selectedMessage.body || selectedMessage.preview }}
           </div>
           <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
@@ -505,6 +519,38 @@ const config = reactive<any>({
 
 const activeMailbox = useDashboardState<string>('dash-mail-active-mb', () => 'info@chapenajm.com')
 const mailboxes = computed(() => config.mailboxes)
+const copiedMessage = ref(false)
+let copyResetTimer: ReturnType<typeof setTimeout> | null = null
+
+async function copySelectedMessage() {
+  if (!selectedMessage.value || typeof window === 'undefined') return
+  const m = selectedMessage.value
+  const fullText = [
+    m.subject ? `موضوع: ${m.subject}` : '',
+    m.fromEmail || m.from ? `از: ${m.fromEmail || m.from}` : '',
+    m.to ? `به: ${m.to}` : '',
+    '',
+    m.body || m.preview || ''
+  ].filter((line, idx) => idx === 3 || Boolean(line)).join('\n')
+
+  try {
+    await navigator.clipboard.writeText(fullText)
+  } catch {
+    const ta = document.createElement('textarea')
+    ta.value = fullText
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+  }
+  copiedMessage.value = true
+  if (copyResetTimer) clearTimeout(copyResetTimer)
+  copyResetTimer = setTimeout(() => {
+    copiedMessage.value = false
+  }, 2000)
+}
 
 const filteredMessages = computed(() => {
   const q = mailSearch.value.trim().toLowerCase()
