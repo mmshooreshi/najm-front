@@ -3,7 +3,7 @@ import { useFetch } from '#app'
 import { computed, type ComputedRef, watch, onMounted, onServerPrefetch } from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { logger } from '@/utils/logger'
-import { adminEditState } from '@/store/adminEditStore'
+import { adminEditState } from '@/store/adminEditState'
 import { getLocalSchema, loadLocalSchema } from '@/composables/ui/schemaRegistry'
 
 type UiForLang = Record<string, any>

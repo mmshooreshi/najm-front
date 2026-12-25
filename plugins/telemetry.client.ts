@@ -89,14 +89,23 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const runIdle = (fn: () => void) => {
     if (typeof (window as any).requestIdleCallback === 'function') {
-      ;(window as any).requestIdleCallback(fn, { timeout: 2500 })
+      ;(window as any).requestIdleCallback(fn, { timeout: 3500 })
     } else {
-      setTimeout(fn, 300)
+      setTimeout(fn, 600)
     }
   }
 
-  // Defer telemetry config check until browser is idle (zero LCP/FCP/INP impact)
-  runIdle(async () => {
+  const runAfterLoadIdle = (fn: () => void) => {
+    const schedule = () => setTimeout(() => runIdle(fn), 1200)
+    if (document.readyState === 'complete') {
+      schedule()
+    } else {
+      window.addEventListener('load', schedule, { once: true, passive: true })
+    }
+  }
+
+  // Defer telemetry config check until after window load + browser idle (zero LCP/FCP/TBT/INP impact)
+  runAfterLoadIdle(async () => {
     try {
       const cfg = await $fetch<{ basicAnalytics?: boolean; exoticTelemetry?: boolean }>('/api/analytics/config').catch(() => null)
       if (cfg) {

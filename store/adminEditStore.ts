@@ -1,175 +1,47 @@
 // store/adminEditStore.ts
-import { reactive, computed } from 'vue'
+import { computed } from 'vue'
 import { toLocalizedDigits } from '~/utils/digits'
 import { logger } from '~/utils/logger'
 import { getBaseSchemaForSlugAndLang } from '~/composables/ui/schemaRegistry'
+import {
+  adminEditState,
+  type LangCode,
+  type PathKey,
+  type LangRecord,
+  type ChangeRecord,
+  type ChangeMap,
+  type VersionType,
+  type VersionEntry,
+  type VersionsByLang,
+  type VersionsMap,
+  type ChangedFieldDetail,
+  type MediaMetadata,
+  type ContentOriginSource,
+  type OriginMetadata,
+  type AdminEditState,
+  type EditTelemetryEntry,
+  type SyncTelemetry
+} from '~/store/adminEditState'
 
-/** ---------- Types ---------- **/
-export type LangCode = string
-export type PathKey = string
-
-export interface LangRecord {
-  original: string
-  value: string
-  draft?: string
-  updatedAt?: string
+export {
+  adminEditState,
+  type LangCode,
+  type PathKey,
+  type LangRecord,
+  type ChangeRecord,
+  type ChangeMap,
+  type VersionType,
+  type VersionEntry,
+  type VersionsByLang,
+  type VersionsMap,
+  type ChangedFieldDetail,
+  type MediaMetadata,
+  type ContentOriginSource,
+  type OriginMetadata,
+  type AdminEditState,
+  type EditTelemetryEntry,
+  type SyncTelemetry
 }
-
-export type ChangeRecord = Record<LangCode, LangRecord>
-export type ChangeMap = Record<PathKey, ChangeRecord>
-
-export type VersionType = 'original' | 'draft' | 'saved'
-export interface VersionEntry {
-  type: VersionType
-  value: string
-  date: string // ISO
-}
-export type VersionsByLang = Record<LangCode, VersionEntry[]>
-export type VersionsMap = Record<PathKey, VersionsByLang>
-
-export interface ChangedFieldDetail {
-  path: PathKey
-  lang: LangCode
-  original: string
-  current: string
-  hasDraft: boolean
-  isChanged: boolean
-}
-
-export interface MediaMetadata {
-  format?: string
-  width?: number
-  height?: number
-  size?: number
-  aspectRatio?: number
-  mime?: string
-  blob?: Blob
-  url?: string
-}
-
-export type ContentOriginSource = 'page_cms' | 'pocketbase_collection' | 'layout_shared' | 'hardcoded_ui'
-
-export interface OriginMetadata {
-  source: ContentOriginSource
-  sourceLabel: string
-  collection?: string // e.g. 'pages', 'products', 'blog', 'resources'
-  recordId?: string
-  field?: string
-  slug: string
-  path: string
-  parentPath?: string
-  componentChain?: string[] // e.g. ['PagesHome', 'SceneHero', 'HighlightedMotion']
-  isDynamic: boolean
-  isShared: boolean // true for menu, footer
-}
-
-export interface AdminEditState {
-  canEdit: boolean
-  editMode: boolean
-  slug: string
-  language: LangCode
-  changes: ChangeMap
-  allLangUI: Record<LangCode, Record<string, any>> // full UI snapshots per lang
-  clientOverrides: Record<string, Record<string, any>> // slug -> lang -> live UI overrides
-  versions: VersionsMap // path -> lang -> versions
-  lastSavedAt: string | null
-  saving: boolean
-  lastError: string | null
-  inspectorOpen: boolean
-  historyOpen: boolean
-  paletteOpen: boolean
-  minimized: boolean
-  autosaveEnabled: boolean
-  activeEditingPath: string | null
-  isEditingActive: boolean
-  // Unified Docked Panel State
-  unifiedPanelOpen: boolean
-  unifiedPanelTab: 'origin' | 'proof' | 'versions'
-  highlightedDiffPath: string | null
-  originMap: Record<PathKey, OriginMetadata>
-  // Media Studio & In-Place Media Editor State
-  mediaStudioOpen: boolean
-  activeMediaPath: string | null
-  activeMediaElement: HTMLElement | null
-  activeMediaInitialUrl: string
-  activeMediaUrl: string
-  activeMediaMetadata: MediaMetadata | null
-  mediaDrafts: Record<PathKey, { original: string; draft?: string; meta?: MediaMetadata }>
-  selectedMediaElement: HTMLElement | null
-  selectedMediaPath: string | null
-  // Motion & Animation Freeze State
-  isMotionPausedGlobally: boolean
-  activeMotionElement: HTMLElement | null
-  pausedMotionElements: Set<HTMLElement>
-  // Array Archive Store (slug -> arrayPath -> items)
-  archives: Record<string, Record<PathKey, any[]>>
-  // Slug-scoped snapshots to prevent cross-component schema pollution
-  allLangUIBySlug: Record<string, Record<LangCode, Record<string, any>>>
-  telemetry: SyncTelemetry
-}
-
-export interface EditTelemetryEntry {
-  path: string
-  lang: string
-  time: string // ISO
-  preview: string
-}
-
-export interface SyncTelemetry {
-  localDraftSavedAt: string | null
-  serverSyncedAt: string | null
-  lastModifiedPath: string | null
-  lastModifiedTime: string | null
-  source: 'local_storage' | 'server_live' | 'pristine'
-  recentEdits: EditTelemetryEntry[]
-}
-
-export const adminEditState = reactive<AdminEditState>({
-  canEdit: false,
-  editMode: false,
-  slug: '',
-  language: '',
-  changes: {},
-  allLangUI: {},
-  allLangUIBySlug: {},
-  clientOverrides: {},
-  versions: {},
-  lastSavedAt: null,
-  saving: false,
-  lastError: null,
-  inspectorOpen: false,
-  historyOpen: false,
-  paletteOpen: false,
-  minimized: false,
-  autosaveEnabled: false,
-  activeEditingPath: null,
-  isEditingActive: false,
-  unifiedPanelOpen: false,
-  unifiedPanelTab: 'origin',
-  highlightedDiffPath: null,
-  originMap: {},
-  mediaStudioOpen: false,
-  activeMediaPath: null,
-  activeMediaElement: null,
-  activeMediaInitialUrl: '',
-  activeMediaUrl: '',
-  activeMediaMetadata: null,
-  mediaDrafts: {},
-  selectedMediaElement: null,
-  selectedMediaPath: null,
-  isMotionPausedGlobally: false,
-  activeMotionElement: null,
-  pausedMotionElements: new Set(),
-  archives: {},
-  telemetry: {
-    localDraftSavedAt: null,
-    serverSyncedAt: null,
-    lastModifiedPath: null,
-    lastModifiedTime: null,
-    source: 'pristine',
-    recentEdits: []
-  }
-})
 
 // Admin session cleanup helper
 export function clearAdminSession() {

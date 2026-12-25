@@ -137,13 +137,7 @@ import { computed, ref, onMounted, defineAsyncComponent } from 'vue'
 import { NuxtLink } from '#components'
 import { useMenuUIData } from '@/composables/ui/menuUI'
 import { useLocale } from '~/composables/useLocale'
-import {
-  adminEditState as state,
-  moveArrayItem,
-  removeArrayItem,
-  addArrayItem,
-  setDraftValue
-} from '@/store/adminEditStore'
+import { adminEditState as state } from '@/store/adminEditState'
 const AdminConfirmModal = defineAsyncComponent(() => import('@/components/admin/AdminConfirmModal.vue'))
 const AdminFieldVersionsPopup = defineAsyncComponent(() => import('@/components/admin/AdminFieldVersionsPopup.vue'))
 const AdminDestinationModal = defineAsyncComponent(() => import('@/components/admin/AdminDestinationModal.vue'))
@@ -279,7 +273,8 @@ function onDragEnd() {
   dragOverIdx.value = null
 }
 
-function onMove(fromIdx: number, toIdx: number) {
+async function onMove(fromIdx: number, toIdx: number) {
+  const { moveArrayItem } = await import('@/store/adminEditStore')
   moveArrayItem('headerNav', fromIdx, toIdx, state.language || 'fa', 'menu')
 }
 
@@ -309,7 +304,8 @@ function onConfirmedRemove() {
   }
 }
 
-function onRemove(idx: number) {
+async function onRemove(idx: number) {
+  const { removeArrayItem } = await import('@/store/adminEditStore')
   removeArrayItem('headerNav', idx, state.language || 'fa', 'menu')
 }
 
@@ -324,10 +320,11 @@ function openDestModal(idx: number) {
   showDestModal.value = true
 }
 
-function onSaveDestination(newSlug: string) {
+async function onSaveDestination(newSlug: string) {
   if (destModalIdx.value === null) return
   const currentLang = state.language || 'fa'
   const idx = destModalIdx.value
+  const { setDraftValue } = await import('@/store/adminEditStore')
   setDraftValue(`headerNav.${idx}.slug`, currentLang, newSlug, 'menu', true)
   const updated = [...rawNavItems.value]
   if (updated[idx]) {
@@ -341,7 +338,7 @@ function onSaveDestination(newSlug: string) {
   }))
 }
 
-function onAdd() {
+async function onAdd() {
   const currentLang = state.language || 'fa'
   const defaultItem = {
     id: Date.now(),
@@ -349,6 +346,7 @@ function onAdd() {
     slug: '/',
     order: rawNavItems.value.length + 1
   }
+  const { addArrayItem } = await import('@/store/adminEditStore')
   addArrayItem('headerNav', rawNavItems.value.length - 1, currentLang, 'menu', defaultItem)
 }
 </script>

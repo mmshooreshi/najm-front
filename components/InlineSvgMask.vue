@@ -84,7 +84,7 @@
       :alt="alt || 'نمونه جعبه و بسته‌بندی مقوایی'"
       :loading="priority || eager ? 'eager' : 'lazy'"
       :fetchpriority="priority ? 'high' : 'auto'"
-      :preload="priority"
+      :preload="priority ? { fetchPriority: 'high' } : false"
       decoding="async"
       draggable="false"
       class="relative z-10 w-full h-full object-contain pointer-events-auto select-none"

@@ -2,7 +2,7 @@
 import { computed, toValue, type Ref, type ComputedRef } from 'vue'
 import { useHead, useRoute } from '#app'
 import { useLocale } from '~/composables/useLocale'
-import { adminEditState } from '@/store/adminEditStore'
+import { adminEditState } from '@/store/adminEditState'
 import { usePageUI } from '~/composables/ui/usePageUI'
 
 export interface SeoOptions {

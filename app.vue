@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, defineAsyncComponent } from 'vue'
 import '@unocss/reset/tailwind-compat.css'
-import { adminEditState } from '@/store/adminEditStore'
+import { adminEditState } from '@/store/adminEditState'
 import { useMenu } from '~/composables/useMenu'
 import { useLocale } from '~/composables/useLocale'
 import { useConsultation } from '~/composables/useConsultation'
