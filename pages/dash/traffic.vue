@@ -331,7 +331,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <AdminIcon name="globe" class="w-4 h-4 text-emerald-700" />
-              <h3 class="text-sm font-bold text-slate-900">ترکیب کانال‌های ورودی (Source Channels)</h3>
+              <h3 class="text-sm font-bold text-slate-900">منابع و کانال‌های ورودی</h3>
             </div>
             <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber(stats.source_breakdown?.length || 0) }} کانال</span>
           </div>
@@ -385,7 +385,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <AdminIcon name="desktop" class="w-4 h-4 text-sky-700" />
-              <h3 class="text-sm font-bold text-slate-900">تفکیک دیوایس‌ها و مرورگرها</h3>
+              <h3 class="text-sm font-bold text-slate-900">دستگاه‌ها و مرورگرهای بازدیدکنندگان</h3>
             </div>
             <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber(stats.device_breakdown?.length || 0) }} دستگاه</span>
           </div>
@@ -416,21 +416,21 @@
           </div>
         </div>
 
-        <!-- Executive Actionable Insights ("هوش تجاری و کشفیات کلیدی") -->
+        <!-- Executive Actionable Insights -->
         <div class="lg:col-span-2 p-5 rounded-2xl bg-gradient-to-l from-emerald-50/80 via-white to-sky-50/60 border border-emerald-200/80 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-3">
             <div class="flex items-center gap-2">
               <AdminIcon name="sparkles" class="w-4 h-4 text-najmgreen" />
-              <h3 class="text-sm font-bold text-slate-900">هوش تجاری و کشفیات کلیدی</h3>
+              <h3 class="text-sm font-bold text-slate-900">خلاصه تحلیل و نکات کلیدی</h3>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-800">
-              تحلیل خودکار رفتار کاربران یکتا
+              تحلیل خودکار رفتار بازدیدکنندگان
             </span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
-              <div class="text-[11px] font-bold text-amber-700">فرصت‌های داغ بدون ثبت فرم</div>
+              <div class="text-[11px] font-bold text-amber-700">بازدیدکنندگان علاقه‌مند بدون ثبت فرم</div>
               <div class="text-lg font-extrabold text-slate-900">{{ formatFaNumber(executiveInsights.highIntentNotConverted) }} نشست</div>
               <p class="text-[11px] text-slate-500 leading-relaxed">
                 کاربرانی با مطالعه عمیق صفحات محصول/مشاوره (۴۵+ ثانیه) بدون تکمیل استعلام
@@ -445,7 +445,7 @@
             </div>
 
             <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
-              <div class="text-[11px] font-bold text-emerald-700">ساعت اوج و بهترین صفحه فرود</div>
+              <div class="text-[11px] font-bold text-emerald-700">ساعت اوج بازدید و پربازدیدترین صفحه ورودی</div>
               <div class="text-sm font-extrabold text-slate-900 truncate" dir="ltr">
                 {{ executiveInsights.topLandingUrl || '/' }}
               </div>
@@ -456,7 +456,7 @@
             </div>
 
             <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
-              <div class="text-[11px] font-bold text-sky-700">سلامت تجربه کاربری (Web Vitals)</div>
+              <div class="text-[11px] font-bold text-sky-700">سرعت و کیفیت تجربه کاربری (Web Vitals)</div>
               <div class="text-sm font-extrabold text-slate-900">
                 LCP: {{ stats.web_vitals?.avg_lcp_ms ? `${formatFaNumber(stats.web_vitals.avg_lcp_ms)} ms` : 'در انتظار داده' }}
               </div>
@@ -544,19 +544,19 @@
         <!-- Top Landing Pages & Peak Hours -->
         <div class="lg:col-span-2 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 class="text-sm font-bold text-slate-900">صفحات فرود برتر (Top Landing Pages)</h3>
+            <h3 class="text-sm font-bold text-slate-900">پربازدیدترین صفحات ورودی</h3>
             <span class="text-xs text-slate-500">{{ formatFaNumber(stats.top_landing_pages?.length || 0) }} صفحه</span>
           </div>
           <div v-if="!stats.top_landing_pages || stats.top_landing_pages.length === 0" class="py-6 text-center text-xs text-slate-400">
-            داده‌ای برای صفحات فرود ثبت نشده است.
+            هنوز صفحه‌ای به‌عنوان ورودی ثبت نشده است.
           </div>
           <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div
-              v-for="lp in stats.top_landing_pages.slice(0, 8)"
-              :key="lp.url"
+              v-for="(lp, lpIdx) in stats.top_landing_pages.slice(0, 8)"
+              :key="lp.path || lp.url || lpIdx"
               class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3 text-xs"
             >
-              <span class="font-mono text-slate-800 truncate" dir="ltr">{{ lp.url }}</span>
+              <span class="font-mono text-slate-800 truncate" dir="ltr">{{ lp.path || lp.url || '/' }}</span>
               <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-emerald-700 shrink-0">
                 {{ formatFaNumber(lp.count) }} ورود
               </span>
@@ -864,7 +864,7 @@
         <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">قیف تبدیل بازدیدکننده به مشتری (Conversion Funnel)</h3>
+              <h3 class="text-sm font-bold text-slate-900">مسیر تبدیل بازدیدکننده به مشتری</h3>
               <p class="text-xs text-slate-500">نرخ عبور کاربران از ورود تا بررسی محصول، تعامل و ثبت استعلام/تماس</p>
             </div>
           </div>
@@ -893,7 +893,7 @@
 
         <!-- Locale Breakdown -->
         <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">تفکیک زبان بازدیدکنندگان (FA / EN / AR)</h3>
+          <h3 class="text-sm font-bold text-slate-900">زبان بازدیدکنندگان (فارسی / انگلیسی / عربی)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div
               v-for="loc in (stats.locale_breakdown || [])"
@@ -1105,7 +1105,7 @@ const executiveInsights = computed(() => {
     return !hasConversion && (s.duration_sec >= 45 || (s.page_count || 0) >= 3)
   }).length
 
-  const topLandingUrl = stats.value?.top_landing_pages?.[0]?.url || '/'
+  const topLandingUrl = stats.value?.top_landing_pages?.[0]?.path || stats.value?.top_landing_pages?.[0]?.url || '/'
   const hours = Array.isArray(stats.value?.hourly_timeline) ? stats.value.hourly_timeline : []
   let peak = { hour: -1, count: 0 }
   for (const h of hours) {
