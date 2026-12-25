@@ -258,7 +258,7 @@
             <!-- Right: Actions (POV, Edit, Password, Toggle, Delete) -->
             <div class="flex flex-wrap items-center gap-1.5 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
               <button
-                v-if="!adm.isSuperAdmin && adm.id !== userProfile.id"
+                v-if="!adm.isSuperAdmin && adm.id !== userProfile?.id"
                 type="button"
                 :disabled="povLoadingId === adm.id"
                 @click="startPov(adm)"
@@ -289,7 +289,7 @@
               </button>
 
               <button
-                v-if="!adm.isSuperAdmin && adm.id !== userProfile.id"
+                v-if="!adm.isSuperAdmin && adm.id !== userProfile?.id"
                 type="button"
                 @click="deleteAdmin(adm)"
                 class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center transition cursor-pointer"
@@ -369,6 +369,7 @@ import AdminFormModal from '~/components/dash/admins/AdminFormModal.vue'
 import AdminPasswordModal from '~/components/dash/admins/AdminPasswordModal.vue'
 import AdminWeeklyAnalytics from '~/components/dash/admins/AdminWeeklyAnalytics.vue'
 import { DASH_ROLES } from '~/utils/dashRoles'
+import { useDashRole } from '~/composables/useDashRole'
 import {
   DASH_MODULES_CATALOG,
   formatTehranDateTime,
@@ -378,6 +379,7 @@ import {
 
 definePageMeta({ layout: 'dash' })
 
+const { userProfile } = useDashRole()
 const fa = (v: string | number) => toPersianDigits(v)
 const rolesList = computed(() => Object.values(DASH_ROLES))
 const totalModulesCount = DASH_MODULES_CATALOG.length
