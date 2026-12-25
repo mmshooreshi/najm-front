@@ -25,8 +25,8 @@
     <div class="w-full max-w-[420px] bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-900/5 p-6 sm:p-8 relative z-10">
       <!-- Brand Header -->
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-16 h-16 rounded-2xl bg-najmgreen flex items-center justify-center shadow-md shadow-emerald-900/15 mb-3.5 p-2.5">
-          <img :src="najmLogoWhite" alt="لوگوی چاپ و بسته‌بندی نجم" class="w-full h-full object-contain" />
+        <div class="w-20 h-14 rounded-2xl bg-najmgreen flex items-center justify-center shadow-md shadow-emerald-900/15 mb-3.5 px-3 py-2 text-white">
+          <NajmLogoWhite class="w-full h-full" />
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
           ورود به پنل مدیریت
@@ -158,7 +158,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
-import najmLogoWhite from '~/assets/icons/najm-logo-white.svg'
+import NajmLogoWhite from '~/assets/icons/najm-logo-white.svg'
 
 definePageMeta({
   layout: false
