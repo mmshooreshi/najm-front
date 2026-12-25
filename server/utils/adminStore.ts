@@ -179,11 +179,59 @@ async function savePbPageDoc(slug: string, uiData: any): Promise<boolean> {
   }
 }
 
+const STAFF_EMAIL_MAP: Record<string, { email: string; mailboxAddress: string; legacyEmails?: string[] }> = {
+  masoud: {
+    email: 'admin@chapenajm.com',
+    mailboxAddress: 'm.tavangar@chapenajm.com',
+    legacyEmails: ['info@chapenajm.com']
+  },
+  'saeed-dt': {
+    email: 's.tavangar@chapenajm.com',
+    mailboxAddress: 's.tavangar@chapenajm.com',
+    legacyEmails: ['saeed-dt@chapenajm.com']
+  },
+  shahi: {
+    email: 'shahi@chapenajm.com',
+    mailboxAddress: 'shahi@chapenajm.com'
+  },
+  vojdani: {
+    email: 's.vojdani@chapenajm.com',
+    mailboxAddress: 's.vojdani@chapenajm.com',
+    legacyEmails: ['vojdani@chapenajm.com']
+  },
+  rahmanpour: {
+    email: 'rahmanpour@chapenajm.com',
+    mailboxAddress: 'rahmanpour@chapenajm.com'
+  },
+  piri: {
+    email: 'piri@chapenajm.com',
+    mailboxAddress: 'piri@chapenajm.com'
+  },
+  kalheidari: {
+    email: 'kalheidari@chapenajm.com',
+    mailboxAddress: 'kalheidari@chapenajm.com'
+  },
+  rahmani: {
+    email: 'rahmani@chapenajm.com',
+    mailboxAddress: 'rahmani@chapenajm.com'
+  },
+  barahmand: {
+    email: 'barahmand@chapenajm.com',
+    mailboxAddress: 'barahmand@chapenajm.com'
+  },
+  hasanpour: {
+    email: 'hasanpour@chapenajm.com',
+    mailboxAddress: 'hasanpour@chapenajm.com'
+  }
+}
+
 function buildSeedAdmins(): AdminAccount[] {
   const now = new Date().toISOString()
   return NAJM_STAFF_DIRECTORY.map((staff) => {
     const isOwner = staff.role === 'owner'
-    const email = isOwner ? 'admin@chapenajm.com' : `${staff.id}@chapenajm.com`
+    const mapped = STAFF_EMAIL_MAP[staff.id]
+    const email = mapped?.email || (isOwner ? 'admin@chapenajm.com' : `${staff.id}@chapenajm.com`)
+    const mailboxAddress = mapped?.mailboxAddress || (isOwner ? 'm.tavangar@chapenajm.com' : `${staff.id}@chapenajm.com`)
     return {
       id: staff.id,
       name: staff.name,
@@ -193,7 +241,7 @@ function buildSeedAdmins(): AdminAccount[] {
       role: staff.role,
       isSuperAdmin: isOwner,
       active: true,
-      mailboxAddress: isOwner ? 'info@chapenajm.com' : undefined,
+      mailboxAddress,
       permissions: buildDefaultPermissionsForRole(staff.role),
       createdAt: now,
       updatedAt: now,
@@ -204,6 +252,40 @@ function buildSeedAdmins(): AdminAccount[] {
       notes: ''
     }
   })
+}
+
+function reconcileStaffEmails(admins: AdminAccount[]): { list: AdminAccount[]; changed: boolean } {
+  let changed = false
+  const list = admins.map((a) => {
+    const permissions = normalizePermissions(a.permissions, a.role)
+    const mapped = STAFF_EMAIL_MAP[a.id]
+    if (!mapped) {
+      return { ...a, permissions }
+    }
+    const currentEmail = (a.email || '').trim().toLowerCase()
+    const currentMailbox = (a.mailboxAddress || '').trim().toLowerCase()
+    const legacySet = new Set((mapped.legacyEmails || []).map(e => e.toLowerCase()))
+
+    let nextEmail = a.email
+    if (!currentEmail || legacySet.has(currentEmail)) {
+      nextEmail = mapped.email
+      changed = true
+    }
+
+    let nextMailbox = a.mailboxAddress
+    if (!currentMailbox || legacySet.has(currentMailbox)) {
+      nextMailbox = mapped.mailboxAddress
+      changed = true
+    }
+
+    return {
+      ...a,
+      email: nextEmail,
+      mailboxAddress: nextMailbox,
+      permissions
+    }
+  })
+  return { list, changed }
 }
 
 export function sanitizeAdmin(admin: AdminAccount): PublicAdminAccount {
@@ -217,25 +299,30 @@ export function sanitizeAdmin(admin: AdminAccount): PublicAdminAccount {
 export async function readAdminDirectory(): Promise<AdminDirectoryDoc> {
   const remote = await fetchPbPageDoc<AdminDirectoryDoc>(DIRECTORY_SLUG)
   if (remote && Array.isArray(remote.admins) && remote.admins.length > 0) {
-    writeLocalJson(DIRECTORY_FILE, remote)
-    return {
-      updatedAt: remote.updatedAt || new Date().toISOString(),
-      admins: remote.admins.map((a) => ({
-        ...a,
-        permissions: normalizePermissions(a.permissions, a.role)
-      }))
+    const { list, changed } = reconcileStaffEmails(remote.admins)
+    const normalized: AdminDirectoryDoc = {
+      updatedAt: changed ? new Date().toISOString() : (remote.updatedAt || new Date().toISOString()),
+      admins: list
     }
+    writeLocalJson(DIRECTORY_FILE, normalized)
+    if (changed) {
+      await savePbPageDoc(DIRECTORY_SLUG, normalized)
+    }
+    return normalized
   }
 
   const local = readLocalJson<AdminDirectoryDoc>(DIRECTORY_FILE)
   if (local && Array.isArray(local.admins) && local.admins.length > 0) {
-    return {
-      updatedAt: local.updatedAt || new Date().toISOString(),
-      admins: local.admins.map((a) => ({
-        ...a,
-        permissions: normalizePermissions(a.permissions, a.role)
-      }))
+    const { list, changed } = reconcileStaffEmails(local.admins)
+    const normalized: AdminDirectoryDoc = {
+      updatedAt: changed ? new Date().toISOString() : (local.updatedAt || new Date().toISOString()),
+      admins: list
     }
+    if (changed) {
+      writeLocalJson(DIRECTORY_FILE, normalized)
+      await savePbPageDoc(DIRECTORY_SLUG, normalized)
+    }
+    return normalized
   }
 
   const seeded: AdminDirectoryDoc = {

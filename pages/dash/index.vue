@@ -7,6 +7,7 @@
         <div class="flex items-center gap-2.5 flex-wrap">
           <h2 class="text-xl font-bold text-slate-900">پیشخوان مدیریت چاپ و بسته‌بندی نجم</h2>
           <NuxtLink
+            v-if="canTraffic"
             to="/dash/traffic"
             class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100/80 text-emerald-800 border border-emerald-200 flex items-center gap-1.5 hover:bg-emerald-200/70 transition"
           >
@@ -24,6 +25,7 @@
 
       <div class="flex items-center gap-2.5">
         <NuxtLink
+          v-if="canTraffic"
           to="/dash/traffic"
           class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold transition flex items-center gap-2"
         >
@@ -31,6 +33,7 @@
           <span>تحلیل کامل ترافیک</span>
         </NuxtLink>
         <NuxtLink
+          v-if="canRequests"
           to="/dash/requests"
           class="px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition flex items-center gap-2"
         >
@@ -40,8 +43,8 @@
       </div>
     </div>
 
-    <!-- 4 Clickable KPI Cards + Quick Summary Icon -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Clickable KPI Cards (Filtered strictly by admin permissions) -->
+    <div v-if="kpiCards.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div
         v-for="card in kpiCards"
         :key="card.key"
@@ -61,8 +64,8 @@
       </div>
     </div>
 
-    <!-- Key Analytics Overview Panel -->
-    <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-5">
+    <!-- Key Analytics Overview Panel (Traffic-permitted admins only) -->
+    <div v-if="canTraffic" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div class="flex items-center gap-2.5">
           <AdminIcon name="chart-pie" class="w-5 h-5 text-najmgreen" />
@@ -143,9 +146,9 @@
       </div>
     </div>
 
-    <!-- System Health Strip -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <NuxtLink to="/dash/backups" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
+    <!-- System Health Strip (Filtered by admin permissions) -->
+    <div v-if="canBackups || canMail || canTraffic" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <NuxtLink v-if="canBackups" to="/dash/backups" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">وضعیت دیتابیس</div>
           <div class="font-bold text-slate-900 mt-1">{{ systemStatus.dbOk ? 'متصل و پایدار' : 'در انتظار بررسی' }}</div>
@@ -153,7 +156,7 @@
         <span class="w-2.5 h-2.5 rounded-full" :class="systemStatus.dbOk ? 'bg-emerald-500' : 'bg-amber-400'"></span>
       </NuxtLink>
 
-      <NuxtLink to="/dash/backups" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
+      <NuxtLink v-if="canBackups" to="/dash/backups" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">بکاپ کامل و زمان‌بندی</div>
           <div class="font-bold text-slate-900 mt-1">{{ formatFa(systemStatus.backupsCount) }} نسخه ({{ systemStatus.scheduleEnabled ? 'خودکار فعال' : 'دستی' }})</div>
@@ -161,7 +164,7 @@
         <AdminIcon name="history" class="w-4 h-4 text-emerald-700" />
       </NuxtLink>
 
-      <NuxtLink to="/dash/mail" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
+      <NuxtLink v-if="canMail" to="/dash/mail" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">ایمیل سازمانی</div>
           <div class="font-bold text-slate-900 mt-1">{{ systemStatus.mailOk ? 'متصل و آماده' : 'نیازمند تنظیم DNS/رمز' }}</div>
@@ -169,7 +172,7 @@
         <span class="w-2.5 h-2.5 rounded-full" :class="systemStatus.mailOk ? 'bg-emerald-500' : 'bg-amber-400'"></span>
       </NuxtLink>
 
-      <NuxtLink to="/dash/traffic" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
+      <NuxtLink v-if="canTraffic" to="/dash/traffic" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">سئو و نقشه‌ی سایت</div>
           <div class="font-bold text-slate-900 mt-1">{{ formatFa(systemStatus.seoReady) }} / {{ formatFa(systemStatus.totalPages) }} صفحه</div>
@@ -181,7 +184,7 @@
     <!-- Main Workspace Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left (2 Cols): Real Incoming Inquiries Feed -->
-      <div class="lg:col-span-2 rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
+      <div v-if="canRequests" class="lg:col-span-2 rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <AdminIcon name="mail" class="w-4 h-4 text-emerald-700" />
@@ -233,7 +236,7 @@
       </div>
 
       <!-- Right (1 Col): Quick Actions -->
-      <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
+      <div v-if="quickLinks.length" :class="canRequests ? '' : 'lg:col-span-3'" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
         <h3 class="text-base font-bold text-slate-900">دسترسی سریع به بخش‌ها</h3>
         <div class="space-y-2.5 text-sm">
           <NuxtLink
@@ -319,10 +322,17 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import DashStatCard from '~/components/dash/DashStatCard.vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
+import { useDashRole } from '~/composables/useDashRole'
 
 definePageMeta({
   layout: 'dash'
 })
+
+const { isRouteAllowed } = useDashRole()
+const canRequests = computed(() => isRouteAllowed('/dash/requests'))
+const canTraffic = computed(() => isRouteAllowed('/dash/traffic'))
+const canBackups = computed(() => isRouteAllowed('/dash/backups'))
+const canMail = computed(() => isRouteAllowed('/dash/mail'))
 
 const dashHydrated = useDashboardHydrated('dash-home')
 const loading = ref(!dashHydrated.value)
@@ -365,48 +375,50 @@ const pendingCount = computed(() =>
   requestsList.value.filter(r => !r.archived && r.status === 'new').length
 )
 
-const kpiCards = computed(() => [
-  {
-    key: 'requests',
-    title: 'استعلام‌های جدید',
-    count: requestsList.value.filter(r => !r.archived).length,
-    unit: 'درخواست',
-    subtitle: 'فرم‌های ثبت‌شده در سایت',
-    icon: 'mail',
-    variant: 'emerald' as const,
-    to: '/dash/requests'
-  },
-  {
-    key: 'products',
-    title: 'نمونه‌کارها و محصولات',
-    count: productsList.value.length,
-    unit: 'محصول',
-    subtitle: 'هاردباکس، کارتن و لیبل',
-    icon: 'crop',
-    variant: 'amber' as const,
-    to: '/dash/products'
-  },
-  {
-    key: 'posts',
-    title: 'مقالات منتشر شده',
-    count: postsList.value.length,
-    unit: 'مقاله',
-    subtitle: 'مطالب وبلاگ و اخبار',
-    icon: 'file',
-    variant: 'purple' as const,
-    to: '/dash/blog'
-  },
-  {
-    key: 'media',
-    title: 'فایل‌ها و تصاویر',
-    count: mediaCount.value,
-    unit: 'فایل',
-    subtitle: 'تصاویر محصولات و کاتالوگ',
-    icon: 'photo',
-    variant: 'cyan' as const,
-    to: '/dash/media'
-  }
-])
+const kpiCards = computed(() =>
+  [
+    {
+      key: 'requests',
+      title: 'استعلام‌های جدید',
+      count: requestsList.value.filter(r => !r.archived).length,
+      unit: 'درخواست',
+      subtitle: 'فرم‌های ثبت‌شده در سایت',
+      icon: 'mail',
+      variant: 'emerald' as const,
+      to: '/dash/requests'
+    },
+    {
+      key: 'products',
+      title: 'نمونه‌کارها و محصولات',
+      count: productsList.value.length,
+      unit: 'محصول',
+      subtitle: 'هاردباکس، کارتن و لیبل',
+      icon: 'crop',
+      variant: 'amber' as const,
+      to: '/dash/products'
+    },
+    {
+      key: 'posts',
+      title: 'مقالات منتشر شده',
+      count: postsList.value.length,
+      unit: 'مقاله',
+      subtitle: 'مطالب وبلاگ و اخبار',
+      icon: 'file',
+      variant: 'purple' as const,
+      to: '/dash/blog'
+    },
+    {
+      key: 'media',
+      title: 'فایل‌ها و تصاویر',
+      count: mediaCount.value,
+      unit: 'فایل',
+      subtitle: 'تصاویر محصولات و کاتالوگ',
+      icon: 'photo',
+      variant: 'cyan' as const,
+      to: '/dash/media'
+    }
+  ].filter(card => isRouteAllowed(card.to))
+)
 
 const topPagesList = computed(() => {
   const s = trafficStats.value || {}
@@ -428,7 +440,7 @@ function openKpiPreview(key: string) {
   kpiPreviewKey.value = key
 }
 
-const quickLinks = [
+const allQuickLinks = [
   { to: '/dash/requests', label: 'پیگیری استعلام‌ها (CRM)', action: 'مدیریت', icon: 'mail' },
   { to: '/dash/messaging', label: 'مرکز ربات‌های بله و تلگرام', action: 'تنظیم', icon: 'sparkles' },
   { to: '/dash/mail', label: 'ایمیل سازمانی (@chapenajm.com)', action: 'صندوق', icon: 'mail' },
@@ -436,8 +448,10 @@ const quickLinks = [
   { to: '/dash/content', label: 'متن‌ها، سئو و تلفن‌ها', action: 'ویرایش', icon: 'edit' },
   { to: '/dash/backups', label: 'پشتیبان‌گیری و بازیابی', action: 'مدیریت', icon: 'history' }
 ]
+const quickLinks = computed(() => allQuickLinks.filter(l => isRouteAllowed(l.to)))
 
 async function refreshAnalyticsSilent() {
+  if (!canTraffic.value) return
   if (typeof document !== 'undefined' && document.hidden) return
   try {
     const [liveRes, trRes]: any = await Promise.all([
@@ -452,39 +466,67 @@ async function refreshAnalyticsSilent() {
 async function loadData() {
   if (!dashHydrated.value) loading.value = true
   try {
-    await Promise.allSettled([
-      $fetch<any>('/api/admin/requests').then((reqRes) => {
-        if (reqRes?.items) requestsList.value = reqRes.items
-      }),
-      $fetch<any>('/api/products').then((prodRes) => {
-        if (prodRes?.items) productsList.value = prodRes.items
-      }),
-      $fetch<any>('/api/posts').then((postRes) => {
-        if (postRes?.items) postsList.value = postRes.items
-      }),
-      $fetch<any>('/api/admin/media').then((mediaRes) => {
-        const count = mediaRes?.totalItems ?? mediaRes?.items?.length
-        if (typeof count === 'number') mediaCount.value = count
-      }),
-      $fetch<any>('/api/admin/backups').then((backupRes) => {
-        if (backupRes && (backupRes.ok || backupRes.health || backupRes.backups)) {
-          systemStatus.value.dbOk = Boolean(backupRes.health?.ok ?? backupRes.pbHealth?.connected)
-          systemStatus.value.backupsCount = backupRes.backups?.length ?? 0
-          systemStatus.value.scheduleEnabled = Boolean(backupRes.schedule?.enabled)
-        }
-      }),
-      $fetch<any>('/api/admin/seo-audit').then((seoRes) => {
-        if (seoRes?.summary) {
-          systemStatus.value.seoReady = seoRes.summary.seoReadyCount ?? seoRes.summary.seoReadyPages ?? 0
-          systemStatus.value.totalPages = seoRes.summary.totalPages ?? 0
-        }
-      }),
-      $fetch<any>('/api/admin/mail/status').then((mailRes) => {
-        if (mailRes?.ok) {
-          systemStatus.value.mailOk = Boolean(mailRes.complete)
-        }
-      })
-    ])
+    const tasks: Promise<any>[] = []
+    if (canRequests.value) {
+      tasks.push(
+        $fetch<any>('/api/admin/requests').then((reqRes) => {
+          if (reqRes?.items) requestsList.value = reqRes.items
+        })
+      )
+    }
+    if (isRouteAllowed('/dash/products')) {
+      tasks.push(
+        $fetch<any>('/api/products').then((prodRes) => {
+          if (prodRes?.items) productsList.value = prodRes.items
+        })
+      )
+    }
+    if (isRouteAllowed('/dash/blog')) {
+      tasks.push(
+        $fetch<any>('/api/posts').then((postRes) => {
+          if (postRes?.items) postsList.value = postRes.items
+        })
+      )
+    }
+    if (isRouteAllowed('/dash/media')) {
+      tasks.push(
+        $fetch<any>('/api/admin/media').then((mediaRes) => {
+          const count = mediaRes?.totalItems ?? mediaRes?.items?.length
+          if (typeof count === 'number') mediaCount.value = count
+        })
+      )
+    }
+    if (canBackups.value) {
+      tasks.push(
+        $fetch<any>('/api/admin/backups').then((backupRes) => {
+          if (backupRes && (backupRes.ok || backupRes.health || backupRes.backups)) {
+            systemStatus.value.dbOk = Boolean(backupRes.health?.ok ?? backupRes.pbHealth?.connected)
+            systemStatus.value.backupsCount = backupRes.backups?.length ?? 0
+            systemStatus.value.scheduleEnabled = Boolean(backupRes.schedule?.enabled)
+          }
+        })
+      )
+    }
+    if (isRouteAllowed('/dash/content')) {
+      tasks.push(
+        $fetch<any>('/api/admin/seo-audit').then((seoRes) => {
+          if (seoRes?.summary) {
+            systemStatus.value.seoReady = seoRes.summary.seoReadyCount ?? seoRes.summary.seoReadyPages ?? 0
+            systemStatus.value.totalPages = seoRes.summary.totalPages ?? 0
+          }
+        })
+      )
+    }
+    if (canMail.value) {
+      tasks.push(
+        $fetch<any>('/api/admin/mail/status').then((mailRes) => {
+          if (mailRes?.ok) {
+            systemStatus.value.mailOk = Boolean(mailRes.complete)
+          }
+        })
+      )
+    }
+    await Promise.allSettled(tasks)
     dashHydrated.value = true
   } finally {
     loading.value = false

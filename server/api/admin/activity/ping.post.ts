@@ -48,7 +48,14 @@ export default defineEventHandler(async (event) => {
         (adminEmail && a.email.trim().toLowerCase() === adminEmail.trim().toLowerCase())
     )
     if (target) {
-      target.lastSeenAt = new Date().toISOString()
+      const now = new Date().toISOString()
+      target.lastSeenAt = now
+      if (!target.lastLoginAt) {
+        target.lastLoginAt = now
+      }
+      if (!target.loginCount || target.loginCount < 1) {
+        target.loginCount = 1
+      }
       target.lastSection = section
       await saveAdminDirectory(dir)
     }

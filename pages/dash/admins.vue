@@ -230,8 +230,8 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-5 text-xs shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
               <div>
                 <div class="text-[10px] text-slate-400 font-semibold">آخرین ورود</div>
-                <div class="font-bold text-slate-800 mt-0.5">{{ formatTehranDateTime(adm.lastLoginAt) }}</div>
-                <div class="text-[10px] text-slate-500">کل ورودها: {{ fa(adm.loginCount || 0) }}</div>
+                <div class="font-bold text-slate-800 mt-0.5">{{ formatTehranDateTime(adm.lastLoginAt || adm.lastSeenAt) }}</div>
+                <div class="text-[10px] text-slate-500">کل ورودها: {{ fa(adm.loginCount || (adm.weeklyLogins || 0)) }}</div>
               </div>
 
               <div>
@@ -258,6 +258,7 @@
             <!-- Right: Actions (POV, Edit, Password, Toggle, Delete) -->
             <div class="flex flex-wrap items-center gap-1.5 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
               <button
+                v-if="!adm.isSuperAdmin && adm.id !== userProfile.id"
                 type="button"
                 :disabled="povLoadingId === adm.id"
                 @click="startPov(adm)"
@@ -288,6 +289,7 @@
               </button>
 
               <button
+                v-if="!adm.isSuperAdmin && adm.id !== userProfile.id"
                 type="button"
                 @click="deleteAdmin(adm)"
                 class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center transition cursor-pointer"

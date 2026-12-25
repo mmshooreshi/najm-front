@@ -25,6 +25,9 @@ export default defineEventHandler(async (event) => {
   if (!target) {
     throw createError({ statusCode: 404, statusMessage: 'ادمین موردنظر یافت نشد.' })
   }
+  if (target.isSuperAdmin || target.id === actor.id) {
+    throw createError({ statusCode: 400, statusMessage: 'امکان ورود به نمای POV برای حساب سوپر ادمین وجود ندارد.' })
+  }
 
   const permissions = normalizePermissions(target.permissions, target.role)
   const allowedRoutes = getAllowedRoutesFromPermissions(permissions)
