@@ -55,8 +55,7 @@ export function readMailConfig(): MailSystemConfig {
   return { ...DEFAULT_MAIL_CONFIG }
 }
 
-export function writeMailConfig(cfg: Partial<MailSystemConfig>): MailSystemConfig {
-  const current = readMailConfig()
+function mergeMailConfigs(current: MailSystemConfig, cfg: Partial<MailSystemConfig>): MailSystemConfig {
   const mergedOverrides: Record<string, MailboxOverride> = {
     ...(current.mailboxConfigs || {})
   }
@@ -69,12 +68,18 @@ export function writeMailConfig(cfg: Partial<MailSystemConfig>): MailSystemConfi
       }
     }
   }
-  const next: MailSystemConfig = {
+  return {
     ...current,
     ...(cfg || {}),
     password: cfg.password !== undefined && cfg.password !== '' ? cfg.password : current.password,
+    mailboxes: Array.isArray(cfg.mailboxes) && cfg.mailboxes.length > 0 ? cfg.mailboxes : current.mailboxes,
     mailboxConfigs: mergedOverrides
   }
+}
+
+export function writeMailConfig(cfg: Partial<MailSystemConfig>, base?: MailSystemConfig): MailSystemConfig {
+  const current = base || readMailConfig()
+  const next = mergeMailConfigs(current, cfg)
   try {
     const dir = path.dirname(CONFIG_PATH)
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
@@ -89,7 +94,6 @@ function buildAuthHeader(email: string, password: string): string {
 
 export async function readMailConfigAsync(): Promise<MailSystemConfig> {
   const local = readMailConfig()
-  if (local.password) return local
   try {
     const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
       query: { filter: `slug="${PB_MAIL_SLUG}"`, perPage: 1 },
@@ -98,18 +102,29 @@ export async function readMailConfigAsync(): Promise<MailSystemConfig> {
     })
     const rec = res?.items?.[0]
     if (rec?.uiData && typeof rec.uiData === 'object') {
-      return {
+      const remote: MailSystemConfig = {
         ...DEFAULT_MAIL_CONFIG,
         ...rec.uiData,
-        mailboxes: Array.isArray(rec.uiData.mailboxes) && rec.uiData.mailboxes.length > 0 ? rec.uiData.mailboxes : DEFAULT_MAIL_CONFIG.mailboxes
+        mailboxes: Array.isArray(rec.uiData.mailboxes) && rec.uiData.mailboxes.length > 0 ? rec.uiData.mailboxes : DEFAULT_MAIL_CONFIG.mailboxes,
+        mailboxConfigs: rec.uiData.mailboxConfigs || {}
       }
+      // Keep local lambda cache warm without losing remote fields
+      try {
+        const dir = path.dirname(CONFIG_PATH)
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+        fs.writeFileSync(CONFIG_PATH, JSON.stringify(remote, null, 2), 'utf-8')
+      } catch {}
+      return remote
     }
   } catch {}
   return local
 }
 
 export async function writeMailConfigAsync(cfg: Partial<MailSystemConfig>): Promise<MailSystemConfig> {
-  const next = writeMailConfig(cfg)
+  // Always read authoritative PocketBase state first so partial updates (e.g. a single mailbox's displayName/password)
+  // never overwrite or wipe out previously saved passwords on ephemeral serverless lambdas.
+  const current = await readMailConfigAsync()
+  const next = writeMailConfig(cfg, current)
   try {
     const existing: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
       query: { filter: `slug="${PB_MAIL_SLUG}"`, perPage: 1 },
@@ -128,7 +143,7 @@ export async function writeMailConfigAsync(cfg: Partial<MailSystemConfig>): Prom
       await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
         method: 'POST',
         headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
-        body: { slug: PB_MAIL_SLUG, uiData: next },
+        body: { slug: PB_MAIL_SLUG, title: PB_MAIL_SLUG, layoutType: 'custom', uiData: next },
         timeout: 4000
       })
     }

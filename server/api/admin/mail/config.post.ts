@@ -9,12 +9,21 @@ export default defineEventHandler(async (event) => {
 
   const body = await readBody(event)
   const updated = await writeMailConfigAsync(body || {})
+  const safeMailboxConfigs: Record<string, { hasPassword: boolean; displayName: string; signature: string }> = {}
+  for (const [mb, ov] of Object.entries(updated.mailboxConfigs || {})) {
+    safeMailboxConfigs[mb] = {
+      hasPassword: Boolean(ov?.password),
+      displayName: ov?.displayName || '',
+      signature: ov?.signature || ''
+    }
+  }
   return {
     ok: true,
     config: {
       ...updated,
       hasPassword: Boolean(updated.password),
-      password: ''
+      password: '',
+      mailboxConfigs: safeMailboxConfigs
     }
   }
 })
