@@ -27,7 +27,7 @@
         type="tel"
         inputmode="numeric"
         autocomplete="tel"
-        :placeholder="placeholder || (isRTL ? '۰۹۱۲۳۴۵۶۷۸۹' : '09123456789')"
+        :placeholder="placeholder || tr('۰۹۱۲۳۴۵۶۷۸۹', '+98 912 345 6789', '٠٩١٢٣٤٥٦٧٨٩')"
         :dir="isRTL ? 'rtl' : 'ltr'"
         class="w-full py-3 px-4 text-sm font-semibold text-gray-900 bg-transparent focus:outline-none placeholder:text-gray-400 placeholder:font-normal tracking-normal"
         :class="isRTL ? 'text-right' : 'text-left'"
@@ -40,7 +40,7 @@
           type="button"
           @click="clearInput"
           class="w-5 h-5 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600 flex items-center justify-center text-[10px] transition cursor-pointer"
-          :title="isRTL ? 'پاک کردن' : 'Clear'"
+          :title="tr('پاک کردن', 'Clear', 'مسح')"
         >
           ✕
         </button>
@@ -75,7 +75,7 @@ const emit = defineEmits<{
   (e: 'valid', isValid: boolean): void
 }>()
 
-const { language } = useLocale()
+const { language, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const isFarsi = computed(() => (language.value || '').toUpperCase() === 'FA')
 

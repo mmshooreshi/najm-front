@@ -7,7 +7,7 @@
       :dir="isRTL ? 'rtl' : 'ltr'"
       role="dialog"
       aria-modal="true"
-      :aria-label="isRTL ? 'منوی ناوبری' : 'Navigation Menu'"
+      :aria-label="tr('منوی ناوبری', 'Navigation Menu', 'قائمة التنقل')"
     >
       <!-- Backdrop Overlay -->
       <transition appear name="drawer-backdrop">
@@ -47,7 +47,7 @@
                 type="button"
                 @click="closeDrawer"
                 class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gray-100 hover:bg-gray-200 active:scale-90 flex items-center justify-center text-gray-700 transition-all duration-150 cursor-pointer select-none"
-                :aria-label="isRTL ? 'بستن منو' : 'Close Menu'"
+                :aria-label="tr('بستن منو', 'Close Menu', 'إغلاق القائمة')"
               >
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -122,7 +122,7 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void
 }>()
 
-const { language, localePath } = useLocale()
+const { language, localePath, tr } = useLocale()
 const { user, isAuthenticated } = useAuth()
 const { preloadMenuRoutes } = useMenu()
 const route = useRoute()

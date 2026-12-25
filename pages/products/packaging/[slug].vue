@@ -3,11 +3,11 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 bg-najmback">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 mb-6" :class="isRTL ? 'text-right' : 'text-left'">
-      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ tr('محصولات', 'Products', 'المنتجات') }}</NuxtLink>
       <span>/</span>
-      <span class="text-gray-800 font-medium">{{ isRTL ? 'بسته‌بندی و جعبه‌سازی' : 'Packaging & Boxes' }}</span>
+      <span class="text-gray-800 font-medium">{{ tr('بسته‌بندی و جعبه‌سازی', 'Packaging & Boxes', 'التغليف والعلب') }}</span>
     </nav>
 
     <!-- Main Product Card / Hero -->
@@ -22,7 +22,7 @@
           />
           <div class="absolute top-3 right-3">
             <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/95 backdrop-blur-md text-najmgreen shadow-xs border border-gray-100" v-editable="'badge'">
-              {{ product.badge || (isRTL ? 'تولید صنعتی' : 'Industrial Run') }}
+              {{ product.badge || tr('تولید صنعتی', 'Industrial Run', 'إنتاج صناعي') }}
             </span>
           </div>
         </div>
@@ -56,23 +56,23 @@
         <!-- Badges / Key Specs -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
-            <span class="block text-[11px] text-gray-500 mb-0.5">{{ isRTL ? 'حداقل تیراژ:' : 'Min Run:' }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('حداقل تیراژ:', 'Min Run:', 'الحد الأدنى للطلب:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 break-words" v-editable="'minOrder'">{{ product.minOrder }}</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
-            <span class="block text-[11px] text-gray-500 mb-0.5">{{ isRTL ? 'زمان تحویل:' : 'Lead Time:' }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('زمان تحویل:', 'Lead Time:', 'مدة التسليم:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 break-words" v-editable="'leadTime'">{{ product.leadTime }}</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40 col-span-2 sm:col-span-1">
-            <span class="block text-[11px] text-gray-500 mb-0.5">{{ isRTL ? 'نوع چاپ:' : 'Press / Method:' }}</span>
-            <span class="text-xs sm:text-sm font-bold text-najmgreen text-d4 break-words" v-editable="'printType'">{{ product.printType || (isRTL ? 'افست ۵ رنگ هایدلبرگ' : 'Heidelberg 5-Color Offset') }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('نوع چاپ:', 'Press / Method:', 'نوع الطباعة:') }}</span>
+            <span class="text-xs sm:text-sm font-bold text-najmgreen text-d4 break-words" v-editable="'printType'">{{ product.printType || tr('افست ۵ رنگ هایدلبرگ', 'Heidelberg 5-Color Offset', 'أوفست هايدلبرغ ۵ ألوان') }}</span>
           </div>
         </div>
 
         <!-- Material & Finishing options -->
         <div class="space-y-2.5 pt-2">
           <h3 class="text-xs font-bold text-gray-900 tracking-wider text-d4 break-words" v-editable="'materialsTitle'">
-            {{ product.materialsTitle || (isRTL ? 'متریال و گرماژهای قابل سفارش:' : 'Available Materials & Calipers:') }}
+            {{ product.materialsTitle || tr('متریال و گرماژهای قابل سفارش:', 'Available Materials & Calipers:', 'الخامات والأوزان المتوفرة:') }}
           </h3>
           <div class="flex flex-wrap gap-2">
             <span
@@ -88,7 +88,7 @@
 
         <div class="space-y-2.5">
           <h3 class="text-xs font-bold text-gray-900 tracking-wider text-d4 break-words" v-editable="'finishesTitle'">
-            {{ product.finishesTitle || (isRTL ? 'خدمات تکمیلی پس از چاپ:' : 'Post-Press Finishing Options:') }}
+            {{ product.finishesTitle || tr('خدمات تکمیلی پس از چاپ:', 'Post-Press Finishing Options:', 'خدمات التشطيب ما بعد الطباعة:') }}
           </h3>
           <div class="flex flex-wrap gap-2">
             <span
@@ -111,7 +111,7 @@
             data-telemetry-cat="conversion"
             class="flex-1 py-3 px-5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs text-center shadow-xs transition text-d4"
           >
-            <span v-editable="'inquiryBtn'">{{ product.inquiryBtn || (isRTL ? 'درخواست استعلام قیمت و ابعاد' : 'Request Quote & Custom Sizing') }}</span>
+            <span v-editable="'inquiryBtn'">{{ product.inquiryBtn || tr('درخواست استعلام قیمت و ابعاد', 'Request Quote & Custom Sizing', 'طلب عرض سعر وتحديد المقاسات') }}</span>
           </NuxtLink>
           <NuxtLink
             :to="localePath('/services/box-mockup')"
@@ -129,23 +129,23 @@
 
     <!-- Technical Specs & Features Detail -->
     <div class="bg-white rounded-3xl p-5 sm:p-10 shadow-xs border border-najmborder/40 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
-      <h2 class="text-lg font-bold text-gray-900 text-d4 break-words">{{ isRTL ? 'مشخصات فنی و استانداردهای تولید' : 'Technical Specifications & Production Standards' }}</h2>
+      <h2 class="text-lg font-bold text-gray-900 text-d4 break-words">{{ tr('مشخصات فنی و استانداردهای تولید', 'Technical Specifications & Production Standards', 'المواصفات الفنية ومعايير الإنتاج') }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
         <div class="flex justify-between py-3 border-b border-gray-100 flex-wrap gap-2">
-          <span class="text-gray-500">{{ isRTL ? 'قابلیت سفارشی‌سازی ابعاد:' : 'Custom Dimensions:' }}</span>
-          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.dimensions'">{{ product.specs?.dimensions || (isRTL ? 'کاملاً نامحدود بر اساس ساختار محصول شما' : 'Customizable to exact product dimensions') }}</span>
+          <span class="text-gray-500">{{ tr('قابلیت سفارشی‌سازی ابعاد:', 'Custom Dimensions:', 'تخصيص المقاسات:') }}</span>
+          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.dimensions'">{{ product.specs?.dimensions || tr('کاملاً نامحدود بر اساس ساختار محصول شما', 'Customizable to exact product dimensions', 'تخصيص كامل حسب أبعاد منتجك') }}</span>
         </div>
         <div class="flex justify-between py-3 border-b border-gray-100 flex-wrap gap-2">
-          <span class="text-gray-500">{{ isRTL ? 'تست استحکام و مقاومت:' : 'Strength & Crush Testing:' }}</span>
-          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.strength'">{{ product.specs?.strength || (isRTL ? 'تست فشار و خمش استاندارد (BCT / ECT)' : 'Standard ECT/BCT compression & crush certified') }}</span>
+          <span class="text-gray-500">{{ tr('تست استحکام و مقاومت:', 'Strength & Crush Testing:', 'اختبار المتانة والضغط:') }}</span>
+          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.strength'">{{ product.specs?.strength || tr('تست فشار و خمش استاندارد (BCT / ECT)', 'Standard ECT/BCT compression & crush certified', 'معتمد لاختبارات الضغط والانحناء القياسية (BCT / ECT)') }}</span>
         </div>
         <div class="flex justify-between py-3 border-b border-gray-100 flex-wrap gap-2">
-          <span class="text-gray-500">{{ isRTL ? 'نوع چسب و اتصال:' : 'Adhesion & Joint:' }}</span>
-          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.glue'">{{ product.specs?.glue || (isRTL ? 'چسب گرم و سرد خطی / لاک‌باتم اتوماتیک' : 'Automated Hot/Cold Melt & Crash-Lock Gluing') }}</span>
+          <span class="text-gray-500">{{ tr('نوع چسب و اتصال:', 'Adhesion & Joint:', 'نوع اللصق والتجميع:') }}</span>
+          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.glue'">{{ product.specs?.glue || tr('چسب گرم و سرد خطی / لاک‌باتم اتوماتیک', 'Automated Hot/Cold Melt & Crash-Lock Gluing', 'لصق حراري وبارد خطي / قفل سفلي أوتوماتيكي') }}</span>
         </div>
         <div class="flex justify-between py-3 border-b border-gray-100 flex-wrap gap-2">
-          <span class="text-gray-500">{{ isRTL ? 'پوشش‌های محافظتی:' : 'Protective Coatings:' }}</span>
-          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.coating'">{{ product.specs?.coating || (isRTL ? 'سلفون مات، براق، ضدخش و واتربیس' : 'Thermal Matte/Gloss/Anti-scratch Lamination & Aqueous') }}</span>
+          <span class="text-gray-500">{{ tr('پوشش‌های محافظتی:', 'Protective Coatings:', 'طلاءات الحماية:') }}</span>
+          <span class="font-semibold text-gray-800 break-words" v-editable="'specs.coating'">{{ product.specs?.coating || tr('سلفون مات، براق، ضدخش و واتربیس', 'Thermal Matte/Gloss/Anti-scratch Lamination & Aqueous', 'سلفان مطفي ولامع ومضاد للخدش وطلاء مائي') }}</span>
         </div>
       </div>
     </div>
@@ -168,7 +168,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language, localePath } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const route = useRoute()
@@ -208,8 +208,8 @@ const packagingMediaBySlug: Record<string, { image: string; gallery: string[] }>
       '/images/portfolio/instant-coffee-dispenser-box-36/najm-instant-coffee-dispenser-box-01-800w.webp',
       '/images/portfolio/kids-carry-handle-box-33/najm-kids-carry-handle-box-01-800w.webp',
       '/images/portfolio/pharma-folding-carton-diecut-09/najm-pharma-folding-carton-diecut-01-800w.webp',
-      '/images/portfolio/interior-printed-mailer-box-14/najm-interior-printed-mailer-box-01-800w.webp',
-      '/images/portfolio/dessert-folding-carton-22/najm-dessert-folding-carton-01-800w.webp'
+      '/images/portfolio/custom-printed-ecommerce-mailer-box-14/najm-custom-printed-ecommerce-mailer-box-01-800w.webp',
+      '/images/portfolio/food-dessert-packaging-box-diecut-22/najm-food-dessert-packaging-box-diecut-01-800w.webp'
     ]
   },
   'hard-box': {
@@ -217,7 +217,7 @@ const packagingMediaBySlug: Record<string, { image: string; gallery: string[] }>
     gallery: [
       '/videos/01.webp',
       '/videos/02.webp',
-      '/images/portfolio/cylindrical-tube-box-28/najm-cylindrical-tube-box-01-800w.webp',
+      '/images/portfolio/cylindrical-paper-tube-packaging-28/najm-cylindrical-paper-tube-packaging-01-800w.webp',
       '/images/portfolio/luxury-perfume-box-diecut-35/najm-luxury-perfume-box-diecut-03-800w.webp',
       '/videos/30.webp'
     ]
@@ -227,11 +227,11 @@ const packagingMediaBySlug: Record<string, { image: string; gallery: string[] }>
     gallery: ['/videos/16.webp', '/videos/30.webp', '/videos/06.webp', '/videos/27.webp']
   },
   labels: {
-    image: '/images/portfolio/kids-shampoo-bottle-packaging-03/najm-kids-shampoo-bottle-packaging-01-800w.webp',
+    image: '/images/portfolio/kids-shampoo-carton-03/najm-kids-shampoo-carton-01-800w.webp',
     gallery: [
-      '/images/portfolio/kids-shampoo-bottle-packaging-03/najm-kids-shampoo-bottle-packaging-01-800w.webp',
-      '/images/portfolio/bottle-neck-hangers-25/najm-bottle-neck-hangers-01-800w.webp',
-      '/images/portfolio/bottle-neck-tag-diecut-26/najm-bottle-neck-tag-diecut-01-800w.webp',
+      '/images/portfolio/kids-shampoo-carton-03/najm-kids-shampoo-carton-01-800w.webp',
+      '/images/portfolio/diecut-bottle-neck-hanger-25/najm-diecut-bottle-neck-hanger-01-800w.webp',
+      '/images/portfolio/detergent-bottle-neck-tag-26/najm-detergent-bottle-neck-tag-01-800w.webp',
       '/videos/12.webp'
     ]
   },
@@ -244,31 +244,31 @@ const packagingMediaBySlug: Record<string, { image: string; gallery: string[] }>
     ]
   },
   'brochure-catalog-packaging': {
-    image: '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+    image: '/images/portfolio/luxury-corporate-catalog-brochure-07/najm-luxury-corporate-catalog-brochure-01-800w.webp',
     gallery: [
-      '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+      '/images/portfolio/luxury-corporate-catalog-brochure-07/najm-luxury-corporate-catalog-brochure-01-800w.webp',
       '/videos/18.webp',
       '/videos/27.webp'
     ]
   },
   'book-magazine-packaging': {
     image: '/videos/18.webp',
-    gallery: ['/videos/18.webp', '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp', '/videos/01.webp']
+    gallery: ['/videos/18.webp', '/images/portfolio/luxury-corporate-catalog-brochure-07/najm-luxury-corporate-catalog-brochure-01-800w.webp', '/videos/01.webp']
   },
   'calendar-planner-packaging': {
     image: '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
     gallery: [
       '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
-      '/images/portfolio/desk-calendar-sticky-notes-04/najm-desk-calendar-sticky-notes-01-800w.webp',
+      '/images/portfolio/office-desk-calendar-sticky-notes-04/najm-office-desk-calendar-sticky-notes-01-800w.webp',
       '/videos/27.webp'
     ]
   },
   'poster-flyer-packaging': {
-    image: '/images/portfolio/bottle-neck-hangers-25/najm-bottle-neck-hangers-01-800w.webp',
+    image: '/images/portfolio/diecut-bottle-neck-hanger-25/najm-diecut-bottle-neck-hanger-01-800w.webp',
     gallery: [
-      '/images/portfolio/bottle-neck-hangers-25/najm-bottle-neck-hangers-01-800w.webp',
-      '/images/portfolio/bottle-neck-tag-diecut-26/najm-bottle-neck-tag-diecut-01-800w.webp',
-      '/images/portfolio/custom-diecut-standee-11/najm-custom-diecut-standee-01-800w.webp'
+      '/images/portfolio/diecut-bottle-neck-hanger-25/najm-diecut-bottle-neck-hanger-01-800w.webp',
+      '/images/portfolio/detergent-bottle-neck-tag-26/najm-detergent-bottle-neck-tag-01-800w.webp',
+      '/images/portfolio/promotional-pos-counter-standee-11/najm-promotional-pos-counter-standee-01-800w.webp'
     ]
   }
 }

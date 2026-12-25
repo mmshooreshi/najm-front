@@ -46,6 +46,32 @@ export async function ensureTelemetryHydrated(force = false) {
   } catch {}
 }
 
+export async function buildHomeWelcome() {
+  await ensureTelemetryHydrated(false)
+  const [live, stats24, leads] = await Promise.all([
+    Promise.resolve(getLiveRealTimeStats(15, true)),
+    Promise.resolve(getTrafficStatsOverview({ timeRange: '24h', excludeAdmin: true })),
+    getAllLeads().catch(() => [])
+  ])
+
+  const onlineCount = getUniqueOnlineCount(live)
+  const openLeads = leads.filter(l => !l.archived && (l.status === 'new' || l.status === 'called_no_answer')).length
+  const totalSessions = stats24?.total_sessions || 0
+  const uniqueToday = stats24?.unique_visitors ?? totalSessions
+
+  const lines = [
+    '✨ دستیار اجرایی مجتمع چاپ و بسته‌بندی نجم',
+    '━━━━━━━━━━━━━━━━',
+    `🟢 آنلاین هم‌اکنون: ${toFa(onlineCount)} کاربر یکتا`,
+    `📊 ترافیک ۲۴ ساعت: ${toFa(totalSessions)} نشست (${toFa(uniqueToday)} نفر یکتا)`,
+    `📥 استعلام‌های در انتظار پیگیری: ${toFa(openLeads)} مورد`,
+    '',
+    'لطفاً بخش مورد نظر را از منوی زیر انتخاب کنید:'
+  ]
+
+  return { text: lines.join('\n'), replyMarkup: MAIN_MENU_KEYBOARD }
+}
+
 export async function buildStatsReport(range: TimeRange = '24h') {
   await ensureTelemetryHydrated(true)
   const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })

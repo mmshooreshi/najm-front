@@ -113,7 +113,7 @@
                     <NuxtLink
                       v-for="cat in localizedShortcuts"
                       :key="cat.name"
-                      :to="cat.url"
+                      :to="localePath(cat.url)"
                       @click="handleNavigate(cat.name)"
                       class="p-3 rounded-2xl bg-white border border-najmborder/40 hover:border-najmgreen/60 hover:shadow-xs transition flex items-center gap-3 group cursor-pointer"
                     >
@@ -156,7 +156,7 @@
                     <NuxtLink
                       v-for="(item, idx) in results"
                       :key="item.id"
-                      :to="item.url"
+                      :to="localePath(item.url)"
                       @click="handleNavigate(item.title)"
                       class="p-3 sm:p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 group cursor-pointer"
                       :class="[

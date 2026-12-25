@@ -468,11 +468,13 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 
 definePageMeta({
   layout: 'dash'
 })
 
+const backupsHydrated = useDashboardHydrated('dash-backups')
 const loading = ref(false)
 const creatingBackup = ref(false)
 const savingSchedule = ref(false)
@@ -483,8 +485,8 @@ const loadingRecord = ref(false)
 
 const newBackupName = ref('')
 const confirmRestoreKey = ref('')
-const inspectorSearch = ref('')
-const activeTab = ref<'pages' | 'leads' | 'products' | 'blog' | 'settings'>('pages')
+const inspectorSearch = useDashboardState<string>('dash-backups-search', () => '')
+const activeTab = useDashboardState<'pages' | 'leads' | 'products' | 'blog' | 'settings'>('dash-backups-tab', () => 'pages')
 const selectedRecord = ref<any>(null)
 const selectedRecordKey = ref<string | number>('')
 
@@ -668,9 +670,10 @@ async function fetchInspector() {
 }
 
 async function refreshAll() {
-  loading.value = true
+  if (!backupsHydrated.value) loading.value = true
   try {
     await Promise.all([fetchOverview(), fetchInspector()])
+    backupsHydrated.value = true
   } catch (err: any) {
     notify('error', err?.data?.statusMessage || err?.message || 'خطا در دریافت اطلاعات بکاپ')
   } finally {

@@ -125,7 +125,7 @@
       "cards": [
         {
           "id": 1,
-          "image": "/images/sections/cards/01.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/01.avif",
           "loop": "/videos/01.webp",
           "bgColor": "#D6E6E3",
@@ -133,7 +133,7 @@
         },
         {
           "id": 2,
-          "image": "/images/sections/cards/02.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/02.avif",
           "loop": "/videos/02.webp",
           "bgColor": "#FFE7D0",
@@ -141,7 +141,7 @@
         },
         {
           "id": 3,
-          "image": "/images/sections/cards/03.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/03.avif",
           "loop": "/videos/03.webp",
           "bgColor": "#F1F0FF",
@@ -149,7 +149,7 @@
         },
         {
           "id": 4,
-          "image": "/images/sections/cards/04.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/04.avif",
           "loop": "/videos/04.webp",
           "bgColor": "#E7F8FF",
@@ -157,7 +157,7 @@
         },
         {
           "id": 5,
-          "image": "/images/sections/cards/05.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/05.avif",
           "loop": "/videos/05.webp",
           "bgColor": "#FFF5F0",
@@ -165,7 +165,7 @@
         },
         {
           "id": 6,
-          "image": "/images/sections/cards/06.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/06.avif",
           "loop": "/videos/06.webp",
           "bgColor": "#D0FFF5",
@@ -173,7 +173,7 @@
         },
         {
           "id": 7,
-          "image": "/images/sections/cards/07.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/07.avif",
           "loop": "/videos/07.webp",
           "bgColor": "#FFE2E2",
@@ -181,7 +181,7 @@
         },
         {
           "id": 8,
-          "image": "/images/sections/cards/08.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/08.avif",
           "loop": "/videos/08.webp",
           "bgColor": "#FFF0D6",
@@ -189,7 +189,7 @@
         },
         {
           "id": 9,
-          "image": "/images/sections/cards/09.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/09.avif",
           "loop": "/videos/09.webp",
           "bgColor": "#F0FFE8",
@@ -197,7 +197,7 @@
         },
         {
           "id": 10,
-          "image": "/images/sections/cards/10.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/10.avif",
           "loop": "/videos/10.webp",
           "bgColor": "#F4FFD0",
@@ -205,7 +205,7 @@
         },
         {
           "id": 11,
-          "image": "/images/sections/cards/11.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/11.avif",
           "loop": "/videos/11.webp",
           "bgColor": "#E0E0FF",
@@ -213,7 +213,7 @@
         },
         {
           "id": 12,
-          "image": "/images/sections/cards/12.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/12.avif",
           "loop": "/videos/12.webp",
           "bgColor": "#D8F8D8",
@@ -221,7 +221,7 @@
         },
         {
           "id": 13,
-          "image": "/images/sections/cards/13.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/13.avif",
           "loop": "/videos/13.webp",
           "bgColor": "#FBE4FF",
@@ -229,7 +229,7 @@
         },
         {
           "id": 14,
-          "image": "/images/sections/cards/14.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/14.avif",
           "loop": "/videos/14.webp",
           "bgColor": "#FFF8DC",
@@ -237,7 +237,7 @@
         },
         {
           "id": 15,
-          "image": "/images/sections/cards/15.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/15.avif",
           "loop": "/videos/15.webp",
           "bgColor": "#E2F6FF",
@@ -245,7 +245,7 @@
         },
         {
           "id": 16,
-          "image": "/images/sections/cards/16.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/16.avif",
           "loop": "/videos/16.webp",
           "bgColor": "#FFE4EC",
@@ -253,7 +253,7 @@
         },
         {
           "id": 17,
-          "image": "/images/sections/cards/17.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/17.avif",
           "loop": "/videos/17.webp",
           "bgColor": "#E8EAFD",
@@ -261,7 +261,7 @@
         },
         {
           "id": 18,
-          "image": "/images/sections/cards/18.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/18.avif",
           "loop": "/videos/18.webp",
           "bgColor": "#FDF7E3",
@@ -269,7 +269,7 @@
         },
         {
           "id": 19,
-          "image": "/images/sections/cards/19.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/19.avif",
           "loop": "/videos/19.webp",
           "bgColor": "#DCF6E7",
@@ -277,7 +277,7 @@
         },
         {
           "id": 20,
-          "image": "/images/sections/cards/20.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/20.avif",
           "loop": "/videos/20.webp",
           "bgColor": "#FFE6F7",
@@ -285,7 +285,7 @@
         },
         {
           "id": 21,
-          "image": "/images/sections/cards/21.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/21.avif",
           "loop": "/videos/21.webp",
           "bgColor": "#E6FFF5",
@@ -293,7 +293,7 @@
         },
         {
           "id": 22,
-          "image": "/images/sections/cards/22.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/22.avif",
           "loop": "/videos/22.webp",
           "bgColor": "#FFEAD6",
@@ -301,7 +301,7 @@
         },
         {
           "id": 23,
-          "image": "/images/sections/cards/23.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/23.avif",
           "loop": "/videos/23.webp",
           "bgColor": "#E5F6FE",
@@ -309,7 +309,7 @@
         },
         {
           "id": 24,
-          "image": "/images/sections/cards/24.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/24.avif",
           "loop": "/videos/24.webp",
           "bgColor": "#F2F2F2",
@@ -317,7 +317,7 @@
         },
         {
           "id": 25,
-          "image": "/images/sections/cards/25.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/25.avif",
           "loop": "/videos/25.webp",
           "bgColor": "#F7FDEB",
@@ -325,7 +325,7 @@
         },
         {
           "id": 26,
-          "image": "/images/sections/cards/26.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/26.avif",
           "loop": "/videos/26.webp",
           "bgColor": "#FEEBF3",
@@ -333,7 +333,7 @@
         },
         {
           "id": 27,
-          "image": "/images/sections/cards/27.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/27.avif",
           "loop": "/videos/27.webp",
           "bgColor": "#EDF2FC",
@@ -341,7 +341,7 @@
         },
         {
           "id": 28,
-          "image": "/images/sections/cards/28.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/28.avif",
           "loop": "/videos/28.webp",
           "bgColor": "#E6FCE9",
@@ -349,7 +349,7 @@
         },
         {
           "id": 29,
-          "image": "/images/sections/cards/29.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/29.avif",
           "loop": "/videos/29.webp",
           "bgColor": "#FFF2E0",
@@ -357,7 +357,7 @@
         },
         {
           "id": 30,
-          "image": "/images/sections/cards/30.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/30.avif",
           "loop": "/videos/30.webp",
           "bgColor": "#F6F2FD",
@@ -365,7 +365,7 @@
         },
         {
           "id": 31,
-          "image": "/images/sections/cards/31.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/31.avif",
           "loop": "/videos/31.webp",
           "bgColor": "#EDF8F1",
@@ -373,7 +373,7 @@
         },
         {
           "id": 32,
-          "image": "/images/sections/cards/32.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/32.avif",
           "loop": "/videos/32.webp",
           "bgColor": "#FFF4F0",
@@ -909,7 +909,7 @@
       "cards": [
         {
           "id": 1,
-          "image": "/images/sections/cards/01.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/01.avif",
           "loop": "/videos/01.webp",
           "bgColor": "#D6E6E3",
@@ -917,7 +917,7 @@
         },
         {
           "id": 2,
-          "image": "/images/sections/cards/02.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/02.avif",
           "loop": "/videos/02.webp",
           "bgColor": "#FFE7D0",
@@ -925,7 +925,7 @@
         },
         {
           "id": 3,
-          "image": "/images/sections/cards/03.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/03.avif",
           "loop": "/videos/03.webp",
           "bgColor": "#F1F0FF",
@@ -933,7 +933,7 @@
         },
         {
           "id": 4,
-          "image": "/images/sections/cards/04.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/04.avif",
           "loop": "/videos/04.webp",
           "bgColor": "#E7F8FF",
@@ -941,7 +941,7 @@
         },
         {
           "id": 5,
-          "image": "/images/sections/cards/05.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/05.avif",
           "loop": "/videos/05.webp",
           "bgColor": "#FFF5F0",
@@ -949,7 +949,7 @@
         },
         {
           "id": 6,
-          "image": "/images/sections/cards/06.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/06.avif",
           "loop": "/videos/06.webp",
           "bgColor": "#D0FFF5",
@@ -957,7 +957,7 @@
         },
         {
           "id": 7,
-          "image": "/images/sections/cards/07.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/07.avif",
           "loop": "/videos/07.webp",
           "bgColor": "#FFE2E2",
@@ -965,7 +965,7 @@
         },
         {
           "id": 8,
-          "image": "/images/sections/cards/08.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/08.avif",
           "loop": "/videos/08.webp",
           "bgColor": "#FFF0D6",
@@ -973,7 +973,7 @@
         },
         {
           "id": 9,
-          "image": "/images/sections/cards/09.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/09.avif",
           "loop": "/videos/09.webp",
           "bgColor": "#F0FFE8",
@@ -981,7 +981,7 @@
         },
         {
           "id": 10,
-          "image": "/images/sections/cards/10.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/10.avif",
           "loop": "/videos/10.webp",
           "bgColor": "#F4FFD0",
@@ -989,7 +989,7 @@
         },
         {
           "id": 11,
-          "image": "/images/sections/cards/11.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/11.avif",
           "loop": "/videos/11.webp",
           "bgColor": "#E0E0FF",
@@ -997,7 +997,7 @@
         },
         {
           "id": 12,
-          "image": "/images/sections/cards/12.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/12.avif",
           "loop": "/videos/12.webp",
           "bgColor": "#D8F8D8",
@@ -1005,7 +1005,7 @@
         },
         {
           "id": 13,
-          "image": "/images/sections/cards/13.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/13.avif",
           "loop": "/videos/13.webp",
           "bgColor": "#FBE4FF",
@@ -1013,7 +1013,7 @@
         },
         {
           "id": 14,
-          "image": "/images/sections/cards/14.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/14.avif",
           "loop": "/videos/14.webp",
           "bgColor": "#FFF8DC",
@@ -1021,7 +1021,7 @@
         },
         {
           "id": 15,
-          "image": "/images/sections/cards/15.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/15.avif",
           "loop": "/videos/15.webp",
           "bgColor": "#E2F6FF",
@@ -1029,7 +1029,7 @@
         },
         {
           "id": 16,
-          "image": "/images/sections/cards/16.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/16.avif",
           "loop": "/videos/16.webp",
           "bgColor": "#FFE4EC",
@@ -1037,7 +1037,7 @@
         },
         {
           "id": 17,
-          "image": "/images/sections/cards/17.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/17.avif",
           "loop": "/videos/17.webp",
           "bgColor": "#E8EAFD",
@@ -1045,7 +1045,7 @@
         },
         {
           "id": 18,
-          "image": "/images/sections/cards/18.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/18.avif",
           "loop": "/videos/18.webp",
           "bgColor": "#FDF7E3",
@@ -1053,7 +1053,7 @@
         },
         {
           "id": 19,
-          "image": "/images/sections/cards/19.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/19.avif",
           "loop": "/videos/19.webp",
           "bgColor": "#DCF6E7",
@@ -1061,7 +1061,7 @@
         },
         {
           "id": 20,
-          "image": "/images/sections/cards/20.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/20.avif",
           "loop": "/videos/20.webp",
           "bgColor": "#FFE6F7",
@@ -1069,7 +1069,7 @@
         },
         {
           "id": 21,
-          "image": "/images/sections/cards/21.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/21.avif",
           "loop": "/videos/21.webp",
           "bgColor": "#E6FFF5",
@@ -1077,7 +1077,7 @@
         },
         {
           "id": 22,
-          "image": "/images/sections/cards/22.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/22.avif",
           "loop": "/videos/22.webp",
           "bgColor": "#FFEAD6",
@@ -1085,7 +1085,7 @@
         },
         {
           "id": 23,
-          "image": "/images/sections/cards/23.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/23.avif",
           "loop": "/videos/23.webp",
           "bgColor": "#E5F6FE",
@@ -1093,7 +1093,7 @@
         },
         {
           "id": 24,
-          "image": "/images/sections/cards/24.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/24.avif",
           "loop": "/videos/24.webp",
           "bgColor": "#F2F2F2",
@@ -1101,7 +1101,7 @@
         },
         {
           "id": 25,
-          "image": "/images/sections/cards/25.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/25.avif",
           "loop": "/videos/25.webp",
           "bgColor": "#F7FDEB",
@@ -1109,7 +1109,7 @@
         },
         {
           "id": 26,
-          "image": "/images/sections/cards/26.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/26.avif",
           "loop": "/videos/26.webp",
           "bgColor": "#FEEBF3",
@@ -1117,7 +1117,7 @@
         },
         {
           "id": 27,
-          "image": "/images/sections/cards/27.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/27.avif",
           "loop": "/videos/27.webp",
           "bgColor": "#EDF2FC",
@@ -1125,7 +1125,7 @@
         },
         {
           "id": 28,
-          "image": "/images/sections/cards/28.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/28.avif",
           "loop": "/videos/28.webp",
           "bgColor": "#E6FCE9",
@@ -1133,7 +1133,7 @@
         },
         {
           "id": 29,
-          "image": "/images/sections/cards/29.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/29.avif",
           "loop": "/videos/29.webp",
           "bgColor": "#FFF2E0",
@@ -1141,7 +1141,7 @@
         },
         {
           "id": 30,
-          "image": "/images/sections/cards/30.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/30.avif",
           "loop": "/videos/30.webp",
           "bgColor": "#F6F2FD",
@@ -1149,7 +1149,7 @@
         },
         {
           "id": 31,
-          "image": "/images/sections/cards/31.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/31.avif",
           "loop": "/videos/31.webp",
           "bgColor": "#EDF8F1",
@@ -1157,7 +1157,7 @@
         },
         {
           "id": 32,
-          "image": "/images/sections/cards/32.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/32.avif",
           "loop": "/videos/32.webp",
           "bgColor": "#FFF4F0",
@@ -1693,7 +1693,7 @@
       "cards": [
         {
           "id": 1,
-          "image": "/images/sections/cards/01.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/01.avif",
           "loop": "/videos/01.webp",
           "bgColor": "#D6E6E3",
@@ -1701,7 +1701,7 @@
         },
         {
           "id": 2,
-          "image": "/images/sections/cards/02.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/02.avif",
           "loop": "/videos/02.webp",
           "bgColor": "#FFE7D0",
@@ -1709,7 +1709,7 @@
         },
         {
           "id": 3,
-          "image": "/images/sections/cards/03.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/03.avif",
           "loop": "/videos/03.webp",
           "bgColor": "#F1F0FF",
@@ -1717,7 +1717,7 @@
         },
         {
           "id": 4,
-          "image": "/images/sections/cards/04.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/04.avif",
           "loop": "/videos/04.webp",
           "bgColor": "#E7F8FF",
@@ -1725,7 +1725,7 @@
         },
         {
           "id": 5,
-          "image": "/images/sections/cards/05.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/05.avif",
           "loop": "/videos/05.webp",
           "bgColor": "#FFF5F0",
@@ -1733,7 +1733,7 @@
         },
         {
           "id": 6,
-          "image": "/images/sections/cards/06.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/06.avif",
           "loop": "/videos/06.webp",
           "bgColor": "#D0FFF5",
@@ -1741,7 +1741,7 @@
         },
         {
           "id": 7,
-          "image": "/images/sections/cards/07.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/07.avif",
           "loop": "/videos/07.webp",
           "bgColor": "#FFE2E2",
@@ -1749,7 +1749,7 @@
         },
         {
           "id": 8,
-          "image": "/images/sections/cards/08.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/08.avif",
           "loop": "/videos/08.webp",
           "bgColor": "#FFF0D6",
@@ -1757,7 +1757,7 @@
         },
         {
           "id": 9,
-          "image": "/images/sections/cards/09.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/09.avif",
           "loop": "/videos/09.webp",
           "bgColor": "#F0FFE8",
@@ -1765,7 +1765,7 @@
         },
         {
           "id": 10,
-          "image": "/images/sections/cards/10.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/10.avif",
           "loop": "/videos/10.webp",
           "bgColor": "#F4FFD0",
@@ -1773,7 +1773,7 @@
         },
         {
           "id": 11,
-          "image": "/images/sections/cards/11.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/11.avif",
           "loop": "/videos/11.webp",
           "bgColor": "#E0E0FF",
@@ -1781,7 +1781,7 @@
         },
         {
           "id": 12,
-          "image": "/images/sections/cards/12.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/12.avif",
           "loop": "/videos/12.webp",
           "bgColor": "#D8F8D8",
@@ -1789,7 +1789,7 @@
         },
         {
           "id": 13,
-          "image": "/images/sections/cards/13.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/13.avif",
           "loop": "/videos/13.webp",
           "bgColor": "#FBE4FF",
@@ -1797,7 +1797,7 @@
         },
         {
           "id": 14,
-          "image": "/images/sections/cards/14.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/14.avif",
           "loop": "/videos/14.webp",
           "bgColor": "#FFF8DC",
@@ -1805,7 +1805,7 @@
         },
         {
           "id": 15,
-          "image": "/images/sections/cards/15.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/15.avif",
           "loop": "/videos/15.webp",
           "bgColor": "#E2F6FF",
@@ -1813,7 +1813,7 @@
         },
         {
           "id": 16,
-          "image": "/images/sections/cards/16.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/16.avif",
           "loop": "/videos/16.webp",
           "bgColor": "#FFE4EC",
@@ -1821,7 +1821,7 @@
         },
         {
           "id": 17,
-          "image": "/images/sections/cards/17.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/17.avif",
           "loop": "/videos/17.webp",
           "bgColor": "#E8EAFD",
@@ -1829,7 +1829,7 @@
         },
         {
           "id": 18,
-          "image": "/images/sections/cards/18.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/18.avif",
           "loop": "/videos/18.webp",
           "bgColor": "#FDF7E3",
@@ -1837,7 +1837,7 @@
         },
         {
           "id": 19,
-          "image": "/images/sections/cards/19.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/19.avif",
           "loop": "/videos/19.webp",
           "bgColor": "#DCF6E7",
@@ -1845,7 +1845,7 @@
         },
         {
           "id": 20,
-          "image": "/images/sections/cards/20.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/20.avif",
           "loop": "/videos/20.webp",
           "bgColor": "#FFE6F7",
@@ -1853,7 +1853,7 @@
         },
         {
           "id": 21,
-          "image": "/images/sections/cards/21.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/21.avif",
           "loop": "/videos/21.webp",
           "bgColor": "#E6FFF5",
@@ -1861,7 +1861,7 @@
         },
         {
           "id": 22,
-          "image": "/images/sections/cards/22.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/22.avif",
           "loop": "/videos/22.webp",
           "bgColor": "#FFEAD6",
@@ -1869,7 +1869,7 @@
         },
         {
           "id": 23,
-          "image": "/images/sections/cards/23.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/23.avif",
           "loop": "/videos/23.webp",
           "bgColor": "#E5F6FE",
@@ -1877,7 +1877,7 @@
         },
         {
           "id": 24,
-          "image": "/images/sections/cards/24.png",
+          "image": "/images/sections/cards/6.png",
           "poster": "/videos/posters/24.avif",
           "loop": "/videos/24.webp",
           "bgColor": "#F2F2F2",
@@ -1885,7 +1885,7 @@
         },
         {
           "id": 25,
-          "image": "/images/sections/cards/25.png",
+          "image": "/images/sections/cards/7.png",
           "poster": "/videos/posters/25.avif",
           "loop": "/videos/25.webp",
           "bgColor": "#F7FDEB",
@@ -1893,7 +1893,7 @@
         },
         {
           "id": 26,
-          "image": "/images/sections/cards/26.png",
+          "image": "/images/sections/cards/8.png",
           "poster": "/videos/posters/26.avif",
           "loop": "/videos/26.webp",
           "bgColor": "#FEEBF3",
@@ -1901,7 +1901,7 @@
         },
         {
           "id": 27,
-          "image": "/images/sections/cards/27.png",
+          "image": "/images/sections/cards/9.png",
           "poster": "/videos/posters/27.avif",
           "loop": "/videos/27.webp",
           "bgColor": "#EDF2FC",
@@ -1909,7 +1909,7 @@
         },
         {
           "id": 28,
-          "image": "/images/sections/cards/28.png",
+          "image": "/images/sections/cards/1.png",
           "poster": "/videos/posters/28.avif",
           "loop": "/videos/28.webp",
           "bgColor": "#E6FCE9",
@@ -1917,7 +1917,7 @@
         },
         {
           "id": 29,
-          "image": "/images/sections/cards/29.png",
+          "image": "/images/sections/cards/2.png",
           "poster": "/videos/posters/29.avif",
           "loop": "/videos/29.webp",
           "bgColor": "#FFF2E0",
@@ -1925,7 +1925,7 @@
         },
         {
           "id": 30,
-          "image": "/images/sections/cards/30.png",
+          "image": "/images/sections/cards/3.png",
           "poster": "/videos/posters/30.avif",
           "loop": "/videos/30.webp",
           "bgColor": "#F6F2FD",
@@ -1933,7 +1933,7 @@
         },
         {
           "id": 31,
-          "image": "/images/sections/cards/31.png",
+          "image": "/images/sections/cards/4.png",
           "poster": "/videos/posters/31.avif",
           "loop": "/videos/31.webp",
           "bgColor": "#EDF8F1",
@@ -1941,7 +1941,7 @@
         },
         {
           "id": 32,
-          "image": "/images/sections/cards/32.png",
+          "image": "/images/sections/cards/5.png",
           "poster": "/videos/posters/32.avif",
           "loop": "/videos/32.webp",
           "bgColor": "#FFF4F0",

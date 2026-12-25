@@ -374,17 +374,19 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 
 import DashSelect from '~/components/dash/DashSelect.vue'
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 
 definePageMeta({
   layout: 'dash'
 })
 
-const loading = ref(true)
-const searchQuery = ref('')
-const activeTab = ref('all')
+const reqHydrated = useDashboardHydrated('dash-requests')
+const loading = ref(!reqHydrated.value)
+const searchQuery = useDashboardState<string>('dash-requests-search', () => '')
+const activeTab = useDashboardState<string>('dash-requests-tab', () => 'all')
 const expandedId = ref<string | null>(null)
-const dateFilter = ref('all')
-const requests = ref<any[]>([])
+const dateFilter = useDashboardState<string>('dash-requests-date', () => 'all')
+const requests = useDashboardState<any[]>('dash-requests-list', () => [])
 const deleteConfirmId = ref<string | null>(null)
 
 // SMS Modal States
@@ -792,7 +794,7 @@ async function deleteRequest(id: string) {
 }
 
 async function loadRequests() {
-  loading.value = true
+  if (!reqHydrated.value) loading.value = true
   try {
     const res: any = await $fetch('/api/admin/requests')
     const rawItems = res?.items || []
@@ -801,6 +803,7 @@ async function loadRequests() {
       _draftNotes: item.notes || '',
       _savingNotes: false
     }))
+    reqHydrated.value = true
   } catch (err) {
   } finally {
     loading.value = false

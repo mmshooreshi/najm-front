@@ -318,33 +318,35 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import DashStatCard from '~/components/dash/DashStatCard.vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 
 definePageMeta({
   layout: 'dash'
 })
 
-const loading = ref(true)
-const requestsList = ref<any[]>([])
-const productsList = ref<any[]>([])
-const postsList = ref<any[]>([])
-const mediaCount = ref(0)
-const liveOnline = ref(0)
-const trafficStats = ref<any>({
+const dashHydrated = useDashboardHydrated('dash-home')
+const loading = ref(!dashHydrated.value)
+const requestsList = useDashboardState<any[]>('dash-home-requests', () => [])
+const productsList = useDashboardState<any[]>('dash-home-products', () => [])
+const postsList = useDashboardState<any[]>('dash-home-posts', () => [])
+const mediaCount = useDashboardState<number>('dash-home-media-count', () => 0)
+const liveOnline = useDashboardState<number>('dash-home-live-online', () => 0)
+const trafficStats = useDashboardState<any>('dash-home-traffic', () => ({
   total_sessions: 0,
   total_pageviews: 0,
   avg_duration_sec: 0,
   bounce_rate: 0,
   top_pages: [],
   source_breakdown: []
-})
-const systemStatus = ref({
+}))
+const systemStatus = useDashboardState('dash-home-system-status', () => ({
   dbOk: false,
   backupsCount: 0,
   scheduleEnabled: false,
   seoReady: 0,
   totalPages: 0,
   mailOk: false
-})
+}))
 
 const kpiPreviewKey = ref<string | null>(null)
 let liveTimer: any = null
@@ -448,35 +450,42 @@ async function refreshAnalyticsSilent() {
 }
 
 async function loadData() {
-  loading.value = true
+  if (!dashHydrated.value) loading.value = true
   try {
-    const [reqRes, prodRes, postRes, mediaRes, backupRes, seoRes, mailRes]: any = await Promise.all([
-      $fetch('/api/admin/requests').catch(() => ({ items: [] })),
-      $fetch('/api/products').catch(() => ({ items: [] })),
-      $fetch('/api/posts').catch(() => ({ items: [] })),
-      $fetch('/api/admin/media').catch(() => ({ totalItems: 0, items: [] })),
-      $fetch('/api/admin/backups').catch(() => null),
-      $fetch('/api/admin/seo-audit').catch(() => null),
-      $fetch('/api/admin/mail/status').catch(() => null)
+    await Promise.allSettled([
+      $fetch<any>('/api/admin/requests').then((reqRes) => {
+        if (reqRes?.items) requestsList.value = reqRes.items
+      }),
+      $fetch<any>('/api/products').then((prodRes) => {
+        if (prodRes?.items) productsList.value = prodRes.items
+      }),
+      $fetch<any>('/api/posts').then((postRes) => {
+        if (postRes?.items) postsList.value = postRes.items
+      }),
+      $fetch<any>('/api/admin/media').then((mediaRes) => {
+        const count = mediaRes?.totalItems ?? mediaRes?.items?.length
+        if (typeof count === 'number') mediaCount.value = count
+      }),
+      $fetch<any>('/api/admin/backups').then((backupRes) => {
+        if (backupRes && (backupRes.ok || backupRes.health || backupRes.backups)) {
+          systemStatus.value.dbOk = Boolean(backupRes.health?.ok ?? backupRes.pbHealth?.connected)
+          systemStatus.value.backupsCount = backupRes.backups?.length ?? 0
+          systemStatus.value.scheduleEnabled = Boolean(backupRes.schedule?.enabled)
+        }
+      }),
+      $fetch<any>('/api/admin/seo-audit').then((seoRes) => {
+        if (seoRes?.summary) {
+          systemStatus.value.seoReady = seoRes.summary.seoReadyCount ?? seoRes.summary.seoReadyPages ?? 0
+          systemStatus.value.totalPages = seoRes.summary.totalPages ?? 0
+        }
+      }),
+      $fetch<any>('/api/admin/mail/status').then((mailRes) => {
+        if (mailRes?.ok) {
+          systemStatus.value.mailOk = Boolean(mailRes.complete)
+        }
+      })
     ])
-
-    requestsList.value = reqRes?.items || []
-    productsList.value = prodRes?.items || []
-    postsList.value = postRes?.items || []
-    mediaCount.value = mediaRes?.totalItems || mediaRes?.items?.length || 0
-
-    if (backupRes?.ok) {
-      systemStatus.value.dbOk = Boolean(backupRes.pbHealth?.connected)
-      systemStatus.value.backupsCount = backupRes.backups?.length || 0
-      systemStatus.value.scheduleEnabled = Boolean(backupRes.schedule?.enabled)
-    }
-    if (seoRes?.ok && seoRes.summary) {
-      systemStatus.value.seoReady = seoRes.summary.seoReadyPages || 0
-      systemStatus.value.totalPages = seoRes.summary.totalPages || 0
-    }
-    if (mailRes?.ok) {
-      systemStatus.value.mailOk = Boolean(mailRes.complete)
-    }
+    dashHydrated.value = true
   } finally {
     loading.value = false
   }

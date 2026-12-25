@@ -271,8 +271,10 @@ export async function getAllProducts(): Promise<any[]> {
           categoryLabel: p.categoryLabel || p.family || 'بسته‌بندی و چاپ',
           description: p.description || p.shortDescription || '',
           image: p.media?.[0] ? `${PB_SERVER_URL}/api/files/products/${p.id}/${p.media[0]}` : (p.image || '/videos/09.webp'),
-          gallery: Array.isArray(p.media) ? p.media.map((m: string) => `${PB_SERVER_URL}/api/files/products/${p.id}/${m}`) : [],
-          dielineFile: p.dielineFile || '',
+          gallery: Array.isArray(p.media) && p.media.length
+            ? p.media.map((m: string) => `${PB_SERVER_URL}/api/files/products/${p.id}/${m}`)
+            : (Array.isArray(p.gallery) ? p.gallery : []),
+          dielineFile: p.dielineFile || p.dielineUrl || '',
           paperType: p.paperType || specs?.paperType || 'ایندربرد ۳۵۰ گرم',
           coating: p.coating || specs?.coating || 'طلاکوب مات + سلفون حرارتی',
           dimensions: p.dimensions || specs?.dimensions || '۲۰×۱۵×۸ سانتی‌متر',
@@ -339,14 +341,39 @@ export async function saveProduct(item: any): Promise<any> {
 
   writeLocalProducts(localItems)
 
-  // Sync to PocketBase in background
+  // Sync to PocketBase (awaited so Vercel serverless does not freeze before completion)
   try {
     if (savedItem.id && !savedItem.id.startsWith('pkg-') && !savedItem.id.startsWith('prt-') && !savedItem.id.startsWith('prod-')) {
       await $fetch(`${PB_SERVER_URL}/api/collections/products/records/${savedItem.id}`, {
         method: 'PATCH',
         headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
         body: savedItem,
-        timeout: 3000
+        timeout: 4000
+      }).catch(() => null)
+    } else if (savedItem.id && savedItem.id.startsWith('prod-')) {
+      const pbBody = {
+        slug: savedItem.slug,
+        name: savedItem.title,
+        division: savedItem.division,
+        family: savedItem.category,
+        categoryLabel: savedItem.categoryLabel,
+        description: savedItem.description,
+        image: savedItem.image,
+        gallery: Array.isArray(savedItem.gallery) ? savedItem.gallery : [],
+        dielineFile: savedItem.dielineFile || savedItem.dielineUrl || '',
+        paperType: savedItem.paperType,
+        coating: savedItem.coating,
+        dimensions: savedItem.dimensions,
+        printSystem: savedItem.printSystem,
+        minQty: savedItem.minQty,
+        leadTime: savedItem.leadTime,
+        locales: savedItem.locales
+      }
+      await $fetch(`${PB_SERVER_URL}/api/collections/products/records`, {
+        method: 'POST',
+        headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
+        body: pbBody,
+        timeout: 4000
       }).catch(() => null)
     }
   } catch (err) {}

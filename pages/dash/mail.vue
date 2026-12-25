@@ -45,24 +45,82 @@
       </div>
     </div>
 
-    <!-- Setup Wizard (Only shows incomplete steps prominently; auto-hides when complete!) -->
-    <div v-if="showWizard" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-5">
+    <!-- Compact Incomplete Setup Pill when Settings Panel is Collapsed -->
+    <div
+      v-if="mailStatus && !mailStatus.complete && !showSettings"
+      class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+    >
+      <div class="flex flex-wrap items-center gap-2 text-amber-900 font-bold">
+        <span>راه‌اندازی کامل نشده:</span>
+        <span v-if="!mailStatus.steps?.dns?.ok" class="px-2 py-0.5 rounded-lg bg-white border border-amber-200">DNS ناقص</span>
+        <span v-if="!mailStatus.steps?.server?.ok" class="px-2 py-0.5 rounded-lg bg-white border border-amber-200">سرور JMAP: {{ mailStatus.steps?.server?.detail || 'عدم دسترسی' }}</span>
+        <span v-if="!mailStatus.steps?.auth?.ok" class="px-2 py-0.5 rounded-lg bg-white border border-amber-200">احراز هویت: {{ mailStatus.steps?.auth?.detail || 'گذرواژه یا نشست نامعتبر' }}</span>
+      </div>
+      <button
+        type="button"
+        @click="showSettings = true"
+        class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer transition"
+      >
+        تکمیل تنظیمات
+      </button>
+    </div>
+
+    <!-- Setup Wizard & Server Settings (Cleanly toggleable!) -->
+    <div v-if="showSettings" class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <h2 class="text-base font-bold text-slate-900">وضعیت اتصال سرور ایمیل</h2>
           <div v-if="mailStatus" class="flex flex-wrap items-center gap-2 text-xs font-bold">
-            <span v-if="mailStatus.steps?.dns?.ok" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ DNS تکمیل</span>
-            <span v-if="mailStatus.steps?.server?.ok" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ سرور Stalwart آنلاین</span>
-            <span v-if="mailStatus.steps?.auth?.ok" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ صندوق متصل</span>
+            <span
+              class="px-2.5 py-1 rounded-full border"
+              :class="mailStatus.steps?.dns?.ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+            >
+              {{ mailStatus.steps?.dns?.ok ? '✓ DNS تکمیل' : '✗ DNS ناقص' }}
+            </span>
+            <span
+              class="px-2.5 py-1 rounded-full border"
+              :class="mailStatus.steps?.server?.ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+            >
+              {{ mailStatus.steps?.server?.ok ? '✓ سرور Stalwart آنلاین' : `✗ سرور JMAP: ${mailStatus.steps?.server?.detail || 'خطا'}` }}
+            </span>
+            <span
+              class="px-2.5 py-1 rounded-full border"
+              :class="mailStatus.steps?.auth?.ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
+            >
+              {{ mailStatus.steps?.auth?.ok ? '✓ صندوق متصل' : `✗ احراز هویت: ${mailStatus.steps?.auth?.detail || 'نیازمند بررسی'}` }}
+            </span>
           </div>
         </div>
-        <button
-          @click="refreshStatus"
-          :disabled="statusLoading"
-          class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
-        >
-          {{ statusLoading ? 'در حال بررسی...' : 'بررسی مجدد' }}
-        </button>
+        <div class="flex items-center gap-2">
+          <button
+            @click="refreshStatus"
+            :disabled="statusLoading"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+          >
+            {{ statusLoading ? 'در حال بررسی...' : 'بررسی مجدد' }}
+          </button>
+          <button
+            type="button"
+            @click="showSettings = false"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer"
+          >
+            بستن ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Exact Diagnostic Alert for Step 2 / Step 3 failures -->
+      <div v-if="mailStatus && (!mailStatus.steps?.server?.ok || !mailStatus.steps?.auth?.ok)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div v-if="!mailStatus.steps?.server?.ok" class="rounded-2xl border border-rose-200 bg-rose-50/50 p-4 space-y-1">
+          <div class="font-bold text-rose-900">۲. خطای دسترسی به سرور Stalwart JMAP</div>
+          <p class="text-rose-700 leading-relaxed">{{ mailStatus.steps?.server?.detail || 'سرور JMAP پاسخگو نیست.' }}</p>
+          <div class="text-[11px] font-mono text-rose-600 truncate" dir="ltr">{{ mailStatus.steps?.server?.url }}</div>
+        </div>
+        <div v-if="!mailStatus.steps?.auth?.ok" class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-1">
+          <div class="font-bold text-amber-900">۳. وضعیت احراز هویت صندوق اصلی</div>
+          <p class="text-amber-800 leading-relaxed">{{ mailStatus.steps?.auth?.detail || 'گذرواژه تنظیم نشده یا توسط سرور تایید نشد.' }}</p>
+          <div class="text-[11px] font-mono text-amber-700 truncate" dir="ltr">{{ mailStatus.steps?.auth?.primaryEmail }}</div>
+        </div>
       </div>
 
       <!-- Show only incomplete steps OR editable server settings when user clicked settings -->
@@ -136,13 +194,13 @@
     </div>
 
     <!-- Mailbox Selector & Per-Mailbox Config Bar -->
-    <div class="rounded-2xl bg-white border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
+    <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5">
         <button
           v-for="mb in mailboxes"
           :key="mb"
           @click="selectMailbox(mb)"
-          class="px-3.5 py-2 rounded-xl text-sm font-mono font-bold transition-all cursor-pointer"
+          class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer"
           :class="activeMailbox === mb ? 'bg-najmgreen text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
           dir="ltr"
         >
@@ -152,7 +210,7 @@
         <button
           type="button"
           @click="openMailboxModal(activeMailbox)"
-          class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer transition"
+          class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap"
           title="تنظیم گذرواژه، نام فرستنده و امضای این ایمیل"
         >
           <AdminIcon name="cog" class="w-3.5 h-3.5" />
@@ -160,16 +218,16 @@
         </button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
         <input
           v-model="mailSearch"
           type="text"
           placeholder="جستجو در ایمیل‌ها..."
-          class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:border-najmgreen focus:outline-none w-44"
+          class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:border-najmgreen focus:outline-none w-full sm:w-48"
         />
         <button
           @click="unreadOnly = !unreadOnly"
-          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer"
+          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap"
           :class="unreadOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'"
         >
           خوانده‌نشده
@@ -177,20 +235,20 @@
         <button
           @click="loadInbox"
           :disabled="loadingInbox"
-          class="h-9 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+          class="h-9 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
         >
           {{ loadingInbox ? 'دریافت...' : 'بروزرسانی' }}
         </button>
       </div>
     </div>
 
-    <!-- Inbox + Reader Split -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Inbox + Reader Split (Viewport-contained independent scroll on desktop) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-16.5rem)] lg:min-h-[460px]">
       <!-- Message List -->
-      <div class="lg:col-span-5 rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col min-h-[540px]">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="lg:col-span-5 rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col min-h-[380px] lg:min-h-0 lg:h-full">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
           <span class="text-sm font-bold text-slate-800" dir="ltr">{{ activeMailbox }}</span>
-          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ filteredMessages.length }}</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ new Intl.NumberFormat('fa-IR').format(filteredMessages.length) }}</span>
         </div>
 
         <div v-if="inboxError" class="p-8 text-center my-auto space-y-3">
@@ -208,7 +266,7 @@
           پیامی یافت نشد.
         </div>
 
-        <div v-else class="divide-y divide-slate-100 overflow-y-auto max-h-[580px]">
+        <div v-else class="divide-y divide-slate-100 overflow-y-auto custom-scrollbar flex-1 min-h-0">
           <button
             v-for="msg in filteredMessages"
             :key="msg.id"
@@ -229,7 +287,7 @@
       </div>
 
       <!-- Reader Pane -->
-      <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 min-h-[540px] flex flex-col">
+      <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 min-h-[420px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden">
         <template v-if="selectedMessage">
           <div class="border-b border-slate-100 pb-4 space-y-2">
             <h2 class="text-lg font-bold text-slate-900">{{ selectedMessage.subject }}</h2>
@@ -418,20 +476,22 @@
 
 <script setup lang="ts">
 import DashSelect from '~/components/dash/DashSelect.vue'
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 
 definePageMeta({ layout: 'dash' })
 
-const showSettings = ref(false)
+const mailHydrated = useDashboardHydrated('dash-mail')
+const showSettings = useDashboardState<boolean>('dash-mail-show-settings', () => false)
 const savingConfig = ref(false)
 const statusLoading = ref(false)
 const statusMsg = ref('')
 const loadingInbox = ref(false)
-const inboxError = ref('')
-const messages = ref<any[]>([])
-const selectedMessage = ref<any>(null)
-const mailStatus = ref<any>(null)
-const mailSearch = ref('')
-const unreadOnly = ref(false)
+const inboxError = useDashboardState<string>('dash-mail-inbox-error', () => '')
+const messages = useDashboardState<any[]>('dash-mail-messages', () => [])
+const selectedMessage = useDashboardState<any>('dash-mail-selected-msg', () => null)
+const mailStatus = useDashboardState<any>('dash-mail-status', () => null)
+const mailSearch = useDashboardState<string>('dash-mail-search', () => '')
+const unreadOnly = useDashboardState<boolean>('dash-mail-unread', () => false)
 
 const config = reactive<any>({
   jmapUrl: 'https://mail.chapenajm.com/jmap',
@@ -443,9 +503,8 @@ const config = reactive<any>({
   mailboxConfigs: {}
 })
 
-const activeMailbox = ref('info@chapenajm.com')
+const activeMailbox = useDashboardState<string>('dash-mail-active-mb', () => 'info@chapenajm.com')
 const mailboxes = computed(() => config.mailboxes)
-const showWizard = computed(() => showSettings.value || (mailStatus.value && !mailStatus.value.complete))
 
 const filteredMessages = computed(() => {
   const q = mailSearch.value.trim().toLowerCase()
@@ -710,6 +769,12 @@ onMounted(async () => {
   window.addEventListener('keydown', onKeyDownEsc)
   await loadConfig()
   await Promise.all([refreshStatus(), loadInbox()])
+  if (!mailHydrated.value) {
+    if (mailStatus.value && !mailStatus.value.complete) {
+      showSettings.value = true
+    }
+    mailHydrated.value = true
+  }
 })
 
 onBeforeUnmount(() => {

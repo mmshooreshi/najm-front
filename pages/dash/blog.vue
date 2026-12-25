@@ -303,18 +303,21 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { openMediaStudio } from '@/store/adminEditStore'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
+
 definePageMeta({
   layout: 'dash'
 })
 
-const loading = ref(true)
+const blogHydrated = useDashboardHydrated('dash-blog')
+const loading = ref(!blogHydrated.value)
 const isEditingMode = ref(false)
-const searchQuery = ref('')
-const activeCategory = ref('all')
+const searchQuery = useDashboardState<string>('dash-blog-search', () => '')
+const activeCategory = useDashboardState<string>('dash-blog-cat', () => 'all')
 const activeArticleLocale = ref<'fa' | 'en' | 'ar'>('fa')
-const galleryAssets = ref<any[]>([])
+const galleryAssets = useDashboardState<any[]>('dash-blog-gallery', () => [])
 
-const articles = ref<any[]>([])
+const articles = useDashboardState<any[]>('dash-blog-articles', () => [])
 
 const categories = [
   { id: 'all', label: 'همه مقالات' },
@@ -436,14 +439,15 @@ async function deleteArticle(id: string) {
 }
 
 async function loadData() {
-  loading.value = true
+  if (!blogHydrated.value) loading.value = true
   try {
     const [postsRes, mediaRes]: any = await Promise.all([
       $fetch('/api/posts').catch(() => ({ items: [] })),
       $fetch('/api/admin/media').catch(() => ({ items: [] }))
     ])
-    articles.value = postsRes?.items || []
-    galleryAssets.value = mediaRes?.items || []
+    if (postsRes?.items) articles.value = postsRes.items
+    if (mediaRes?.items) galleryAssets.value = mediaRes.items
+    blogHydrated.value = true
   } catch {
   } finally {
     loading.value = false

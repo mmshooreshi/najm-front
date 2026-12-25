@@ -1,6 +1,6 @@
 <!-- layouts/dash.vue -->
 <template>
-  <div dir="rtl" class="min-h-screen bg-[#F4F7F6] text-slate-800 font-sans flex flex-col md:flex-row antialiased selection:bg-emerald-600 selection:text-white">
+  <div dir="rtl" class="min-h-screen md:h-screen md:overflow-hidden bg-[#F4F7F6] text-slate-800 font-sans flex flex-col md:flex-row antialiased selection:bg-emerald-600 selection:text-white">
     <!-- Desktop & Mobile Sidebar -->
     <DashSidebar
       :is-mobile-open="isMobileMenuOpen"
@@ -16,13 +16,15 @@
     ></div>
 
     <!-- Main Workspace Area -->
-    <div class="flex-1 flex flex-col min-w-0 pb-16 md:pb-0">
+    <div class="flex-1 flex flex-col min-w-0 min-h-0 pb-16 md:pb-0 md:h-screen md:overflow-hidden">
       <!-- Header -->
       <DashHeader @open-mobile="isMobileMenuOpen = true" />
 
       <!-- Page Content -->
-      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">
-        <slot />
+      <main class="flex-1 min-h-0 md:overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8">
+        <div class="max-w-7xl w-full mx-auto">
+          <slot />
+        </div>
       </main>
     </div>
 

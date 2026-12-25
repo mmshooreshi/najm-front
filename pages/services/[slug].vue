@@ -147,10 +147,10 @@
           </div>
           <div class="flex flex-col gap-2 mt-3 md:mt-0 md:flex-row">
             <NuxtLink
-              to="/contact"
+              :to="localePath('/contact')"
               class="px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition text-center shadow-xs"
             >
-              <span v-editable="'midCta.primaryCta.label'">{{ midCta.primaryCta?.label || 'استعلام و مشاوره' }}</span>
+              <span v-editable="'midCta.primaryCta.label'">{{ midCta.primaryCta?.label || tr('استعلام و مشاوره', 'Quote & Consult', 'طلب تسعير واستشارة') }}</span>
             </NuxtLink>
           </div>
         </div>
@@ -289,7 +289,7 @@ const pageKey = computed(() => `services-${serviceSlug.value}`)
 const { ui, allUi } = usePageUI(pageKey.value)
 useAdminEditable(pageKey.value, allUi)
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const fallbackServiceTitlesFa: Record<string, string> = {

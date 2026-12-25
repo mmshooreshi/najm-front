@@ -47,7 +47,7 @@
             @loadeddata="onMediaLoad"
             class="w-full h-full object-cover rounded-3xl"
           >
-            <track kind="captions" src="data:text/vtt,WEBVTT" default label="بدون صدا" />
+            <track kind="captions" src="data:text/vtt,WEBVTT" default :label="tr('بدون صدا', 'Silent', 'صامت')" />
           </video>
         </div>
 
@@ -130,9 +130,12 @@ interface Slide {
   href?: string
 }
 
+import { useLocale } from '~/composables/useLocale'
+const { localePath, tr } = useLocale()
+
 function resolveHref(href?: string): string {
-  if (!href || href === '/home2') return '/facilities'
-  return href
+  if (!href || href === '/home2') return localePath('/facilities')
+  return localePath(href)
 }
 
 const props = defineProps({

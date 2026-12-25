@@ -415,6 +415,155 @@
             </div>
           </div>
         </div>
+
+        <!-- Executive Actionable Insights ("هوش تجاری و کشفیات کلیدی") -->
+        <div class="lg:col-span-2 p-5 rounded-2xl bg-gradient-to-l from-emerald-50/80 via-white to-sky-50/60 border border-emerald-200/80 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-3">
+            <div class="flex items-center gap-2">
+              <AdminIcon name="sparkles" class="w-4 h-4 text-najmgreen" />
+              <h3 class="text-sm font-bold text-slate-900">هوش تجاری و کشفیات کلیدی</h3>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-800">
+              تحلیل خودکار رفتار کاربران یکتا
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
+              <div class="text-[11px] font-bold text-amber-700">فرصت‌های داغ بدون ثبت فرم</div>
+              <div class="text-lg font-extrabold text-slate-900">{{ formatFaNumber(executiveInsights.highIntentNotConverted) }} نشست</div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                کاربرانی با مطالعه عمیق صفحات محصول/مشاوره (۴۵+ ثانیه) بدون تکمیل استعلام
+              </p>
+              <button
+                type="button"
+                @click="switchTab('visitors')"
+                class="text-[11px] font-bold text-najmgreen hover:underline cursor-pointer"
+              >
+                مشاهده پروفایل بازدیدکنندگان ←
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
+              <div class="text-[11px] font-bold text-emerald-700">ساعت اوج و بهترین صفحه فرود</div>
+              <div class="text-sm font-extrabold text-slate-900 truncate" dir="ltr">
+                {{ executiveInsights.topLandingUrl || '/' }}
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                اوج بازدید (ساعت تهران): <strong class="text-slate-800">{{ executiveInsights.peakHourLabel }}</strong> ·
+                نرخ بازگشت: <strong class="text-slate-800">{{ formatFaNumber(stats.returning_rate_pct || 0) }}٪</strong>
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
+              <div class="text-[11px] font-bold text-sky-700">سلامت تجربه کاربری (Web Vitals)</div>
+              <div class="text-sm font-extrabold text-slate-900">
+                LCP: {{ stats.web_vitals?.avg_lcp_ms ? `${formatFaNumber(stats.web_vitals.avg_lcp_ms)} ms` : 'در انتظار داده' }}
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                INP: <strong class="text-slate-800">{{ stats.web_vitals?.avg_inp_ms ? `${formatFaNumber(stats.web_vitals.avg_inp_ms)} ms` : '—' }}</strong> ·
+                CLS: <strong class="text-slate-800">{{ stats.web_vitals?.avg_cls !== null && stats.web_vitals?.avg_cls !== undefined ? stats.web_vitals.avg_cls : '—' }}</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Geographic Intelligence (Country & City) -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <AdminIcon name="globe" class="w-4 h-4 text-emerald-700" />
+              <h3 class="text-sm font-bold text-slate-900">موقعیت جغرافیایی (کشور و شهر)</h3>
+            </div>
+            <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber(stats.region_breakdown?.length || 0) }} منطقه</span>
+          </div>
+
+          <div v-if="!stats.region_breakdown || stats.region_breakdown.length === 0" class="py-8 text-center text-xs text-slate-500">
+            اطلاعات جغرافیایی در این بازه ثبت نشده است.
+          </div>
+          <div v-else class="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar pr-1">
+            <div
+              v-for="reg in stats.region_breakdown"
+              :key="reg.region"
+              class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5"
+            >
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-800">{{ reg.region }}</span>
+                <span class="font-mono text-emerald-700 font-bold">{{ formatFaNumber(reg.count) }} ({{ formatFaNumber(reg.percentage) }}٪)</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
+                <div class="h-full rounded-full bg-najmgreen transition-all duration-500" :style="{ width: reg.percentage + '%' }"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Terms, AI Referrers & Campaigns -->
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <AdminIcon name="search" class="w-4 h-4 text-indigo-700" />
+              <h3 class="text-sm font-bold text-slate-900">عبارات جستجو و کمپین‌ها</h3>
+            </div>
+            <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber((stats.google_queries?.length || 0) + (stats.utm_campaigns?.length || 0)) }} مورد</span>
+          </div>
+
+          <div class="space-y-3">
+            <div v-if="stats.google_queries && stats.google_queries.length > 0" class="space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-500">عبارات جستجوشده (Search Terms / UTM Term):</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  v-for="q in stats.google_queries.slice(0, 12)"
+                  :key="q.query"
+                  class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold flex items-center gap-1.5"
+                >
+                  <span>«{{ q.query }}»</span>
+                  <span class="text-[10px] font-mono bg-white px-1.5 rounded">{{ formatFaNumber(q.count) }}</span>
+                </span>
+              </div>
+            </div>
+            <div v-else class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-500">
+              هنوز عبارت جستجوی مستقیم (`q` یا `utm_term`) ثبت نشده است؛ ارجاعات ارگانیک گوگل و دستیارهای هوش مصنوعی در بخش کانال‌های ورودی نمایش داده می‌شوند.
+            </div>
+
+            <div v-if="stats.utm_campaigns && stats.utm_campaigns.length > 0" class="space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="text-[11px] font-bold text-slate-500">کمپین‌های فعال (UTM Campaigns):</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  v-for="camp in stats.utm_campaigns.slice(0, 8)"
+                  :key="camp.campaign"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono"
+                >
+                  {{ camp.campaign }} ({{ formatFaNumber(camp.sessions) }})
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Landing Pages & Peak Hours -->
+        <div class="lg:col-span-2 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-sm font-bold text-slate-900">صفحات فرود برتر (Top Landing Pages)</h3>
+            <span class="text-xs text-slate-500">{{ formatFaNumber(stats.top_landing_pages?.length || 0) }} صفحه</span>
+          </div>
+          <div v-if="!stats.top_landing_pages || stats.top_landing_pages.length === 0" class="py-6 text-center text-xs text-slate-400">
+            داده‌ای برای صفحات فرود ثبت نشده است.
+          </div>
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div
+              v-for="lp in stats.top_landing_pages.slice(0, 8)"
+              :key="lp.url"
+              class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3 text-xs"
+            >
+              <span class="font-mono text-slate-800 truncate" dir="ltr">{{ lp.url }}</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-emerald-700 shrink-0">
+                {{ formatFaNumber(lp.count) }} ورود
+              </span>
+            </div>
+          </div>
+        </div>
+
         <!-- Error & Mobile Diagnostics -->
         <div class="lg:col-span-2 p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -927,7 +1076,10 @@ const timeRangeOptions = [
   { label: '۱ ساعت اخیر', value: '1h' }
 ]
 
-const stats = ref<Partial<TrafficStatsOverview>>({
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
+
+const trafficHydrated = useDashboardHydrated('dash-traffic')
+const stats = useDashboardState<Partial<TrafficStatsOverview>>('dash-traffic-stats', () => ({
   total_sessions: 0,
   total_pageviews: 0,
   total_events: 0,
@@ -943,9 +1095,26 @@ const stats = ref<Partial<TrafficStatsOverview>>({
     avg_dwell_before_stop: 0,
     hesitations: 0
   }
-})
+}))
 
-const sessions = ref<SessionSummary[]>([])
+const sessions = useDashboardState<SessionSummary[]>('dash-traffic-sessions', () => [])
+
+const executiveInsights = computed(() => {
+  const highIntentNotConverted = sessions.value.filter((s: any) => {
+    const hasConversion = Array.isArray(s.journey_steps) && s.journey_steps.some((st: any) => st.type === 'conversion')
+    return !hasConversion && (s.duration_sec >= 45 || (s.page_count || 0) >= 3)
+  }).length
+
+  const topLandingUrl = stats.value?.top_landing_pages?.[0]?.url || '/'
+  const hours = Array.isArray(stats.value?.hourly_timeline) ? stats.value.hourly_timeline : []
+  let peak = { hour: -1, count: 0 }
+  for (const h of hours) {
+    if ((h.count || 0) > peak.count) peak = { hour: h.hour, count: h.count }
+  }
+  const peakHourLabel = peak.hour >= 0 ? `${formatFaNumber(peak.hour)}:۰۰` : 'نامشخص'
+
+  return { highIntentNotConverted, topLandingUrl, peakHourLabel }
+})
 
 const liveStats = ref<LiveRealTimeStats>({
   active_visitors: 0,
@@ -1128,7 +1297,7 @@ function updateLastUpdatedLabel() {
 }
 
 async function fetchData(silent?: boolean | Event) {
-  const isSilent = silent === true
+  const isSilent = silent === true || trafficHydrated.value
   if (!isSilent) loading.value = true
   try {
     const headers = getAuthHeaders()
@@ -1159,6 +1328,7 @@ async function fetchData(silent?: boolean | Event) {
     if (sessionsRes?.sessions) {
       sessions.value = sessionsRes.sessions
     }
+    trafficHydrated.value = true
     if (activeTab.value === 'visitors') {
       void fetchVisitors()
     }

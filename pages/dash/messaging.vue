@@ -672,7 +672,9 @@ const eventDefinitions = [
   { key: 'ui_error', title: 'خطاهای فنی سایت', desc: 'گزارش فوری خطاهای غیرمنتظره' }
 ] as const
 
-const botConfig = ref<any>({
+import { useDashboardState } from '~/composables/useDashboardCache'
+
+const botConfig = useDashboardState<any>('dash-messaging-bot-config', () => ({
   bale: { enabled: false, botToken: '', chatId: '' },
   telegram: { enabled: false, botToken: '', chatId: '' },
   whatsapp: { enabled: false, webhookUrl: '', defaultPhone: '09333204203' },
@@ -686,9 +688,9 @@ const botConfig = ref<any>({
     daily_digest: false,
     ui_error: false
   }
-})
+}))
 
-const botLogs = ref<any[]>([])
+const botLogs = useDashboardState<any[]>('dash-messaging-bot-logs', () => [])
 const lastTestResults = ref<any[]>([])
 const isSavingBot = ref(false)
 const isTestingBot = ref(false)

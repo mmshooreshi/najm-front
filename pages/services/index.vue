@@ -24,16 +24,16 @@
 
         <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto shrink-0">
           <NuxtLink
-            to="/facilities"
+            :to="localePath('/facilities')"
             class="w-full sm:w-auto py-3 px-5 rounded-2xl bg-najmgrey hover:bg-gray-200 text-gray-800 text-center font-bold text-xs text-d4 transition"
           >
-            {{ isRTL ? 'تجهیزات و ماشین‌آلات' : 'Machinery & Plant' }}
+            {{ tr('تجهیزات و ماشین‌آلات', 'Machinery & Plant', 'المعدات والماكينات') }}
           </NuxtLink>
           <NuxtLink
-            to="/consultation"
+            :to="localePath('/consultation')"
             class="w-full sm:w-auto py-3 px-5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white text-center font-bold text-xs text-d4 transition shadow-xs"
           >
-            {{ isRTL ? 'مشاوره و نمونه‌سازی' : 'Free Consultation' }}
+            {{ tr('مشاوره و نمونه‌سازی', 'Free Consultation', 'استشارة مجانية ونمذجة') }}
           </NuxtLink>
         </div>
       </div>
@@ -98,7 +98,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language, localePath } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const headerContent = computed(() => {

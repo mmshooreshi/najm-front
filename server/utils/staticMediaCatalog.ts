@@ -74,42 +74,6 @@ export const staticMediaCatalog = [
     "source": "static"
   },
   {
-    "id": "local-L2Zhdmljb24tcC5zdmc",
-    "filename": "favicon-p.svg",
-    "file": "favicon-p.svg",
-    "format": "SVG",
-    "mime": "vector/svg",
-    "category": "vector",
-    "size": 743,
-    "url": "/favicon-p.svg",
-    "path": "/favicon-p.svg",
-    "source": "static"
-  },
-  {
-    "id": "local-L2Zhdmljb24tcHJldi5zdmc",
-    "filename": "favicon-prev.svg",
-    "file": "favicon-prev.svg",
-    "format": "SVG",
-    "mime": "vector/svg",
-    "category": "vector",
-    "size": 1295,
-    "url": "/favicon-prev.svg",
-    "path": "/favicon-prev.svg",
-    "source": "static"
-  },
-  {
-    "id": "local-L2Zhdmljb24tcHJldjIuc3Zn",
-    "filename": "favicon-prev2.svg",
-    "file": "favicon-prev2.svg",
-    "format": "SVG",
-    "mime": "vector/svg",
-    "category": "vector",
-    "size": 5373,
-    "url": "/favicon-prev2.svg",
-    "path": "/favicon-prev2.svg",
-    "source": "static"
-  },
-  {
     "id": "local-L2Zhdmljb24uc3Zn",
     "filename": "favicon.svg",
     "file": "favicon.svg",
@@ -2066,66 +2030,6 @@ export const staticMediaCatalog = [
     "source": "static"
   },
   {
-    "id": "local-L25ham0taWNvbi1iYWNrLnN2Zw",
-    "filename": "najm-icon-back.svg",
-    "file": "najm-icon-back.svg",
-    "format": "SVG",
-    "mime": "vector/svg",
-    "category": "vector",
-    "size": 799,
-    "url": "/najm-icon-back.svg",
-    "path": "/najm-icon-back.svg",
-    "source": "static"
-  },
-  {
-    "id": "local-L25ham0taWNvbi1kYXJrLnBuZw",
-    "filename": "najm-icon-dark.png",
-    "file": "najm-icon-dark.png",
-    "format": "PNG",
-    "mime": "image/png",
-    "category": "image",
-    "size": 1871,
-    "url": "/najm-icon-dark.png",
-    "path": "/najm-icon-dark.png",
-    "source": "static"
-  },
-  {
-    "id": "local-L25ham0taWNvbi1kYXJrLnN2Zw",
-    "filename": "najm-icon-dark.svg",
-    "file": "najm-icon-dark.svg",
-    "format": "SVG",
-    "mime": "vector/svg",
-    "category": "vector",
-    "size": 738,
-    "url": "/najm-icon-dark.svg",
-    "path": "/najm-icon-dark.svg",
-    "source": "static"
-  },
-  {
-    "id": "local-L25ham0taWNvbi1saWdodC5wbmc",
-    "filename": "najm-icon-light.png",
-    "file": "najm-icon-light.png",
-    "format": "PNG",
-    "mime": "image/png",
-    "category": "image",
-    "size": 1937,
-    "url": "/najm-icon-light.png",
-    "path": "/najm-icon-light.png",
-    "source": "static"
-  },
-  {
-    "id": "local-L25ham0taWNvbi1saWdodC5zdmc",
-    "filename": "najm-icon-light.svg",
-    "file": "najm-icon-light.svg",
-    "format": "SVG",
-    "mime": "vector/svg",
-    "category": "vector",
-    "size": 684,
-    "url": "/najm-icon-light.svg",
-    "path": "/najm-icon-light.svg",
-    "source": "static"
-  },
-  {
     "id": "local-L25ham0taWNvbi5zdmc",
     "filename": "najm-icon.svg",
     "file": "najm-icon.svg",
@@ -2159,18 +2063,6 @@ export const staticMediaCatalog = [
     "size": 885,
     "url": "/najm-logo.png",
     "path": "/najm-logo.png",
-    "source": "static"
-  },
-  {
-    "id": "local-L3ByZXZpZXdfcmMucG5n",
-    "filename": "preview_rc.png",
-    "file": "preview_rc.png",
-    "format": "PNG",
-    "mime": "image/png",
-    "category": "image",
-    "size": 304596,
-    "url": "/preview_rc.png",
-    "path": "/preview_rc.png",
     "source": "static"
   },
   {

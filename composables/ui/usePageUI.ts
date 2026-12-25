@@ -100,8 +100,18 @@ export function usePageUI(
         await loadLocalSchema(slug)
       }
     })
-  } else if (!hasUsableRemoteContent(data.value, language.value || 'FA')) {
-    void loadLocalSchema(slug)
+  } else {
+    if (!hasUsableRemoteContent(data.value, language.value || 'FA')) {
+      void loadLocalSchema(slug)
+    }
+    watch(
+      () => language.value,
+      (newLang) => {
+        if (!hasUsableRemoteContent(data.value, newLang || 'FA')) {
+          void loadLocalSchema(slug)
+        }
+      }
+    )
   }
 
   // Revalidate on client mount if in admin edit mode or edit query is active

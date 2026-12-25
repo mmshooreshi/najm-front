@@ -918,6 +918,7 @@ export function getSessionList(
     if (props.utm_medium && !item.utmMedium) item.utmMedium = String(props.utm_medium)
     if (props.utm_campaign && !item.utmCampaign) item.utmCampaign = String(props.utm_campaign)
     if (props.search_query && !item.searchQuery) item.searchQuery = String(props.search_query)
+    if (props.utm_term && !item.searchQuery) item.searchQuery = String(props.utm_term)
 
     if (ev.url && ev.url.includes('?')) {
       try {
@@ -926,8 +927,8 @@ export function getSessionList(
         if (!item.utmSource && params.get('utm_source')) item.utmSource = params.get('utm_source')
         if (!item.utmMedium && params.get('utm_medium')) item.utmMedium = params.get('utm_medium')
         if (!item.utmCampaign && params.get('utm_campaign')) item.utmCampaign = params.get('utm_campaign')
-        if (!item.searchQuery && (params.get('q') || params.get('query'))) {
-          item.searchQuery = params.get('q') || params.get('query')
+        if (!item.searchQuery && (params.get('q') || params.get('query') || params.get('utm_term'))) {
+          item.searchQuery = params.get('q') || params.get('query') || params.get('utm_term')
         }
       } catch {}
     }

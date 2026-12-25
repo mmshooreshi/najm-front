@@ -65,15 +65,15 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
           <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40">
-            <span class="block text-gray-400 text-[10px]">{{ isRTL ? 'تعداد صفحات:' : 'Pages Count:' }}</span>
+            <span class="block text-gray-400 text-[10px]">{{ tr('تعداد صفحات:', 'Pages Count:', 'عدد الصفحات:') }}</span>
             <span class="font-bold text-gray-800 break-words" v-editable="'featured.pagesCount'">{{ uiContent.featured.pagesCount }}</span>
           </div>
           <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40">
-            <span class="block text-gray-400 text-[10px]">{{ isRTL ? 'ویرایش و انتشار:' : 'Edition / Year:' }}</span>
+            <span class="block text-gray-400 text-[10px]">{{ tr('ویرایش و انتشار:', 'Edition / Year:', 'الإصدار والنشر:') }}</span>
             <span class="font-bold text-gray-800 break-words" v-editable="'featured.lastUpdate'">{{ uiContent.featured.lastUpdate }}</span>
           </div>
           <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40 col-span-2 sm:col-span-1">
-            <span class="block text-gray-400 text-[10px]">{{ isRTL ? 'کیفیت و رزولوشن:' : 'Print Resolution:' }}</span>
+            <span class="block text-gray-400 text-[10px]">{{ tr('کیفیت و رزولوشن:', 'Print Resolution:', 'الدقة والجودة:') }}</span>
             <span class="font-bold text-gray-800 break-words" v-editable="'featured.resolution'">{{ uiContent.featured.resolution }}</span>
           </div>
         </div>
@@ -90,7 +90,7 @@
             <span v-editable="'featured.downloadBtn'">{{ uiContent.featured.downloadBtn }}</span>
           </a>
           <NuxtLink
-            to="/contact"
+            :to="localePath('/contact')"
             data-track="catalog-featured-sample"
             class="py-3 px-5 rounded-2xl bg-najmgrey hover:bg-gray-200 text-gray-800 font-bold text-xs flex items-center justify-center gap-1.5 transition text-center"
           >
@@ -167,7 +167,7 @@
         </p>
       </div>
       <NuxtLink
-        to="/contact"
+        :to="localePath('/contact')"
         data-track="catalog-sample-cta"
         class="px-7 py-3 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition shadow-xs whitespace-nowrap"
       >
@@ -188,7 +188,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isArabic = computed(() => (language.value || '').toUpperCase() === 'AR')
 const isFarsi = computed(() => (language.value || '').toUpperCase() === 'FA')
 const isRTL = computed(() => isFarsi.value || isArabic.value)

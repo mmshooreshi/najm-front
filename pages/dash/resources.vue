@@ -413,14 +413,16 @@ definePageMeta({
   layout: 'dash'
 })
 
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 const { formatBytes, uploadMedia } = useAdminMedia()
 
-const loading = ref(true)
+const resHydrated = useDashboardHydrated('dash-resources')
+const loading = ref(!resHydrated.value)
 const isEditingMode = ref(false)
-const searchQuery = ref('')
-const activeCategory = ref('all')
+const searchQuery = useDashboardState<string>('dash-resources-search', () => '')
+const activeCategory = useDashboardState<string>('dash-resources-cat', () => 'all')
 const activeLocaleTab = ref<'fa' | 'en' | 'ar'>('fa')
-const galleryAssets = ref<any[]>([])
+const galleryAssets = useDashboardState<any[]>('dash-resources-gallery', () => [])
 
 const resourceFileInputRef = ref<HTMLInputElement | null>(null)
 const isUploadingResource = ref(false)
@@ -492,7 +494,7 @@ async function onResourceFileSelected(e: any) {
   }
 }
 
-const resources = ref<any[]>([])
+const resources = useDashboardState<any[]>('dash-resources-list', () => [])
 
 const categories = [
   { id: 'all', label: 'همه منابع' },
@@ -624,15 +626,16 @@ async function moveItem(index: number, direction: number) {
 }
 
 async function loadData() {
-  loading.value = true
+  if (!resHydrated.value) loading.value = true
   try {
     const [resRes, mediaRes]: any = await Promise.all([
       $fetch('/api/resources').catch(() => ({ items: [] })),
       $fetch('/api/admin/media').catch(() => ({ items: [] }))
     ])
 
-    resources.value = resRes?.items || []
-    galleryAssets.value = mediaRes?.items || []
+    if (resRes?.items) resources.value = resRes.items
+    if (mediaRes?.items) galleryAssets.value = mediaRes.items
+    resHydrated.value = true
   } catch (err) {
   } finally {
     loading.value = false

@@ -39,16 +39,16 @@
 
           <div class="flex items-center gap-2.5 text-sm">
             <NuxtLink
-              to="/catalog"
+              :to="localePath('/catalog')"
               class="flex-1 h-11 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-gray-800 flex items-center justify-center font-bold text-d4 transition"
             >
-              <span v-editable="'downloadCatalogBtn'">{{ uiContent.downloadCatalogBtn || 'دانلود کاتالوگ PDF' }}</span>
+              <span v-editable="'downloadCatalogBtn'">{{ uiContent.downloadCatalogBtn || tr('دانلود کاتالوگ PDF', 'Download PDF Catalog', 'تحميل كتالوج PDF') }}</span>
             </NuxtLink>
             <NuxtLink
-              to="/contact"
+              :to="localePath('/contact')"
               class="flex-1 h-11 px-4 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white flex items-center justify-center font-bold text-d4 transition shadow-xs"
             >
-              <span v-editable="'quoteBtn'">{{ uiContent.quoteBtn || 'استعلام تیراژ' }}</span>
+              <span v-editable="'quoteBtn'">{{ uiContent.quoteBtn || tr('استعلام تیراژ', 'Request Quote', 'طلب تسعير') }}</span>
             </NuxtLink>
           </div>
         </div>
@@ -79,16 +79,16 @@
         <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0 pt-1 lg:pt-0 border-t lg:border-t-0 border-slate-100">
           <!-- Sort Dropdown -->
           <div class="flex items-center gap-2 text-xs text-slate-600">
-            <span class="text-d4 font-bold whitespace-nowrap">{{ isRTL ? 'مرتب‌سازی:' : 'Sort by:' }}</span>
+            <span class="text-d4 font-bold whitespace-nowrap">{{ tr('مرتب‌سازی:', 'Sort by:', 'الترتيب حسب:') }}</span>
             <div class="w-48">
               <DashSelect
                 v-model="sortBy"
                 size="sm"
                 :dir="isRTL ? 'rtl' : 'ltr'"
                 :options="[
-                  { value: 'popular', label: isRTL ? 'محبوب‌ترین و پرفروش' : 'Most Popular' },
-                  { value: 'minQtyAsc', label: isRTL ? 'حداقل تیراژ (کم به زیاد)' : 'Min Run (Low to High)' },
-                  { value: 'leadTime', label: isRTL ? 'سریع‌ترین زمان تولید' : 'Fastest Turnaround' }
+                  { value: 'popular', label: tr('محبوب‌ترین و پرفروش', 'Most Popular', 'الأكثر طلباً') },
+                  { value: 'minQtyAsc', label: tr('حداقل تیراژ (کم به زیاد)', 'Min Run (Low to High)', 'الحد الأدنى للطلب (تصاعدي)') },
+                  { value: 'leadTime', label: tr('سریع‌ترین زمان تولید', 'Fastest Turnaround', 'أسرع وقت للتسليم') }
                 ]"
               />
             </div>
@@ -100,7 +100,7 @@
               @click="viewMode = 'grid'"
               class="p-1.5 rounded-lg transition cursor-pointer"
               :class="viewMode === 'grid' ? 'bg-white text-najmgreen shadow-xs' : 'text-gray-500 hover:text-gray-900'"
-              :title="isRTL ? 'نمای شبکه‌ای' : 'Grid View'"
+                :title="tr('نمای شبکه‌ای', 'Grid View', 'عرض شبكي')"
             >
               <Icon name="mdi:view-grid" class="w-4 h-4" />
             </button>
@@ -108,7 +108,7 @@
               @click="viewMode = 'list'"
               class="p-1.5 rounded-lg transition cursor-pointer"
               :class="viewMode === 'list' ? 'bg-white text-najmgreen shadow-xs' : 'text-gray-500 hover:text-gray-900'"
-              :title="isRTL ? 'نمای لیست و مقایسه' : 'List View'"
+              :title="tr('نمای لیست و مقایسه', 'List View', 'عرض قائمة')"
             >
               <Icon name="mdi:view-list" class="w-4 h-4" />
             </button>
@@ -121,10 +121,10 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
       <!-- Active Results Count -->
       <div class="flex items-center justify-between mb-6 text-xs text-gray-500" :class="isRTL ? 'text-right' : 'text-left'">
-        <span>{{ isRTL ? 'نمایش' : 'Showing' }} <strong class="text-gray-900 font-bold font-mono">{{ filteredProducts.length }}</strong> {{ isRTL ? 'محصول تخصصی' : 'products' }}</span>
+        <span>{{ tr('نمایش', 'Showing', 'عرض') }} <strong class="text-gray-900 font-bold font-mono">{{ filteredProducts.length }}</strong> {{ tr('محصول تخصصی', 'products', 'منتجاً متخصصاً') }}</span>
         <span v-if="searchQuery" class="text-najmgreen">
-          {{ isRTL ? `فیلتر شده بر اساس عبارت «${searchQuery}»` : `Filtered by "${searchQuery}"` }}
-          <button @click="searchQuery = ''" class="mx-1 text-red-500 hover:underline">{{ isRTL ? '× پاکسازی' : '× Clear' }}</button>
+          {{ tr(`فیلتر شده بر اساس عبارت «${searchQuery}»`, `Filtered by "${searchQuery}"`, `تمت التصفية حسب «${searchQuery}»`) }}
+          <button @click="searchQuery = ''" class="mx-1 text-red-500 hover:underline">{{ tr('× پاکسازی', '× Clear', '× مسح') }}</button>
         </span>
       </div>
 
@@ -165,15 +165,15 @@
             <!-- Technical Specifications Tags -->
             <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-100 space-y-2 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-400">{{ isRTL ? 'متریال:' : 'Material:' }}</span>
+                <span class="text-slate-400">{{ tr('متریال:', 'Material:', 'الخامة:') }}</span>
                 <span class="font-bold text-slate-800 truncate">{{ prod.material }}</span>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-400">{{ isRTL ? 'حداقل سفارش:' : 'Min Order:' }}</span>
+                <span class="text-slate-400">{{ tr('حداقل سفارش:', 'Min Order:', 'الحد الأدنى:') }}</span>
                 <span class="font-bold text-najmgreen">{{ prod.minQty }}</span>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-400">{{ isRTL ? 'زمان تحویل:' : 'Lead Time:' }}</span>
+                <span class="text-slate-400">{{ tr('زمان تحویل:', 'Lead Time:', 'وقت التسليم:') }}</span>
                 <span class="font-medium text-slate-700">{{ prod.leadTime }}</span>
               </div>
             </div>
@@ -182,15 +182,15 @@
           <!-- Bottom Action Buttons -->
           <div class="mt-4 pt-3 flex items-center gap-2">
             <NuxtLink
-              :to="prod.to || '/contact'"
+              :to="localePath(prod.to || '/contact')"
               class="flex-1 h-10 px-4 rounded-xl bg-slate-100 hover:bg-najmgreen hover:text-white text-slate-800 text-xs sm:text-sm font-bold flex items-center justify-center transition text-d4"
             >
-              {{ isRTL ? 'مشاهده و سفارش' : 'View & Order' }}
+              {{ tr('مشاهده و سفارش', 'View & Order', 'عرض وطلب') }}
             </NuxtLink>
             <NuxtLink
-              to="/contact"
+              :to="localePath('/contact')"
               class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shrink-0"
-              :title="isRTL ? 'درخواست استعلام قیمت فوری' : 'Quick Quote'"
+              :title="tr('درخواست استعلام قیمت فوری', 'Quick Quote', 'طلب تسعير فوري')"
             >
               <Icon name="mdi:phone-outline" class="w-4 h-4" />
             </NuxtLink>
@@ -226,15 +226,15 @@
           <!-- Middle Technical Details -->
           <div class="grid grid-cols-3 gap-4 text-xs w-full md:w-auto text-center border-t md:border-t-0 md:border-r border-gray-100 pt-3 md:pt-0 pr-0 md:pr-6">
             <div>
-              <div class="text-[10px] text-gray-400">{{ isRTL ? 'متریال پایه' : 'Base Material' }}</div>
+              <div class="text-[10px] text-gray-400">{{ tr('متریال پایه', 'Base Material', 'الخامة الأساسية') }}</div>
               <div class="font-bold text-gray-800 text-d4">{{ prod.material }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-gray-400">{{ isRTL ? 'حداقل تیراژ' : 'Min Run' }}</div>
+              <div class="text-[10px] text-gray-400">{{ tr('حداقل تیراژ', 'Min Run', 'الحد الأدنى للطلب') }}</div>
               <div class="font-bold text-najmgreen text-d4">{{ prod.minQty }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-gray-400">{{ isRTL ? 'زمان تحویل' : 'Lead Time' }}</div>
+              <div class="text-[10px] text-gray-400">{{ tr('زمان تحویل', 'Lead Time', 'مدة التسليم') }}</div>
               <div class="font-bold text-gray-800 text-d4">{{ prod.leadTime }}</div>
             </div>
           </div>
@@ -242,10 +242,10 @@
           <!-- Right Action CTA -->
           <div class="flex items-center gap-2 w-full md:w-auto shrink-0">
             <NuxtLink
-              :to="prod.to || '/contact'"
+              :to="localePath(prod.to || '/contact')"
               class="flex-1 md:flex-initial py-2.5 px-5 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold text-center transition text-d4 shadow-xs"
             >
-              {{ isRTL ? 'مشاهده و استعلام' : 'View & Inquire' }}
+              {{ tr('مشاهده و استعلام', 'View & Inquire', 'عرض واستعلام') }}
             </NuxtLink>
           </div>
         </div>
@@ -254,13 +254,13 @@
       <!-- Empty State -->
       <div v-if="filteredProducts.length === 0" class="bg-white rounded-3xl p-16 text-center space-y-4 border border-najmborder/40">
         <Icon name="mdi:package-variant-closed-remove" class="w-12 h-12 text-gray-300 mx-auto" />
-        <h3 class="text-base font-bold text-gray-900 text-d4">{{ isRTL ? 'محصولی با این مشخصات یافت نشد' : 'No products found' }}</h3>
-        <p class="text-xs text-gray-500">{{ isRTL ? 'لطفاً فیلترها را تغییر داده یا از کلمات کلیدی دیگری در جستجو استفاده نمایید.' : 'Try adjusting your search or filters.' }}</p>
+        <h3 class="text-base font-bold text-gray-900 text-d4">{{ tr('محصولی با این مشخصات یافت نشد', 'No products found', 'لم يتم العثور على منتجات') }}</h3>
+        <p class="text-xs text-gray-500">{{ tr('لطفاً فیلترها را تغییر داده یا از کلمات کلیدی دیگری در جستجو استفاده نمایید.', 'Try adjusting your search or filters.', 'يرجى تغيير عوامل التصفية أو استخدام كلمات بحث أخرى.') }}</p>
         <button
           @click="selectedCategory = 'all'; searchQuery = ''"
           class="px-5 py-2 rounded-xl bg-najmgrey hover:bg-gray-200 text-xs font-bold text-gray-800 text-d4 transition"
         >
-          {{ isRTL ? 'مشاهده همه محصولات' : 'Show All Products' }}
+          {{ tr('مشاهده همه محصولات', 'Show All Products', 'عرض جميع المنتجات') }}
         </button>
       </div>
     </section>
@@ -268,29 +268,29 @@
     <!-- Bottom Advisory Banner -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
       <div class="bg-najmgreen text-white rounded-3xl p-8 sm:p-12 shadow-xs flex flex-col lg:flex-row items-center justify-between gap-8">
-        <div class="space-y-3 max-w-2xl text-right">
+        <div class="space-y-3 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white border border-white/20 text-d4">
-            سفارشات ابعاد و قالب اختصاصی
+            {{ tr('سفارشات ابعاد و قالب اختصاصی', 'Custom Die-Cut & Sizing', 'طلبات القوالب والمقاسات الخاصة') }}
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-d4 leading-tight">
-            نیاز به طراحی قالب اختصاصی و متریال خاص دارید؟
+            {{ tr('نیاز به طراحی قالب اختصاصی و متریال خاص دارید؟', 'Need a Custom Structural Die-Line & Specialty Board?', 'هل تحتاج إلى تصميم قالب خاص وخامات مخصصة؟') }}
           </h2>
           <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-            تیم مهندسی بسته‌بندی نجم آماده است تا بر اساس ابعاد دقیق محصول شما، ماکت سه‌بعدی و نمونه اولیه فیزیکی (Mockup) را پیش از آغاز چاپ تولید نماید.
+            {{ tr('تیم مهندسی بسته‌بندی نجم آماده است تا بر اساس ابعاد دقیق محصول شما، ماکت سه‌بعدی و نمونه اولیه فیزیکی (Mockup) را پیش از آغاز چاپ تولید نماید.', 'Najm Packaging Engineers can build a 3D CAD mockup and physical white dummy tailored to your exact product dimensions before mass offset printing.', 'فريق هندسة التغليف في نجم جاهز لإنتاج ماكيت ثلاثي الأبعاد ونموذج فيزيائي أولي حسب أبعاد منتجك الدقيقة قبل بدء الطباعة.') }}
           </p>
         </div>
         <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
           <NuxtLink
-            to="/contact"
+            :to="localePath('/contact')"
             class="px-7 py-3.5 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition text-center shadow-xs whitespace-nowrap text-d4"
           >
-            مشاوره مهندسی بسته‌بندی
+            {{ tr('مشاوره مهندسی بسته‌بندی', 'Packaging Engineering Consult', 'استشارة هندسة التغليف') }}
           </NuxtLink>
           <NuxtLink
-            to="/catalog"
+            :to="localePath('/catalog')"
             class="px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition text-center border border-white/20 whitespace-nowrap text-d4"
           >
-            دریافت سمپل‌باکس
+            {{ tr('دریافت سمپل‌باکس', 'Request Sample Box', 'طلب صندوق عينات') }}
           </NuxtLink>
         </div>
       </div>
@@ -310,7 +310,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const searchQuery = ref('')

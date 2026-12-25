@@ -5,9 +5,9 @@
     <header class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
       <!-- Breadcrumbs -->
       <nav class="flex items-center gap-2 text-xs text-gray-500 flex-wrap">
-        <NuxtLink to="/" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+        <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
         <span>/</span>
-        <NuxtLink to="/blog" class="hover:text-najmgreen transition">{{ isRTL ? 'وبلاگ' : 'Blog' }}</NuxtLink>
+        <NuxtLink :to="localePath('/blog')" class="hover:text-najmgreen transition">{{ tr('وبلاگ', 'Blog', 'المدونة') }}</NuxtLink>
         <span>/</span>
         <span class="text-gray-900 font-bold text-d4 break-words" v-editable="'title'">{{ currentPost.title }}</span>
       </nav>
@@ -33,7 +33,7 @@
         <span>•</span>
         <div class="flex items-center gap-1.5">
           <Icon name="mdi:clock-outline" class="w-4 h-4" />
-          <span>{{ isRTL ? 'زمان مطالعه:' : 'Read Time:' }} <span v-editable="'readTime'">{{ currentPost.readTime }}</span></span>
+          <span>{{ tr('زمان مطالعه:', 'Read Time:', 'وقت القراءة:') }} <span v-editable="'readTime'">{{ currentPost.readTime }}</span></span>
         </div>
       </div>
     </header>
@@ -97,7 +97,7 @@
           </p>
         </div>
         <NuxtLink
-          to="/contact"
+          :to="localePath('/contact')"
           class="px-6 py-3 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition whitespace-nowrap shadow-xs text-d4"
         >
           <span v-editable="'ctaBtn'">{{ currentPost.ctaBtn || 'درخواست مشاوره رایگان' }}</span>
@@ -116,7 +116,7 @@ import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
 import ContextualFlowLinks from '~/components/seo/ContextualFlowLinks.vue'
 
-const { isRTL } = useLocale()
+const { isRTL, localePath, tr } = useLocale()
 
 definePageMeta({
   name: 'مقاله تخصصی وبلاگ - چاپ نجم',

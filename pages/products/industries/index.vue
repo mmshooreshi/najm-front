@@ -3,9 +3,9 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 select-none font-sans">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500" :class="isRTL ? 'text-right' : 'text-left'">
-      <NuxtLink to="/" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink to="/products" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ tr('محصولات', 'Products', 'المنتجات') }}</NuxtLink>
       <span>/</span>
       <span class="text-gray-900 font-bold font-d4">{{ localizedHeader.badge }}</span>
     </nav>
@@ -54,10 +54,10 @@
 
         <div class="pt-6 border-t border-gray-100 mt-6">
           <NuxtLink
-            :to="`/products/industries/${ind.slug}`"
+            :to="localePath(`/products/industries/${ind.slug}`)"
             class="w-full block py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold text-center transition font-d4 shadow-xs"
           >
-            {{ isRTL ? 'مشاهده راهکارهای این صنعت' : 'View Industry Solutions' }}
+            {{ tr('مشاهده راهکارهای این صنعت', 'View Industry Solutions', 'عرض حلول هذا القطاع') }}
           </NuxtLink>
         </div>
       </article>
@@ -74,7 +74,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 useAppSeo({

@@ -3,6 +3,7 @@ import { defineEventHandler, getQuery } from 'h3'
 import fs from 'node:fs'
 import path from 'node:path'
 import { staticMediaCatalog } from '~/server/utils/staticMediaCatalog'
+import { readMediaMeta, normalizeMediaKey } from '~/server/utils/mediaMetaStore'
 
 const PB_SERVER_URL = process.env.PB_URL || 'http://188.212.98.234:8090'
 const PB_SUPERUSER_TOKEN = process.env.PB_SUPERUSER_TOKEN || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
@@ -145,13 +146,35 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // 4. Filter
-  let filtered = allItems
+  // 4. Enrich with persisted DAM metadata (tags, starred, alt, displayName, folderOverride, lastUsedAt)
+  const meta = await readMediaMeta().catch(() => ({ items: {}, folders: [], starredFolders: [] }))
+  const tagSet = new Set<string>()
+  const enriched = allItems.map((item) => {
+    const key = normalizeMediaKey(item.url)
+    const m = meta.items?.[key] || {}
+    const tags = Array.isArray(m.tags) ? m.tags : []
+    tags.forEach(t => tagSet.add(t))
+    return {
+      ...item,
+      tags,
+      starred: Boolean(m.starred),
+      alt: m.alt || item.alt || '',
+      displayName: m.displayName || item.filename,
+      folderOverride: m.folderOverride || '',
+      lastUsedAt: m.lastUsedAt || ''
+    }
+  })
+
+  // 5. Filter
+  let filtered = enriched
   if (search) {
     filtered = filtered.filter(i =>
       i.filename.toLowerCase().includes(search) ||
+      String(i.displayName || '').toLowerCase().includes(search) ||
+      String(i.alt || '').toLowerCase().includes(search) ||
       i.format.toLowerCase().includes(search) ||
-      i.url.toLowerCase().includes(search)
+      i.url.toLowerCase().includes(search) ||
+      (Array.isArray(i.tags) && i.tags.some((t: string) => t.toLowerCase().includes(search)))
     )
   }
 
@@ -166,6 +189,9 @@ export default defineEventHandler(async (event) => {
   return {
     success: true,
     items: filtered,
-    totalItems: filtered.length
+    totalItems: filtered.length,
+    folders: meta.folders || [],
+    starredFolders: meta.starredFolders || [],
+    allTags: Array.from(tagSet)
   }
 })

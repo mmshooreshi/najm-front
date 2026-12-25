@@ -42,21 +42,24 @@ export const SOURCE_FA: Record<string, string> = {
 export const MAIN_MENU_KEYBOARD = {
   inline_keyboard: [
     [
-      { text: '📊 ۲۴ ساعت', callback_data: 'cmd:stats' },
-      { text: '📅 ۷ روز', callback_data: 'cmd:7d' },
+      { text: '🟢 کاربران آنلاین', callback_data: 'cmd:live' },
+      { text: '📥 استعلام‌های CRM', callback_data: 'cmd:leads:0:priority' }
+    ],
+    [
+      { text: '📊 آمار ۲۴ ساعت', callback_data: 'cmd:stats' },
+      { text: '📅 ۷ روز اخیر', callback_data: 'cmd:7d' },
       { text: '📈 کل تاریخچه', callback_data: 'cmd:all' }
     ],
     [
-      { text: '🟢 آنلاین‌ها', callback_data: 'cmd:live' },
-      { text: '👥 اشخاص و مسیرها', callback_data: 'cmd:users:real:all:0' }
-    ],
-    [
-      { text: '🎯 قیف و سرعت', callback_data: 'cmd:funnel:all' },
+      { text: '👥 بازدیدکنندگان یکتا', callback_data: 'cmd:users:real:all:0' },
       { text: '🔥 صفحات پربازدید', callback_data: 'cmd:pages:all:all:0' }
     ],
     [
-      { text: '📥 استعلام‌ها و CRM', callback_data: 'cmd:leads:0:priority' },
-      { text: '🏠 آمار خودمون', callback_data: 'cmd:users:self:all:0' }
+      { text: '🎯 قیف تبدیل و سرعت', callback_data: 'cmd:funnel:all' },
+      { text: '🏠 آمار تیم خودمون', callback_data: 'cmd:users:self:all:0' }
+    ],
+    [
+      { text: '🔄 بروزرسانی خانه', callback_data: 'cmd:home' }
     ]
   ]
 }

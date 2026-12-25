@@ -12,6 +12,7 @@ import { getOwnerRegistry, saveOwnerRegistry } from '~/server/utils/telemetryOwn
 import { MAIN_MENU_KEYBOARD, ltr } from '~/server/utils/botFormatters'
 import {
   buildFunnelReport,
+  buildHomeWelcome,
   buildLeadDossierReport,
   buildLeadsReport,
   buildLiveReport,
@@ -32,22 +33,6 @@ const STATUS_LABELS: Record<string, string> = {
   completed: 'درخواست به مرحله پیش‌فاکتور/تکمیل منتقل شد',
   cancelled: 'درخواست به عنوان انصراف ثبت شد'
 }
-
-const HELP_TEXT = [
-  '🤖 دستیار هوشمند آمار و CRM مجتمع چاپ و بسته‌بندی نجم',
-  '━━━━━━━━━━━━━━━━',
-  '📊 /stats — گزارش ۲۴ ساعت اخیر + قیف و سرعت',
-  '📅 /7d — گزارش ۷ روز اخیر',
-  '📈 /all — گزارش کل تاریخچه سایت',
-  '🟢 /live — کاربران آنلاین + مسیر لحظه‌ای',
-  '👥 /users — اشخاص، مسیرها و فیلترها (/u_شناسه)',
-  '🏠 /self — آمار جداگانه دستگاه‌های خودمون (ادمین)',
-  '🔥 /pages — صفحات پربازدید با فیلتر و جزئیات کامل',
-  '🎯 /funnel — قیف تبدیل، بازگشت، وب‌وایتالز و خطاها',
-  '📥 /leads — استعلام‌ها و CRM (/l_شناسه)',
-  '',
-  'از دکمه‌های زیر هم می‌توانید سریع گزارش بگیرید:'
-].join('\n')
 
 function detectPlatform(cfg: any, chatId: string | number): 'bale' | 'telegram' {
   if (cfg.bale?.enabled && String(cfg.bale.chatId) === String(chatId)) return 'bale'
@@ -162,7 +147,8 @@ export default defineEventHandler(async (event) => {
         return { ok: true, command: 'lead_detail', token }
       }
       if (cmd === '/help' || cmd === '/start') {
-        await sendMessengerReply(platform, chatId, HELP_TEXT, MAIN_MENU_KEYBOARD, undefined, cfg)
+        const { text, replyMarkup } = await buildHomeWelcome()
+        await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'help' }
       }
     }
@@ -241,7 +227,8 @@ export default defineEventHandler(async (event) => {
         const { text, replyMarkup } = await buildLeadDossierReport(leadId)
         await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
       } else {
-        await sendMessengerReply(platform, chatId, HELP_TEXT, MAIN_MENU_KEYBOARD, msgId, cfg)
+        const { text, replyMarkup } = await buildHomeWelcome()
+        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
       }
 
       return { ok: true, command: cmd }

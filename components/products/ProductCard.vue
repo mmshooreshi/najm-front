@@ -1,6 +1,6 @@
 <template>
   <NuxtLink
-    :to="to || '/products/packaging/boxes'"
+    :to="localePath(to || '/products/packaging/boxes')"
     class="block mx-4 md:mx-0 hover:scale-103 transition-all duration-200 cursor-pointer rounded-2xl p-0 flex flex-col items-center space-y-3 group"
   >
     <!-- Image container with overlay button -->
@@ -20,7 +20,7 @@
     </div>
 
     <!-- Product Info -->
-    <div class="w-full text-right space-y-1 flex flex-col items-start px-1">
+    <div class="w-full space-y-1 flex flex-col items-start px-1" :class="isRTL ? 'text-right' : 'text-left'">
       <h3 class="text-sm font-bold text-gray-900 truncate group-hover:text-najmgreen transition-colors">{{ title }}</h3>
       <p v-if="subtitle" class="text-xs text-gray-500 truncate">{{ subtitle }}</p>
     </div>
@@ -28,6 +28,8 @@
 </template>
 
 <script setup lang="ts">
+import { useLocale } from '~/composables/useLocale'
+const { localePath, isRTL } = useLocale()
 interface Props {
   imageSrc: string;
   title: string;

@@ -388,11 +388,12 @@ definePageMeta({
   layout: 'dash'
 })
 
+import { useDashboardState } from '~/composables/useDashboardCache'
 const route = useRoute()
 const initialSlug = typeof route.query.slug === 'string' && route.query.slug ? route.query.slug : 'home'
-const activeSlug = ref(initialSlug)
-const activeLang = ref<'fa' | 'en' | 'ar'>('fa')
-const studioTab = ref<'seo' | 'content' | 'analytics'>('seo')
+const activeSlug = useDashboardState<string>('dash-content-slug', () => initialSlug)
+const activeLang = useDashboardState<'fa' | 'en' | 'ar'>('dash-content-lang', () => 'fa')
+const studioTab = useDashboardState<'seo' | 'content' | 'analytics'>('dash-content-tab', () => 'seo')
 const loadingLive = ref(false)
 const savingContent = ref(false)
 
@@ -421,7 +422,7 @@ const dataStore = reactive<{ fa: Record<string, string>; en: Record<string, stri
   ar: {}
 })
 const liveKeysByLang = reactive<{ fa: string[]; en: string[]; ar: string[] }>({ fa: [], en: [], ar: [] })
-const trafficData = ref<any>(null)
+const trafficData = useDashboardState<any>('dash-content-traffic', () => null)
 
 function getField(key: string): string {
   return dataStore[activeLang.value][`${activeSlug.value}.${key}`] || ''

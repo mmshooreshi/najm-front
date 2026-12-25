@@ -3,11 +3,11 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 flex-wrap" :class="isRTL ? 'text-right' : 'text-left'">
-      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ tr('محصولات', 'Products', 'المنتجات') }}</NuxtLink>
       <span>/</span>
-      <span class="text-gray-400">{{ isRTL ? 'چاپ تجاری و اداری' : 'Commercial & Office Printing' }}</span>
+      <span class="text-gray-400">{{ tr('چاپ تجاری و اداری', 'Commercial & Office Printing', 'الطباعة التجارية والإدارية') }}</span>
       <span>/</span>
       <span class="text-gray-900 font-semibold break-words" v-editable="'name'">{{ product.name }}</span>
     </nav>
@@ -23,31 +23,19 @@
             class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
           />
           <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-najmgreen text-white text-xs font-bold text-d4 shadow-2xs">
-            {{ isRTL ? 'چاپ افست هایدلبرگ' : 'Heidelberg Offset' }}
+            {{ tr('چاپ افست هایدلبرگ', 'Heidelberg Offset', 'أوفست هايدلبرغ') }}
           </span>
         </div>
 
-        <div v-if="product.gallery?.length" class="flex gap-2 overflow-x-auto pb-1">
+        <div v-if="product.gallery?.length" class="flex gap-2.5 overflow-x-auto pb-2">
           <button
             v-for="(img, idx) in product.gallery"
             :key="idx"
             @click="selectedImage = img"
-            class="w-16 h-16 rounded-xl overflow-hidden border-2 bg-[#F7F9FA] p-1 transition shrink-0 cursor-pointer"
-            :class="(selectedImage || product.image) === img ? 'border-najmgreen opacity-100' : 'border-gray-200/70 opacity-70 hover:opacity-100'"
+            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 flex-shrink-0 transition-all bg-[#F7F9FA] p-1 cursor-pointer"
+            :class="(selectedImage || product.image) === img ? 'border-najmgreen ring-2 ring-najmgreen/20 opacity-100' : 'border-gray-200 opacity-75 hover:opacity-100'"
           >
             <img :src="img" :alt="product.name" class="w-full h-full object-contain" />
-          </button>
-        </div>
-
-        <div v-if="product.gallery?.length" class="flex gap-3 overflow-x-auto pb-2">
-          <button
-            v-for="(img, idx) in product.gallery"
-            :key="idx"
-            @click="selectedImage = img"
-            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 flex-shrink-0 transition-all bg-najmgrey/40 p-1 cursor-pointer"
-            :class="selectedImage === img || (!selectedImage && idx === 0) ? 'border-najmgreen ring-2 ring-najmgreen/20' : 'border-gray-200 hover:border-gray-300'"
-          >
-            <NuxtImg :src="img" class="w-full h-full object-contain" />
           </button>
         </div>
       </div>
@@ -59,7 +47,7 @@
             class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 mb-2 break-words"
             v-editable="'badge'"
           >
-            {{ product.badge || (isRTL ? 'خدمات چاپ تجاری، اداری و کاتالوگ' : 'Commercial, Office & Catalog Printing') }}
+            {{ product.badge || tr('خدمات چاپ تجاری، اداری و کاتالوگ', 'Commercial, Office & Catalog Printing', 'خدمات الطباعة التجارية والإدارية والكتالوجات') }}
           </span>
           <h1
             class="text-2xl sm:text-4xl font-extrabold text-gray-900 mb-3 text-d4 leading-tight break-words"
@@ -78,23 +66,23 @@
         <!-- Badges / Key Specs -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="p-3.5 rounded-2xl bg-najmgrey/50 border border-najmborder/40">
-            <span class="block text-[11px] text-gray-500 mb-0.5">{{ isRTL ? 'حداقل تیراژ:' : 'Min Run:' }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('حداقل تیراژ:', 'Min Run:', 'الحد الأدنى للطلب:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 break-words" v-editable="'minOrder'">{{ product.minOrder }}</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-najmgrey/50 border border-najmborder/40">
-            <span class="block text-[11px] text-gray-500 mb-0.5">{{ isRTL ? 'زمان تحویل:' : 'Lead Time:' }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('زمان تحویل:', 'Lead Time:', 'مدة التسليم:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 break-words" v-editable="'leadTime'">{{ product.leadTime }}</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-najmgrey/50 border border-najmborder/40 col-span-2 sm:col-span-1">
-            <span class="block text-[11px] text-gray-500 mb-0.5">{{ isRTL ? 'نوع چاپ:' : 'Press / Method:' }}</span>
-            <span class="text-xs sm:text-sm font-bold text-gray-900 break-words" v-editable="'printType'">{{ product.printType || (isRTL ? 'افست ۵ رنگ هایدلبرگ' : 'Heidelberg 5-Color Offset') }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('نوع چاپ:', 'Press / Method:', 'نوع الطباعة:') }}</span>
+            <span class="text-xs sm:text-sm font-bold text-gray-900 break-words" v-editable="'printType'">{{ product.printType || tr('افست ۵ رنگ هایدلبرگ', 'Heidelberg 5-Color Offset', 'أوفست هايدلبرغ ۵ ألوان') }}</span>
           </div>
         </div>
 
         <!-- Paper Types -->
         <div class="space-y-2.5 pt-2">
           <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider text-d4 break-words" v-editable="'papersTitle'">
-            {{ product.papersTitle || (isRTL ? 'انواع کاغذ و گرماژ قابل سفارش:' : 'Paper Grades & Weights:') }}
+            {{ product.papersTitle || tr('انواع کاغذ و گرماژ قابل سفارش:', 'Paper Grades & Weights:', 'أنواع الورق والأوزان المتوفرة:') }}
           </h3>
           <div class="flex flex-wrap gap-2">
             <span
@@ -111,7 +99,7 @@
         <!-- Finishing -->
         <div class="space-y-2.5">
           <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider text-d4 break-words" v-editable="'finishesTitle'">
-            {{ product.finishesTitle || (isRTL ? 'پوشش‌ها و صحافی:' : 'Finishing & Binding:') }}
+            {{ product.finishesTitle || tr('پوشش‌ها و صحافی:', 'Finishing & Binding:', 'التشطيب والتجليد:') }}
           </h3>
           <div class="flex flex-wrap gap-2">
             <span
@@ -131,14 +119,14 @@
             :to="localePath('/consultation')"
             class="flex-1 py-3 px-5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs text-center shadow-xs transition"
           >
-            <span v-editable="'inquiryBtn'">{{ product.inquiryBtn || (isRTL ? 'استعلام تیراژ و قیمت چاپ' : 'Request Print Quote') }}</span>
+            <span v-editable="'inquiryBtn'">{{ product.inquiryBtn || tr('استعلام تیراژ و قیمت چاپ', 'Request Print Quote', 'طلب تسعير الكمية والطباعة') }}</span>
           </NuxtLink>
           <NuxtLink
             :to="localePath('/resources/guide-cmyk-color-profile')"
             class="py-3 px-5 rounded-2xl bg-najmgrey hover:bg-gray-200 text-gray-800 font-bold text-xs text-center transition flex items-center justify-center gap-2"
           >
             <Icon name="mdi:palette-swatch-outline" class="w-4 h-4" />
-            <span v-editable="'guideBtn'">{{ product.guideBtn || (isRTL ? 'راهنمای تنظیم رنگ CMYK' : 'CMYK Color Guide') }}</span>
+            <span v-editable="'guideBtn'">{{ product.guideBtn || tr('راهنمای تنظیم رنگ CMYK', 'CMYK Color Guide', 'دليل ضبط ألوان CMYK') }}</span>
           </NuxtLink>
         </div>
       </div>
@@ -162,7 +150,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language, localePath } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const route = useRoute()
@@ -198,9 +186,9 @@ const printingMediaBySlug: Record<string, { image: string; gallery: string[] }> 
     gallery: ['/images/sections/printing/Scene_Creator_Business_Stationery.jpg', '/videos/27.webp', '/videos/20.webp']
   },
   envelopes: {
-    image: '/images/portfolio/gold-foil-corporate-envelope-20/najm-gold-foil-corporate-envelope-01-800w.webp',
+    image: '/images/portfolio/gold-foil-envelope-20/najm-gold-foil-envelope-01-800w.webp',
     gallery: [
-      '/images/portfolio/gold-foil-corporate-envelope-20/najm-gold-foil-corporate-envelope-01-800w.webp',
+      '/images/portfolio/gold-foil-envelope-20/najm-gold-foil-envelope-01-800w.webp',
       '/videos/20.webp',
       '/videos/27.webp'
     ]
@@ -210,9 +198,9 @@ const printingMediaBySlug: Record<string, { image: string; gallery: string[] }> 
     gallery: ['/videos/12.webp', '/videos/21.webp', '/videos/19.webp']
   },
   'brochures-catalogs': {
-    image: '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+    image: '/images/portfolio/luxury-corporate-catalog-brochure-07/najm-luxury-corporate-catalog-brochure-01-800w.webp',
     gallery: [
-      '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+      '/images/portfolio/luxury-corporate-catalog-brochure-07/najm-luxury-corporate-catalog-brochure-01-800w.webp',
       '/videos/07.webp',
       '/videos/18.webp'
     ]
@@ -225,7 +213,7 @@ const printingMediaBySlug: Record<string, { image: string; gallery: string[] }> 
     image: '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
     gallery: [
       '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
-      '/images/portfolio/desk-calendar-sticky-notes-04/najm-desk-calendar-sticky-notes-01-800w.webp',
+      '/images/portfolio/office-desk-calendar-sticky-notes-04/najm-office-desk-calendar-sticky-notes-01-800w.webp',
       '/videos/34.webp',
       '/videos/04.webp'
     ]
@@ -251,9 +239,9 @@ const printingMediaBySlug: Record<string, { image: string; gallery: string[] }> 
     gallery: ['/videos/17.webp', '/videos/20.webp', '/videos/02.webp']
   },
   folders: {
-    image: '/images/portfolio/corporate-presentation-folder-19/najm-corporate-presentation-folder-01-800w.webp',
+    image: '/images/portfolio/corporate-folder-stationery-19/najm-corporate-folder-stationery-01-800w.webp',
     gallery: [
-      '/images/portfolio/corporate-presentation-folder-19/najm-corporate-presentation-folder-01-800w.webp',
+      '/images/portfolio/corporate-folder-stationery-19/najm-corporate-folder-stationery-01-800w.webp',
       '/videos/19.webp',
       '/videos/18.webp'
     ]

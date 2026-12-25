@@ -396,6 +396,70 @@
                 class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-800 focus:border-najmgreen focus:outline-none"
               />
             </div>
+
+            <!-- Multi-Image Product Gallery Manager -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-slate-800 text-xs font-d4">
+                  گالری چندتصویری محصول ({{ toFaDigits((editingProduct.gallery || []).length) }} عکس):
+                </label>
+                <span class="text-[11px] text-slate-400">کلیک روی گالری برای افزودن</span>
+              </div>
+
+              <div v-if="(editingProduct.gallery || []).length === 0" class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">
+                هنوز تصویری به گالری اضافه نشده است. از لیست سمت چپ تصاویر را اضافه کنید.
+              </div>
+
+              <div v-else class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                <div
+                  v-for="(gUrl, gIdx) in editingProduct.gallery"
+                  :key="`${gUrl}-${gIdx}`"
+                  class="relative group rounded-xl border bg-slate-50 p-1.5 flex flex-col gap-1"
+                  :class="editingProduct.image === gUrl ? 'border-najmgreen ring-2 ring-najmgreen/20' : 'border-slate-200'"
+                >
+                  <div class="aspect-square rounded-lg bg-white overflow-hidden flex items-center justify-center">
+                    <img :src="gUrl" class="w-full h-full object-contain" />
+                  </div>
+                  <div class="flex items-center justify-between gap-0.5 text-[10px]">
+                    <button
+                      type="button"
+                      @click="moveGalleryItem(gIdx, -1)"
+                      :disabled="gIdx === 0"
+                      class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                      title="جلوتر"
+                    >
+                      →
+                    </button>
+                    <button
+                      type="button"
+                      @click="editingProduct.image = gUrl"
+                      class="px-1.5 py-0.5 rounded font-bold cursor-pointer"
+                      :class="editingProduct.image === gUrl ? 'bg-najmgreen text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'"
+                      title="تنظیم به عنوان تصویر شاخص"
+                    >
+                      {{ editingProduct.image === gUrl ? 'شاخص' : 'انتخاب' }}
+                    </button>
+                    <button
+                      type="button"
+                      @click="moveGalleryItem(gIdx, 1)"
+                      :disabled="gIdx === editingProduct.gallery.length - 1"
+                      class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 cursor-pointer"
+                      title="عقب‌تر"
+                    >
+                      ←
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    @click="removeGalleryItem(gIdx)"
+                    class="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-xs opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                    title="حذف از گالری"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Gallery Browser Tray -->
@@ -411,19 +475,41 @@
             </div>
 
             <div class="h-96 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-3.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 content-start custom-scrollbar">
-              <button
+              <div
                 v-for="item in filteredGalleryAssets"
                 :key="item.url"
-                type="button"
-                @click="selectGalleryImage(item.url)"
-                class="group rounded-xl bg-white border p-2 flex flex-col gap-1.5 text-center cursor-pointer transition-all hover:border-najmgreen"
-                :class="editingProduct.image === item.url ? 'border-najmgreen ring-2 ring-najmgreen/20' : 'border-slate-200'"
+                class="group rounded-xl bg-white border p-2 flex flex-col gap-1.5 text-center transition-all hover:border-najmgreen"
+                :class="(editingProduct.gallery || []).includes(item.url) || editingProduct.image === item.url ? 'border-najmgreen ring-2 ring-najmgreen/20' : 'border-slate-200'"
               >
-                <div class="w-full h-24 rounded-lg bg-slate-50 flex items-center justify-center overflow-hidden p-1">
+                <button
+                  type="button"
+                  @click="addToProductGallery(item.url)"
+                  class="w-full h-24 rounded-lg bg-slate-50 flex items-center justify-center overflow-hidden p-1 cursor-pointer"
+                  title="افزودن به گالری محصول"
+                >
                   <img :src="item.url" :alt="item.filename" loading="lazy" class="max-w-full max-h-full object-contain" />
-                </div>
+                </button>
                 <span class="text-[11px] font-mono text-slate-600 truncate w-full" dir="ltr">{{ item.filename }}</span>
-              </button>
+                <div class="flex items-center gap-1 text-[10px]">
+                  <button
+                    type="button"
+                    @click="addToProductGallery(item.url)"
+                    class="flex-1 py-1 rounded-lg font-bold cursor-pointer transition"
+                    :class="(editingProduct.gallery || []).includes(item.url) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 hover:bg-emerald-50 text-slate-700'"
+                  >
+                    {{ (editingProduct.gallery || []).includes(item.url) ? '✓ در گالری' : '+ گالری' }}
+                  </button>
+                  <button
+                    type="button"
+                    @click="selectGalleryImage(item.url)"
+                    class="px-2 py-1 rounded-lg font-bold cursor-pointer transition"
+                    :class="editingProduct.image === item.url ? 'bg-najmgreen text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
+                    title="تنظیم به عنوان تصویر شاخص"
+                  >
+                    شاخص
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -711,6 +797,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { openMediaStudio } from '@/store/adminEditStore'
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 
 import DashSelect from '~/components/dash/DashSelect.vue'
@@ -719,16 +806,17 @@ definePageMeta({
   layout: 'dash'
 })
 
-const loading = ref(true)
+const prodHydrated = useDashboardHydrated('dash-products')
+const loading = ref(!prodHydrated.value)
 const isEditingMode = ref(false)
-const searchQuery = ref('')
-const activeDivision = ref<'all' | 'packaging' | 'printing'>('all')
-const activeCategory = ref('all')
+const searchQuery = useDashboardState<string>('dash-products-search', () => '')
+const activeDivision = useDashboardState<'all' | 'packaging' | 'printing'>('dash-products-division', () => 'all')
+const activeCategory = useDashboardState<string>('dash-products-category', () => 'all')
 const activeStudioTab = ref('locales')
 const activeLocaleTab = ref<'fa' | 'en' | 'ar'>('fa')
-const galleryAssets = ref<any[]>([])
+const galleryAssets = useDashboardState<any[]>('dash-products-gallery', () => [])
 
-const products = ref<any[]>([])
+const products = useDashboardState<any[]>('dash-products-list', () => [])
 
 const masterDivisions = [
   { id: 'all', icon: '🗂️', label: 'همه محصولات و خدمات' },
@@ -814,6 +902,7 @@ const editingProduct = reactive<any>({
   category: 'hardbox',
   categoryLabel: 'هاردباکس لوکس',
   image: '/videos/01.webp',
+  gallery: [] as string[],
   paperType: 'مقوای کرجی ۲ میل + گالینگور',
   coating: 'طلاکوب مات + سلفون حرارتی',
   dimensions: '۲۲×۱۶×۶ سانتی‌متر',
@@ -851,6 +940,37 @@ watch(() => editingProduct.image, () => {
 function selectGalleryImage(url: string) {
   mainImageBroken.value = false
   editingProduct.image = url
+  if (!Array.isArray(editingProduct.gallery)) editingProduct.gallery = []
+  if (!editingProduct.gallery.includes(url)) {
+    editingProduct.gallery.unshift(url)
+  }
+}
+
+function addToProductGallery(url: string) {
+  if (!Array.isArray(editingProduct.gallery)) editingProduct.gallery = []
+  if (!editingProduct.gallery.includes(url)) {
+    editingProduct.gallery.push(url)
+  }
+  if (!editingProduct.image) {
+    editingProduct.image = url
+  }
+}
+
+function removeGalleryItem(idx: number) {
+  if (!Array.isArray(editingProduct.gallery)) return
+  const removed = editingProduct.gallery.splice(idx, 1)[0]
+  if (editingProduct.image === removed) {
+    editingProduct.image = editingProduct.gallery[0] || ''
+  }
+}
+
+function moveGalleryItem(idx: number, dir: -1 | 1) {
+  if (!Array.isArray(editingProduct.gallery)) return
+  const target = idx + dir
+  if (target < 0 || target >= editingProduct.gallery.length) return
+  const tmp = editingProduct.gallery[idx]
+  editingProduct.gallery[idx] = editingProduct.gallery[target]
+  editingProduct.gallery[target] = tmp
 }
 
 function toFaDigits(val: number | string) {
@@ -948,6 +1068,7 @@ function openProductStudio(prod: any) {
       category: activeDivision.value === 'printing' ? 'catalog_brochure' : 'hardbox',
       categoryLabel: activeDivision.value === 'printing' ? 'کاتالوگ و بروشور' : 'هاردباکس لوکس',
       image: '/videos/01.webp',
+      gallery: ['/videos/01.webp'],
       paperType: 'مقوای کرجی ۲ میل + گالینگور',
       coating: 'طلاکوب مات + سلفون حرارتی',
       dimensions: '۲۲×۱۶×۶ سانتی‌متر',
@@ -1014,7 +1135,7 @@ async function deleteProduct(id: string) {
 }
 
 async function loadData() {
-  loading.value = true
+  if (!prodHydrated.value) loading.value = true
   try {
     const [prodRes, mediaRes, trafficRes]: any = await Promise.all([
       $fetch('/api/products').catch(() => ({ items: [] })),
@@ -1022,9 +1143,10 @@ async function loadData() {
       $fetch('/api/analytics/traffic?time_range=all').catch(() => ({ stats: null }))
     ])
 
-    products.value = prodRes?.items || []
-    galleryAssets.value = mediaRes?.items || []
-    trafficStats.value = trafficRes?.stats || null
+    if (prodRes?.items) products.value = prodRes.items
+    if (mediaRes?.items) galleryAssets.value = mediaRes.items
+    if (trafficRes?.stats) trafficStats.value = trafficRes.stats
+    prodHydrated.value = true
   } catch (err) {
   } finally {
     loading.value = false

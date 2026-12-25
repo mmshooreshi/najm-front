@@ -77,10 +77,10 @@
 
           <div class="flex flex-row sm:flex-col items-center gap-2 flex-shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-0 border-gray-100">
             <NuxtLink
-              :to="`/resources/${guide.fileSlug}`"
+              :to="localePath(`/resources/${guide.fileSlug}`)"
               class="px-5 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-800 text-xs font-bold text-center transition flex-1 sm:w-full whitespace-nowrap font-d4"
             >
-              {{ isRTL ? 'مطالعه مقاله' : 'Read Guide' }}
+              {{ tr('مطالعه مقاله', 'Read Guide', 'قراءة الدليل') }}
             </NuxtLink>
             <a
               :href="guide.pdfUrl || '#'"
@@ -88,7 +88,7 @@
               class="px-5 py-2.5 rounded-xl bg-najmgreen text-white hover:bg-emerald-700 text-xs font-bold text-center flex items-center justify-center gap-1 transition flex-1 sm:w-full shadow-xs whitespace-nowrap font-d4 cursor-pointer"
             >
               <Icon name="mdi:download" class="w-4 h-4" />
-              <span>{{ isRTL ? 'دانلود PDF' : 'Download PDF' }}</span>
+              <span>{{ tr('دانلود PDF', 'Download PDF', 'تحميل PDF') }}</span>
             </a>
           </div>
         </div>
@@ -106,7 +106,7 @@
         </p>
       </div>
       <NuxtLink
-        to="/contact"
+        :to="localePath('/contact')"
         class="px-7 py-3 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition shadow-xs whitespace-nowrap font-d4"
       >
         <span v-editable="'cta.button'">{{ localizedData.cta.button }}</span>
@@ -126,7 +126,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const { ui, allUi } = usePageUI('guides')

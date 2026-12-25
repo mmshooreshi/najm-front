@@ -17,10 +17,10 @@
             <div class="relative bg-najmgreen text-white px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between shrink-0">
               <div class="space-y-0.5 text-start pr-2">
                 <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-emerald-100 border border-white/20">
-                  {{ ui?.badge || 'مشاوره مهندسی بسته‌بندی' }}
+                  {{ ui?.badge || tr('مشاوره مهندسی بسته‌بندی', 'Packaging Engineering Consultation', 'استشارات هندسة التغليف') }}
                 </span>
                 <h2 class="text-base sm:text-lg font-bold text-d4 leading-snug">
-                  {{ ui?.title || 'مشاوره رایگان و استعلام هوشمند' }}
+                  {{ ui?.title || tr('مشاوره رایگان و استعلام هوشمند', 'Free Consultation & Smart Quote', 'استشارة مجانية وطلب تسعير ذكي') }}
                 </h2>
               </div>
 
@@ -42,17 +42,17 @@
                   <Icon name="mdi:check-bold" class="w-7 h-7" />
                 </div>
                 <h3 class="text-lg font-bold text-gray-900 text-d4">
-                  {{ ui?.form?.successTitle || 'درخواست شما با موفقیت ثبت شد!' }}
+                  {{ ui?.form?.successTitle || tr('درخواست شما با موفقیت ثبت شد!', 'Your Request Has Been Submitted!', 'تم إرسال طلبك بنجاح!') }}
                 </h3>
                 <p class="text-xs text-gray-600 max-w-sm mx-auto leading-relaxed">
-                  {{ ui?.form?.successDesc || 'مهندسان فنی چاپ نجم در بازه زمانی انتخابی با شما تماس خواهند گرفت.' }}
+                  {{ ui?.form?.successDesc || tr('مهندسان فنی چاپ نجم در بازه زمانی انتخابی با شما تماس خواهند گرفت.', 'Najm Print engineers will contact you during your selected time slot.', 'سيتواصل معك مهندسو مطبعة نجم في الفترة الزمنية المختارة.') }}
                 </p>
                 <div class="pt-2">
                   <button
                     @click="resetAndClose"
                     class="px-7 py-2.5 rounded-2xl bg-najmgreen text-white text-xs font-bold shadow-xs hover:bg-emerald-800 transition cursor-pointer"
                   >
-                    بستن پنجره
+                    {{ tr('بستن پنجره', 'Close Window', 'إغلاق النافذة') }}
                   </button>
                 </div>
               </div>
@@ -89,20 +89,20 @@
                         <span v-else>{{ s }}</span>
                       </span>
                       <span class="text-[11px] hidden sm:inline">
-                        {{ s === 1 ? 'محصول' : s === 2 ? 'تیراژ' : 'تماس' }}
+                        {{ s === 1 ? tr('محصول', 'Product', 'المنتج') : s === 2 ? tr('تیراژ', 'Volume', 'الكمية') : tr('تماس', 'Contact', 'التواصل') }}
                       </span>
                     </div>
                   </div>
 
                   <span class="text-[11px] text-gray-500 font-medium font-mono">
-                    {{ currentStep }} / ۳
+                    {{ currentStep }} / {{ tr('۳', '3', '٣') }}
                   </span>
                 </div>
 
                 <!-- Step 1: Product Category -->
                 <div v-if="currentStep === 1" class="space-y-2.5 text-start">
                   <label class="text-xs font-bold text-gray-800">
-                    ۱. نوع محصول یا بسته‌بندی را انتخاب کنید:
+                    {{ tr('۱. نوع محصول یا بسته‌بندی را انتخاب کنید:', '1. Select product or packaging type:', '١. اختر نوع المنتج أو التغليف:') }}
                   </label>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div
@@ -135,7 +135,7 @@
                   <!-- Quantities -->
                   <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-800">
-                      ۲. تیراژ تقریبی مدنظر:
+                      {{ tr('۲. تیراژ تقریبی مدنظر:', '2. Estimated Run Volume:', '٢. الكمية التقريبية المطلوبة:') }}
                     </label>
                     <div class="flex flex-wrap gap-1.5">
                       <button
@@ -158,7 +158,7 @@
                   <!-- Time Slots -->
                   <div class="space-y-1.5 pt-1 border-t border-gray-100">
                     <label class="block text-xs font-bold text-gray-800">
-                      زمان مناسب برای تماس کارشناس فنی:
+                      {{ tr('زمان مناسب برای تماس کارشناس فنی:', 'Preferred Callback Window:', 'الوقت المناسب لاتصال المهندس المختص:') }}
                     </label>
                     <div class="flex flex-wrap gap-1.5">
                       <button
@@ -187,7 +187,7 @@
                       class="w-3.5 h-3.5 rounded text-najmgreen focus:ring-najmgreen cursor-pointer"
                     />
                     <span class="text-xs text-gray-900 font-bold">
-                      مایلم ماکت فیزیکی و نمونه اولیه سه‌بعدی دریافت کنم
+                      {{ tr('مایلم ماکت فیزیکی و نمونه اولیه سه‌بعدی دریافت کنم', 'Request physical white dummy / 3D sample', 'أرغب في الحصول على ماكيت فيزيائي وعينة أولية') }}
                     </span>
                   </label>
                 </div>
@@ -195,20 +195,20 @@
                 <!-- Step 3: Contact & Smart Phone Input -->
                 <div v-if="currentStep === 3" class="space-y-3 text-start">
                   <label class="block text-xs font-bold text-gray-800">
-                    ۳. اطلاعات تماس جهت ثبت استعلام:
+                    {{ tr('۳. اطلاعات تماس جهت ثبت استعلام:', '3. Contact Details for Quote:', '٣. بيانات التواصل لتسجيل الطلب:') }}
                   </label>
 
                   <div class="space-y-2.5">
                     <div>
                       <label class="block text-[11px] font-bold text-gray-700 mb-1">
-                        نام و نام خانوادگی
-                        <span class="text-rose-500 mr-0.5">*</span>
+                        {{ tr('نام و نام خانوادگی', 'Full Name', 'الاسم الكامل') }}
+                        <span class="text-rose-500 mx-0.5">*</span>
                       </label>
                       <input
                         v-model="form.name"
                         required
                         type="text"
-                        placeholder="مثال: علی رضایی"
+                        :placeholder="tr('مثال: علی رضایی', 'e.g. Alex Carter', 'مثال: أحمد محمد')"
                         class="w-full px-3 py-2.5 rounded-2xl bg-najmback/60 border border-gray-200 text-xs sm:text-sm focus:bg-white focus:border-najmgreen focus:outline-none transition"
                       />
                     </div>
@@ -217,19 +217,19 @@
                     <div>
                       <SmartPhoneInput
                         v-model="form.phone"
-                        label="شماره موبایل همراه"
+                        :label="tr('شماره موبایل همراه', 'Mobile / WhatsApp Number', 'رقم الجوال / الواتساب')"
                         required
-                        placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                        :placeholder="tr('۰۹۱۲۳۴۵۶۷۸۹', '+98 912 345 6789', '٠٩١٢٣٤٥٦٧٨٩')"
                         @valid="isPhoneValid = $event"
                       />
                     </div>
 
                     <div>
-                      <label class="block text-[11px] font-bold text-gray-700 mb-1">نام برند یا شرکت (اختیاری)</label>
+                      <label class="block text-[11px] font-bold text-gray-700 mb-1">{{ tr('نام برند یا شرکت (اختیاری)', 'Brand / Company Name (Optional)', 'اسم العلامة التجارية أو الشركة (اختياري)') }}</label>
                       <input
                         v-model="form.company"
                         type="text"
-                        placeholder="نام سازمان یا برند تجاری"
+                        :placeholder="tr('نام سازمان یا برند تجاری', 'Company or brand name', 'اسم المؤسسة أو العلامة التجارية')"
                         class="w-full px-3 py-2.5 rounded-2xl bg-najmback/60 border border-gray-200 text-xs sm:text-sm focus:bg-white focus:border-najmgreen focus:outline-none transition"
                       />
                     </div>
@@ -244,10 +244,10 @@
                     @click="currentStep--"
                     class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition cursor-pointer"
                   >
-                    مرحله قبل
+                    {{ tr('مرحله قبل', 'Back', 'السابق') }}
                   </button>
                   <div v-else class="text-[11px] text-gray-400">
-                    مشاوره تخصصی رایگان
+                    {{ tr('مشاوره تخصصی رایگان', 'Free Engineering Consultation', 'استشارة هندسية مجانية') }}
                   </div>
 
                   <button
@@ -256,8 +256,8 @@
                     @click="currentStep++"
                     class="px-5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-xs"
                   >
-                    <span>مرحله بعد</span>
-                    <Icon name="mdi:arrow-left" class="w-3.5 h-3.5" />
+                    <span>{{ tr('مرحله بعد', 'Next Step', 'التالي') }}</span>
+                    <Icon :name="isRTL ? 'mdi:arrow-left' : 'mdi:arrow-right'" class="w-3.5 h-3.5" />
                   </button>
 
                   <button
@@ -270,7 +270,7 @@
                     class="px-6 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md disabled:opacity-50 text-d4"
                   >
                     <Icon v-if="isSubmitting" name="mdi:loading" class="w-3.5 h-3.5 animate-spin" />
-                    <span>{{ isSubmitting ? 'در حال ارسال...' : 'ثبت درخواست استعلام' }}</span>
+                    <span>{{ isSubmitting ? tr('در حال ارسال...', 'Submitting...', 'جاري الإرسال...') : tr('ثبت درخواست استعلام', 'Submit Quote Request', 'إرسال طلب التسعير') }}</span>
                     <Icon v-if="!isSubmitting" name="mdi:check" class="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -290,7 +290,7 @@ import { useLocale } from '~/composables/useLocale'
 import { useConsultation } from '~/composables/useConsultation'
 import SmartPhoneInput from '~/components/common/SmartPhoneInput.vue'
 
-const { language } = useLocale()
+const { language, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const { ui } = usePageUI('consultation')
@@ -315,16 +315,47 @@ const form = reactive({
   mockupRequested: true
 })
 
-const defaultCategories = [
-  { id: 'folding-carton', title: 'جعبه مقوایی و ایندربرد', desc: 'دارویی، آرایشی، فودگرید' },
-  { id: 'hardbox', title: 'هاردباکس و جعبه لوکس', desc: 'مگنتی، کشویی، زعفران و صادراتی' },
-  { id: 'commercial', title: 'کاتالوگ، ساک و ست اداری', desc: 'بروشور، اوراق تجاری، ساک دستی' },
-  { id: 'label-special', title: 'لیبل و بسته‌بندی خاص', desc: 'سلفون مخملی، طلاکوب، متالایز' }
-]
-
-const categoriesList = computed(() => ui.value?.categories || defaultCategories)
-const quantitiesList = computed(() => ui.value?.quantities || ['۵۰۰ عدد', '۱,۰۰۰ عدد', '۲,۵۰۰ عدد', '۵,۰۰۰ عدد', '۱۰,۰۰۰ عدد', '+۲۵,۰۰۰ عدد'])
-const timeSlotsList = computed(() => ui.value?.timeSlots || ['صبح (۹:۰۰ الی ۱۲:۰۰)', 'ظهر (۱۲:۰۰ الی ۱۵:۰۰)', 'عصر (۱۵:۰۰ الی ۱۸:۰۰)'])
+const categoriesList = computed(() => {
+  if (Array.isArray(ui.value?.categories) && ui.value.categories.length) return ui.value.categories
+  return [
+    {
+      id: 'folding-carton',
+      title: tr('جعبه مقوایی و ایندربرد', 'Folding Cartons & Ivory Board', 'علب الكرتون وإنفربورد'),
+      desc: tr('دارویی، آرایشی، فودگرید', 'Pharma, Cosmetics, Food-Grade', 'أدوية، تجميل، غذائية')
+    },
+    {
+      id: 'hardbox',
+      title: tr('هاردباکس و جعبه لوکس', 'Luxury Rigid Hardbox', 'هاردبوكس وعلب فاخرة'),
+      desc: tr('مگنتی، کشویی، زعفران و صادراتی', 'Magnetic, Drawer, Export & Perfume', 'مغناطيسية، سحب، فاخرة للتصدير')
+    },
+    {
+      id: 'commercial',
+      title: tr('کاتالوگ، ساک و ست اداری', 'Catalogs, Bags & Stationery', 'كتالوجات، حقائب وقرطاسية'),
+      desc: tr('بروشور، اوراق تجاری، ساک دستی', 'Brochures, Letterheads, Paper Bags', 'بروشورات، أوراق رسمية، أكياس ورقية')
+    },
+    {
+      id: 'label-special',
+      title: tr('لیبل و بسته‌بندی خاص', 'Labels & Specialty Packaging', 'ملصقات وتغليف خاص'),
+      desc: tr('سلفون مخملی، طلاکوب، متالایز', 'Velvet Lamination, Hot Foil, Metallic', 'سلفان مخملي، تذهيب، ميتاليك')
+    }
+  ]
+})
+const quantitiesList = computed(() => {
+  if (Array.isArray(ui.value?.quantities) && ui.value.quantities.length) return ui.value.quantities
+  return tr(
+    ['۵۰۰ عدد', '۱,۰۰۰ عدد', '۲,۵۰۰ عدد', '۵,۰۰۰ عدد', '۱۰,۰۰۰ عدد', '+۲۵,۰۰۰ عدد'],
+    ['500 pcs', '1,000 pcs', '2,500 pcs', '5,000 pcs', '10,000 pcs', '25,000+ pcs'],
+    ['٥٠٠ قطعة', '١,٠٠٠ قطعة', '٢,٥٠٠ قطعة', '٥,٠٠٠ قطعة', '١٠,٠٠٠ قطعة', '+٢٥,٠٠٠ قطعة']
+  )
+})
+const timeSlotsList = computed(() => {
+  if (Array.isArray(ui.value?.timeSlots) && ui.value.timeSlots.length) return ui.value.timeSlots
+  return tr(
+    ['صبح (۹:۰۰ الی ۱۲:۰۰)', 'ظهر (۱۲:۰۰ الی ۱۵:۰۰)', 'عصر (۱۵:۰۰ الی ۱۸:۰۰)'],
+    ['Morning (9:00 – 12:00)', 'Midday (12:00 – 15:00)', 'Afternoon (15:00 – 18:00)'],
+    ['صباحاً (٩:٠٠ – ١٢:٠٠)', 'ظهراً (١٢:٠٠ – ١٥:٠٠)', 'عصراً (١٥:٠٠ – ١٨:٠٠)']
+  )
+})
 
 function selectCategoryAndAdvance(id: string) {
   selectedCategory.value = id

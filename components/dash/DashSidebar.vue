@@ -1,7 +1,7 @@
 <!-- components/dash/DashSidebar.vue -->
 <template>
   <aside
-    class="flex flex-col shrink-0 bg-white border-l border-slate-200 transition-all duration-300 ease-in-out text-slate-800 max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:w-72 max-md:max-w-[85vw] max-md:shadow-2xl max-md:bg-white/98 max-md:backdrop-blur-xl md:relative md:z-30 md:translate-x-0 md:pointer-events-auto"
+    class="flex flex-col shrink-0 bg-white border-l border-slate-200 transition-all duration-300 ease-in-out text-slate-800 max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:w-72 max-md:max-w-[85vw] max-md:shadow-2xl max-md:bg-white/98 max-md:backdrop-blur-xl md:relative md:h-screen md:z-30 md:translate-x-0 md:pointer-events-auto"
     :class="[
       isCollapsed ? 'md:w-20' : 'md:w-60',
       isMobileOpen ? 'max-md:translate-x-0 max-md:pointer-events-auto' : 'max-md:translate-x-full max-md:pointer-events-none'

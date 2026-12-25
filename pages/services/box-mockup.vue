@@ -3,9 +3,9 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-10 bg-najmback">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500" :class="isRTL ? 'text-right' : 'text-left'">
-      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink :to="localePath('/services')" class="hover:text-najmgreen transition">{{ isRTL ? 'خدمات' : 'Services' }}</NuxtLink>
+      <NuxtLink :to="localePath('/services')" class="hover:text-najmgreen transition">{{ tr('خدمات', 'Services', 'الخدمات') }}</NuxtLink>
       <span>/</span>
       <span class="text-gray-800 font-medium">{{ pageData.heroTitle }}</span>
     </nav>
@@ -30,7 +30,7 @@
         <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5">
           <div class="text-xs font-extrabold text-najmgreen flex items-center gap-1.5">
             <Icon name="mdi:clock-fast" class="w-4 h-4" />
-            <span>{{ isRTL ? 'زمان ساخت ماکت' : 'Mockup Turnaround' }}</span>
+            <span>{{ tr('زمان ساخت ماکت', 'Mockup Turnaround', 'مدة تجهيز الماكيت') }}</span>
           </div>
           <p class="text-xs sm:text-sm text-gray-800 leading-relaxed font-medium" v-editable="'turnaround'">
             {{ pageData.turnaround }}
@@ -40,7 +40,7 @@
         <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
           <div class="text-xs font-extrabold text-amber-800 flex items-center gap-1.5">
             <Icon name="mdi:information-outline" class="w-4 h-4" />
-            <span>{{ isRTL ? 'نکته دربارهٔ ماکت ای‌فلوت و بدون چاپ' : 'E-Flute & Unprinted Note' }}</span>
+            <span>{{ tr('نکته دربارهٔ ماکت ای‌فلوت و بدون چاپ', 'E-Flute & Unprinted Note', 'ملاحظة حول ماكيت E-Flute وغير المطبوع') }}</span>
           </div>
           <p class="text-xs sm:text-sm text-gray-700 leading-relaxed" v-editable="'efluteNote'">
             {{ pageData.efluteNote }}
@@ -219,7 +219,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language, localePath } = useLocale()
+const { language, localePath, tr } = useLocale()
 const langKey = computed<'FA' | 'EN' | 'AR'>(() => {
   const l = (language.value || 'FA').toUpperCase()
   return l === 'EN' ? 'EN' : l === 'AR' ? 'AR' : 'FA'

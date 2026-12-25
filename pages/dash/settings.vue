@@ -146,14 +146,16 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 
 definePageMeta({
   layout: 'dash'
 })
 
-const loading = ref(true)
+const settingsHydrated = useDashboardHydrated('dash-settings')
+const loading = ref(!settingsHydrated.value)
 const saving = ref(false)
-const recordId = ref('')
+const recordId = useDashboardState<string>('dash-settings-record-id', () => '')
 const statusMsg = reactive<{ type: 'success' | 'error'; text: string }>({ type: 'success', text: '' })
 
 const settings = reactive({
@@ -166,7 +168,7 @@ const settings = reactive({
 })
 
 async function loadSettings() {
-  loading.value = true
+  if (!settingsHydrated.value) loading.value = true
   try {
     const res = await $fetch<any>('/api/admin/pb/collection?name=settings&per=1')
     const item = res?.items?.[0]
@@ -179,6 +181,7 @@ async function loadSettings() {
       settings.address = item.address || settings.address
       settings.instagram = item.social_links?.instagram || settings.instagram
     }
+    settingsHydrated.value = true
   } catch (err: any) {
     statusMsg.type = 'error'
     statusMsg.text = err?.data?.statusMessage || 'خطا در دریافت تنظیمات از دیتابیس'

@@ -156,14 +156,14 @@
     <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
       <div class="bg-najmgreen text-white rounded-3xl p-6 sm:p-12 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div class="space-y-2" :class="isRTL ? 'text-right' : 'text-left'">
-          <h3 class="text-lg sm:text-2xl font-bold text-d4">{{ ui?.ctaTitle || (isRTL ? 'پروژه چاپ یا بسته‌بندی بعدی خود را با ما آغاز کنید' : 'Start Your Next Packaging & Print Project With Us') }}</h3>
-          <p class="text-xs text-emerald-100">{{ ui?.ctaDescription || (isRTL ? 'کارشناسان ما آماده ارائه مشاوره فنی در انتخاب متریال و بهینه‌سازی فرم‌های چاپی هستند.' : 'Our technical engineers are ready to consult on structural design, materials, and print optimization.') }}</p>
+          <h3 class="text-lg sm:text-2xl font-bold text-d4">{{ ui?.ctaTitle || tr('پروژه چاپ یا بسته‌بندی بعدی خود را با ما آغاز کنید', 'Start Your Next Packaging & Print Project With Us', 'ابدأ مشروعك القادم للطباعة والتغليف معنا') }}</h3>
+          <p class="text-xs text-emerald-100">{{ ui?.ctaDescription || tr('کارشناسان ما آماده ارائه مشاوره فنی در انتخاب متریال و بهینه‌سازی فرم‌های چاپی هستند.', 'Our technical engineers are ready to consult on structural design, materials, and print optimization.', 'مهندسونا مستعدون لتقديم الاستشارة الفنية لاختيار الخامات وتحسين قوالب الطباعة.') }}</p>
         </div>
         <NuxtLink
-          to="/contact"
+          :to="localePath('/contact')"
           class="w-full sm:w-auto text-center px-7 py-3 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition whitespace-nowrap shadow-xs text-d4"
         >
-          {{ ui?.ctaBtn || (isRTL ? 'تماس و استعلام پروژه' : 'Contact & Project Inquiries') }}
+          {{ ui?.ctaBtn || tr('تماس و استعلام پروژه', 'Contact & Project Inquiries', 'تواصل وطلب عرض سعر') }}
         </NuxtLink>
       </div>
     </section>
@@ -181,7 +181,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const { ui } = usePageUI('history')

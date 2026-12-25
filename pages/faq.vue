@@ -85,10 +85,10 @@
           </p>
         </div>
         <NuxtLink
-          to="/contact"
+          :to="localePath('/contact')"
           class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs transition shadow-xs whitespace-nowrap text-d4 text-center"
         >
-          <span v-editable="'supportCtaBtn'">{{ ui?.supportCtaBtn || 'ارتباط با واحد پشتیبانی' }}</span>
+          <span v-editable="'supportCtaBtn'">{{ ui?.supportCtaBtn || tr('ارتباط با واحد پشتیبانی', 'Contact Support', 'تواصل مع الدعم الفني') }}</span>
         </NuxtLink>
       </div>
     </section>
@@ -107,7 +107,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const { ui, allUi } = usePageUI('faq')

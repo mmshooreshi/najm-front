@@ -76,14 +76,18 @@ export const useLocale = () => {
       return path
     }
 
-    // Strip leading /en or /ar
-    let clean = path.replace(/^\/(?:en|ar)(?=\/|$)/, '') || '/'
+    // Separate query/hash before stripping leading /en or /ar
+    const qIdx = path.search(/[?#]/)
+    const rawPathname = qIdx >= 0 ? path.slice(0, qIdx) : path
+    const suffix = qIdx >= 0 ? path.slice(qIdx) : ''
+
+    let clean = rawPathname.replace(/^\/(?:en|ar)(?=\/|$)/, '') || '/'
     if (!clean.startsWith('/')) clean = `/${clean}`
 
     const t = (targetLang || activeLocale.value || 'FA').toUpperCase()
-    if (t === 'EN') return `/en${clean === '/' ? '' : clean}`
-    if (t === 'AR') return `/ar${clean === '/' ? '' : clean}`
-    return clean
+    if (t === 'EN') return `/en${clean === '/' ? '' : clean}${suffix}`
+    if (t === 'AR') return `/ar${clean === '/' ? '' : clean}${suffix}`
+    return `${clean}${suffix}`
   }
 
   /**
@@ -121,6 +125,15 @@ export const useLocale = () => {
     }
   }
 
+  /**
+   * Strict trilingual inline string selector: FA -> fa, EN -> en, AR -> ar (fallback en)
+   */
+  function tr<T = string>(fa: T, en: T, ar?: T): T {
+    if (activeLocale.value === 'EN') return en
+    if (activeLocale.value === 'AR') return ar !== undefined ? ar : en
+    return fa
+  }
+
   function nextLanguage() {
     const idx = langs.indexOf(activeLocale.value)
     const next = langs[(idx + 1) % langs.length]
@@ -128,9 +141,11 @@ export const useLocale = () => {
   }
 
   return {
+    activeLocale,
     language,
     currentLangCode,
     isRTL,
+    tr,
     setLocale,
     nextLanguage,
     localePath

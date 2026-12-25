@@ -119,10 +119,38 @@
     </div>
 
     <!-- MAIN TWO-COLUMN WORKSPACE: FOLDER TREE (Left) + FILE EXPLORER (Right) -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-      <!-- 1. HIERARCHICAL COLLAPSIBLE FOLDER TREE (4 Cols) -->
-      <div class="md:col-span-4 lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-4 space-y-3 shadow-xs">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:h-[calc(100vh-13.5rem)] lg:min-h-[520px] lg:overflow-hidden">
+      <!-- 1. HIERARCHICAL COLLAPSIBLE FOLDER TREE (3 Cols) -->
+      <div class="md:col-span-4 lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-4 flex flex-col gap-3 shadow-xs lg:h-full lg:overflow-hidden">
+        <!-- Smart DAM Views -->
+        <div class="grid grid-cols-3 gap-1.5 shrink-0">
+          <button
+            type="button"
+            @click="smartView = 'all'"
+            class="px-2 py-2 rounded-xl text-[11px] font-bold transition cursor-pointer font-d4 text-center"
+            :class="smartView === 'all' ? 'bg-najmgreen text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'"
+          >
+            همه ({{ toFa(items.length) }})
+          </button>
+          <button
+            type="button"
+            @click="smartView = 'starred'"
+            class="px-2 py-2 rounded-xl text-[11px] font-bold transition cursor-pointer font-d4 text-center"
+            :class="smartView === 'starred' ? 'bg-amber-500 text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'"
+          >
+            ★ نشان ({{ toFa(starredCount) }})
+          </button>
+          <button
+            type="button"
+            @click="smartView = 'recent'"
+            class="px-2 py-2 rounded-xl text-[11px] font-bold transition cursor-pointer font-d4 text-center"
+            :class="smartView === 'recent' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'"
+          >
+            اخیر ({{ toFa(recentCount) }})
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pb-2.5 border-b border-slate-200 shrink-0">
           <div class="flex items-center gap-2">
             <AdminIcon name="folder" class="w-4 h-4 text-emerald-700" />
             <h3 class="font-bold text-xs text-slate-900 font-d4">ساختار درختی پوشه‌ها</h3>
@@ -159,8 +187,8 @@
           <AdminIcon name="search" class="w-3 h-3 text-slate-500 absolute right-2 top-2.5 pointer-events-none" />
         </div>
 
-        <!-- Hierarchical Tree Container -->
-        <div class="space-y-1 max-h-[500px] overflow-y-auto custom-scrollbar pr-0.5">
+        <!-- Hierarchical Tree Container (Independent Scroll) -->
+        <div class="space-y-1 flex-1 min-h-0 max-h-[380px] lg:max-h-none overflow-y-auto custom-scrollbar pr-0.5">
           <!-- Root / All Files -->
           <div
             @click="currentFolder = ''"
@@ -197,8 +225,8 @@
         </div>
 
         <!-- Quick Folder Utility Buttons -->
-        <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
-          <span>{{ allFolderPaths.length }} پوشه ثبت شده</span>
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+          <span>{{ toFa(allFolderPaths.length) }} پوشه ثبت شده</span>
           <button
             type="button"
             @click="copyCurrentPath"
@@ -209,8 +237,8 @@
         </div>
       </div>
 
-      <!-- 2. FILE EXPLORER & CONTROLS (8-9 Cols) -->
-      <div class="md:col-span-8 lg:col-span-9 space-y-4">
+      <!-- 2. FILE EXPLORER & CONTROLS (8-9 Cols, Independent Scroll) -->
+      <div class="md:col-span-8 lg:col-span-9 flex flex-col gap-3 lg:h-full lg:overflow-hidden">
         <!-- Interactive Breadcrumb Path Bar -->
         <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-1.5 text-xs text-slate-700 overflow-x-auto custom-scrollbar py-1">
@@ -267,17 +295,19 @@
         </div>
 
         <!-- Filter, Search & View Modes Bar -->
-        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col lg:flex-row items-center justify-between gap-3">
-          <!-- Search Input -->
-          <div class="relative w-full lg:w-72">
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="جستجو در نام فایل، پسوند یا مسیر..."
-              class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
-            />
-            <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-3 pointer-events-none" />
-          </div>
+        <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-col gap-2.5 shrink-0">
+          <div class="flex flex-col lg:flex-row items-center justify-between gap-2.5">
+            <!-- Search Input -->
+            <div class="relative w-full lg:w-72">
+              <input
+                ref="searchInputRef"
+                v-model="searchQuery"
+                type="text"
+                placeholder="جستجو در نام، تگ، alt یا مسیر... ( / )"
+                class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+              />
+              <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-3 pointer-events-none" />
+            </div>
 
           <!-- Category Chips -->
           <div class="flex items-center gap-1 overflow-x-auto w-full lg:w-auto p-1 rounded-xl bg-slate-50 border border-slate-200/80 custom-scrollbar text-xs font-d4">
@@ -290,7 +320,7 @@
               :class="activeCategory === cat.id ? 'bg-najmgreen text-white font-bold' : 'text-slate-500 hover:text-slate-900'"
             >
               <span>{{ cat.label }}</span>
-              <span class="px-1 rounded-full text-[10px] bg-slate-900/10 font-mono">{{ getCategoryCount(cat.id) }}</span>
+              <span class="px-1 rounded-full text-[10px] bg-slate-900/10 font-mono">{{ toFa(getCategoryCount(cat.id)) }}</span>
             </button>
           </div>
 
@@ -324,18 +354,56 @@
               <AdminIcon name="file" class="w-4 h-4" />
             </button>
           </div>
+          </div>
+
+          <!-- Tag Filter Pills -->
+          <div v-if="allTags.length > 0" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pt-1 border-t border-slate-100 text-[11px]">
+            <span class="text-slate-400 font-bold shrink-0">تگ‌ها:</span>
+            <button
+              type="button"
+              @click="activeTag = ''"
+              class="px-2.5 py-0.5 rounded-full font-bold transition cursor-pointer shrink-0"
+              :class="!activeTag ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            >
+              همه
+            </button>
+            <button
+              v-for="tag in allTags"
+              :key="tag"
+              type="button"
+              @click="activeTag = activeTag === tag ? '' : tag"
+              class="px-2.5 py-0.5 rounded-full font-bold transition cursor-pointer shrink-0"
+              :class="activeTag === tag ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
+            >
+              #{{ tag }}
+            </button>
+          </div>
         </div>
 
         <!-- Batch Selection Action Strip -->
         <div
           v-if="selectedFileIds.length > 0"
-          class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center justify-between gap-3 text-xs"
+          class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0"
         >
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-bold text-slate-900 font-d4">{{ selectedFileIds.length }} فایل انتخاب شده</span>
+            <span class="font-bold text-slate-900 font-d4">{{ toFa(selectedFileIds.length) }} فایل انتخاب شده</span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              @click="batchStarSelected(true)"
+              class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold font-d4 cursor-pointer"
+            >
+              ★ نشان‌کردن
+            </button>
+            <button
+              type="button"
+              @click="batchTagPrompt"
+              class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-semibold font-d4 cursor-pointer"
+            >
+              + افزودن تگ
+            </button>
             <button
               type="button"
               @click="copySelectedPaths"
@@ -346,7 +414,7 @@
             <button
               type="button"
               @click="openMoveBatchModal"
-              class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold font-d4 cursor-pointer"
+              class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-200 text-xs font-semibold font-d4 cursor-pointer"
             >
               انتقال به پوشه...
             </button>
@@ -359,6 +427,9 @@
             </button>
           </div>
         </div>
+
+        <!-- Scrollable Results Container -->
+        <div class="flex-1 min-h-0 lg:overflow-y-auto custom-scrollbar pr-0.5 space-y-4">
 
         <!-- Loading State -->
         <div v-if="loading" class="p-16 text-center text-slate-500 text-xs font-d4">
@@ -390,14 +461,33 @@
           >
             <!-- Visual Box -->
             <div class="relative aspect-square bg-slate-50 flex items-center justify-center p-2 overflow-hidden">
-              <!-- A. IMAGE & VECTOR PREVIEW -->
+              <!-- Star / Pin Button on Card -->
+              <button
+                type="button"
+                @click.stop="toggleStarItem(item)"
+                class="absolute top-2 right-2 w-7 h-7 rounded-lg flex items-center justify-center text-xs transition shadow-xs cursor-pointer z-10"
+                :class="item.starred ? 'bg-amber-400 text-white' : 'bg-white/85 text-slate-400 hover:text-amber-500 opacity-0 group-hover:opacity-100'"
+                :title="item.starred ? 'حذف از نشان‌شده‌ها' : 'نشان‌کردن'"
+              >
+                ★
+              </button>
+
+              <!-- A. IMAGE & VECTOR PREVIEW (with safe fallback) -->
               <img
-                v-if="item.category === 'image' || (item.category === 'vector' && item.format === 'SVG')"
+                v-if="(item.category === 'image' || (item.category === 'vector' && item.format === 'SVG')) && !brokenUrls[item.url]"
                 :src="item.url"
-                :alt="item.filename"
+                :alt="item.alt || item.displayName || item.filename"
                 class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-200"
                 loading="lazy"
+                @error="brokenUrls[item.url] = true"
               />
+              <div
+                v-else-if="item.category === 'image' || (item.category === 'vector' && item.format === 'SVG')"
+                class="w-full h-full rounded-xl bg-slate-100 border border-slate-200 flex flex-col items-center justify-center p-2 text-center gap-1"
+              >
+                <AdminIcon name="photo" class="w-6 h-6 text-slate-400" />
+                <span class="text-[10px] font-mono text-slate-500">{{ item.format || 'IMG' }}</span>
+              </div>
 
               <!-- B. SPECIALIZED PDF PREVIEW CARD -->
               <div
@@ -821,6 +911,7 @@
             </div>
           </div>
         </div>
+        </div>
       </div>
     </div>
 
@@ -919,13 +1010,31 @@
 
         <div class="space-y-3">
           <div class="space-y-1">
-            <label class="font-bold text-slate-800 font-d4">نام جدید فایل:</label>
+            <label class="font-bold text-slate-800 font-d4">نام نمایشی / نام فایل:</label>
             <input
               v-model="newNameInput"
               type="text"
               class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 font-mono focus:border-emerald-500 focus:outline-none text-xs"
               dir="ltr"
               @keydown.enter="confirmRenameFile"
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="font-bold text-slate-800 font-d4">متن جایگزین (Alt / توضیح سئو):</label>
+            <input
+              v-model="editAltInput"
+              type="text"
+              placeholder="توضیح تصویر برای سئو و دسترسی‌پذیری..."
+              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 focus:border-emerald-500 focus:outline-none text-xs"
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="font-bold text-slate-800 font-d4">تگ‌ها (با ویرگول یا کاما جدا کنید):</label>
+            <input
+              v-model="editTagsInput"
+              type="text"
+              placeholder="مثال: هاردباکس, دارویی, هیرو, لوگو"
+              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 focus:border-emerald-500 focus:outline-none text-xs"
             />
           </div>
           <div class="text-[11px] text-slate-500 font-mono truncate">
@@ -955,9 +1064,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { openMediaStudio } from '@/store/adminEditStore'
 import { useAdminMedia } from '@/composables/useAdminMedia'
+import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import FolderTreeNode, { type FolderNode } from '~/components/admin/FolderTreeNode.vue'
 
@@ -967,7 +1077,8 @@ definePageMeta({
 
 const { formatBytes, uploadMedia, getFileCategory } = useAdminMedia()
 
-const loading = ref(true)
+const mediaHydrated = useDashboardHydrated('dash-media')
+const loading = ref(!mediaHydrated.value)
 const isUploading = ref(false)
 const isDragging = ref(false)
 const uploadProgress = ref(0)
@@ -978,15 +1089,24 @@ const uploadTotalBytes = ref(0)
 const uploadQueueIndex = ref(0)
 const uploadQueueTotal = ref(0)
 
-const searchQuery = ref('')
-const folderSearchQuery = ref('')
-const activeCategory = ref('all')
-const viewMode = ref<'grid' | 'cards' | 'list'>('grid')
+const searchInputRef = ref<HTMLInputElement | null>(null)
+const searchQuery = useDashboardState<string>('dash-media-search', () => '')
+const folderSearchQuery = useDashboardState<string>('dash-media-folder-search', () => '')
+const activeCategory = useDashboardState<string>('dash-media-category', () => 'all')
+const activeTag = useDashboardState<string>('dash-media-tag', () => '')
+const smartView = useDashboardState<'all' | 'starred' | 'recent'>('dash-media-smart-view', () => 'all')
+const viewMode = useDashboardState<'grid' | 'cards' | 'list'>('dash-media-view', () => 'grid')
 const fileInputRef = ref<HTMLInputElement | null>(null)
 
-const currentFolder = ref('')
-const customFolders = ref<string[]>([])
+const currentFolder = useDashboardState<string>('dash-media-folder', () => '')
+const customFolders = useDashboardState<string[]>('dash-media-custom-folders', () => [])
 const selectedFileIds = ref<string[]>([])
+const brokenUrls = reactive<Record<string, boolean>>({})
+const draggedItem = ref<any>(null)
+
+function toFa(n: number) {
+  return new Intl.NumberFormat('fa-IR').format(n || 0)
+}
 
 // Modals
 const showNewFolderModal = ref(false)
@@ -1001,6 +1121,8 @@ const previewDocItem = ref<any>(null)
 const showRenameModal = ref(false)
 const editingRenameItem = ref<any>(null)
 const newNameInput = ref('')
+const editAltInput = ref('')
+const editTagsInput = ref('')
 
 // Collapsible Folders State
 const expandedFolders = ref<Set<string>>(new Set(['images', 'images/sections', 'documents', 'templates']))
@@ -1028,7 +1150,19 @@ function toggleExpandAll() {
   }
 }
 
-const items = ref<any[]>([])
+const items = useDashboardState<any[]>('dash-media-items', () => [])
+
+const allTags = computed(() => {
+  const set = new Set<string>()
+  for (const it of items.value) {
+    if (Array.isArray(it.tags)) {
+      for (const t of it.tags) if (t) set.add(t)
+    }
+  }
+  return Array.from(set).sort()
+})
+const starredCount = computed(() => items.value.filter(i => i.starred).length)
+const recentCount = computed(() => items.value.filter(i => i.lastUsedAt).length)
 
 const categories = [
   { id: 'all', label: 'همه رسانه‌ها' },
@@ -1175,10 +1309,15 @@ function getCategoryCount(catId: string): number {
 }
 
 const filteredItems = computed(() => {
-  return items.value.filter(item => {
-    // 1. Folder match
-    if (currentFolder.value) {
-      const f = item.folder || extractFolderFromPath(item.path || item.url)
+  let list = items.value.filter(item => {
+    // 0. Smart View & Tag Filter
+    if (smartView.value === 'starred' && !item.starred) return false
+    if (smartView.value === 'recent' && !item.lastUsedAt) return false
+    if (activeTag.value && (!Array.isArray(item.tags) || !item.tags.includes(activeTag.value))) return false
+
+    // 1. Folder match (only when in 'all' smart view)
+    if (smartView.value === 'all' && currentFolder.value) {
+      const f = item.folderOverride || item.folder || extractFolderFromPath(item.path || item.url)
       if (f !== currentFolder.value && !f.startsWith(`${currentFolder.value}/`)) {
         return false
       }
@@ -1189,18 +1328,26 @@ const filteredItems = computed(() => {
       return false
     }
 
-    // 3. Search match
+    // 3. Search match (filename, displayName, alt, tags, format, path, url)
     if (searchQuery.value) {
       const q = searchQuery.value.toLowerCase()
       return (
         item.filename?.toLowerCase().includes(q) ||
+        item.displayName?.toLowerCase().includes(q) ||
+        item.alt?.toLowerCase().includes(q) ||
         item.format?.toLowerCase().includes(q) ||
         item.path?.toLowerCase().includes(q) ||
-        item.url?.toLowerCase().includes(q)
+        item.url?.toLowerCase().includes(q) ||
+        (Array.isArray(item.tags) && item.tags.some((t: string) => t.toLowerCase().includes(q)))
       )
     }
     return true
   })
+
+  if (smartView.value === 'recent') {
+    list = [...list].sort((a, b) => String(b.lastUsedAt || '').localeCompare(String(a.lastUsedAt || '')))
+  }
+  return list
 })
 
 function triggerUpload() {
@@ -1222,12 +1369,27 @@ function onDropFile(e: DragEvent) {
   }
 }
 
-function onDropOnFolder(targetPath: string) {
-  currentFolder.value = targetPath
-  triggerUpload()
+async function onDropOnFolder(targetPath: string) {
+  const it = draggedItem.value
+  draggedItem.value = null
+  if (!it) {
+    currentFolder.value = targetPath
+    return
+  }
+  it.folder = targetPath
+  it.folderOverride = targetPath
+  it.lastUsedAt = new Date().toISOString()
+  await $fetch('/api/admin/media/meta', {
+    method: 'POST',
+    body: { url: it.url, folderOverride: targetPath, touchRecent: true }
+  }).catch(() => null)
+  window.dispatchEvent(new CustomEvent('toast', {
+    detail: { type: 'success', text: `فایل به پوشه "/${targetPath || 'ریشه'}" منتقل شد.` }
+  }))
 }
 
 function onDragStartFile(e: DragEvent, item: any) {
+  draggedItem.value = item
   if (e.dataTransfer) {
     e.dataTransfer.setData('text/plain', item.id)
   }
@@ -1323,7 +1485,9 @@ function downloadFile(item: any) {
 
 function openRenameModal(item: any) {
   editingRenameItem.value = item
-  newNameInput.value = item.filename || ''
+  newNameInput.value = item.displayName || item.filename || ''
+  editAltInput.value = item.alt || ''
+  editTagsInput.value = Array.isArray(item.tags) ? item.tags.join(', ') : ''
   showRenameModal.value = true
 }
 
@@ -1331,12 +1495,76 @@ async function confirmRenameFile() {
   if (!editingRenameItem.value || !newNameInput.value.trim()) return
   const item = editingRenameItem.value
   const newName = newNameInput.value.trim()
+  const tags = editTagsInput.value.split(/[,،]/).map(s => s.trim()).filter(Boolean)
+  const alt = editAltInput.value.trim()
+
   item.filename = newName
+  item.displayName = newName
   item.file = newName
+  item.alt = alt
+  item.tags = tags
+  item.lastUsedAt = new Date().toISOString()
   showRenameModal.value = false
+
+  const res: any = await $fetch('/api/admin/media/rename', {
+    method: 'POST',
+    body: { id: item.id, url: item.url, newName, displayName: newName, alt, tags }
+  }).catch(() => null)
+  if (res?.url) item.url = res.url
+
   window.dispatchEvent(new CustomEvent('toast', {
-    detail: { type: 'success', text: `نام فایل به "${newName}" تغییر یافت.` }
+    detail: { type: 'success', text: `مشخصات و نام فایل "${newName}" ذخیره شد.` }
   }))
+}
+
+async function toggleStarItem(item: any) {
+  const nextVal = !item.starred
+  item.starred = nextVal
+  item.lastUsedAt = new Date().toISOString()
+  await $fetch('/api/admin/media/meta', {
+    method: 'POST',
+    body: { url: item.url, starred: nextVal, touchRecent: true }
+  }).catch(() => null)
+}
+
+async function batchStarSelected(starred: boolean) {
+  const urls: string[] = []
+  for (const id of selectedFileIds.value) {
+    const it = items.value.find(i => i.id === id)
+    if (it) {
+      it.starred = starred
+      urls.push(it.url)
+    }
+  }
+  if (urls.length) {
+    await $fetch('/api/admin/media/meta', {
+      method: 'POST',
+      body: { urls, starred, touchRecent: true }
+    }).catch(() => null)
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'فایل‌های انتخابی نشان‌گذاری شدند.' } }))
+  }
+}
+
+async function batchTagPrompt() {
+  const raw = window.prompt('تگ‌های جدید را وارد کنید (با کاما یا ویرگول جدا کنید):', '')
+  if (!raw || !raw.trim()) return
+  const addTags = raw.split(/[,،]/).map(s => s.trim()).filter(Boolean)
+  if (!addTags.length) return
+  const urls: string[] = []
+  for (const id of selectedFileIds.value) {
+    const it = items.value.find(i => i.id === id)
+    if (it) {
+      it.tags = Array.from(new Set([...(it.tags || []), ...addTags]))
+      urls.push(it.url)
+    }
+  }
+  if (urls.length) {
+    await $fetch('/api/admin/media/meta', {
+      method: 'POST',
+      body: { urls, addTags, touchRecent: true }
+    }).catch(() => null)
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'تگ‌ها به فایل‌های انتخاب‌شده اضافه شد.' } }))
+  }
 }
 
 function openNewFolderModal() {
@@ -1344,7 +1572,7 @@ function openNewFolderModal() {
   showNewFolderModal.value = true
 }
 
-function confirmCreateFolder() {
+async function confirmCreateFolder() {
   if (!newFolderName.value.trim()) return
   const cleanName = newFolderName.value.trim().replace(/^\/+|\/+$/g, '')
   const fullPath = currentFolder.value ? `${currentFolder.value}/${cleanName}` : cleanName
@@ -1353,6 +1581,10 @@ function confirmCreateFolder() {
   }
   currentFolder.value = fullPath
   showNewFolderModal.value = false
+  await $fetch('/api/admin/media/meta', {
+    method: 'POST',
+    body: { action: 'createFolder', folder: fullPath }
+  }).catch(() => null)
   window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: `پوشه "/${fullPath}" با موفقیت ایجاد شد.` } }))
 }
 
@@ -1466,21 +1698,39 @@ function copyCurrentPath() {
 }
 
 async function loadMedia() {
-  loading.value = true
+  if (!mediaHydrated.value) loading.value = true
   try {
     const res: any = await $fetch('/api/admin/media')
     const rawItems = res?.items || []
     items.value = rawItems.map((item: any) => ({
       ...item,
-      folder: extractFolderFromPath(item.path || item.url)
+      folder: item.folderOverride || extractFolderFromPath(item.path || item.url)
     }))
+    if (Array.isArray(res?.folders)) {
+      customFolders.value = Array.from(new Set([...customFolders.value, ...res.folders]))
+    }
+    mediaHydrated.value = true
   } catch (err) {
   } finally {
     loading.value = false
   }
 }
 
+function onKeyShortcut(e: KeyboardEvent) {
+  const tag = (e.target as HTMLElement)?.tagName
+  const isInput = tag === 'INPUT' || tag === 'TEXTAREA'
+  if ((e.key === '/' && !isInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f')) {
+    e.preventDefault()
+    searchInputRef.value?.focus()
+  }
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', onKeyShortcut)
   loadMedia()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeyShortcut)
 })
 </script>

@@ -3,9 +3,9 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 select-none font-sans">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500" :class="isRTL ? 'text-right' : 'text-left'">
-      <NuxtLink to="/" class="hover:text-najmgreen transition">{{ isRTL ? 'خانه' : 'Home' }}</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink to="/products" class="hover:text-najmgreen transition">{{ isRTL ? 'محصولات' : 'Products' }}</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen transition">{{ tr('محصولات', 'Products', 'المنتجات') }}</NuxtLink>
       <span>/</span>
       <span class="text-gray-900 font-bold font-d4">{{ localizedHeader.badge }}</span>
     </nav>
@@ -42,16 +42,16 @@
       </div>
 
       <NuxtLink
-        to="/consultation"
+        :to="localePath('/consultation')"
         class="px-5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-najmgreen border border-najmgreen/30 text-xs font-bold font-d4 transition-all"
       >
-        <span>{{ isRTL ? 'استعلام قیمت چاپ افست' : 'Offset Printing Quote' }}</span>
+        <span>{{ tr('استعلام قیمت چاپ افست', 'Offset Printing Quote', 'طلب تسعير طباعة أوفست') }}</span>
       </NuxtLink>
     </div>
 
     <!-- Products Grid -->
     <div v-if="loading" class="p-16 text-center text-gray-400 text-xs font-d4">
-      {{ isRTL ? 'در حال بارگذاری خدمات چاپ...' : 'Loading printing catalog...' }}
+      {{ tr('در حال بارگذاری خدمات چاپ...', 'Loading printing catalog...', 'جاري تحميل كتالوج الطباعة...') }}
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -89,7 +89,7 @@
                 {{ item.binding }}
               </span>
               <span class="px-2 py-0.5 rounded-md bg-gray-100 text-[10px] font-mono text-gray-500">
-                تیراژ: {{ item.minQty }}
+                {{ tr('تیراژ:', 'Min:', 'الكمية:') }} {{ item.minQty }}
               </span>
             </div>
 
@@ -100,17 +100,17 @@
 
           <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
             <NuxtLink
-              :to="`/products/printing/${item.slug}`"
+              :to="localePath(`/products/printing/${item.slug}`)"
               class="flex-1 py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold text-center transition font-d4"
             >
-              {{ isRTL ? 'مشاهده جزئیات' : 'View Details' }}
+              {{ tr('مشاهده جزئیات', 'View Details', 'عرض التفاصيل') }}
             </NuxtLink>
 
             <NuxtLink
-              to="/consultation"
+              :to="localePath('/consultation')"
               class="py-2.5 px-4 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition shadow-xs font-d4"
             >
-              <span>{{ isRTL ? 'سفارش' : 'Order' }}</span>
+              <span>{{ tr('سفارش', 'Order', 'طلب') }}</span>
             </NuxtLink>
           </div>
         </div>
@@ -128,7 +128,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 useAppSeo({

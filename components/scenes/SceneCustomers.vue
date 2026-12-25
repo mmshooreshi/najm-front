@@ -1,7 +1,7 @@
 <!-- components/scenes/SceneCustomers.vue -->
 <!-- ScenePromo6.vue -->
 <template>
-  <section :dir="isRTL? 'rtl' : 'ltr'" lang="fa" class="relative py-32 mx-0  text-center">
+  <section :dir="isRTL ? 'rtl' : 'ltr'" :lang="currentLangCode" class="relative py-32 mx-0  text-center">
     <h2 class="text-lg text-d4 font-extrabold" v-editable="'sceneCustomers.heading'">
       {{ data.heading }}
     </h2>
@@ -128,6 +128,7 @@ onBeforeUnmount(() => {
   autoScrollApi && autoScrollApi.destroy()
   embla && embla.destroy()
 })
+const { currentLangCode } = useLocale()
 </script>
 
 <style scoped>
