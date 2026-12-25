@@ -201,40 +201,75 @@ interface PackagingPreset {
 
 const packagingMediaBySlug: Record<string, { image: string; gallery: string[] }> = {
   boxes: {
-    image: '/videos/09.webp',
-    gallery: ['/videos/09.webp', '/videos/22.webp', '/videos/14.webp', '/videos/08.webp', '/videos/32.webp']
+    image: '/images/portfolio/luxury-perfume-box-diecut-35/najm-luxury-perfume-box-diecut-01-800w.webp',
+    gallery: [
+      '/images/portfolio/luxury-perfume-box-diecut-35/najm-luxury-perfume-box-diecut-01-800w.webp',
+      '/images/portfolio/luxury-perfume-box-diecut-35/najm-luxury-perfume-box-diecut-06-800w.webp',
+      '/images/portfolio/instant-coffee-dispenser-box-36/najm-instant-coffee-dispenser-box-01-800w.webp',
+      '/images/portfolio/kids-carry-handle-box-33/najm-kids-carry-handle-box-01-800w.webp',
+      '/images/portfolio/pharma-folding-carton-diecut-09/najm-pharma-folding-carton-diecut-01-800w.webp',
+      '/images/portfolio/interior-printed-mailer-box-14/najm-interior-printed-mailer-box-01-800w.webp',
+      '/images/portfolio/dessert-folding-carton-22/najm-dessert-folding-carton-01-800w.webp'
+    ]
   },
   'hard-box': {
     image: '/videos/01.webp',
-    gallery: ['/videos/01.webp', '/videos/02.webp', '/videos/28.webp', '/videos/30.webp', '/videos/10.webp']
+    gallery: [
+      '/videos/01.webp',
+      '/videos/02.webp',
+      '/images/portfolio/cylindrical-tube-box-28/najm-cylindrical-tube-box-01-800w.webp',
+      '/images/portfolio/luxury-perfume-box-diecut-35/najm-luxury-perfume-box-diecut-03-800w.webp',
+      '/videos/30.webp'
+    ]
   },
   'shopping-bags': {
     image: '/videos/16.webp',
     gallery: ['/videos/16.webp', '/videos/30.webp', '/videos/06.webp', '/videos/27.webp']
   },
   labels: {
-    image: '/videos/03.webp',
-    gallery: ['/videos/03.webp', '/videos/25.webp', '/videos/26.webp', '/videos/12.webp']
+    image: '/images/portfolio/kids-shampoo-bottle-packaging-03/najm-kids-shampoo-bottle-packaging-01-800w.webp',
+    gallery: [
+      '/images/portfolio/kids-shampoo-bottle-packaging-03/najm-kids-shampoo-bottle-packaging-01-800w.webp',
+      '/images/portfolio/bottle-neck-hangers-25/najm-bottle-neck-hangers-01-800w.webp',
+      '/images/portfolio/bottle-neck-tag-diecut-26/najm-bottle-neck-tag-diecut-01-800w.webp',
+      '/videos/12.webp'
+    ]
   },
   'business-card-packaging': {
-    image: '/videos/21.webp',
-    gallery: ['/videos/21.webp', '/videos/12.webp', '/videos/02.webp']
+    image: '/images/portfolio/cosmetic-tuck-end-box-diecut-21/najm-cosmetic-tuck-end-box-diecut-01-800w.webp',
+    gallery: [
+      '/images/portfolio/cosmetic-tuck-end-box-diecut-21/najm-cosmetic-tuck-end-box-diecut-01-800w.webp',
+      '/videos/12.webp',
+      '/videos/02.webp'
+    ]
   },
   'brochure-catalog-packaging': {
-    image: '/videos/07.webp',
-    gallery: ['/videos/07.webp', '/videos/18.webp', '/videos/27.webp']
+    image: '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+    gallery: [
+      '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+      '/videos/18.webp',
+      '/videos/27.webp'
+    ]
   },
   'book-magazine-packaging': {
     image: '/videos/18.webp',
-    gallery: ['/videos/18.webp', '/videos/07.webp', '/videos/01.webp']
+    gallery: ['/videos/18.webp', '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp', '/videos/01.webp']
   },
   'calendar-planner-packaging': {
-    image: '/videos/04.webp',
-    gallery: ['/videos/04.webp', '/videos/27.webp', '/videos/10.webp']
+    image: '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
+    gallery: [
+      '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
+      '/images/portfolio/desk-calendar-sticky-notes-04/najm-desk-calendar-sticky-notes-01-800w.webp',
+      '/videos/27.webp'
+    ]
   },
   'poster-flyer-packaging': {
-    image: '/videos/25.webp',
-    gallery: ['/videos/25.webp', '/videos/26.webp', '/videos/17.webp']
+    image: '/images/portfolio/bottle-neck-hangers-25/najm-bottle-neck-hangers-01-800w.webp',
+    gallery: [
+      '/images/portfolio/bottle-neck-hangers-25/najm-bottle-neck-hangers-01-800w.webp',
+      '/images/portfolio/bottle-neck-tag-diecut-26/najm-bottle-neck-tag-diecut-01-800w.webp',
+      '/images/portfolio/custom-diecut-standee-11/najm-custom-diecut-standee-01-800w.webp'
+    ]
   }
 }
 

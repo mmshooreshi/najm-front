@@ -173,7 +173,7 @@ function rowToEvent(r: any): StoredAnalyticsEvent {
   }
 }
 
-const DATACENTER_BOT_CITIES = /\b(centreville|ashburn|boardman|council bluffs|maidstone|hillsboro|boydton|north charleston)\b/i
+const DATACENTER_BOT_CITIES = /\b(centreville|ashburn|boardman|council bluffs|maidstone|hillsboro|boydton|north charleston|falkenstein)\b/i
 
 /**
  * Detect stealth rotating-proxy headless browser farms:
@@ -205,6 +205,10 @@ function detectBotFarmFingerprints(events: StoredAnalyticsEvent[]): Set<string> 
 
 function isAutomatedDatacenterHit(ev: StoredAnalyticsEvent): boolean {
   const ua = (ev.user_agent || '').toLowerCase()
+  const cleanUrl = (ev.url || '').split('?')[0].toLowerCase()
+  if (cleanUrl === '/buffer-test' || /^\/(wp-login|wp-admin|xmlrpc\.php|\.env)/.test(cleanUrl)) {
+    return true
+  }
   if (ua.includes('x11; linux') && !ua.includes('android') && DATACENTER_BOT_CITIES.test(ev.region || '')) {
     return true
   }
@@ -848,7 +852,7 @@ export function getSessionList(
   }>()
 
   for (const ev of events) {
-    if (!shouldKeepEvent(ev, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFps, botFarmFps })) {
+    if (!shouldKeepEvent(ev, { excludeAdmin, includeExcluded, onlyAdmin: opts.onlyAdmin, ownerReg, localExcludedFps: excludedFps, botFarmFps })) {
       continue
     }
 
@@ -1221,7 +1225,7 @@ export function getTrafficStatsOverview(
   const botFarmFps = detectBotFarmFingerprints(events)
   events = events.filter((e) => {
     if (e.event_name === 'heartbeat') return false
-    if (!shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFpSet, botFarmFps })) return false
+    if (!shouldKeepEvent(e, { excludeAdmin, includeExcluded, onlyAdmin: opts.onlyAdmin, ownerReg, localExcludedFps: excludedFpSet, botFarmFps })) return false
     if (e.fingerprint && excludeFps.has(e.fingerprint)) return false
     if (excludePages.some(p => e.url && e.url.startsWith(p))) return false
     return true
@@ -1686,13 +1690,24 @@ export function getTrafficStatsOverview(
     if (url.includes('/products') || url.includes('/services') || url.includes('/facilities') || url.includes('/catalog')) {
       productSessions.add(sid)
     }
-    if (ev.event_name === 'tap_heat' || ev.event_name === 'spec_configured' || ev.event_name === 'dieline_download') {
+    const scrollVal = Number(ev.properties?.scroll_pct ?? ev.properties?.percent ?? ev.properties?.depth ?? 0)
+    if (
+      ev.event_name === 'tap_heat' ||
+      ev.event_name === 'tap' ||
+      ev.event_name === 'click' ||
+      ev.event_name === 'spec_configured' ||
+      ev.event_name === 'dieline_download' ||
+      (ev.event_name === 'scroll_depth' && scrollVal >= 50)
+    ) {
       intentSessions.add(sid)
     }
     if (
       ev.event_name === 'sales_handoff' ||
       ev.event_name === 'volume_inquired' ||
-      url.includes('/consultation')
+      ev.event_name === 'consultation_submit' ||
+      ev.event_name === 'lead_submitted' ||
+      url.includes('/consultation') ||
+      url.includes('/contact')
     ) {
       convertedSessions.add(sid)
     }
@@ -2159,7 +2174,8 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
     ...options,
     limit: 500,
     excludeAdmin,
-    includeExcluded
+    includeExcluded,
+    onlyAdmin: options.onlyAdmin
   })
 
   if (sessions.length === 0) return []
@@ -2236,7 +2252,8 @@ export function getUniqueUserDetail(
     ...options,
     limit: 500,
     excludeAdmin,
-    includeExcluded
+    includeExcluded,
+    onlyAdmin: options.onlyAdmin
   })
   if (sessions.length === 0) return null
 

@@ -182,24 +182,26 @@ function runHighlightAnimation() {
     })
   }
 
-  stInstance = ScrollTrigger.create({
-    trigger: sectionRef.value,
-    start: start,
-    scrub: scrub,
-    markers: false,
-    onEnter: () => {
-      if (!playedOnce && sectionRef.value) {
-        tlHighlights.play()
-        playedOnce = true
+  if (scrub || start !== 'top top') {
+    stInstance = ScrollTrigger.create({
+      trigger: sectionRef.value,
+      start: start,
+      scrub: scrub,
+      markers: false,
+      onEnter: () => {
+        if (!playedOnce && sectionRef.value) {
+          tlHighlights.play()
+          playedOnce = true
+        }
+      },
+      onEnterBack: () => {
+        if (!playedOnce && sectionRef.value) {
+          tlHighlights.play()
+          playedOnce = true
+        }
       }
-    },
-    onEnterBack: () => {
-      if (!playedOnce && sectionRef.value) {
-        tlHighlights.play()
-        playedOnce = true
-      }
-    }
-  })
+    })
+  }
 
   // PASS 1: highlight bounce
   props.highlights.forEach((h, i) => {

@@ -8,6 +8,8 @@ let ticking = false
 let lastToggleAt = 0
 let viewportResizeLockUntil = 0
 let lastRootBg: '#f7fafa' | '#014439' | '' = ''
+let cachedMaxScroll = 0
+let maxScrollUpdatedAt = 0
 
 const DOWN_HIDE_THRESHOLD = 32
 const UP_SHOW_THRESHOLD = 20
@@ -31,10 +33,20 @@ const syncRootOverscrollColor = (currentY: number, maxScroll: number) => {
 const onViewportResize = () => {
   // Ignore synthetic scrollY jumps caused by iOS Safari / Android Chrome URL & bottom bar show/hide
   viewportResizeLockUntil = performance.now() + 280
+  maxScrollUpdatedAt = 0
   if (typeof window !== 'undefined') {
     lastY = Math.max(0, window.scrollY || window.pageYOffset || 0)
     accDelta = 0
   }
+}
+
+const getMaxScroll = (now: number) => {
+  if (now - maxScrollUpdatedAt > 1500) {
+    const docEl = document.documentElement
+    cachedMaxScroll = Math.max(0, (docEl?.scrollHeight || 0) - window.innerHeight)
+    maxScrollUpdatedAt = now
+  }
+  return cachedMaxScroll
 }
 
 const update = () => {
@@ -44,13 +56,10 @@ const update = () => {
   const now = performance.now()
   const rawY = window.scrollY || window.pageYOffset || 0
   const currentY = Math.max(0, rawY)
-  const docEl = document.documentElement
-  const maxScroll = Math.max(0, (docEl?.scrollHeight || 0) - window.innerHeight)
 
-  syncRootOverscrollColor(currentY, maxScroll)
-
-  // Always allow native pull-to-refresh at top & keep header visible
+  // Always allow native pull-to-refresh at top & keep header visible without querying scrollHeight
   if (currentY <= TOP_PIN_OFFSET) {
+    syncRootOverscrollColor(0, 1000)
     if (scrollDirection.value !== 'up') {
       scrollDirection.value = 'up'
       lastToggleAt = now
@@ -59,6 +68,9 @@ const update = () => {
     accDelta = 0
     return
   }
+
+  const maxScroll = getMaxScroll(now)
+  syncRootOverscrollColor(currentY, maxScroll)
 
   // Ignore synthetic scroll deltas during mobile browser bar resize
   if (now < viewportResizeLockUntil) {

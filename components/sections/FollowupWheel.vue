@@ -47,7 +47,11 @@
   
   <script setup lang="ts">
   import { ref, nextTick, onMounted } from 'vue';
+  import { gsap } from 'gsap';
+  import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
   import FollowupItem from '@/components/FollowupItem.vue';
+
+  gsap.registerPlugin(MotionPathPlugin);
   import circlePathRaw from '~/assets/svg/circlePath.svg?raw';
   
   const contoursPath = '/images/sections/followup/contours.svg';

@@ -731,7 +731,7 @@ const onMotionFreeze = (e) => {
 
 onMounted(() => {
   lastFrameTime = performance.now()
-  animate()
+  animationFrameId = requestAnimationFrame(animate)
   if (typeof window !== 'undefined') {
     window.addEventListener('admin:motion-global-toggle', onMotionToggle)
     window.addEventListener('admin:motion-resume', onMotionToggle)

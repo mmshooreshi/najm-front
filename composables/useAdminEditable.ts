@@ -41,8 +41,16 @@ export function useAdminEditable(slug: string, isPage = true) {
     }
   }, { immediate: true })
 
-  // Watch language, allUi and state.canEdit so snapshots are reliably captured even after late auth hydration
+  const isAdminSession = () =>
+    Boolean(state.canEdit) ||
+    (typeof document !== 'undefined' && document.cookie.includes('pb_admin=')) ||
+    (typeof window !== 'undefined' &&
+      (window.location.search.includes('edit=true') || window.location.search.includes('edit=1')))
+
+  // Watch language, allUi and state.canEdit so snapshots are reliably captured for admins without structuredClone overhead for visitors
   watch([language, () => allUi.value, () => state.canEdit], ([lang, uiMap, canEdit]) => {
+    if (!import.meta.client) return
+    if (!canEdit && !isAdminSession()) return
     if (!lang || !uiMap) return
     const currentUI = uiMap[lang] || uiMap[lang.toLowerCase()] || uiMap[lang.toUpperCase()]
     if (!currentUI || Object.keys(currentUI).length === 0) {

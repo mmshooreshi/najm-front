@@ -38,28 +38,51 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, nextTick } from 'vue'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { defineAsyncComponent, hydrateOnVisible, provide } from 'vue'
 import SceneHero from '~/components/scenes/SceneHero.vue'
-import SceneServicesAndCapabilities from '@/components/scenes/SceneServicesAndCapabilities.vue'
-import SceneFacilities from '~/components/scenes/SceneFacilities.vue'
-import SceneApplicationsAndIndustries from '@/components/scenes/SceneApplicationsAndIndustries.vue'
-import SceneProducts from '@/components/scenes/SceneProducts.vue'
-import ScenePromo from '@/components/scenes/ScenePromo.vue'
-import SceneCustomers from '@/components/scenes/SceneCustomers.vue'
-import SceneFaq from '~/components/scenes/SceneFaq.vue'
-import SW from '@/components/SW.vue'
-
 import { usePageUI } from '@/composables/ui/usePageUI'
 import { useAdminEditable } from '@/composables/useAdminEditable'
-// import { invalidatePageUI } from '~/composables/ui/pageUiCache.ts'
 
-const { ui, allUi } = usePageUI('home')
+const hydrateNearViewport = hydrateOnVisible({ rootMargin: '450px' })
+
+const SceneServicesAndCapabilities = defineAsyncComponent({
+  loader: () => import('@/components/scenes/SceneServicesAndCapabilities.vue'),
+  hydrate: hydrateNearViewport
+})
+const SW = defineAsyncComponent({
+  loader: () => import('@/components/SW.vue'),
+  hydrate: hydrateNearViewport
+})
+const SceneApplicationsAndIndustries = defineAsyncComponent({
+  loader: () => import('@/components/scenes/SceneApplicationsAndIndustries.vue'),
+  hydrate: hydrateNearViewport
+})
+const SceneFacilities = defineAsyncComponent({
+  loader: () => import('~/components/scenes/SceneFacilities.vue'),
+  hydrate: hydrateNearViewport
+})
+const SceneProducts = defineAsyncComponent({
+  loader: () => import('@/components/scenes/SceneProducts.vue'),
+  hydrate: hydrateNearViewport
+})
+const ScenePromo = defineAsyncComponent({
+  loader: () => import('@/components/scenes/ScenePromo.vue'),
+  hydrate: hydrateNearViewport
+})
+const SceneCustomers = defineAsyncComponent({
+  loader: () => import('@/components/scenes/SceneCustomers.vue'),
+  hydrate: hydrateNearViewport
+})
+const SceneFaq = defineAsyncComponent({
+  loader: () => import('~/components/scenes/SceneFaq.vue'),
+  hydrate: hydrateNearViewport
+})
+
+const { ui } = usePageUI('home')
 
 provide('homeUI', ui)                 // now all children can inject
-/* NEW: register slug/language for the edit system */
-const { state } = useAdminEditable('home')
+/* Register slug/language for the edit system */
+useAdminEditable('home')
 
 // Google Search Vitrine, Sitelinks SearchBox, Knowledge Graph & FAQ Rich Results
 useAppSeo({
@@ -76,22 +99,10 @@ useAppSeo({
   slug: '/'
 })
 
-gsap.registerPlugin(ScrollTrigger)
-
 definePageMeta({
   name: 'چاپ نجم - خانه',
   layout: 'home',
 })
-
-
-
-
-onMounted(async () => {
-  // await refresh()   // 👈 این باعث میشه remote همون اول لود بشه
-  await nextTick()
-  ScrollTrigger.refresh()
-})
-
 </script>
 
 

@@ -199,6 +199,13 @@ export default defineNuxtConfig({
       }
 
       pages.push(...newPages)
+    },
+    'build:manifest'(manifest) {
+      for (const key of Object.keys(manifest)) {
+        const entry = manifest[key]
+        // Prevent 50+ automatic <link rel="prefetch"> tags (Admin UI, modals, dash layouts) from competing with initial load
+        entry.prefetch = false
+      }
     }
   },
 
@@ -214,7 +221,6 @@ export default defineNuxtConfig({
     '@vueuse/motion/nuxt',
     '@nuxt/icon',
     'v-gsap-nuxt',
-    'nuxt-swiper',
     '@nuxt/image',
     '@nuxtjs/fontaine',
     // '@vercel/analytics',

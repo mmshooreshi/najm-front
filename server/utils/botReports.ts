@@ -1,0 +1,684 @@
+// server/utils/botReports.ts
+import { getAllLeads } from '~/server/utils/leadsStore'
+import { flushBuffer } from '~/server/utils/telemetryBuffer'
+import {
+  getTrafficStatsOverview,
+  getLiveRealTimeStats,
+  getUniqueUsersList,
+  getUniqueUserDetail,
+  getExcludedFingerprints
+} from '~/server/utils/telemetryDb'
+import { getOwnerRegistry } from '~/server/utils/telemetryOwner'
+import { hydrateEventsFromPocketBase } from '~/server/utils/telemetryRemote'
+import {
+  CATEGORY_FA,
+  LEAD_STATUS_FA,
+  LEAD_STATUS_SHORT,
+  MAIN_MENU_KEYBOARD,
+  SOURCE_FA,
+  findLeadByToken,
+  formatDurationFa,
+  formatJourneyCompact,
+  formatTehranDateTime,
+  formatTimeAgoFa,
+  getUniqueOnlineCount,
+  leadCmdToken,
+  ltr,
+  makeBar,
+  toFa
+} from '~/server/utils/botFormatters'
+
+export type TimeRange = '24h' | '7d' | 'all'
+export type PagesFilter = 'all' | 'products' | 'services' | 'fa' | 'intl'
+export type UsersMode = 'real' | 'online' | 'converted' | 'self'
+export type LeadsFilter = 'priority' | 'all' | 'contacted' | 'completed'
+
+export async function ensureTelemetryHydrated(force = false) {
+  try {
+    await flushBuffer()
+    await Promise.allSettled([
+      Promise.race([
+        hydrateEventsFromPocketBase(force, 2),
+        new Promise<void>((resolve) => setTimeout(resolve, 3000))
+      ]),
+      getOwnerRegistry(true)
+    ])
+  } catch {}
+}
+
+export async function buildStatsReport(range: TimeRange = '24h') {
+  await ensureTelemetryHydrated(true)
+  const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })
+  const live = getLiveRealTimeStats(15, true)
+  const onlineCount = getUniqueOnlineCount(live)
+  const allStats = range !== 'all' ? getTrafficStatsOverview({ timeRange: 'all', excludeAdmin: true }) : stats
+
+  const topPages = [...(stats.page_interactions || [])]
+    .sort((a: any, b: any) => (b.views || 0) - (a.views || 0))
+    .slice(0, 4)
+  const topSources = (stats.source_breakdown || []).slice(0, 4)
+  const topDevices = (stats.device_breakdown || []).slice(0, 3)
+
+  const title =
+    range === '24h'
+      ? '📊 گزارش ۲۴ ساعت گذشته چاپ نجم'
+      : range === '7d'
+        ? '📅 گزارش ۷ روز اخیر چاپ نجم'
+        : '📈 گزارش کل تاریخچه چاپ نجم'
+
+  const lines = [
+    title,
+    '━━━━━━━━━━━━━━━━',
+    `🟢 آنلاین هم‌اکنون: ${toFa(onlineCount)} کاربر یکتا`,
+    '',
+    `• نشست‌ها: ${toFa(stats.total_sessions)}  |  بازدیدها: ${toFa(stats.total_pageviews)}`,
+    `• اشخاص یکتا: ${toFa(stats.unique_visitors ?? stats.total_sessions)}  (بازگشتی: ${toFa(stats.returning_rate_pct ?? 0)}٪)`,
+    `• نرخ پرش: ${toFa(stats.bounce_rate_pct ?? 0)}٪  |  ماندگاری: ${formatDurationFa(stats.avg_duration_sec || 0)}`,
+    `• رویدادهای تعاملی: ${toFa(stats.total_events || 0)}`
+  ]
+
+  if (range !== 'all' && allStats.total_sessions > stats.total_sessions) {
+    lines.push(`• کل تاریخچه: ${toFa(allStats.total_sessions)} نشست / ${toFa(allStats.total_pageviews)} بازدید`)
+  }
+
+  const funnel = stats.conversion_funnel || []
+  if (funnel.length >= 4) {
+    const conv = funnel[3]
+    lines.push(`• تبدیل نهایی: ${toFa(conv.count)} نشست (${toFa(conv.percentage)}٪)`)
+  }
+
+  const wv = stats.web_vitals
+  if (wv && (wv.avg_lcp_ms != null || wv.avg_inp_ms != null)) {
+    const parts = [
+      wv.avg_lcp_ms != null ? `LCP ${toFa(wv.avg_lcp_ms)}ms` : '',
+      wv.avg_inp_ms != null ? `INP ${toFa(wv.avg_inp_ms)}ms` : '',
+      wv.avg_cls != null ? `CLS ${toFa(wv.avg_cls)}` : ''
+    ].filter(Boolean).join(' · ')
+    if (parts) lines.push(`⚡ سرعت واقعی: ${ltr(parts)}`)
+  }
+
+  if ((stats.error_diagnostics?.length || 0) > 0) {
+    lines.push(`⚠️ خطاهای فنی: ${toFa(stats.error_diagnostics!.length)} مورد`)
+  }
+
+  if (topPages.length > 0) {
+    lines.push('', '🔥 صفحات پربازدید:')
+    for (const p of topPages) {
+      lines.push(`  ▸ ${ltr(p.url || '/')} — ${toFa(p.views || 0)} بازدید`)
+    }
+  }
+
+  if (topSources.length > 0) {
+    lines.push('', '🌐 کانال‌های ورودی:')
+    for (const s of topSources) {
+      lines.push(`  ▸ ${s.label}: ${toFa(s.count)} (${toFa(s.percentage)}٪)`)
+    }
+  }
+
+  if (topDevices.length > 0) {
+    lines.push('', '📱 دستگاه‌ها:')
+    for (const d of topDevices) {
+      lines.push(`  ▸ ${d.device}: ${toFa(d.count)} (${toFa(d.percentage)}٪)`)
+    }
+  }
+
+  return { text: lines.join('\n'), replyMarkup: MAIN_MENU_KEYBOARD }
+}
+
+export async function buildLiveReport() {
+  await ensureTelemetryHydrated(true)
+  const live = getLiveRealTimeStats(15, true)
+  const onlineCount = getUniqueOnlineCount(live)
+
+  const lines = [
+    '🟢 وضعیت زنده سایت چاپ نجم (۱۵ دقیقه اخیر)',
+    '━━━━━━━━━━━━━━━━',
+    `• کاربران یکتای آنلاین: ${toFa(onlineCount)} نفر`,
+    `• صفحات فعال: ${toFa(live.active_pages?.length || 0)}`
+  ]
+
+  if (live.active_sessions && live.active_sessions.length > 0) {
+    const visitors = getUniqueUsersList({ timeRange: '24h', excludeAdmin: true, limit: 100 })
+    const visitorByActor = new Map(visitors.map((v) => [v.visitor_id || v.fingerprint || v.ip_hash, v]))
+
+    lines.push('', '👤 بازدیدکنندگان فعال:')
+    const seen = new Set<string>()
+    for (const s of live.active_sessions) {
+      const k = s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
+      if (seen.has(k)) continue
+      seen.add(k)
+      const v = visitorByActor.get(k)
+      const dev = s.device?.name || (s.device_type === 'mobile' ? 'موبایل' : 'دسکتاپ')
+      const curPage = s.pages?.[s.pages.length - 1] || '/'
+      const cmdHint = v?.short_id ? `  ·  /u_${v.short_id}` : ''
+      const journey = formatJourneyCompact(s.pages)
+      lines.push(`  ▸ ${v?.alias || dev} (${s.region || 'ایران'})${cmdHint}`)
+      lines.push(`    📍 اکنون: ${ltr(curPage)} (${formatTimeAgoFa(s.last_seen)})`)
+      if (journey && (s.pages?.length || 0) > 1) lines.push(`    ${journey}`)
+      if (seen.size >= 6) break
+    }
+  }
+
+  if (live.active_pages && live.active_pages.length > 0) {
+    lines.push('', '👁 صفحات در حال مشاهده:')
+    for (const p of live.active_pages.slice(0, 5)) {
+      lines.push(`  ▸ ${ltr(p.url || '/')} — ${toFa(p.count ?? 1)} بازدید فعال`)
+    }
+  } else {
+    lines.push('', 'در ۱۵ دقیقه اخیر بازدیدکننده‌ای در سایت نبوده است.')
+  }
+
+  const replyMarkup = {
+    inline_keyboard: [
+      [
+        { text: '🔄 بروزرسانی زنده', callback_data: 'cmd:live' },
+        { text: '👥 اشخاص آنلاین', callback_data: 'cmd:users:online:24h:0' }
+      ],
+      [{ text: '🏠 منوی اصلی', callback_data: 'cmd:help' }]
+    ]
+  }
+
+  return { text: lines.join('\n'), replyMarkup }
+}
+
+function vitalRating(metric: 'LCP' | 'INP' | 'CLS' | 'TTFB', val: number): string {
+  if (metric === 'LCP') return val <= 2500 ? '🟢 خوب' : val <= 4000 ? '🟡 متوسط' : '🔴 ضعیف'
+  if (metric === 'INP') return val <= 200 ? '🟢 خوب' : val <= 500 ? '🟡 متوسط' : '🔴 ضعیف'
+  if (metric === 'CLS') return val <= 0.1 ? '🟢 خوب' : val <= 0.25 ? '🟡 متوسط' : '🔴 ضعیف'
+  return val <= 800 ? '🟢 خوب' : val <= 1800 ? '🟡 متوسط' : '🔴 ضعیف'
+}
+
+export async function buildFunnelReport(range: TimeRange = 'all') {
+  await ensureTelemetryHydrated(true)
+  const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })
+  const funnel = stats.conversion_funnel || []
+  const wv = stats.web_vitals
+  const errs = stats.error_diagnostics || []
+
+  const rangeLabel = range === '24h' ? '۲۴ ساعت' : range === '7d' ? '۷ روز' : 'کل تاریخچه'
+  const lines = [
+    `🎯 قیف تبدیل، بازگشت و سرعت (${rangeLabel})`,
+    '━━━━━━━━━━━━━━━━',
+    `👥 اشخاص یکتا: ${toFa(stats.unique_visitors ?? stats.total_sessions)} نفر`,
+    `🔁 کاربران بازگشتی: ${toFa(stats.returning_visitors ?? 0)} نفر (${toFa(stats.returning_rate_pct ?? 0)}٪)`,
+    `⏱ میانگین ماندگاری: ${formatDurationFa(stats.avg_duration_sec || 0)}  |  نرخ پرش: ${toFa(stats.bounce_rate_pct ?? 0)}٪`,
+    '',
+    '📊 مراحل قیف تبدیل:'
+  ]
+
+  funnel.forEach((stage: any, idx: number) => {
+    const prev = idx > 0 ? funnel[idx - 1] : null
+    const stepRate = prev && prev.count > 0 ? Math.round((stage.count / prev.count) * 100) : null
+    const stepInfo = stepRate !== null ? ` · حفظ از مرحله قبل: ${toFa(stepRate)}٪` : ''
+    lines.push(`${toFa(idx + 1)}. ${stage.label}`)
+    lines.push(`   ${makeBar(stage.percentage)} ${toFa(stage.count)} (${toFa(stage.percentage)}٪)${stepInfo}`)
+  })
+
+  lines.push('', '⚡ Core Web Vitals (تجربه کاربران واقعی):')
+  lines.push(`• LCP: ${wv?.avg_lcp_ms != null ? `${ltr(`${toFa(wv.avg_lcp_ms)} ms`)} (${vitalRating('LCP', wv.avg_lcp_ms)})` : 'در حال جمع‌آوری'}`)
+  lines.push(`• INP: ${wv?.avg_inp_ms != null ? `${ltr(`${toFa(wv.avg_inp_ms)} ms`)} (${vitalRating('INP', wv.avg_inp_ms)})` : 'در حال جمع‌آوری'}`)
+  lines.push(`• CLS: ${wv?.avg_cls != null ? `${ltr(toFa(wv.avg_cls))} (${vitalRating('CLS', wv.avg_cls)})` : 'در حال جمع‌آوری'}`)
+  lines.push(`• TTFB: ${wv?.avg_ttfb_ms != null ? `${ltr(`${toFa(wv.avg_ttfb_ms)} ms`)} (${vitalRating('TTFB', wv.avg_ttfb_ms)})` : 'در حال جمع‌آوری'}`)
+
+  if (errs.length > 0) {
+    lines.push('', `⚠️ خطاهای رصدشده (${toFa(errs.length)} مورد):`)
+    errs.slice(0, 3).forEach((e: any) => {
+      lines.push(`  ▸ ${ltr(e.url)} (${toFa(e.count)}×): ${e.message.slice(0, 60)}`)
+    })
+  } else {
+    lines.push('', '✅ خطای فنی یا مشکل چیدمان موبایل ثبت نشده است.')
+  }
+
+  const replyMarkup = {
+    inline_keyboard: [
+      [
+        { text: range === '24h' ? '• ۲۴ ساعت •' : '۲۴ ساعت', callback_data: 'cmd:funnel:24h' },
+        { text: range === '7d' ? '• ۷ روز •' : '۷ روز', callback_data: 'cmd:funnel:7d' },
+        { text: range === 'all' ? '• کل •' : 'کل', callback_data: 'cmd:funnel:all' }
+      ],
+      [
+        { text: '🔄 بروزرسانی', callback_data: `cmd:funnel:${range}` },
+        { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
+      ]
+    ]
+  }
+
+  return { text: lines.join('\n'), replyMarkup }
+}
+
+export async function buildPagesReport(
+  range: TimeRange = 'all',
+  filter: PagesFilter = 'all',
+  page = 0
+) {
+  await ensureTelemetryHydrated(true)
+  const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })
+  const visitors = getUniqueUsersList({ timeRange: range, excludeAdmin: true, limit: 400 })
+
+  const pageExtra = new Map<string, { uniqueCount: number; scrollSum: number; scrollCount: number; convCount: number }>()
+  for (const v of visitors) {
+    const hasConv = (v.conversions?.length || 0) > 0
+    for (const p of v.pages || []) {
+      const clean = (p.url || '/').split('?')[0] || '/'
+      let cur = pageExtra.get(clean)
+      if (!cur) {
+        cur = { uniqueCount: 0, scrollSum: 0, scrollCount: 0, convCount: 0 }
+        pageExtra.set(clean, cur)
+      }
+      cur.uniqueCount += 1
+      if (p.max_scroll_pct > 0) {
+        cur.scrollSum += p.max_scroll_pct
+        cur.scrollCount += 1
+      }
+      if (hasConv) cur.convCount += 1
+    }
+  }
+
+  let items = [...(stats.page_interactions || [])].sort((a: any, b: any) => (b.views || 0) - (a.views || 0))
+
+  items = items.filter((p: any) => {
+    const u = String(p.url || '/').toLowerCase()
+    if (filter === 'products') return u.includes('/products')
+    if (filter === 'services') return u.includes('/services') || u.includes('/facilities')
+    if (filter === 'fa') return !u.startsWith('/en') && !u.startsWith('/ar')
+    if (filter === 'intl') return u.startsWith('/en') || u.startsWith('/ar')
+    return true
+  })
+
+  const perPage = 6
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage))
+  const safePage = Math.max(0, Math.min(page, totalPages - 1))
+  const slice = items.slice(safePage * perPage, safePage * perPage + perPage)
+
+  const rangeLabel = range === '24h' ? '۲۴ ساعت' : range === '7d' ? '۷ روز' : 'کل تاریخچه'
+  const filterLabels: Record<PagesFilter, string> = {
+    all: 'همه صفحات',
+    products: 'محصولات',
+    services: 'خدمات و تجهیزات',
+    fa: 'نسخه فارسی',
+    intl: 'انگلیسی و عربی'
+  }
+
+  const lines = [
+    `🔥 صفحات پربازدید (${rangeLabel} · ${filterLabels[filter]})`,
+    `صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)} · مجموع ${toFa(items.length)} مسیر`,
+    '━━━━━━━━━━━━━━━━'
+  ]
+
+  if (slice.length === 0) {
+    lines.push('', 'در این بازه و فیلتر صفحه‌ای ثبت نشده است.')
+  } else {
+    slice.forEach((p: any, idx: number) => {
+      const num = safePage * perPage + idx + 1
+      const clean = (p.url || '/').split('?')[0] || '/'
+      const ex = pageExtra.get(clean)
+      const uniq = ex?.uniqueCount ? ` · 👤 ${toFa(ex.uniqueCount)} یکتا` : ''
+      const dwell = p.dwell_sec ? ` · ⏱ ${formatDurationFa(p.dwell_sec)}` : ''
+      const avgScroll = ex && ex.scrollCount > 0 ? ` · 📜 ${toFa(Math.round(ex.scrollSum / ex.scrollCount))}٪` : ''
+      const taps = p.taps ? ` · 👆 ${toFa(p.taps)}` : ''
+      const conv = ex && ex.convCount > 0 ? ` · ✅ ${toFa(ex.convCount)}` : ''
+      lines.push(`${toFa(num)}. ${ltr(p.url || '/')}`)
+      lines.push(`   👁 ${toFa(p.views || 0)} بازدید${uniq}${dwell}${avgScroll}${taps}${conv}`)
+    })
+  }
+
+  const buttons: any[][] = [
+    [
+      { text: range === '24h' ? '• ۲۴ ساعت •' : '۲۴ ساعت', callback_data: `cmd:pages:24h:${filter}:0` },
+      { text: range === '7d' ? '• ۷ روز •' : '۷ روز', callback_data: `cmd:pages:7d:${filter}:0` },
+      { text: range === 'all' ? '• کل •' : 'کل', callback_data: `cmd:pages:all:${filter}:0` }
+    ],
+    [
+      { text: filter === 'all' ? '• همه' : 'همه', callback_data: `cmd:pages:${range}:all:0` },
+      { text: filter === 'products' ? '• محصولات' : 'محصولات', callback_data: `cmd:pages:${range}:products:0` },
+      { text: filter === 'services' ? '• خدمات' : 'خدمات', callback_data: `cmd:pages:${range}:services:0` },
+      { text: filter === 'fa' ? '• فارسی' : 'فارسی', callback_data: `cmd:pages:${range}:fa:0` },
+      { text: filter === 'intl' ? '• EN/AR' : 'EN/AR', callback_data: `cmd:pages:${range}:intl:0` }
+    ]
+  ]
+
+  const navRow: any[] = []
+  if (safePage > 0) navRow.push({ text: '⬅️ قبلی', callback_data: `cmd:pages:${range}:${filter}:${safePage - 1}` })
+  if (safePage + 1 < totalPages) navRow.push({ text: 'بعدی ➡️', callback_data: `cmd:pages:${range}:${filter}:${safePage + 1}` })
+  if (navRow.length > 0) buttons.push(navRow)
+
+  buttons.push([
+    { text: '🔄 بروزرسانی', callback_data: `cmd:pages:${range}:${filter}:${safePage}` },
+    { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
+  ])
+
+  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+}
+
+export async function buildUsersListReport(
+  mode: UsersMode = 'real',
+  range: TimeRange = 'all',
+  page = 0
+) {
+  await ensureTelemetryHydrated(true)
+
+  const isSelf = mode === 'self'
+  let visitors = getUniqueUsersList({
+    timeRange: range,
+    excludeAdmin: !isSelf,
+    includeExcluded: isSelf,
+    onlyAdmin: isSelf,
+    limit: 150
+  })
+
+  if (mode === 'online') visitors = visitors.filter((v) => v.is_online)
+  if (mode === 'converted') visitors = visitors.filter((v) => (v.conversions?.length || 0) > 0)
+
+  const perPage = 5
+  const totalPages = Math.max(1, Math.ceil(visitors.length / perPage))
+  const safePage = Math.max(0, Math.min(page, totalPages - 1))
+  const slice = visitors.slice(safePage * perPage, safePage * perPage + perPage)
+
+  const modeTitle: Record<UsersMode, string> = {
+    real: '👥 بازدیدکنندگان واقعی',
+    online: '🟢 کاربران آنلاین',
+    converted: '✅ کاربران تبدیل‌شده',
+    self: '🏠 آمار دستگاه‌های خودمون (ادمین)'
+  }
+  const rangeLabel = range === '24h' ? '۲۴ ساعت' : range === '7d' ? '۷ روز' : 'کل تاریخچه'
+
+  const lines = [
+    `${modeTitle[mode]} (${rangeLabel})`,
+    `صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)} · مجموع ${toFa(visitors.length)} نفر`,
+    '━━━━━━━━━━━━━━━━'
+  ]
+
+  if (isSelf) {
+    const selfStats = getTrafficStatsOverview({
+      timeRange: range,
+      excludeAdmin: false,
+      includeExcluded: true,
+      onlyAdmin: true
+    })
+    lines.push(
+      `📊 جمع ترافیک خودمون (جدا از آمار مشتریان):`,
+      `   • نشست‌ها: ${toFa(selfStats.total_sessions)} · بازدید: ${toFa(selfStats.total_pageviews)} · ماندگاری: ${formatDurationFa(selfStats.avg_duration_sec || 0)}`,
+      ''
+    )
+  } else {
+    const selfList = getUniqueUsersList({
+      timeRange: range,
+      excludeAdmin: false,
+      includeExcluded: true,
+      onlyAdmin: true,
+      limit: 50
+    })
+    if (selfList.length > 0) {
+      lines.push(`🛡 ${toFa(selfList.length)} دستگاه خودمون از این آمار جدا شده (مشاهده: /self)`)
+    }
+  }
+
+  if (slice.length === 0) {
+    lines.push('', isSelf ? 'هنوز دستگاهی به عنوان خودمون علامت‌گذاری نشده است.' : 'در این فیلتر و بازه کاربری ثبت نشده است.')
+  } else {
+    slice.forEach((v, idx) => {
+      const num = safePage * perPage + idx + 1
+      const name = v.alias || `کاربر ${ltr(v.short_id)}`
+      const badge = v.is_online ? '🟢 ' : v.conversions?.length ? '✅ ' : v.session_count > 1 ? '🔁 ' : ''
+      const src = SOURCE_FA[v.source_type] || 'مستقیم'
+      const devName = v.device?.name || 'دستگاه'
+      const loc = v.region || 'ایران'
+      const journey = formatJourneyCompact(v.pages)
+
+      lines.push('')
+      lines.push(`${toFa(num)}. ${badge}${name}  ·  /u_${v.short_id}`)
+      lines.push(`   📱 ${devName} · 🌐 ${src} · 📍 ${loc}`)
+      lines.push(
+        `   👁 ${toFa(v.total_pageviews)} صفحه · ⏱ ${formatDurationFa(v.total_dwell_sec)} · 📜 ${toFa(v.max_scroll_pct)}٪ · 🕒 ${formatTimeAgoFa(v.last_seen)}`
+      )
+      if (journey) lines.push(`   ${journey}`)
+    })
+  }
+
+  const buttons: any[][] = [
+    [
+      { text: mode === 'real' ? '• واقعی‌ها' : '👥 واقعی‌ها', callback_data: `cmd:users:real:${range}:0` },
+      { text: mode === 'online' ? '• آنلاین' : '🟢 آنلاین', callback_data: `cmd:users:online:${range}:0` },
+      { text: mode === 'converted' ? '• تبدیل‌ها' : '✅ تبدیل‌ها', callback_data: `cmd:users:converted:${range}:0` },
+      { text: mode === 'self' ? '• خودمون' : '🏠 خودمون', callback_data: `cmd:users:self:${range}:0` }
+    ],
+    [
+      { text: range === '24h' ? '• ۲۴ ساعت •' : '۲۴ ساعت', callback_data: `cmd:users:${mode}:24h:0` },
+      { text: range === '7d' ? '• ۷ روز •' : '۷ روز', callback_data: `cmd:users:${mode}:7d:0` },
+      { text: range === 'all' ? '• کل •' : 'کل', callback_data: `cmd:users:${mode}:all:0` }
+    ]
+  ]
+
+  const navRow: any[] = []
+  if (safePage > 0) navRow.push({ text: '⬅️ قبلی', callback_data: `cmd:users:${mode}:${range}:${safePage - 1}` })
+  if (safePage + 1 < totalPages) navRow.push({ text: 'بعدی ➡️', callback_data: `cmd:users:${mode}:${range}:${safePage + 1}` })
+  if (navRow.length > 0) buttons.push(navRow)
+
+  buttons.push([
+    { text: '🔄 بروزرسانی', callback_data: `cmd:users:${mode}:${range}:${safePage}` },
+    { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
+  ])
+
+  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+}
+
+export async function buildUserDossierReport(shortId: string) {
+  await ensureTelemetryHydrated(true)
+  const detail = getUniqueUserDetail(shortId, { timeRange: 'all', excludeAdmin: false, includeExcluded: true })
+  if (!detail) {
+    return {
+      text: `❌ پروفایل کاربر ${ltr(shortId)} یافت نشد.`,
+      replyMarkup: MAIN_MENU_KEYBOARD
+    }
+  }
+
+  const excludedList = getExcludedFingerprints()
+  const ownerReg = await getOwnerRegistry(false)
+  const isExcl =
+    Boolean(detail.fingerprint && (excludedList.includes(detail.fingerprint) || ownerReg.fingerprints.includes(detail.fingerprint))) ||
+    Boolean(detail.visitor_id && ownerReg.visitorIds.includes(detail.visitor_id)) ||
+    detail.is_excluded
+
+  const lines = [
+    `👤 پروفایل کامل: ${detail.alias || ltr(detail.short_id)}`,
+    isExcl ? '🏠 وضعیت: علامت‌گذاری‌شده به عنوان دستگاه خودمون' : '👥 وضعیت: بازدیدکننده عادی',
+    '━━━━━━━━━━━━━━━━',
+    detail.is_online
+      ? '🟢 آنلاین هم‌اکنون'
+      : `🕒 آخرین بازدید: ${formatTimeAgoFa(detail.last_seen)} (${formatTehranDateTime(detail.last_seen)})`,
+    `📱 دستگاه: ${detail.device?.name || '-'} · مرورگر: ${detail.browser?.name || '-'}`,
+    `📍 موقعیت: ${detail.region || 'ایران'}${detail.ip ? ` · ${ltr(detail.ip)}` : ''}`,
+    `🌐 منبع: ${SOURCE_FA[detail.source_type] || 'مستقیم'}${detail.utm_campaign ? ` · ${ltr(detail.utm_campaign)}` : ''}`,
+    ...(detail.search_query ? [`🔎 جست‌وجو: «${detail.search_query}»`] : []),
+    '',
+    `• نشست‌ها: ${toFa(detail.session_count)}  |  صفحات: ${toFa(detail.total_pageviews)}`,
+    `• کل ماندگاری: ${formatDurationFa(detail.total_dwell_sec)}  |  اسکرول: ${toFa(detail.max_scroll_pct)}٪`,
+    `• کلیک‌ها: ${toFa(detail.total_taps)}${detail.conversions?.length ? `  |  ✅ تبدیل: ${detail.conversions.join('، ')}` : ''}`
+  ]
+
+  const journey = formatJourneyCompact(detail.pages)
+  if (journey) lines.push('', `🧭 مسیر کلی: ${journey}`)
+
+  if (detail.pages?.length) {
+    lines.push('', '📄 جزئیات صفحات دیده‌شده:')
+    detail.pages.slice(0, 6).forEach((p) => {
+      lines.push(`  ▸ ${ltr(p.url)} — ${toFa(p.views)}× · ${formatDurationFa(p.dwell_sec)} · ${toFa(p.max_scroll_pct)}٪ اسکرول`)
+    })
+  }
+
+  if (detail.timeline?.length) {
+    lines.push('', '🕒 آخرین تعاملات:')
+    detail.timeline.slice(-5).reverse().forEach((ev) => {
+      lines.push(`  ▸ ${ev.event_name} در ${ltr(ev.url)} (${formatTimeAgoFa(ev.timestamp)})`)
+    })
+  }
+
+  const buttons: any[][] = []
+  if (detail.fingerprint || detail.visitor_id) {
+    buttons.push([
+      {
+        text: isExcl ? '✅ بازگرداندن به آمار واقعی' : '🏠 علامت‌گذاری به عنوان خودمون',
+        callback_data: `cmd:excl:${detail.short_id}`
+      }
+    ])
+  }
+  buttons.push([
+    { text: '🔄 بروزرسانی', callback_data: `cmd:user:${detail.short_id}` },
+    { text: '👥 لیست اشخاص', callback_data: 'cmd:users:real:all:0' }
+  ])
+  buttons.push([
+    { text: '🏠 آمار خودمون', callback_data: 'cmd:users:self:all:0' },
+    { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
+  ])
+
+  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+}
+
+export async function buildLeadsReport(page = 0, filter: LeadsFilter = 'priority') {
+  const leads = await getAllLeads().catch(() => [])
+  const activeLeads = leads.filter((l: any) => !l.archived)
+  const newCount = activeLeads.filter((l: any) => l.status === 'new').length
+  const noAnsCount = activeLeads.filter((l: any) => l.status === 'called_no_answer').length
+  const contactedCount = activeLeads.filter((l: any) => l.status === 'contacted').length
+  const completedCount = activeLeads.filter((l: any) => l.status === 'completed').length
+
+  let filtered = activeLeads
+  if (filter === 'priority') {
+    filtered = activeLeads.filter((l: any) => l.status === 'new' || l.status === 'called_no_answer')
+  } else if (filter === 'contacted') {
+    filtered = activeLeads.filter((l: any) => l.status === 'contacted')
+  } else if (filter === 'completed') {
+    filtered = activeLeads.filter((l: any) => l.status === 'completed')
+  }
+
+  const perPage = 4
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage))
+  const safePage = Math.max(0, Math.min(page, totalPages - 1))
+  const slice = filtered.slice(safePage * perPage, safePage * perPage + perPage)
+
+  const filterNames: Record<LeadsFilter, string> = {
+    priority: 'نیازمند پیگیری (جدید و بی‌پاسخ)',
+    all: 'همه استعلام‌های فعال',
+    contacted: 'در حال پیگیری',
+    completed: 'تکمیل / پیش‌فاکتور'
+  }
+
+  const lines = [
+    '📥 گزارش استعلام‌ها و لیدهای CRM',
+    '━━━━━━━━━━━━━━━━',
+    `• کل فعال: ${toFa(activeLeads.length)}  (🆕 جدید: ${toFa(newCount)} · 📵 بی‌پاسخ: ${toFa(noAnsCount)})`,
+    `• 📞 در پیگیری: ${toFa(contactedCount)}  |  ✅ تکمیل: ${toFa(completedCount)}`,
+    `📋 ${filterNames[filter]} — صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)}`
+  ]
+
+  if (slice.length === 0) {
+    lines.push('', 'در این دسته استعلامی وجود ندارد.')
+  } else {
+    slice.forEach((l: any, i: number) => {
+      const num = safePage * perPage + i + 1
+      const st = LEAD_STATUS_SHORT[l.status] || l.status || 'جدید'
+      const rawCat = l.category || l.productContext || ''
+      const prod = CATEGORY_FA[rawCat] || rawCat || 'مشاوره بسته‌بندی'
+      const ts = l.timestamp || l.createdAt
+      const ago = ts ? formatTimeAgoFa(ts) : ''
+      const exact = ts ? formatTehranDateTime(ts) : (l.created ? `${l.created}${l.createdTime ? ` · ${l.createdTime}` : ''}` : '')
+      const whenLine = [ago, exact ? `(${toFa(exact)})` : ''].filter(Boolean).join(' ')
+
+      lines.push(`\n${toFa(num)}. ${l.name || 'مشتری'}${l.company ? ` (${l.company})` : ''} · ${st}`)
+      if (whenLine) lines.push(`   🕒 ثبت: ${whenLine}`)
+      lines.push(`   📞 ${ltr(l.phone || '---')}`)
+      lines.push(`   📦 ${prod}  |  🔢 ${toFa(l.quantity || '-')}`)
+      if (l.timeSlot) lines.push(`   ⏰ ${toFa(l.timeSlot)}${l.mockupRequested ? '  |  🎨 ماکت درخواستی' : ''}`)
+      if (l.description) {
+        const desc = String(l.description).trim()
+        lines.push(`   📝 ${desc.length > 70 ? `${desc.slice(0, 70)}…` : desc}`)
+      }
+      if (l.id) lines.push(`   🔍 جزئیات و اقدام: /l_${leadCmdToken(String(l.id))}`)
+    })
+  }
+
+  const buttons: any[][] = [
+    [
+      { text: filter === 'priority' ? '• پیگیری فوری' : '🆕 پیگیری فوری', callback_data: 'cmd:leads:0:priority' },
+      { text: filter === 'all' ? '• همه' : '📋 همه', callback_data: 'cmd:leads:0:all' },
+      { text: filter === 'contacted' ? '• در پیگیری' : '📞 در پیگیری', callback_data: 'cmd:leads:0:contacted' },
+      { text: filter === 'completed' ? '• تکمیل' : '✅ تکمیل', callback_data: 'cmd:leads:0:completed' }
+    ]
+  ]
+
+  const navRow: any[] = []
+  if (safePage > 0) navRow.push({ text: '⬅️ قبلی', callback_data: `cmd:leads:${safePage - 1}:${filter}` })
+  if (safePage + 1 < totalPages) navRow.push({ text: 'بعدی ➡️', callback_data: `cmd:leads:${safePage + 1}:${filter}` })
+  if (navRow.length > 0) buttons.push(navRow)
+
+  buttons.push([
+    { text: '🔄 بروزرسانی', callback_data: `cmd:leads:${safePage}:${filter}` },
+    { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
+  ])
+
+  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+}
+
+export async function buildLeadDossierReport(tokenOrId: string) {
+  const leads = await getAllLeads().catch(() => [])
+  const l = findLeadByToken(leads, tokenOrId)
+  if (!l) {
+    return {
+      text: `❌ استعلام مورد نظر یافت نشد.`,
+      replyMarkup: MAIN_MENU_KEYBOARD
+    }
+  }
+
+  const st = LEAD_STATUS_FA[l.status] || l.status || 'جدید'
+  const rawCat = l.category || l.productContext || ''
+  const prod = CATEGORY_FA[rawCat] || rawCat || 'مشاوره بسته‌بندی'
+  const ts = l.timestamp || l.createdAt
+  const ago = ts ? formatTimeAgoFa(ts) : ''
+  const exact = ts ? formatTehranDateTime(ts) : (l.created ? `${l.created}${l.createdTime ? ` · ${l.createdTime}` : ''}` : '')
+
+  const lines = [
+    `📋 پرونده استعلام: ${l.name || 'مشتری'}${l.company ? ` (${l.company})` : ''}`,
+    `وضعیت فعلی: ${st}`,
+    '━━━━━━━━━━━━━━━━',
+    `🕒 زمان ثبت: ${[ago, exact ? `(${toFa(exact)})` : ''].filter(Boolean).join(' ') || 'نامشخص'}`,
+    `📞 شماره تماس: ${ltr(l.phone || '---')}`,
+    `📦 محصول: ${prod}`,
+    `🔢 تیراژ: ${toFa(l.quantity || 'نامشخص')}`,
+    ...(l.timeSlot ? [`⏰ زمان مناسب تماس: ${toFa(l.timeSlot)}`] : []),
+    ...(l.mockupRequested ? ['🎨 درخواست ماکت: بله'] : []),
+    ...(l.sourcePage ? [`🌐 صفحه ثبت: ${ltr(l.sourcePage)}`] : []),
+    ...(l.referer && l.referer !== 'ورود مستقیم' ? [`🔗 منبع ورود: ${l.referer}`] : []),
+    ...(l.journey ? [`🧭 مسیر در سایت: ${ltr(l.journey)}`] : []),
+    ...(l.description ? ['', `📝 توضیحات مشتری:\n${l.description}`] : []),
+    ...(l.notes ? ['', `🗒 یادداشت CRM:\n${l.notes}`] : []),
+    '',
+    `📞 تماس‌های ثبت‌شده: ${toFa(l.callAttempts || 0)}  |  💬 پیامک: ${toFa(l.smsSentCount || 0)}`
+  ]
+
+  if (Array.isArray(l.callHistory) && l.callHistory.length > 0) {
+    lines.push('🕒 آخرین پیگیری‌ها:')
+    l.callHistory.slice(-3).reverse().forEach((h: any) => {
+      const hSt = LEAD_STATUS_SHORT[h.status] || h.status || 'تماس'
+      lines.push(`  ▸ ${hSt} (${formatTimeAgoFa(h.time || h.at)})`)
+    })
+  }
+
+  const replyMarkup = {
+    inline_keyboard: [
+      [
+        { text: '📞 تماس گرفتم', callback_data: `lead:${l.id}:contacted` },
+        { text: '📵 پاسخ نداد', callback_data: `lead:${l.id}:called_no_answer` }
+      ],
+      [
+        { text: '✅ تکمیل / پیش‌فاکتور', callback_data: `lead:${l.id}:completed` },
+        { text: '❌ انصراف', callback_data: `lead:${l.id}:cancelled` }
+      ],
+      [
+        { text: '🔙 بازگشت به استعلام‌ها', callback_data: 'cmd:leads:0:priority' },
+        { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
+      ]
+    ]
+  }
+
+  return { text: lines.join('\n'), replyMarkup }
+}

@@ -296,6 +296,16 @@ function appendBotLog(entry: BotDispatchLog) {
   } catch {}
 }
 
+function toFaDigits(val: number | string): string {
+  return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+}
+
+function leadCmdToken(id: string): string {
+  return String(id || '')
+    .replace(/^req[-_]?/i, '')
+    .replace(/[^a-zA-Z0-9]/g, '_')
+}
+
 function buildLeadMessage(lead: any, rule?: BotEventRule): string {
   const fields = Array.isArray(rule?.fields) && rule!.fields.length > 0
     ? rule!.fields
@@ -305,13 +315,13 @@ function buildLeadMessage(lead: any, rule?: BotEventRule): string {
     '{name}': fields.includes('name') ? `${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}` : '-',
     '{phone}': fields.includes('phone') ? (lead?.phone || '---') : '-',
     '{product}': fields.includes('product') ? (lead?.category || lead?.productContext || 'مشاوره بسته‌بندی') : '-',
-    '{quantity}': fields.includes('quantity') ? (lead?.quantity || 'نامشخص') : '-',
-    '{timeSlot}': fields.includes('timeSlot') ? (lead?.timeSlot || 'نامشخص') : '-',
+    '{quantity}': fields.includes('quantity') ? toFaDigits(lead?.quantity || 'نامشخص') : '-',
+    '{timeSlot}': fields.includes('timeSlot') ? toFaDigits(lead?.timeSlot || 'نامشخص') : '-',
     '{notes}': fields.includes('notes') ? (lead?.description || '-') : '-',
-    '{page}': fields.includes('page') ? (lead?.referer || '/') : '-',
+    '{page}': fields.includes('page') ? (lead?.sourcePage || lead?.referer || '/') : '-',
     '{status}': lead?.status || 'جدید',
     '{device}': lead?.device || 'نامشخص',
-    '{time}': new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+    '{time}': new Date().toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit' })
   }
 
   if (rule?.template && rule.template.trim()) {
@@ -324,14 +334,19 @@ function buildLeadMessage(lead: any, rule?: BotEventRule): string {
 
   const lines = [
     `🔔 درخواست استعلام جدید در سایت چاپ نجم`,
+    '━━━━━━━━━━━━━━━━',
     fields.includes('name') ? `👤 نام: ${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}` : '',
-    fields.includes('phone') ? `📞 تماس: ${lead?.phone || '---'}` : '',
+    fields.includes('phone') ? `📞 تماس: \u2066${lead?.phone || '---'}\u2069` : '',
     fields.includes('product') ? `📦 محصول: ${lead?.category || lead?.productContext || 'مشاوره بسته‌بندی'}` : '',
-    fields.includes('quantity') ? `🔢 تیراژ: ${lead?.quantity || 'نامشخص'}` : '',
-    fields.includes('timeSlot') && lead?.timeSlot ? `⏰ زمان تماس: ${lead.timeSlot}` : '',
-    fields.includes('mockup') && lead?.mockupRequested ? `🎨 درخواست ماکت سه‌بعدی/دستی: بله` : '',
-    fields.includes('page') && lead?.referer ? `🌐 منبع ورود: ${lead.referer}` : '',
-    fields.includes('notes') && lead?.description ? `📝 توضیحات: ${lead.description}` : ''
+    fields.includes('quantity') ? `🔢 تیراژ: ${toFaDigits(lead?.quantity || 'نامشخص')}` : '',
+    fields.includes('timeSlot') && lead?.timeSlot ? `⏰ زمان تماس: ${toFaDigits(lead.timeSlot)}` : '',
+    fields.includes('mockup') && lead?.mockupRequested ? `🎨 درخواست ماکت: بله` : '',
+    fields.includes('page') && (lead?.sourcePage || lead?.referer)
+      ? `🌐 صفحه ثبت: \u2066${lead?.sourcePage || '/'}\u2069${lead?.referer && lead?.referer !== 'ورود مستقیم' ? ` · منبع: ${lead.referer}` : ''}`
+      : '',
+    lead?.journey ? `🧭 مسیر: \u2066${lead.journey}\u2069` : '',
+    fields.includes('notes') && lead?.description ? `📝 توضیحات: ${lead.description}` : '',
+    lead?.id ? `\n🔍 پرونده کامل: /l_${leadCmdToken(String(lead.id))}` : ''
   ].filter(Boolean)
   return lines.join('\n')
 }
@@ -344,7 +359,8 @@ function buildInlineKeyboard(leadId: string) {
         { text: '📵 پاسخ نداد', callback_data: `lead:${leadId}:called_no_answer` }
       ],
       [
-        { text: '✅ در حال پیگیری / پیش‌فاکتور', callback_data: `lead:${leadId}:completed` }
+        { text: '✅ تکمیل / پیش‌فاکتور', callback_data: `lead:${leadId}:completed` },
+        { text: '🔍 جزئیات کامل', callback_data: `cmd:lead:${leadId}` }
       ]
     ]
   }
@@ -572,6 +588,24 @@ export async function registerBotWebhook(platform: 'bale' | 'telegram', webhookU
       body: { url: webhookUrl },
       timeout: 6000
     })
+    if (platform === 'telegram' && res?.ok) {
+      await $fetch(`${baseUrl}/bot${token}/setMyCommands`, {
+        method: 'POST',
+        body: {
+          commands: [
+            { command: 'stats', description: 'گزارش ۲۴ ساعت گذشته سایت' },
+            { command: 'live', description: 'کاربران آنلاین هم‌اکنون' },
+            { command: 'users', description: 'اشخاص، مسیرها و پروفایل‌ها' },
+            { command: 'self', description: 'آمار دستگاه‌های خودمون (ادمین)' },
+            { command: 'pages', description: 'صفحات پربازدید با فیلتر و جزئیات' },
+            { command: 'funnel', description: 'قیف تبدیل، بازگشت و وب‌وایتالز' },
+            { command: 'leads', description: 'استعلام‌ها و لیدهای CRM' },
+            { command: 'help', description: 'منوی اصلی و راهنما' }
+          ]
+        },
+        timeout: 4000
+      }).catch(() => {})
+    }
     return { ok: Boolean(res?.ok), data: res }
   } catch (err: any) {
     return { ok: false, error: err?.message || 'خطا در ثبت وب‌هوک' }

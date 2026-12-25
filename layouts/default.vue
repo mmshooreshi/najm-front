@@ -21,11 +21,15 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, defineAsyncComponent, hydrateOnVisible } from 'vue'
 import Header from '~/components/Header.vue'
 import BackgroundGradient from '~/components/BackgroundGradient.vue'
-import Footer2 from '~/components/Footer2.vue'
 import { useMenu } from '~/composables/useMenu'
+
+const Footer2 = defineAsyncComponent({
+  loader: () => import('~/components/Footer2.vue'),
+  hydrate: hydrateOnVisible({ rootMargin: '450px' })
+})
 
 const { isMenuOpen: menuOpen } = useMenu()
 

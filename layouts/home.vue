@@ -20,9 +20,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { onMounted, onBeforeUnmount, defineAsyncComponent, hydrateOnVisible } from 'vue'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useMenu } from '~/composables/useMenu'
+
+const Footer2 = defineAsyncComponent({
+  loader: () => import('~/components/Footer2.vue'),
+  hydrate: hydrateOnVisible({ rootMargin: '450px' })
+})
 
 const { isMenuOpen: menuOpen } = useMenu()
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -30,19 +35,25 @@ let refreshTimer: ReturnType<typeof setTimeout> | null = null
 function scheduleScrollRefresh() {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
-    try { ScrollTrigger.refresh() } catch {}
-  }, 150)
+    const run = () => {
+      try { ScrollTrigger.refresh() } catch {}
+    }
+    if (typeof window !== 'undefined' && typeof (window as any).requestIdleCallback === 'function') {
+      ;(window as any).requestIdleCallback(run, { timeout: 1000 })
+    } else {
+      run()
+    }
+  }, 220)
 }
 
-onMounted(async () => {
-  await nextTick()
+onMounted(() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('load', scheduleScrollRefresh, { passive: true })
     if ('fonts' in document) {
       document.fonts.ready.then(scheduleScrollRefresh).catch(() => {})
     }
+    scheduleScrollRefresh()
   }
-  try { ScrollTrigger.refresh() } catch {}
 })
 
 onBeforeUnmount(() => {

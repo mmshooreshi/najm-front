@@ -1,33 +1,38 @@
 // plugins/pb.client.ts
-import PocketBase from 'pocketbase'
+import type PocketBase from 'pocketbase'
 import { defineNuxtPlugin, useCookie, useRuntimeConfig } from '#app'
 
 export default defineNuxtPlugin(async (nuxtApp) => {
-  const config = useRuntimeConfig()
-  let pbUrl = config.public?.pbUrl || 'http://65.108.80.205:8090'
+  if (typeof window === 'undefined') return
 
-  // If loaded in browser over HTTPS and PocketBase is HTTP, use same-origin proxy to eliminate Mixed Content errors
-  if (process.client && typeof window !== 'undefined') {
-    if (window.location.protocol === 'https:' && pbUrl.startsWith('http://')) {
-      pbUrl = `${window.location.origin}/api/pb`
-    }
+  const token = useCookie<string>('pb_admin')
+  const path = window.location.pathname || ''
+  const needsPbClient =
+    Boolean(token.value) ||
+    document.cookie.includes('pb_admin=') ||
+    path.startsWith('/dash') ||
+    path.startsWith('/admin') ||
+    path.startsWith('/login') ||
+    path.startsWith('/register') ||
+    path.startsWith('/verify') ||
+    path.startsWith('/user') ||
+    window.location.search.includes('edit=true')
+
+  if (!needsPbClient) {
+    return
   }
 
-  const pb = new PocketBase(pbUrl)
+  const { default: PocketBaseCtor } = await import('pocketbase')
+  const config = useRuntimeConfig()
+  let pbUrl = (config.public?.pbUrl as string) || 'http://65.108.80.205:8090'
 
-  if (process.client) {
-    const token = useCookie<string>('pb_admin')
-    if (token.value) {
-      pb.authStore.save(token.value, null)
+  if (window.location.protocol === 'https:' && pbUrl.startsWith('http://')) {
+    pbUrl = `${window.location.origin}/api/pb`
+  }
 
-      try {
-        // await pb.collection('_superusers').authRefresh()
-      } catch (err) {
-        console.warn('authRefresh failed', err)
-        pb.authStore.clear()
-        token.value = ''
-      }
-    }
+  const pb = new PocketBaseCtor(pbUrl)
+  if (token.value) {
+    pb.authStore.save(token.value, null)
   }
 
   nuxtApp.provide('pb', pb)

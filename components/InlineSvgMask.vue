@@ -25,16 +25,22 @@
       <defs>
         <linearGradient :id="gradientId" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#014439" stop-opacity="0.14">
-            <animate attributeName="stop-color" values="#014439;#10b981;#014439" dur="2.4s" repeatCount="indefinite" />
-            <animate attributeName="stop-opacity" values="0.12;0.26;0.12" dur="2.4s" repeatCount="indefinite" />
+            <template v-if="priority || eager">
+              <animate attributeName="stop-color" values="#014439;#10b981;#014439" dur="2.4s" repeatCount="indefinite" />
+              <animate attributeName="stop-opacity" values="0.12;0.26;0.12" dur="2.4s" repeatCount="indefinite" />
+            </template>
           </stop>
           <stop offset="50%" stop-color="#10b981" stop-opacity="0.28">
-            <animate attributeName="stop-color" values="#10b981;#34d399;#10b981" dur="2.4s" repeatCount="indefinite" />
-            <animate attributeName="stop-opacity" values="0.22;0.38;0.22" dur="2.4s" repeatCount="indefinite" />
+            <template v-if="priority || eager">
+              <animate attributeName="stop-color" values="#10b981;#34d399;#10b981" dur="2.4s" repeatCount="indefinite" />
+              <animate attributeName="stop-opacity" values="0.22;0.38;0.22" dur="2.4s" repeatCount="indefinite" />
+            </template>
           </stop>
           <stop offset="100%" stop-color="#014439" stop-opacity="0.14">
-            <animate attributeName="stop-color" values="#014439;#10b981;#014439" dur="2.4s" repeatCount="indefinite" />
-            <animate attributeName="stop-opacity" values="0.12;0.26;0.12" dur="2.4s" repeatCount="indefinite" />
+            <template v-if="priority || eager">
+              <animate attributeName="stop-color" values="#014439;#10b981;#014439" dur="2.4s" repeatCount="indefinite" />
+              <animate attributeName="stop-opacity" values="0.12;0.26;0.12" dur="2.4s" repeatCount="indefinite" />
+            </template>
           </stop>
         </linearGradient>
       </defs>

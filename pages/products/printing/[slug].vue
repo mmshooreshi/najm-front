@@ -198,24 +198,37 @@ const printingMediaBySlug: Record<string, { image: string; gallery: string[] }> 
     gallery: ['/images/sections/printing/Scene_Creator_Business_Stationery.jpg', '/videos/27.webp', '/videos/20.webp']
   },
   envelopes: {
-    image: '/videos/20.webp',
-    gallery: ['/videos/20.webp', '/videos/27.webp', '/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg']
+    image: '/images/portfolio/gold-foil-corporate-envelope-20/najm-gold-foil-corporate-envelope-01-800w.webp',
+    gallery: [
+      '/images/portfolio/gold-foil-corporate-envelope-20/najm-gold-foil-corporate-envelope-01-800w.webp',
+      '/videos/20.webp',
+      '/videos/27.webp'
+    ]
   },
   'business-cards': {
     image: '/videos/12.webp',
     gallery: ['/videos/12.webp', '/videos/21.webp', '/videos/19.webp']
   },
   'brochures-catalogs': {
-    image: '/videos/07.webp',
-    gallery: ['/videos/07.webp', '/videos/18.webp', '/videos/27.webp']
+    image: '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+    gallery: [
+      '/images/portfolio/corporate-brochure-print-07/najm-corporate-brochure-print-01-800w.webp',
+      '/videos/07.webp',
+      '/videos/18.webp'
+    ]
   },
   'books-magazines': {
     image: '/videos/18.webp',
     gallery: ['/videos/18.webp', '/videos/07.webp', '/videos/32.webp']
   },
   'calendars-planners': {
-    image: '/videos/04.webp',
-    gallery: ['/videos/04.webp', '/videos/27.webp', '/videos/10.webp']
+    image: '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
+    gallery: [
+      '/images/portfolio/corporate-desk-calendar-1404-34/najm-corporate-desk-calendar-1404-01-800w.webp',
+      '/images/portfolio/desk-calendar-sticky-notes-04/najm-desk-calendar-sticky-notes-01-800w.webp',
+      '/videos/34.webp',
+      '/videos/04.webp'
+    ]
   },
   'posters-flyers': {
     image: '/videos/25.webp',
@@ -238,8 +251,12 @@ const printingMediaBySlug: Record<string, { image: string; gallery: string[] }> 
     gallery: ['/videos/17.webp', '/videos/20.webp', '/videos/02.webp']
   },
   folders: {
-    image: '/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg',
-    gallery: ['/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg', '/videos/18.webp', '/videos/27.webp']
+    image: '/images/portfolio/corporate-presentation-folder-19/najm-corporate-presentation-folder-01-800w.webp',
+    gallery: [
+      '/images/portfolio/corporate-presentation-folder-19/najm-corporate-presentation-folder-01-800w.webp',
+      '/videos/19.webp',
+      '/videos/18.webp'
+    ]
   },
   'financial-documents': {
     image: '/videos/27.webp',

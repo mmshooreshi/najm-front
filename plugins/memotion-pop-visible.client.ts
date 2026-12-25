@@ -3,11 +3,10 @@
 import type { Directive, DirectiveBinding } from 'vue'
 import { gsap } from 'gsap'
 import CustomEase from 'gsap/CustomEase'
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 
-gsap.registerPlugin(MotionPathPlugin, ScrollTrigger, CustomEase)
+gsap.registerPlugin(ScrollTrigger, CustomEase)
 CustomEase.create('smoothPop', '0.25, 0.1, 0.25, 1')
 CustomEase.create('popUpEase', '0.25, 1.5, 0.5, 1')
 

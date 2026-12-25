@@ -130,6 +130,53 @@
       </div>
     </section>
 
+    <!-- Real Box Mockup & Die-Cut Portfolio -->
+    <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-najmborder/40 space-y-5" :class="isRTL ? 'text-right' : 'text-left'">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div class="space-y-1">
+          <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 text-d4">
+            {{ isRTL ? 'نمونه‌های واقعی ماکت و گسترده دایکات در چاپ نجم' : 'Real Box Mockups & Flat Die-Cuts' }}
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-500">
+            {{ isRTL ? 'تبدیل خط تیغ و گسترده دوبعدی به جعبه واقعی پیش از چاپ انبوه' : 'Real structural samples from flat die-cut layout to folded 3D carton' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div
+          v-for="item in mockupSamples"
+          :key="item.id"
+          class="rounded-2xl border border-najmborder/40 bg-[#F7F9FA] overflow-hidden flex flex-col"
+        >
+          <div class="aspect-square p-3 relative">
+            <ResponsivePortfolioImage
+              :folder="item.folder"
+              :prefix="item.prefix"
+              :frame="activeFrames[item.id] || item.frames[0]"
+              :alt="item.alt[langKey]"
+              sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 340px"
+            />
+          </div>
+          <div class="p-3.5 bg-white border-t border-najmborder/30 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-gray-800 truncate">{{ item.title[langKey] }}</span>
+            <div v-if="item.frames.length > 1" class="flex items-center gap-1 shrink-0">
+              <button
+                v-for="(fr, fIdx) in item.frames"
+                :key="fr"
+                type="button"
+                @click="activeFrames[item.id] = fr"
+                class="px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer"
+                :class="(activeFrames[item.id] || item.frames[0]) === fr ? 'bg-najmgreen text-white' : 'bg-najmgrey text-gray-600 hover:bg-gray-200'"
+              >
+                {{ toFa(fIdx + 1) }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Visible FAQs (SEO + User Clarity) -->
     <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-najmborder/40 space-y-5" :class="isRTL ? 'text-right' : 'text-left'">
       <div class="flex items-center justify-between gap-4 flex-wrap">
@@ -159,12 +206,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
 import ContextualFlowLinks from '~/components/seo/ContextualFlowLinks.vue'
+import ResponsivePortfolioImage from '~/components/ResponsivePortfolioImage.vue'
 import defaultSchema from '~/schemas/services-box-mockup-ui.json'
 
 definePageMeta({
@@ -191,6 +239,83 @@ const boxesLinkLabel = computed(() => {
   if (langKey.value === 'AR') return 'عرض علب الكرتون المخصصة'
   return 'مشاهدهٔ چاپ جعبه مقوایی اختصاصی'
 })
+
+const activeFrames = reactive<Record<string, string>>({})
+
+const mockupSamples = [
+  {
+    id: '35',
+    folder: 'luxury-perfume-box-diecut-35',
+    prefix: 'najm-luxury-perfume-box-diecut',
+    frames: ['01', '03', '06'],
+    title: { FA: 'جعبه عطر لوکس + گسترده دایکات', EN: 'Luxury Perfume Carton & Die-Cut', AR: 'علبة عطر فاخرة ومخطط التقطيع' },
+    alt: {
+      FA: 'جعبه لوکس عطر و ادکلن به همراه گسترده دایکات و ماکت بسته‌بندی — چاپ نجم',
+      EN: 'Luxury perfume folding carton with flat die-cut layout by Najm Printing',
+      AR: 'علبة عطر فاخرة مع مخطط التقطيع المسطح — مطبعة نجم'
+    }
+  },
+  {
+    id: '05',
+    folder: 'pencil-shaped-folding-box-05',
+    prefix: 'najm-pencil-shaped-folding-box',
+    frames: ['01', '02', '05'],
+    title: { FA: 'ماکت سفید تا فرم فانتزی مدادی', EN: 'White Mockup to 3D Pencil Box', AR: 'ماكيت أبيض إلى علبة قلم رصاص' },
+    alt: {
+      FA: 'جعبه فانتزی مدادی شکل از گسترده دایکات تا فرم نهایی — چاپ نجم',
+      EN: 'Creative pencil-shaped die-cut folding box from flat sheet to 3D by Najm Printing',
+      AR: 'علبة مبتكرة على شكل قلم رصاص من التقطيع المسطح إلى الشكل النهائي — مطبعة نجم'
+    }
+  },
+  {
+    id: '36',
+    folder: 'instant-coffee-dispenser-box-36',
+    prefix: 'najm-instant-coffee-dispenser-box',
+    frames: ['01', '03', '05'],
+    title: { FA: 'جعبه استند ساشه قهوه + دایکات', EN: 'Coffee Dispenser Carton & Die-Cut', AR: 'علبة موزّع قهوة ومخطط التقطيع' },
+    alt: {
+      FA: 'جعبه بسته‌بندی ساشه قهوه فوری با چاپ مشکی و نارنجی و گسترده دایکات — چاپ نجم',
+      EN: 'Instant coffee sachet dispenser packaging box and flat die-cut by Najm Printing',
+      AR: 'علبة تغليف قهوة سريعة التحضير مع مخطط التقطيع — مطبعة نجم'
+    }
+  },
+  {
+    id: '33',
+    folder: 'kids-carry-handle-box-33',
+    prefix: 'najm-kids-carry-handle-box',
+    frames: ['01', '03', '07'],
+    title: { FA: 'جعبه دسته‌دار کودک (گسترده تا بسته)', EN: 'Kids Carry-Handle Structural Box', AR: 'علبة أطفال بمقبض حمل' },
+    alt: {
+      FA: 'جعبه آموزشی کودک با دسته حمل و چاپ افست رنگی — تولید چاپ نجم',
+      EN: 'Custom die-cut kids educational carry-handle suitcase box by Najm Printing',
+      AR: 'علبة تعليمية للأطفال بمقبض حمل وطباعة أوفست ملونة — مطبعة نجم'
+    }
+  },
+  {
+    id: '09',
+    folder: 'pharma-folding-carton-diecut-09',
+    prefix: 'najm-pharma-folding-carton-diecut',
+    frames: ['01', '02'],
+    title: { FA: 'جعبه دارویی ایندربرد + خط تیغ دقیق', EN: 'Pharma Carton + Precision Die-Cut', AR: 'علبة دوائية مع مخطط التقطيع' },
+    alt: {
+      FA: 'جعبه دارویی و بهداشتی به همراه گسترده دایکات استاندارد — چاپ نجم',
+      EN: 'Pharmaceutical folding carton box with precision die-cut sheet by Najm Printing',
+      AR: 'علبة أدوية قابلة للطي مع مخطط التقطيع الدقيق — مطبعة نجم'
+    }
+  },
+  {
+    id: '21',
+    folder: 'cosmetic-tuck-end-box-diecut-21',
+    prefix: 'najm-cosmetic-tuck-end-box-diecut',
+    frames: ['01', '03'],
+    title: { FA: 'گسترده دایکات جعبه‌های آرایشی', EN: 'Cosmetic Tuck-End Die-Cut Layouts', AR: 'مخططات تقطيع علب التجميل' },
+    alt: {
+      FA: 'گسترده دایکات جعبه آرایشی و بهداشتی در رنگ‌های پاستلی و مشکی مات — چاپ نجم',
+      EN: 'Cosmetic tuck-end carton die-cut layouts in pastel and matte black by Najm Printing',
+      AR: 'مخططات تقطيع علب مستحضرات التجميل بألوان باستيل وأسود مطفي — مطبعة نجم'
+    }
+  }
+]
 
 const pageData = computed(() => {
   const base = (defaultSchema as any)[langKey.value] || (defaultSchema as any).FA
