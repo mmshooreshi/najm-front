@@ -81,13 +81,33 @@ export function usePageUI(
     })
   }
 
-  // Fetch from unified Nuxt server endpoint connecting to live PocketBase
-  const { data, pending, refresh } = useFetch<{ ok: boolean, uiData: AllUi, title?: string }>(
+  // Fetch from unified Nuxt server endpoint connecting to live PocketBase.
+  // Transform trims SSR __NUXT_DATA__ payload by keeping only the active route locale (eliminating ~66% trilingual + uppercase duplicate bloat),
+  // while client-side fetches or admin edits transparently load all locales when needed.
+  const activeLangKey = computed(() => (language.value || 'FA').toLowerCase())
+  const { data, pending, refresh } = useFetch<{ ok: boolean, uiData: AllUi, title?: string, updated?: string }>(
     () => `/api/content/${slug}`,
     {
       key: `page-ui-content:${slug}`,
       headers: {
         'Cache-Control': 'no-cache, no-store'
+      },
+      transform: (res) => {
+        if (!res?.ok || !res.uiData || typeof res.uiData !== 'object') return res
+        // On SSR, ship only the active route locale bucket so __NUXT_DATA__ doesn't carry 6x duplicate language trees
+        if (import.meta.server) {
+          const langKey = activeLangKey.value
+          const bucket = pickNonEmptyBucket(res.uiData, langKey)
+          if (Object.keys(bucket).length > 0) {
+            return {
+              ...res,
+              uiData: {
+                [langKey]: bucket
+              }
+            }
+          }
+        }
+        return res
       },
       default: () => ({ ok: false, uiData: {} })
     }
@@ -109,6 +129,7 @@ export function usePageUI(
       (newLang) => {
         if (!hasUsableRemoteContent(data.value, newLang || 'FA')) {
           void loadLocalSchema(slug)
+          void refresh()
         }
       }
     )

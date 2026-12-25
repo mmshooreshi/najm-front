@@ -1,11 +1,5 @@
 // unocss.config.ts
-// uno.config.ts
-import {  presetAttributify, presetUno, presetIcons, transformerDirectives } from 'unocss';
-// import { presetMagicss } from 'unocss-preset-magicss';
-import { animatedUno } from 'animated-unocss'
-// import presetWind3 from '@unocss/preset-wind3'
-import { defineConfig, presetWind } from 'unocss'
-// import presetWind4 from '@unocss/preset-wind4'
+import { defineConfig, presetAttributify, presetUno, transformerDirectives } from 'unocss'
 
 export default defineConfig({
   // Define utility shortcuts for reusability
@@ -95,17 +89,27 @@ export default defineConfig({
 },
 
 
+  // Exclude dead code dumps and unused demo sandboxes from inflating entry.css
+  content: {
+    pipeline: {
+      exclude: [
+        /node_modules/,
+        /\.git/,
+        /components\/components\.txt$/,
+        /components\/components-tree\.txt$/,
+        /components\/gsap\//,
+        /components\/imagez\.vue$/,
+        /components\/testing\.vue$/,
+        /components\/DiscreteJump\.vue$/,
+        /components\/Base\/BaseAnimatedImage\.vue$/,
+      ]
+    }
+  },
+
   // Presets for additional functionality
   presets: [
-    presetWind(),
-    // presetIcons(), 
-    animatedUno(),
     presetUno(),
     presetAttributify(),
-
-
-
-    // presetMagicss()
   ],
 
   // Enable UnoCSS transformers

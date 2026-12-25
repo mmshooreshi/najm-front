@@ -4,7 +4,8 @@ import { useCookie, useRoute, navigateTo } from '#app'
 
 export const useLocale = () => {
   const route = useRoute()
-  const languageCookie = useCookie<string>('language', { default: () => 'FA', sameSite: 'lax', path: '/' })
+  // Read-only cookie lookup during SSR prevents unnecessary `Set-Cookie: language=FA` headers on public routes (preserving Vercel CDN edge HITs)
+  const languageCookie = useCookie<string | undefined>('language', { sameSite: 'lax', path: '/' })
   const langs = ['FA', 'AR', 'EN']
 
   // Route-authoritative locale calculation (100% deterministic, zero hydration mismatch)

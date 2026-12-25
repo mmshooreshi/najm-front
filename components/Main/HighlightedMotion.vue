@@ -294,11 +294,15 @@ watch(language, () => {
 })
 
 onMounted(async () => {
-  if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
-    await Promise.race([
-      (document as any).fonts.ready.catch(() => {}),
-      new Promise(resolve => setTimeout(resolve, 150))
-    ])
+  if (typeof document !== 'undefined' && (document as any).fonts) {
+    const fontsApi = (document as any).fonts
+    const heroFontReady = typeof fontsApi.check === 'function' && fontsApi.check('900 24px "IRANSansX-d4"')
+    if (!heroFontReady && fontsApi.ready) {
+      await Promise.race([
+        fontsApi.ready.catch(() => {}),
+        new Promise(resolve => setTimeout(resolve, 100))
+      ])
+    }
   }
   await nextTick()
   runHighlightAnimation()

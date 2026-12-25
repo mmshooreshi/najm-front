@@ -25,9 +25,15 @@ export default defineNuxtRouteMiddleware((to, from) => {
     return navigateTo(cleanPath, { redirectCode: 301 })
   }
 
-  // URL Authority: synchronize language state with the current URL prefix
+  // On SSR, URL prefix is already 100% authoritative in useLocale(); never emit Set-Cookie on public pages
+  // so Vercel Edge CDN / ISR can cache and serve pure stateless HTML with zero BYPASS.
+  if (import.meta.server) {
+    return
+  }
+
+  // Client-side URL Authority: synchronize language cookie with the current URL prefix
   const { localePath } = useLocale()
-  const languageCookie = useCookie<string>('language', { default: () => 'FA', sameSite: 'lax', path: '/' })
+  const languageCookie = useCookie<string | undefined>('language', { sameSite: 'lax', path: '/' })
   const cookieLang = (languageCookie.value || 'FA').toUpperCase()
 
   if (to.path === '/en' || to.path.startsWith('/en/')) {

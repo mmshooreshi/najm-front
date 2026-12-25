@@ -63,8 +63,11 @@ export function useAppSeo(options: SeoOptions = {}) {
 
   const isRTL = computed(() => currentLang.value === 'FA' || currentLang.value === 'AR')
 
-  const rawSlug = toValue(options.slug) || route?.path?.replace(/^\/(?:en|ar)(?=\/|$)/, '').replace(/^\//, '') || 'home'
-  const cleanSlug = rawSlug === '' ? 'home' : rawSlug
+  const rawSlug = String(toValue(options.slug) || route?.path || '')
+    .replace(/^\/(?:en|ar)(?=\/|$)/, '')
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/\//g, '-')
+  const cleanSlug = rawSlug || 'home'
   const { allUi } = usePageUI(cleanSlug)
 
   // Dynamic SEO overrides from active admin editing session or authoritative database content

@@ -1,8 +1,8 @@
 // composables/ui/menuUI.ts
 import { computed } from 'vue'
-import defaultMenuMap from '@/schemas/menu-ui.json'
 import { useLocale } from '@/composables/useLocale'
 import { usePageUI } from '@/composables/ui/usePageUI'
+import { getBaseSchemaForSlugAndLang } from '@/composables/ui/schemaRegistry'
 import { useAdminEditable } from '@/composables/useAdminEditable'
 
 function healMenuNode(node: any): any {
@@ -35,11 +35,9 @@ export function useMenuUIData() {
 
   const localizedMenuData = computed(() => {
     const langLower = (language.value || 'FA').toLowerCase()
-    const langUpper = langLower.toUpperCase()
-    const map = defaultMenuMap as any
-    const fallback = map[langLower] || map[langUpper] || map['fa'] || defaultMenuMap
-
     const rawLive = ui.value && Object.keys(ui.value).length > 0 ? ui.value : null
+    const needsFallback = !rawLive || !Array.isArray(rawLive.headerNav) || rawLive.headerNav.length === 0
+    const fallback = needsFallback ? (getBaseSchemaForSlugAndLang('menu', langLower) || {}) : {}
     if (!rawLive) return fallback
 
     const live = healMenuNode(rawLive)

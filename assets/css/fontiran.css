@@ -339,3 +339,31 @@ This set of fonts are used in this project under the license: (.....)
 	url('/fonts/d4/IRANSansX-HeavyD4.ttf') format('truetype');
 }
 
+
+/* Exact OpenType font metric overrides (UPM=1000, Ascent=1000, Descent=-500, LineGap=0) for zero-CLS font swap */
+@font-face {
+  font-family: 'IRANSansX fallback';
+  src: local('Tahoma'), local('Arial'), local('Helvetica Neue'), local('Roboto'), local('sans-serif');
+  ascent-override: 100%;
+  descent-override: 50%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
+@font-face {
+  font-family: 'IRANSansX-d4 fallback';
+  src: local('Tahoma'), local('Arial'), local('Helvetica Neue'), local('Roboto'), local('sans-serif');
+  ascent-override: 100%;
+  descent-override: 50%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
+@font-face {
+  font-family: 'IRANSansX-D4 fallback';
+  src: local('Tahoma'), local('Arial'), local('Helvetica Neue'), local('Roboto'), local('sans-serif');
+  ascent-override: 100%;
+  descent-override: 50%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}

@@ -145,15 +145,15 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { swr: 10 },
-    '/en': { swr: 10 },
-    '/ar': { swr: 10 },
-    '/services/**': { swr: 10 },
-    '/products/**': { swr: 10 },
-    '/catalog': { swr: 10 },
-    '/about': { swr: 10 },
-    '/contact': { swr: 10 },
-    '/faq': { swr: 10 },
+    '/': { isr: 15 },
+    '/en': { isr: 15 },
+    '/ar': { isr: 15 },
+    '/services/**': { isr: 15 },
+    '/products/**': { isr: 15 },
+    '/catalog': { isr: 15 },
+    '/about': { isr: 15 },
+    '/contact': { isr: 15 },
+    '/faq': { isr: 15 },
     '/admin': { redirect: { to: '/dash', statusCode: 301 } },
     '/admin/**': { redirect: { to: '/dash', statusCode: 301 } },
     '/dashboard': { redirect: { to: '/dash', statusCode: 301 } },
@@ -227,10 +227,39 @@ export default defineNuxtConfig({
       pages.push(...newPages)
     },
     'build:manifest'(manifest) {
+      // Collect transitive static imports of the app entry so core runtime chunks stay modulepreloaded,
+      // while lazy-hydrated below-the-fold scenes and their sub-chunks (Swiper, Embla, Mapbox, PocketBase) never block initial hydration.
+      const criticalStaticKeys = new Set<string>()
+      const queue: string[] = []
+      for (const [key, entry] of Object.entries(manifest)) {
+        if (entry.isEntry || key.startsWith('layouts/') || key === 'pages/index.vue') {
+          criticalStaticKeys.add(key)
+          queue.push(key)
+        }
+      }
+      while (queue.length > 0) {
+        const curr = queue.pop()!
+        const imports = manifest[curr]?.imports || []
+        for (const imp of imports) {
+          if (!criticalStaticKeys.has(imp) && manifest[imp]) {
+            criticalStaticKeys.add(imp)
+            queue.push(imp)
+          }
+        }
+      }
+
       for (const key of Object.keys(manifest)) {
         const entry = manifest[key]
         // Prevent 50+ automatic <link rel="prefetch"> tags (Admin UI, modals, dash layouts) from competing with initial load
         entry.prefetch = false
+
+        if (
+          entry.resourceType === 'script' &&
+          !criticalStaticKeys.has(key) &&
+          !key.startsWith('pages/')
+        ) {
+          entry.preload = false
+        }
       }
     }
   },

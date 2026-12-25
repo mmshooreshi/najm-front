@@ -1,6 +1,12 @@
 // server/api/admin/ui/publish.post.ts
 import { defineEventHandler, readBody, getCookie, createError } from 'h3'
-import { readLocalContent, syncContentToPocketBase } from '~/server/utils/contentStore'
+import {
+  readLocalContent,
+  writeLocalContent,
+  syncContentToPocketBase,
+  purgeServerPageCache,
+  warmupServerPageCache
+} from '~/server/utils/contentStore'
 
 export default defineEventHandler(async (event) => {
   const { slug, language, uiData, note } = await readBody<{
@@ -26,6 +32,11 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: `No content found for slug "${slug}"` })
   }
 
+  writeLocalContent(slug, targetUi)
   const synced = await syncContentToPocketBase(slug, targetUi)
+  if (synced) {
+    await purgeServerPageCache(slug)
+    warmupServerPageCache(slug)
+  }
   return { ok: synced, slug, note }
 })
