@@ -14,10 +14,10 @@
     >
       <NuxtLink to="/dash" class="flex items-center gap-3 overflow-hidden group shrink-0" @click="onNavClick">
         <div
-          class="rounded-xl bg-najmgreen flex items-center justify-center text-white font-bold shrink-0 group-hover:scale-105 transition-all"
-          :class="isCollapsed && !isMobile ? 'w-8 h-8 text-sm' : 'w-9 h-9 text-base'"
+          class="rounded-xl bg-najmgreen flex items-center justify-center text-white font-bold shrink-0 group-hover:scale-105 transition-all p-1.5"
+          :class="isCollapsed && !isMobile ? 'w-8 h-8' : 'w-9 h-9'"
         >
-          ن
+          <img :src="najmLogoWhite" alt="چاپ نجم" class="w-full h-full object-contain" />
         </div>
         <div v-if="!isCollapsed || isMobile" class="truncate font-bold text-sm text-slate-900 font-d4">
           چاپ و بسته‌بندی نجم
@@ -104,6 +104,7 @@
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+import najmLogoWhite from '~/assets/icons/najm-logo-white.svg'
 import { useDashRole } from '~/composables/useDashRole'
 
 const props = defineProps<{

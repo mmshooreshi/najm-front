@@ -2,7 +2,8 @@
 <template>
   <div
     dir="rtl"
-    class="min-h-dvh w-full bg-gradient-to-br from-[#F4F8F6] via-[#F9FBFA] to-[#ECF4F0] flex flex-col items-center justify-center p-4 sm:p-6 font-d4 relative overflow-hidden"
+    style="min-height: 100vh; min-height: 100dvh;"
+    class="min-h-screen w-full bg-gradient-to-br from-[#F4F8F6] via-[#F9FBFA] to-[#ECF4F0] flex flex-col items-center justify-center p-4 sm:p-6 font-d4 relative overflow-hidden"
   >
     <!-- Subtle ambient accents -->
     <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-200/25 blur-3xl"></div>
@@ -14,7 +15,7 @@
         to="/"
         class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-najmgreen transition px-2.5 py-1.5 rounded-xl hover:bg-white/70"
       >
-        <AdminIcon name="arrow-left" class="w-3.5 h-3.5 rotate-180" />
+        <AdminIcon name="chevron-right" class="w-3.5 h-3.5" />
         <span>بازگشت به سایت</span>
       </NuxtLink>
       <span class="text-[11px] font-semibold text-slate-400">chapenajm.com</span>
@@ -24,8 +25,8 @@
     <div class="w-full max-w-[420px] bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-900/5 p-6 sm:p-8 relative z-10">
       <!-- Brand Header -->
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-najmgreen text-white flex items-center justify-center font-black text-2xl shadow-md shadow-emerald-900/15 mb-3.5">
-          ن
+        <div class="w-16 h-16 rounded-2xl bg-najmgreen flex items-center justify-center shadow-md shadow-emerald-900/15 mb-3.5 p-2.5">
+          <img :src="najmLogoWhite" alt="لوگوی چاپ و بسته‌بندی نجم" class="w-full h-full object-contain" />
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
           ورود به پنل مدیریت
@@ -157,6 +158,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+import najmLogoWhite from '~/assets/icons/najm-logo-white.svg'
 
 definePageMeta({
   layout: false
