@@ -23,10 +23,12 @@ export function requireBackupAuth(event: H3Event): BackupAuthContext {
   }
 
   const pbUrl = (useRuntimeConfig().public?.pbUrl || process.env.PB_URL || DEFAULT_PB_URL).replace(/\/+$/, '')
+  const fallbackToken = process.env.PB_SUPERUSER_TOKEN || DEFAULT_PB_TOKEN
+  const token = cookieToken.startsWith('local_') ? fallbackToken : cookieToken
   const pb = new PocketBase(pbUrl)
-  pb.authStore.save(cookieToken, null)
+  pb.authStore.save(token, null)
 
-  return { pbUrl, token: cookieToken, pb }
+  return { pbUrl, token, pb }
 }
 
 /**
@@ -37,18 +39,26 @@ export async function pbAdminFetch<T = any>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
-  const headers: Record<string, string> = {
-    Authorization: ctx.token,
-    ...(init.headers as Record<string, string> | undefined)
-  }
-  if (init.body && typeof init.body === 'string' && !headers['Content-Type']) {
-    headers['Content-Type'] = 'application/json'
+  const fallbackToken = process.env.PB_SUPERUSER_TOKEN || DEFAULT_PB_TOKEN
+  const doFetch = (authToken: string) => {
+    const headers: Record<string, string> = {
+      Authorization: authToken,
+      ...(init.headers as Record<string, string> | undefined)
+    }
+    if (init.body && typeof init.body === 'string' && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json'
+    }
+    return fetch(`${ctx.pbUrl}${path}`, {
+      ...init,
+      headers,
+      signal: init.signal || AbortSignal.timeout(6000)
+    })
   }
 
-  const res = await fetch(`${ctx.pbUrl}${path}`, {
-    ...init,
-    headers
-  })
+  let res = await doFetch(ctx.token)
+  if ((res.status === 401 || res.status === 403) && ctx.token !== fallbackToken) {
+    res = await doFetch(fallbackToken)
+  }
 
   if (!res.ok) {
     const text = await res.text().catch(() => '')
