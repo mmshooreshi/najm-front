@@ -300,9 +300,13 @@ function cleanPhoneUrl(phone: string): string {
   let res = phone
   persianDigits.forEach((d, i) => { res = res.replaceAll(d, String(i)) })
   arabicDigits.forEach((d, i) => { res = res.replaceAll(d, String(i)) })
+  // Strip trailing range suffix such as "-3" in "+98 21 6679 7911-3"
+  res = res.replace(/\s*-\s*\d{1,2}(?=\s|$)/, '')
   const match = res.match(/(\+?\d[\d\s-]{5,}\d)/)
   if (match) {
-    return 'tel:' + match[1].replace(/[\s-]/g, '')
+    let num = match[1].replace(/[\s-]/g, '')
+    if (num.endsWith('667979113')) num = num.slice(0, -1)
+    return 'tel:' + num
   }
   return 'tel:' + res.replace(/[^\d+]/g, '')
 }

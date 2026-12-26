@@ -109,12 +109,12 @@
       </section>
 
       <!-- Section 2: Board of Directors -->
-      <section id="story" class="scroll-mt-28 space-y-10">
-        <div class="space-y-3 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
+      <section id="story" class="scroll-mt-32 pt-2 space-y-8 sm:space-y-10">
+        <div class="space-y-2.5 sm:space-y-3 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-najmgrey text-gray-800 text-d4" v-editable="'teamBadge'">
             {{ ui?.teamBadge || tr('هیئت مدیره', 'Board of Directors', 'مجلس الإدارة') }}
           </span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 text-d4" v-editable="'teamTitle'">
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 text-d4 leading-snug" v-editable="'teamTitle'">
             {{ ui?.teamTitle || tr('هیئت مدیره مجتمع چاپ و بسته‌بندی نجم', 'Board of Directors', 'مجلس إدارة مجمع نجم للطباعة والتغليف') }}
           </h2>
           <p class="text-xs sm:text-sm text-gray-600 leading-relaxed" v-editable="'teamDescription'">
@@ -122,13 +122,17 @@
           </p>
         </div>
 
-        <!-- Board of Directors Showcase -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div v-for="(person, pIdx) in (ui?.team || defaultTeam)" :key="pIdx" class="relative space-y-3 group">
+        <!-- Board of Directors Showcase: horizontal cards on mobile, balanced 3-col cards on desktop -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+          <div
+            v-for="(person, pIdx) in (ui?.team || defaultTeam)"
+            :key="pIdx"
+            class="relative group flex flex-row md:flex-col items-center md:items-stretch gap-4 md:gap-0 rounded-3xl bg-white border border-slate-200/70 p-3 md:p-3.5 shadow-sm hover:shadow-md hover:border-najmgreen/25 transition-all duration-300"
+          >
             <!-- Team Member Action [+] / [-] -->
             <AdminArrayItemActions path="team" :index="pIdx" />
 
-            <div class="aspect-square rounded-3xl overflow-hidden shadow-sm bg-white relative border border-slate-200/70">
+            <div class="w-24 h-24 md:w-full md:h-auto md:aspect-square shrink-0 rounded-2xl overflow-hidden bg-slate-100 relative">
               <picture v-if="person.image" class="w-full h-full block">
                 <source
                   v-if="avifTeamImage(person.image)"
@@ -138,21 +142,28 @@
                 <img
                   :src="person.image"
                   :alt="person.title"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 />
               </picture>
               <div v-else class="w-full h-full flex flex-col items-center justify-center bg-slate-50 text-slate-400 gap-2">
-                <svg class="w-12 h-12 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="w-10 h-10 md:w-12 md:h-12 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                 </svg>
               </div>
-              <span v-if="person.role" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-najmgreen text-white text-[10px] font-bold text-d4 shadow-xs" v-editable="`team.${pIdx}.role`">
+            </div>
+
+            <div class="flex-1 min-w-0 md:pt-4 md:px-1 md:pb-1 space-y-2" :class="isRTL ? 'text-right' : 'text-left'">
+              <h3 class="text-base sm:text-lg font-bold text-gray-900 text-d4 leading-snug" v-editable="`team.${pIdx}.title`">
+                {{ person.title }}
+              </h3>
+              <span
+                v-if="person.role"
+                class="inline-flex items-center px-2.5 py-1 rounded-full bg-najmgreen/10 text-najmgreen text-[11px] sm:text-xs font-bold text-d4 leading-none"
+                v-editable="`team.${pIdx}.role`"
+              >
                 {{ person.role }}
               </span>
-            </div>
-            <div class="space-y-1" :class="isRTL ? 'text-right' : 'text-left'">
-              <h3 class="text-base font-bold text-gray-900 text-d4" v-editable="`team.${pIdx}.title`">{{ person.title }}</h3>
             </div>
           </div>
 
