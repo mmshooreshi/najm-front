@@ -145,28 +145,33 @@ export function writeLocalLeads(leads: any[]) {
 
 /** Fetch all leads from remote PocketBase with local fallback */
 export async function getAllLeads(): Promise<any[]> {
-  try {
-    const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
-      headers: { Authorization: PB_SUPERUSER_TOKEN },
-      timeout: 3000
-    }).catch(() => null)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
+        headers: { Authorization: PB_SUPERUSER_TOKEN },
+        timeout: 10000
+      })
 
-    if (res && res.uiData) {
-      let parsed: any = res.uiData
-      if (typeof parsed === 'string') {
-        try {
-          parsed = JSON.parse(parsed)
-        } catch {
-          parsed = []
+      if (res && res.uiData) {
+        let parsed: any = res.uiData
+        if (typeof parsed === 'string') {
+          try {
+            parsed = JSON.parse(parsed)
+          } catch {
+            parsed = []
+          }
+        }
+        if (Array.isArray(parsed)) {
+          inMemoryLeads = normalizeLeads(parsed)
+          writeLocalLeads(inMemoryLeads)
+          return inMemoryLeads
         }
       }
-      if (Array.isArray(parsed)) {
-        inMemoryLeads = normalizeLeads(parsed)
-        writeLocalLeads(inMemoryLeads)
-        return inMemoryLeads
-      }
+      break
+    } catch (err) {
+      if (attempt === 1) console.error('[leadsStore] PB fetch failed:', (err as any)?.message || err)
     }
-  } catch (err) {}
+  }
 
   return normalizeLeads(readLocalLeads())
 }
@@ -183,7 +188,7 @@ async function syncLeadsToPB(leads: any[]): Promise<boolean> {
       body: {
         uiData: leads
       },
-      timeout: 4000
+      timeout: 10000
     })
     return true
   } catch (err) {
