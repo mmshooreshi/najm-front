@@ -49,6 +49,15 @@
 
       <!-- Primary Controls -->
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Compact time range picker (click / drag-to-scrub / arrow keys) -->
+        <DashTelemetryTimeRangePicker
+          :model-value="selectedTimeRange"
+          :options="timeRangeOptions"
+          :loading="loading || visitorsLoading"
+          :cached="cachedRangeKeys"
+          @change="(v: any) => changeTimeRange(v)"
+        />
+
         <!-- Export CSV Button -->
         <button
           type="button"
@@ -84,45 +93,6 @@
           <AdminIcon name="refresh" class="w-3.5 h-3.5 shrink-0" :class="{ 'animate-spin': loading || visitorsLoading }" />
           <span>{{ (loading || visitorsLoading) ? 'بروزرسانی...' : 'بروزرسانی' }}</span>
         </button>
-      </div>
-    </div>
-
-    <!-- Interactive Draggable Time Range Bar -->
-    <div class="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2.5">
-      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-        <button
-          v-for="opt in timeRangeOptions"
-          :key="opt.value"
-          type="button"
-          @click="changeTimeRange(opt.value)"
-          class="flex-1 min-w-[58px] py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap text-center active:scale-95"
-          :class="selectedTimeRange === opt.value
-            ? 'bg-najmgreen text-white shadow-xs'
-            : hasRangeCached(opt.value)
-              ? 'text-slate-700 bg-emerald-50/60 hover:bg-emerald-50'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'"
-          :title="hasRangeCached(opt.value) ? `${opt.label} (در حافظه — نمایش آنی)` : opt.label"
-        >
-          <span>{{ opt.label }}</span>
-        </button>
-      </div>
-      <div class="relative flex items-center px-1.5">
-        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden pointer-events-none">
-          <div
-            class="h-full rounded-full bg-najmgreen transition-all duration-150"
-            :style="{ width: `${timeRangeProgressPct}%` }"
-          ></div>
-        </div>
-        <input
-          type="range"
-          min="0"
-          :max="timeRangeOptions.length - 1"
-          step="1"
-          :value="timeRangeIndex"
-          @input="onTimeRangeSliderInput"
-          aria-label="انتخاب بازه زمانی آمار بازدید"
-          class="traffic-range-slider absolute inset-0 w-full h-5 -top-1.5 cursor-pointer appearance-none bg-transparent"
-        />
       </div>
     </div>
 
@@ -1342,25 +1312,15 @@ const isAliasModalOpen = ref(false)
 const targetFpToAlias = ref('')
 const aliasInputText = ref('')
 
-const timeRangeOptions: Array<{ label: string; value: '1h' | '2h' | '4h' | '24h' | '7d' | '30d' | 'all' }> = [
-  { label: '۱ ساعت', value: '1h' },
-  { label: '۲ ساعت', value: '2h' },
-  { label: '۴ ساعت', value: '4h' },
-  { label: '۲۴ ساعت', value: '24h' },
-  { label: '۷ روز', value: '7d' },
-  { label: '۳۰ روز', value: '30d' },
-  { label: 'همه', value: 'all' }
+const timeRangeOptions: Array<{ label: string; short: string; value: '1h' | '2h' | '4h' | '24h' | '7d' | '30d' | 'all' }> = [
+  { label: '۱ ساعت گذشته', short: '۱س', value: '1h' },
+  { label: '۲ ساعت گذشته', short: '۲س', value: '2h' },
+  { label: '۴ ساعت گذشته', short: '۴س', value: '4h' },
+  { label: '۲۴ ساعت گذشته', short: '۲۴س', value: '24h' },
+  { label: '۷ روز گذشته', short: '۷ر', value: '7d' },
+  { label: '۳۰ روز گذشته', short: '۳۰ر', value: '30d' },
+  { label: 'کل تاریخچه', short: 'همه', value: 'all' }
 ]
-
-const timeRangeIndex = computed(() => {
-  const idx = timeRangeOptions.findIndex((o) => o.value === selectedTimeRange.value)
-  return idx >= 0 ? idx : timeRangeOptions.length - 1
-})
-
-const timeRangeProgressPct = computed(() => {
-  const max = Math.max(1, timeRangeOptions.length - 1)
-  return (timeRangeIndex.value / max) * 100
-})
 
 // Client-side stale-while-revalidate cache (memory + sessionStorage)
 const TRAFFIC_CACHE_TTL_MS = 3 * 60 * 1000
@@ -1714,12 +1674,6 @@ function changeTimeRange(val: '1h' | '2h' | '4h' | '24h' | '7d' | '30d' | 'all',
   }
 }
 
-function onTimeRangeSliderInput(e: Event) {
-  const idx = Number((e.target as HTMLInputElement).value)
-  const opt = timeRangeOptions[idx]
-  if (opt) changeTimeRange(opt.value, 180)
-}
-
 function getAuthHeaders(): Record<string, string> {
   const adminCookie = useCookie('pb_admin')
   const headers: Record<string, string> = {}
@@ -2068,29 +2022,5 @@ onBeforeUnmount(() => {
 }
 .traffic-progress-bar {
   animation: traffic-slide 1.15s ease-in-out infinite;
-}
-.traffic-range-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #0d5c45;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(13, 92, 69, 0.35);
-  transition: transform 0.12s ease;
-}
-.traffic-range-slider::-webkit-slider-thumb:hover,
-.traffic-range-slider::-webkit-slider-thumb:active {
-  transform: scale(1.25);
-}
-.traffic-range-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #0d5c45;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(13, 92, 69, 0.35);
-  transition: transform 0.12s ease;
 }
 </style>
