@@ -1,20 +1,21 @@
 <template>
   <div ref="rootRef" class="relative inline-block w-full font-d4" :dir="dir">
     <button
+      ref="triggerRef"
       type="button"
       @click="toggle"
       @keydown.escape="open = false"
-      class="w-full flex items-center justify-between gap-2.5 rounded-xl bg-slate-50 hover:bg-white border text-slate-800 font-bold transition-all cursor-pointer select-none focus:outline-none"
+      class="w-full flex items-center justify-between gap-2 rounded-xl bg-slate-50 hover:bg-white border text-slate-800 font-semibold transition-colors cursor-pointer select-none focus:outline-none"
       :class="[
         sizeClass,
-        open ? 'border-najmgreen ring-2 ring-najmgreen/15 bg-white' : 'border-slate-200 hover:border-slate-300'
+        open ? 'border-najmgreen bg-white ring-1 ring-najmgreen/20' : 'border-slate-200 hover:border-slate-300'
       ]"
     >
       <span class="truncate" :class="!selectedOption ? 'text-slate-400 font-normal' : ''">
         {{ selectedOption ? selectedOption.label : placeholder }}
       </span>
       <svg
-        class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150"
+        class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150"
         :class="open ? 'rotate-180 text-najmgreen' : ''"
         viewBox="0 0 20 20"
         fill="currentColor"
@@ -27,37 +28,36 @@
       </svg>
     </button>
 
-    <Transition
-      enter-active-class="transition duration-120 ease-out"
-      enter-from-class="opacity-0 -translate-y-1 scale-[0.98]"
-      enter-to-class="opacity-100 translate-y-0 scale-100"
-      leave-active-class="transition duration-100 ease-in"
-      leave-from-class="opacity-100 translate-y-0 scale-100"
-      leave-to-class="opacity-0 -translate-y-1 scale-[0.98]"
-    >
+    <Teleport to="body">
       <div
         v-if="open"
-        class="absolute z-50 mt-1.5 w-full min-w-[160px] max-h-60 overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5 space-y-0.5"
+        ref="menuRef"
+        :dir="dir"
+        :style="menuStyle"
+        class="fixed z-[9999] max-h-60 overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-lg p-1 space-y-0.5 font-d4"
+        @click.stop
       >
         <button
           v-for="opt in normalizedOptions"
           :key="opt.value"
           type="button"
           @click="selectOption(opt.value)"
-          class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer text-start"
+          class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer text-start"
           :class="String(opt.value) === String(modelValue)
             ? 'bg-emerald-50 text-najmgreen'
             : 'text-slate-700 hover:bg-slate-50'"
         >
           <span class="truncate">{{ opt.label }}</span>
-          <span v-if="String(opt.value) === String(modelValue)" class="text-najmgreen text-xs shrink-0">✓</span>
+          <span v-if="String(opt.value) === String(modelValue)" class="text-najmgreen text-[11px] shrink-0">✓</span>
         </button>
       </div>
-    </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+
 export interface DashSelectOption {
   value: string
   label: string
@@ -85,9 +85,12 @@ const emit = defineEmits<{
 
 const open = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
+const triggerRef = ref<HTMLElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
+const menuStyle = ref<Record<string, string>>({})
 
 const sizeClass = computed(() =>
-  props.size === 'sm' ? 'h-9 px-3 text-xs' : 'h-11 px-3.5 text-sm'
+  props.size === 'sm' ? 'h-9 px-3 text-xs' : 'h-10 px-3 text-sm'
 )
 
 const normalizedOptions = computed<DashSelectOption[]>(() =>
@@ -98,8 +101,27 @@ const selectedOption = computed(() =>
   normalizedOptions.value.find((o) => String(o.value) === String(props.modelValue))
 )
 
-function toggle() {
+function updatePosition() {
+  const el = triggerRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const menuHeight = Math.min(240, normalizedOptions.value.length * 36 + 10)
+  const spaceBelow = window.innerHeight - rect.bottom
+  const openUp = spaceBelow < menuHeight + 8 && rect.top > menuHeight
+
+  menuStyle.value = {
+    left: `${rect.left}px`,
+    width: `${Math.max(rect.width, 150)}px`,
+    top: openUp ? `${rect.top - menuHeight - 4}px` : `${rect.bottom + 4}px`
+  }
+}
+
+async function toggle() {
   open.value = !open.value
+  if (open.value) {
+    await nextTick()
+    updatePosition()
+  }
 }
 
 function selectOption(val: string) {
@@ -109,16 +131,25 @@ function selectOption(val: string) {
 }
 
 function handleClickOutside(e: MouseEvent) {
-  if (rootRef.value && !rootRef.value.contains(e.target as Node)) {
-    open.value = false
-  }
+  const target = e.target as Node
+  if (rootRef.value?.contains(target)) return
+  if (menuRef.value?.contains(target)) return
+  open.value = false
+}
+
+function handleCloseOnViewport() {
+  if (open.value) updatePosition()
 }
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
+  window.addEventListener('resize', handleCloseOnViewport)
+  window.addEventListener('scroll', handleCloseOnViewport, true)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('resize', handleCloseOnViewport)
+  window.removeEventListener('scroll', handleCloseOnViewport, true)
 })
 </script>

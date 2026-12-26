@@ -112,15 +112,11 @@
         v-for="req in filteredRequests"
         :key="req.id"
         @click="expandedId = expandedId === req.id ? null : req.id"
-        class="rounded-2xl bg-white border border-r-4 hover:shadow-md transition-all duration-200 cursor-pointer group relative"
+        class="rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-colors duration-150 cursor-pointer group relative"
         :class="[
-          expandedId === req.id ? 'border-najmgreen/70 shadow-md ring-1 ring-najmgreen/15 z-20' : 'border-slate-200 hover:border-najmgreen/60 hover:bg-emerald-50/10',
-          justUpdatedId === req.id ? 'ring-2 ring-emerald-400/70 bg-emerald-50/40' : '',
-          req.status === 'new' ? 'border-r-emerald-500' :
-          req.status === 'called_no_answer' ? 'border-r-rose-500' :
-          req.status === 'contacted' ? 'border-r-amber-500' :
-          req.status === 'completed' ? 'border-r-sky-500' :
-          'border-r-slate-300'
+          expandedId === req.id ? 'border-slate-300 shadow-sm z-20' : '',
+          openMenuCardId === req.id ? 'z-40' : 'z-0',
+          justUpdatedId === req.id ? 'bg-emerald-50/40 border-emerald-200' : ''
         ]"
       >
         <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -181,8 +177,8 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0 relative z-30" @click.stop>
-            <div class="w-40 shrink-0 relative">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0" @click.stop>
+            <div class="w-40 shrink-0 relative" @click="openMenuCardId = req.id" @focusout="closeMenuCard">
               <DashSelect
                 :model-value="req.status"
                 size="sm"
@@ -776,6 +772,10 @@ function getWhatsAppUrl(req: any): string {
 
 const savingStatusId = ref<string | null>(null)
 const justUpdatedId = ref<string | null>(null)
+const openMenuCardId = ref<string | null>(null)
+function closeMenuCard() {
+  setTimeout(() => { openMenuCardId.value = null }, 120)
+}
 
 // Status Updates with loading indicator, card color flash & server confirmation toast
 async function onStatusSelect(req: any, newStatus: string) {
