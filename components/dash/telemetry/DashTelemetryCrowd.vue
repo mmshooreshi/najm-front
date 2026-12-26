@@ -161,7 +161,7 @@
           </g>
         </svg>
 
-        <!-- Clean Circular User Avatars with Timestamp, Hover Actions, Excluded Slash & Lang Effect -->
+        <!-- Clean Circular User Avatars with Timestamp, Excluded Slash & Lang Effect -->
         <div
           v-for="item in positionedAvatars"
           :key="item.v.actor_key"
@@ -180,36 +180,6 @@
             transitionDuration: `${moveDurationMs}ms`
           }"
         >
-          <!-- Hover Floating Action Pill (Isolate & Replay) -->
-          <div
-            v-if="hoveredVisitor?.actor_key === item.v.actor_key"
-            class="absolute -top-7 left-1/2 -translate-x-1/2 z-40 flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-slate-900 text-white shadow-lg border border-slate-700/80"
-            @click.stop
-          >
-            <button
-              type="button"
-              @click="toggleIsolate(item.v)"
-              class="w-5 h-5 rounded-full flex items-center justify-center transition cursor-pointer"
-              :class="effectiveFocusKey === item.v.actor_key ? 'bg-indigo-500 text-white' : 'hover:bg-slate-700 text-slate-200'"
-              :title="effectiveFocusKey === item.v.actor_key ? 'لغو ایزوله' : 'ایزوله کردن این شخص'"
-            >
-              <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M3 12h3m12 0h3M12 3v3m0 12v3" stroke-linecap="round" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              @click="replaySingleVisitor(item.v)"
-              class="w-5 h-5 rounded-full flex items-center justify-center hover:bg-emerald-600 text-emerald-300 hover:text-white transition cursor-pointer"
-              title="بازپخش مسیر این شخص"
-            >
-              <svg viewBox="0 0 24 24" class="w-3 h-3" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </button>
-          </div>
-
           <!-- Always-Visible Relative Time Above Avatar -->
           <span
             class="text-[9px] leading-none font-bold tabular-nums mb-0.5 whitespace-nowrap px-1 rounded"
@@ -229,10 +199,12 @@
           <!-- Circular Avatar Body (No Dashed Ring, No Boxy Background) -->
           <button
             type="button"
+            @mouseenter="onHoverStart(item.v, $event)"
             @click="$emit('select-visitor', item.v)"
             class="relative flex items-center justify-center rounded-full focus:outline-none transition-transform duration-150 group-hover:scale-110 avatar-float cursor-pointer ring-2 ring-white shadow-sm"
             :class="[
               item.v.is_excluded ? 'opacity-75 saturate-75' : '',
+              hoveredVisitor?.actor_key === item.v.actor_key ? 'ring-emerald-500/80 ring-offset-2 scale-110' : '',
               activeActorKey === item.v.actor_key ? 'ring-emerald-500 ring-offset-2' : '',
               item.v.session_count > 1 && !item.v.is_excluded ? 'outline outline-1 outline-offset-1 outline-slate-300' : ''
             ]"
@@ -317,67 +289,152 @@
               class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-1.5 ring-white"
             />
           </button>
+
+          <!-- Presence Duration Bar (empty for <= 1s bounces; longer = deeper stay) -->
+          <div
+            class="mt-1 w-9 py-0.5 flex items-center justify-center cursor-help"
+            @mouseenter.stop="onBarHoverStart(item.v, $event)"
+            @mouseleave.stop="onBarHoverEnd"
+            @click.stop
+          >
+            <div class="w-full h-[4px] rounded-full bg-slate-200/80 overflow-hidden">
+              <div
+                v-if="durationBarWidth(item.v) > 0"
+                class="h-full rounded-full transition-all duration-300"
+                :class="durationBarColor(item.v)"
+                :style="{ width: `${durationBarWidth(item.v)}%` }"
+              />
+            </div>
+          </div>
         </div>
       </template>
     </div>
 
-    <!-- Instant Hover Tooltip -->
+    <!-- Non-Obstructive Frosted Hover Inspector Card -->
     <Teleport to="body">
       <div
         v-if="hoveredVisitor"
-        class="fixed z-[80] pointer-events-none w-64 p-3 rounded-2xl bg-slate-900/95 text-white shadow-xl border border-slate-700/80 text-[11px] font-d4 space-y-1.5 backdrop-blur-xs"
+        @mouseenter="cancelHoverClose"
+        @mouseleave="onHoverEnd(hoveredVisitor)"
+        @click.stop
+        class="fixed z-[80] w-60 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] border border-slate-200/90 text-[11px] font-d4 space-y-2 transition-all duration-150"
         dir="rtl"
         :style="tooltipStyle"
       >
+        <!-- Header: Identity & Status -->
         <div class="flex items-center justify-between gap-2">
-          <span class="font-black text-white truncate">
-            {{ hoveredVisitor.alias || personaFor(hoveredVisitor).label }}
-          </span>
-          <span
-            v-if="hoveredVisitor.is_online"
-            class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-bold shrink-0"
-          >
-            آنلاین
-          </span>
-          <span v-else class="text-[9px] text-slate-400 shrink-0">
-            {{ formatTimeAgo(hoveredVisitor.last_seen) }}
-          </span>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span
+              class="w-2 h-2 rounded-full shrink-0"
+              :class="hoveredVisitor.is_online ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'"
+            />
+            <span class="font-extrabold text-slate-900 truncate">
+              {{ hoveredVisitor.alias || personaFor(hoveredVisitor).label }}
+            </span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span
+              v-if="hoveredVisitor.is_excluded"
+              class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200/80 text-[9px] font-bold"
+            >
+              مستثنی
+            </span>
+            <span
+              v-if="hoveredVisitor.is_online"
+              class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[9px] font-bold"
+            >
+              آنلاین
+            </span>
+            <span v-else class="text-[9px] font-semibold text-slate-400">
+              {{ formatTimeAgo(hoveredVisitor.last_seen) }}
+            </span>
+          </div>
         </div>
 
-        <div class="text-[10px] font-mono text-emerald-300 truncate" dir="ltr">
+        <!-- Current Page -->
+        <div class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[10px] font-mono text-emerald-700 truncate" dir="ltr">
           {{ currentActorPage(hoveredVisitor) }}
         </div>
 
-        <div class="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 border-t border-slate-700/70 text-[10px] text-slate-200">
-          <div class="truncate">
-            <span class="text-slate-400">دستگاه:</span>
-            {{ deviceDisplay(hoveredVisitor) }}
-          </div>
-          <div class="truncate">
-            <span class="text-slate-400">مرورگر:</span>
-            {{ browserDisplay(hoveredVisitor) }}
-          </div>
-          <div v-if="hoveredVisitor.device_meta?.memory_gb" class="truncate">
-            <span class="text-slate-400">رم:</span>
-            {{ toFa(hoveredVisitor.device_meta.memory_gb) }} GB
-          </div>
-          <div v-if="hoveredVisitor.device_meta?.cpu_cores" class="truncate">
-            <span class="text-slate-400">هسته:</span>
-            {{ toFa(hoveredVisitor.device_meta.cpu_cores) }}
-          </div>
-          <div v-if="hoveredVisitor.device_meta?.screen" class="truncate font-mono" dir="ltr">
-            {{ hoveredVisitor.device_meta.screen }}
-          </div>
-          <div v-if="hoveredVisitor.device_meta?.network" class="truncate">
-            <span class="text-slate-400">شبکه:</span>
-            {{ hoveredVisitor.device_meta.network }}
-          </div>
+        <!-- Compact Quick Actions -->
+        <div class="grid grid-cols-3 gap-1">
+          <button
+            type="button"
+            @click="toggleIsolate(hoveredVisitor)"
+            class="h-7 px-1.5 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1 transition cursor-pointer border"
+            :class="effectiveFocusKey === hoveredVisitor.actor_key
+              ? 'bg-indigo-600 text-white border-indigo-600'
+              : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border-slate-200/80'"
+          >
+            <svg viewBox="0 0 24 24" class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M3 12h3m12 0h3M12 3v3m0 12v3" stroke-linecap="round" />
+            </svg>
+            <span>{{ effectiveFocusKey === hoveredVisitor.actor_key ? 'لغو' : 'ایزوله' }}</span>
+          </button>
+
+          <button
+            type="button"
+            @click="replaySingleVisitor(hoveredVisitor)"
+            class="h-7 px-1.5 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200/80 text-[10px] font-bold flex items-center justify-center gap-1 transition cursor-pointer"
+          >
+            <svg viewBox="0 0 24 24" class="w-3 h-3 shrink-0" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span>بازپخش</span>
+          </button>
+
+          <button
+            type="button"
+            @click="openVisitorDetails(hoveredVisitor)"
+            class="h-7 px-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 text-[10px] font-bold flex items-center justify-center gap-1 transition cursor-pointer"
+          >
+            <span>پرونده</span>
+          </button>
         </div>
 
-        <div class="flex items-center justify-between pt-1 border-t border-slate-700/70 text-[10px] text-slate-300">
-          <span>{{ toFa(hoveredVisitor.total_pageviews) }} بازدید · {{ toFa(hoveredVisitor.total_taps) }} کلیک</span>
-          <span class="truncate">{{ hoveredVisitor.region || 'نامشخص' }}</span>
+        <!-- Compact Hardware & Network Chips -->
+        <div class="flex flex-wrap gap-1 text-[9px] text-slate-600">
+          <span class="px-1.5 py-0.5 rounded-md bg-slate-100/90 truncate max-w-full">
+            {{ deviceDisplay(hoveredVisitor) }} · {{ browserDisplay(hoveredVisitor) }}
+          </span>
+          <span v-if="hoveredVisitor.device_meta?.memory_gb" class="px-1.5 py-0.5 rounded-md bg-slate-100/90">
+            {{ toFa(hoveredVisitor.device_meta.memory_gb) }}GB
+          </span>
+          <span v-if="hoveredVisitor.device_meta?.screen" class="px-1.5 py-0.5 rounded-md bg-slate-100/90 font-mono" dir="ltr">
+            {{ hoveredVisitor.device_meta.screen }}
+          </span>
+          <span v-if="hoveredVisitor.device_meta?.network" class="px-1.5 py-0.5 rounded-md bg-slate-100/90 uppercase font-mono">
+            {{ hoveredVisitor.device_meta.network }}
+          </span>
         </div>
+
+        <!-- Footer: Activity & Region -->
+        <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[10px] text-slate-500">
+          <span class="font-semibold text-slate-700">
+            {{ toFa(hoveredVisitor.total_pageviews) }} بازدید · {{ toFa(hoveredVisitor.total_taps) }} کلیک · {{ formatPresenceDuration(hoveredVisitor.total_duration_sec) }}
+          </span>
+          <span class="truncate max-w-[85px]" dir="ltr">{{ hoveredVisitor.region || 'نامشخص' }}</span>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Dedicated Presence Bar Hover Pill -->
+    <Teleport to="body">
+      <div
+        v-if="hoveredDurationVisitor"
+        class="fixed z-[85] pointer-events-none px-2.5 py-1.5 rounded-xl bg-slate-900/95 text-white shadow-lg border border-slate-700/80 text-[10px] font-d4 flex items-center gap-1.5 whitespace-nowrap backdrop-blur-xs"
+        dir="rtl"
+        :style="durationTooltipStyle"
+      >
+        <span
+          class="w-2 h-2 rounded-full shrink-0"
+          :class="(hoveredDurationVisitor.total_duration_sec || 0) <= 1 ? 'bg-slate-400' : durationBarColor(hoveredDurationVisitor)"
+        />
+        <span class="text-slate-300">مدت حضور:</span>
+        <span class="font-extrabold text-white tabular-nums">
+          {{ formatPresenceDuration(hoveredDurationVisitor.total_duration_sec) }}
+        </span>
       </div>
     </Teleport>
   </div>
@@ -390,7 +447,7 @@ import { formatFriendlyFingerprint } from '~/composables/useFriendlyFingerprint'
 
 const AVATAR_SIZE = 34
 const SLOT_W = 46
-const SLOT_H = 50
+const SLOT_H = 58
 const PAD_X = 8
 const HEADER_H = 26
 const GAP = 4
@@ -429,7 +486,9 @@ const activeTrails = ref<Array<{ id: string; x1: number; y1: number; x2: number;
 let playTimer: ReturnType<typeof setTimeout> | null = null
 
 const hoveredVisitor = ref<UniqueVisitorSummary | null>(null)
-const hoverPos = ref({ x: 0, y: 0 })
+const hoverRect = ref({ left: 0, right: 0, top: 0, bottom: 0 })
+const hoveredDurationVisitor = ref<UniqueVisitorSummary | null>(null)
+const durationBarRect = ref({ left: 0, right: 0, top: 0, bottom: 0 })
 
 const ABSTRACTS_COLORS = [
   { fill: '#dbeafe', stroke: '#2563eb' },
@@ -513,17 +572,55 @@ function deviceDisplay(v: UniqueVisitorSummary): string {
   const m = v.device_meta
   const model = m?.model || v.device?.model
   const os = m?.os || v.device?.os || v.device?.name || 'نامشخص'
-  const osVer = m?.os_version || v.device?.os_version
-  return [model, `${os}${osVer ? ' ' + osVer : ''}`].filter(Boolean).join(' · ')
+  const rawVer = m?.os_version || v.device?.os_version
+  const shortVer = rawVer ? String(rawVer).split('.')[0] : ''
+  return [model, `${os}${shortVer ? ' ' + shortVer : ''}`].filter(Boolean).join(' · ')
 }
 
 function browserDisplay(v: UniqueVisitorSummary): string {
   const b = v.device_meta?.browser || v.browser?.name || 'نامشخص'
-  const ver = v.device_meta?.browser_version || v.browser?.version
-  return ver ? `${b} ${ver}` : b
+  const rawVer = v.device_meta?.browser_version || v.browser?.version
+  const shortVer = rawVer ? String(rawVer).split('.')[0] : ''
+  return shortVer ? `${b} ${shortVer}` : b
 }
 
 const visibleVisitors = computed(() => props.visitors)
+
+const maxDurationSec = computed(() => {
+  let max = 60
+  for (const v of visibleVisitors.value) {
+    const d = Number(v.total_duration_sec || 0)
+    if (d > max) max = d
+  }
+  return max
+})
+
+function durationBarWidth(v: UniqueVisitorSummary): number {
+  const sec = Math.max(0, Math.round(Number(v.total_duration_sec || 0)))
+  if (sec <= 1) return 0
+  return Math.min(100, Math.max(12, Math.round(Math.sqrt(sec / maxDurationSec.value) * 100)))
+}
+
+function durationBarColor(v: UniqueVisitorSummary): string {
+  const sec = Math.max(0, Math.round(Number(v.total_duration_sec || 0)))
+  if (sec >= 120) return 'bg-emerald-500'
+  if (sec >= 15) return 'bg-sky-500'
+  return 'bg-amber-400'
+}
+
+function formatPresenceDuration(rawSec?: number | null): string {
+  const sec = Math.max(0, Math.round(Number(rawSec || 0)))
+  if (sec <= 1) return `${toFa(sec)} ثانیه`
+  if (sec < 60) return `${toFa(sec)} ثانیه`
+  const mins = Math.floor(sec / 60)
+  const remSec = sec % 60
+  if (mins < 60) {
+    return remSec > 0 ? `${toFa(mins)} دقیقه و ${toFa(remSec)} ثانیه` : `${toFa(mins)} دقیقه`
+  }
+  const hrs = Math.floor(mins / 60)
+  const remMin = mins % 60
+  return remMin > 0 ? `${toFa(hrs)} ساعت و ${toFa(remMin)} دقیقه` : `${toFa(hrs)} ساعت`
+}
 
 const focusActorLabel = computed(() => {
   if (!effectiveFocusKey.value) return ''
@@ -850,29 +947,90 @@ watch(
   }
 )
 
-function onHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
+function cancelHoverClose() {
   if (hoverCloseTimer) {
     clearTimeout(hoverCloseTimer)
     hoverCloseTimer = null
   }
+}
+
+function onHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
+  cancelHoverClose()
+  hoveredDurationVisitor.value = null
   hoveredVisitor.value = v
-  hoverPos.value = { x: e.clientX, y: e.clientY }
+  const el = e.currentTarget as HTMLElement | null
+  if (el) {
+    const r = el.getBoundingClientRect()
+    hoverRect.value = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+  } else {
+    hoverRect.value = { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }
+  }
 }
 
 function onHoverEnd(v: UniqueVisitorSummary) {
+  cancelHoverClose()
   hoverCloseTimer = setTimeout(() => {
     if (hoveredVisitor.value?.actor_key === v.actor_key) {
       hoveredVisitor.value = null
     }
-  }, 120)
+  }, 180)
+}
+
+function onBarHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
+  cancelHoverClose()
+  hoveredVisitor.value = null
+  hoveredDurationVisitor.value = v
+  const el = e.currentTarget as HTMLElement | null
+  if (el) {
+    const r = el.getBoundingClientRect()
+    durationBarRect.value = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+  }
+}
+
+function onBarHoverEnd() {
+  hoveredDurationVisitor.value = null
+}
+
+const durationTooltipStyle = computed(() => {
+  const r = durationBarRect.value
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1200
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const centerX = (r.left + r.right) / 2
+  const x = Math.min(Math.max(12, centerX - 65), Math.max(12, vw - 160))
+  const y = r.bottom + 8 + 32 <= vh - 12 ? r.bottom + 8 : Math.max(12, r.top - 36)
+  return { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }
+})
+
+function openVisitorDetails(v: UniqueVisitorSummary) {
+  hoveredVisitor.value = null
+  emit('select-visitor', v)
 }
 
 const tooltipStyle = computed(() => {
-  const maxX = typeof window !== 'undefined' ? window.innerWidth - 270 : 800
-  const maxY = typeof window !== 'undefined' ? window.innerHeight - 200 : 600
-  const x = Math.min(Math.max(12, hoverPos.value.x - 128), Math.max(12, maxX))
-  const y = hoverPos.value.y + 18 > maxY ? Math.max(12, hoverPos.value.y - 175) : hoverPos.value.y + 18
-  return { left: `${x}px`, top: `${y}px` }
+  const CARD_W = 240
+  const CARD_H = 185
+  const GAP = 12
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1200
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const r = hoverRect.value
+
+  let x: number
+  let y: number
+
+  // Prefer placing beside the avatar so the avatar itself stays 100% visible
+  if (r.left - CARD_W - GAP >= 12) {
+    x = r.left - CARD_W - GAP
+    y = Math.min(Math.max(12, r.top - 16), Math.max(12, vh - CARD_H - 12))
+  } else if (r.right + GAP + CARD_W <= vw - 12) {
+    x = r.right + GAP
+    y = Math.min(Math.max(12, r.top - 16), Math.max(12, vh - CARD_H - 12))
+  } else {
+    // Fallback: strictly below or above the avatar
+    x = Math.min(Math.max(12, (r.left + r.right) / 2 - CARD_W / 2), Math.max(12, vw - CARD_W - 12))
+    y = r.bottom + GAP + CARD_H <= vh - 12 ? r.bottom + GAP : Math.max(12, r.top - CARD_H - GAP)
+  }
+
+  return { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }
 })
 
 function updateStageWidth() {

@@ -129,12 +129,19 @@
             <AdminArrayItemActions path="team" :index="pIdx" />
 
             <div class="aspect-square rounded-3xl overflow-hidden shadow-sm bg-white relative">
-              <img
-                :src="person.image"
-                :alt="person.title"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
-              />
+              <picture class="w-full h-full block">
+                <source
+                  v-if="avifTeamImage(person.image)"
+                  :srcset="avifTeamImage(person.image)"
+                  type="image/avif"
+                />
+                <img
+                  :src="person.image"
+                  :alt="person.title"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
+              </picture>
               <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-najmgreen text-white text-[10px] font-bold text-d4 shadow-xs" v-editable="`team.${pIdx}.role`">
                 {{ person.role }}
               </span>
@@ -287,6 +294,14 @@ const sections = computed(() => ui.value?.nav || [
   { id: 'timeline', label: 'مسیر تکامل' },
   { id: 'aboutus', label: 'بازدید' }
 ])
+
+function avifTeamImage(src?: string): string {
+  if (!src) return ''
+  if (src === '/images/about/person-1.png' || src === '/images/about/person-2.png') {
+    return src.replace(/\.png$/i, '.avif')
+  }
+  return ''
+}
 
 const defaultTeam = [
   {
