@@ -147,10 +147,19 @@
             <span class="font-semibold text-slate-700">حذف کل ترافیک هم‌IP با من (مناسب Wi-Fi دفتر و حالت ناشناس)</span>
           </label>
         </div>
-        <div class="text-[11px] text-slate-500 font-mono" dir="ltr">
-          fp: {{ ownerStatus.fingerprint || '-' }} • ip: {{ ownerStatus.ip_hash || '-' }}
-          ({{ formatFaNumber(ownerRegistry.fingerprints.length) }} دستگاه / {{ formatFaNumber(ownerRegistry.ipHashes.length) }} شبکه)
-        </div>
+        <button
+          type="button"
+          @click="excludedModalOpen = true; fetchOwnerStatus()"
+          class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] text-slate-600 transition cursor-pointer"
+          title="مشاهده، نام‌گذاری و مدیریت دستگاه‌ها و شبکه‌های مستثنی‌شده"
+        >
+          <span class="font-mono text-slate-500" dir="ltr">
+            fp: {{ ownerStatus.fingerprint || '-' }} • ip: {{ ownerStatus.ip_hash || '-' }}
+          </span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/70">
+            مدیریت مستثنی‌ها ({{ formatFaNumber(ownerRegistry.fingerprints.length) }} دستگاه / {{ formatFaNumber(ownerRegistry.ipHashes.length) }} شبکه)
+          </span>
+        </button>
       </div>
     </div>
 
@@ -806,9 +815,13 @@
         :visitors="visitorsList"
         :loading="visitorsLoading"
         :auth-headers="getAuthHeaders()"
+        :show-excluded="showExcludedVisitors"
+        :current-fingerprint="ownerStatus.fingerprint || ''"
         @refresh="fetchVisitors"
         @open-session="openSessionDrawer"
         @open-alias-modal="openAliasModal"
+        @toggle-show-excluded="toggleShowExcludedVisitors"
+        @toggle-exclude="onToggleExcludeDevice"
       />
     </template>
 
@@ -951,17 +964,32 @@
     <!-- Alias Editing Modal -->
     <div
       v-if="isAliasModalOpen"
-      class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-[999999] flex items-center justify-center p-4"
+      @click.self="isAliasModalOpen = false"
+      class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-[1000001] flex items-center justify-center p-4"
     >
       <div class="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl">
-        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <AdminIcon name="pencil" class="w-4 h-4 text-emerald-700" />
-          تغییر نام مستعار کاربر / دستگاه
-        </h4>
+        <div class="space-y-1">
+          <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <AdminIcon name="pencil" class="w-4 h-4 text-emerald-700" />
+            نام‌گذاری و لیبل دستگاه / شبکه
+          </h4>
+          <p class="text-[11px] text-slate-500 font-mono break-all" dir="ltr">{{ targetFpToAlias }}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            v-for="preset in aliasPresets"
+            :key="preset"
+            type="button"
+            @click="aliasInputText = preset"
+            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 text-[11px] font-bold text-slate-600 transition cursor-pointer"
+          >
+            {{ preset }}
+          </button>
+        </div>
         <input
           v-model="aliasInputText"
           type="text"
-          placeholder="نام مستعار را وارد کنید..."
+          placeholder="مثال: لپ‌تاپ خودم، گوشی خودم، دفتر..."
           class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
           @keyup.enter="saveAlias"
         />
@@ -978,8 +1006,153 @@
             @click="saveAlias"
             class="px-4 py-1.5 rounded-xl bg-najmgreen text-white text-xs font-bold transition hover:bg-emerald-700 cursor-pointer"
           >
-            ذخیره
+            ذخیره لیبل
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Excluded Devices & IP Networks Manager Modal -->
+    <div
+      v-if="excludedModalOpen"
+      @click.self="excludedModalOpen = false"
+      class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4"
+    >
+      <div class="w-full max-w-2xl max-h-[88dvh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+          <div>
+            <h4 class="text-sm font-black text-slate-900">مدیریت دستگاه‌ها و شبکه‌های مستثنی‌شده</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              {{ formatFaNumber(ownerRegistry.fingerprints.length) }} دستگاه و {{ formatFaNumber(ownerRegistry.ipHashes.length) }} شبکه در لیست مستثنی‌ها ثبت شده‌اند.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="openSelfInVisitors"
+              class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"
+            >
+              نمایش خودم در تب اشخاص ←
+            </button>
+            <button
+              type="button"
+              @click="excludedModalOpen = false"
+              class="p-1.5 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 text-slate-500 cursor-pointer"
+              aria-label="بستن"
+            >
+              <AdminIcon name="x" class="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-5 custom-scrollbar">
+          <!-- Devices / Fingerprints -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h5 class="text-xs font-black text-slate-800">
+                دستگاه‌های مستثنی‌شده ({{ formatFaNumber(ownerRegistry.fingerprints.length) }})
+              </h5>
+            </div>
+            <div v-if="ownerRegistry.fingerprints.length === 0" class="text-[11px] text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center">
+              هنوز هیچ دستگاهی در لیست مستثنی‌ها نیست.
+            </div>
+            <div v-else class="space-y-2">
+              <div
+                v-for="fp in ownerRegistry.fingerprints"
+                :key="fp"
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border transition"
+                :class="fp === ownerStatus.fingerprint ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200'"
+              >
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-black text-slate-900">
+                      {{ getAliasFor(fp) || 'بدون نام (لیبل بذارید)' }}
+                    </span>
+                    <span
+                      v-if="fp === ownerStatus.fingerprint"
+                      class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold"
+                    >
+                      این دستگاه (خودم)
+                    </span>
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-500 break-all" dir="ltr">{{ fp }}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    @click="openAliasModal(fp)"
+                    class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 cursor-pointer"
+                  >
+                    ✏️ نام / لیبل
+                  </button>
+                  <button
+                    type="button"
+                    @click="onToggleExcludeDevice({ fingerprint: fp, action: 'include' })"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700 cursor-pointer"
+                  >
+                    حذف استثنا
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- IP Networks -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h5 class="text-xs font-black text-slate-800">
+                شبکه‌ها و IPهای مستثنی‌شده ({{ formatFaNumber(ownerRegistry.ipHashes.length) }})
+              </h5>
+            </div>
+            <div v-if="ownerRegistry.ipHashes.length === 0" class="text-[11px] text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center">
+              هنوز هیچ شبکه‌ای در لیست مستثنی‌ها نیست.
+            </div>
+            <div v-else class="space-y-2">
+              <div
+                v-for="ipHash in ownerRegistry.ipHashes"
+                :key="ipHash"
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border transition"
+                :class="ipHash === ownerStatus.ip_hash ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200'"
+              >
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-black text-slate-900">
+                      {{ ownerRegistry.ipMeta?.[ipHash]?.label || getAliasFor(ipHash) || 'بدون نام (شبکه)' }}
+                    </span>
+                    <span
+                      v-if="ipHash === ownerStatus.ip_hash"
+                      class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold"
+                    >
+                      شبکه فعلی من
+                    </span>
+                    <span
+                      v-if="ownerRegistry.ipMeta?.[ipHash]?.auto"
+                      class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold"
+                    >
+                      خودکار
+                    </span>
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-500 break-all" dir="ltr">ip_hash: {{ ipHash }}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    @click="openAliasModal(ipHash)"
+                    class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 cursor-pointer"
+                  >
+                    ✏️ نام / لیبل
+                  </button>
+                  <button
+                    type="button"
+                    @click="onToggleExcludeDevice({ ip_hash: ipHash, action: 'include' })"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700 cursor-pointer"
+                  >
+                    حذف استثنا
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -1027,12 +1200,24 @@ const telemetryCfg = ref<{ basicAnalytics: boolean; exoticTelemetry: boolean }>(
 const ownerStatus = ref<{ is_recognized: boolean; visitor_id?: string; fingerprint?: string; ip_hash?: string }>({
   is_recognized: true
 })
-const ownerRegistry = ref<{ visitorIds: string[]; fingerprints: string[]; ipHashes: string[]; autoExcludeOwnerIp: boolean }>({
+const ownerRegistry = ref<{
+  visitorIds: string[]
+  fingerprints: string[]
+  ipHashes: string[]
+  autoExcludeOwnerIp: boolean
+  aliases?: Record<string, string>
+  ipMeta?: Record<string, { label?: string; updatedAt?: string; auto?: boolean }>
+}>({
   visitorIds: [],
   fingerprints: [],
   ipHashes: [],
-  autoExcludeOwnerIp: false
+  autoExcludeOwnerIp: false,
+  aliases: {},
+  ipMeta: {}
 })
+const showExcludedVisitors = ref(false)
+const excludedModalOpen = ref(false)
+const aliasPresets = ['لپ‌تاپ خودم', 'گوشی خودم', 'آی‌پی دفتر', 'تیم فروش', 'تست ادمین']
 
 const seoAudit = ref<{
   summary: {
@@ -1147,9 +1332,14 @@ async function fetchVisitors() {
   visitorsLoading.value = true
   try {
     const params = new URLSearchParams()
-    params.set('exclude_admin', excludeAdmin.value ? 'true' : 'false')
+    if (showExcludedVisitors.value) {
+      params.set('include_excluded', 'true')
+      params.set('exclude_admin', 'false')
+    } else {
+      params.set('exclude_admin', excludeAdmin.value ? 'true' : 'false')
+      if (excludedFpsList.value.length > 0) params.set('exclude_fps', excludedFpsList.value.join(','))
+    }
     params.set('time_range', selectedTimeRange.value)
-    if (excludedFpsList.value.length > 0) params.set('exclude_fps', excludedFpsList.value.join(','))
     if (excludedPagesList.value.length > 0) params.set('exclude_pages', excludedPagesList.value.join(','))
     if (activeUtmFilter.value) params.set('filter_utm', activeUtmFilter.value)
     const res = await $fetch<{ visitors?: UniqueVisitorSummary[] }>(`/api/analytics/visitors?${params.toString()}`, {
@@ -1161,6 +1351,26 @@ async function fetchVisitors() {
   } finally {
     visitorsLoading.value = false
   }
+}
+
+function toggleShowExcludedVisitors() {
+  showExcludedVisitors.value = !showExcludedVisitors.value
+  fetchVisitors()
+}
+
+function openSelfInVisitors() {
+  excludedModalOpen.value = false
+  showExcludedVisitors.value = true
+  activeTab.value = 'visitors'
+  fetchVisitors()
+}
+
+function getAliasFor(key?: string): string {
+  if (!key) return ''
+  const serverAlias = ownerRegistry.value.aliases?.[key]
+  if (serverAlias) return serverAlias
+  const localAliases = getStoredAliases()
+  return localAliases[key] || ''
 }
 
 async function fetchTelemetryConfig() {
@@ -1426,24 +1636,89 @@ function onExcludePage(pg: string) {
   }
 }
 
+async function onToggleExcludeDevice(payload: {
+  fingerprint?: string
+  visitor_id?: string
+  ip_hash?: string
+  action: 'exclude' | 'include'
+}) {
+  try {
+    const res = await $fetch<any>('/api/analytics/exclude-device', {
+      method: 'POST',
+      credentials: 'include',
+      headers: getAuthHeaders(),
+      body: payload
+    })
+    if (res?.owner_registry) ownerRegistry.value = res.owner_registry
+    if (Array.isArray(res?.excluded_fingerprints)) {
+      excludedFpsList.value = res.excluded_fingerprints
+    }
+    visitorsList.value = visitorsList.value.map((v) => {
+      const match =
+        (payload.fingerprint && v.fingerprint === payload.fingerprint) ||
+        (payload.visitor_id && v.visitor_id === payload.visitor_id) ||
+        (payload.ip_hash && v.ip_hash === payload.ip_hash)
+      return match ? { ...v, is_excluded: payload.action === 'exclude' } : v
+    })
+    window.dispatchEvent(
+      new CustomEvent('toast', {
+        detail: {
+          type: 'success',
+          text: payload.action === 'exclude' ? 'به لیست مستثنی‌ها اضافه شد.' : 'از لیست مستثنی‌ها خارج شد.'
+        }
+      })
+    )
+    fetchData(true)
+    fetchVisitors()
+    fetchLiveStats(true)
+  } catch {
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: 'به‌روزرسانی لیست مستثنی‌ها ناموفق بود.' } }))
+  }
+}
+
 function openAliasModal(fp: string) {
   targetFpToAlias.value = fp
-  const aliases = getStoredAliases()
-  aliasInputText.value = aliases[fp] || ''
+  aliasInputText.value = getAliasFor(fp) || ownerRegistry.value.ipMeta?.[fp]?.label || ''
   isAliasModalOpen.value = true
 }
 
 async function saveAlias() {
-  if (targetFpToAlias.value) {
-    saveFingerprintAlias(targetFpToAlias.value, aliasInputText.value)
+  const key = targetFpToAlias.value
+  const label = aliasInputText.value.trim()
+  if (key) {
+    saveFingerprintAlias(key, label)
+    const isIpHash = ownerRegistry.value.ipHashes.includes(key)
+    if (!ownerRegistry.value.aliases) ownerRegistry.value.aliases = {}
+    if (label) {
+      ownerRegistry.value.aliases[key] = label
+    } else {
+      delete ownerRegistry.value.aliases[key]
+    }
+    if (isIpHash) {
+      if (!ownerRegistry.value.ipMeta) ownerRegistry.value.ipMeta = {}
+      const prev = ownerRegistry.value.ipMeta[key]
+      ownerRegistry.value.ipMeta[key] = {
+        label: label || undefined,
+        updatedAt: new Date().toISOString(),
+        auto: prev?.auto ?? false
+      }
+    }
+    visitorsList.value = visitorsList.value.map((v) =>
+      v.fingerprint === key || v.visitor_id === key || v.ip_hash === key ? { ...v, alias: label || undefined } : v
+    )
     try {
-      await $fetch('/api/analytics/exclude-device', {
+      const body = isIpHash ? { ip_hash: key, alias: label } : { fingerprint: key, alias: label }
+      const res = await $fetch<any>('/api/analytics/exclude-device', {
         method: 'POST',
         credentials: 'include',
         headers: getAuthHeaders(),
-        body: { fingerprint: targetFpToAlias.value, alias: aliasInputText.value }
+        body
       })
-    } catch {}
+      if (res?.owner_registry) ownerRegistry.value = res.owner_registry
+      window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'نام و لیبل ذخیره شد.' } }))
+    } catch {
+      window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: 'ذخیره لیبل روی سرور ناموفق بود.' } }))
+    }
   }
   isAliasModalOpen.value = false
 }

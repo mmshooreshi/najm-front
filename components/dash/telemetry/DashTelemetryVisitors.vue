@@ -13,6 +13,18 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <button
+            type="button"
+            @click="$emit('toggle-show-excluded')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 border whitespace-nowrap"
+            :class="showExcluded
+              ? 'bg-amber-50 text-amber-800 border-amber-300 shadow-2xs'
+              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+            title="نمایش دستگاه‌های ادمین و مستثنی‌شده در لیست اشخاص"
+          >
+            <AdminIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
+            <span>{{ showExcluded ? 'مستثنی‌ها نمایش داده می‌شوند' : 'نمایش خودم و مستثنی‌ها' }}</span>
+          </button>
           <input
             v-model="search"
             type="text"
@@ -37,7 +49,7 @@
           v-for="seg in segments"
           :key="seg.key"
           type="button"
-          @click="segment = seg.key"
+          @click="selectSegment(seg.key)"
           class="px-3 py-1.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 border"
           :class="segment === seg.key
             ? 'bg-najmgreen text-white border-najmgreen shadow-xs'
@@ -77,6 +89,18 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-bold text-slate-900 truncate">{{ v.alias || personaFor(v).label }}</span>
+                <span
+                  v-if="currentFingerprint && v.fingerprint && v.fingerprint === currentFingerprint"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                >
+                  خودم (این دستگاه)
+                </span>
+                <span
+                  v-if="v.is_excluded || v.is_admin"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200"
+                >
+                  {{ v.is_admin && !v.is_excluded ? 'ادمین' : 'مستثنی‌شده' }}
+                </span>
                 <span
                   v-if="v.is_online"
                   class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -143,6 +167,34 @@
           </div>
           <span class="text-emerald-700 font-bold">پروفایل کامل ←</span>
         </div>
+
+        <!-- Quick Actions: Rename/Label & Exclude/Include -->
+        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]" @click.stop>
+          <span class="font-mono text-[10px] text-slate-400 truncate" dir="ltr">
+            {{ v.fingerprint || v.short_id }}<span v-if="v.ip_hash"> · ip:{{ v.ip_hash.slice(0, 8) }}</span>
+          </span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              v-if="v.fingerprint || v.visitor_id"
+              type="button"
+              @click="$emit('open-alias-modal', v.fingerprint || v.visitor_id || '')"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-200 font-bold cursor-pointer transition"
+            >
+              ✏️ نام / لیبل
+            </button>
+            <button
+              v-if="v.fingerprint || v.visitor_id"
+              type="button"
+              @click="$emit('toggle-exclude', { fingerprint: v.fingerprint, visitor_id: v.visitor_id, ip_hash: v.ip_hash, action: v.is_excluded ? 'include' : 'exclude' })"
+              class="px-2.5 py-1 rounded-lg font-bold border cursor-pointer transition"
+              :class="v.is_excluded
+                ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                : 'bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border-slate-200 hover:border-rose-200'"
+            >
+              {{ v.is_excluded ? 'بازگردانی به آمار' : 'مستثنی کردن' }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -150,123 +202,192 @@
     <Teleport to="body">
       <div
         v-if="drawerOpen"
-        class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end font-d4"
+        class="fixed inset-0 z-[60] bg-slate-900/35 backdrop-blur-xs flex justify-end font-d4"
         dir="rtl"
         @click.self="drawerOpen = false"
       >
-        <div class="w-full max-w-2xl bg-white h-[100dvh] shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
-          <div class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div class="w-full max-w-xl bg-white h-[100dvh] shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
+          <!-- Compact Header -->
+          <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/90">
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h3 class="text-base font-bold text-slate-900 truncate">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h3 class="text-sm font-black text-slate-900 truncate">
                   {{ selectedDetail?.alias || (selectedSummary ? personaFor(selectedSummary).label : 'پروفایل کاربر') }}
                 </h3>
-                <span v-if="selectedDetail?.is_online" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                <span v-if="selectedDetail?.is_online" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                   آنلاین
                 </span>
+                <span
+                  v-if="selectedSummary && currentFingerprint && selectedSummary.fingerprint === currentFingerprint"
+                  class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white"
+                >
+                  خودم
+                </span>
+                <span
+                  v-else-if="selectedSummary?.is_excluded || selectedSummary?.is_admin"
+                  class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200"
+                >
+                  مستثنی
+                </span>
               </div>
-              <p class="text-[11px] font-mono text-slate-400 truncate mt-0.5" dir="ltr">
+              <p class="text-[10px] font-mono text-slate-400 truncate mt-0.5" dir="ltr">
                 {{ selectedSummary?.short_id }} · {{ selectedSummary?.fingerprint || selectedSummary?.visitor_id }}
               </p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button
-                v-if="selectedSummary?.fingerprint"
+                v-if="selectedSummary?.fingerprint || selectedSummary?.visitor_id"
                 type="button"
-                @click="$emit('open-alias-modal', selectedSummary.fingerprint)"
-                class="h-8 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+                @click="$emit('toggle-exclude', { fingerprint: selectedSummary.fingerprint, visitor_id: selectedSummary.visitor_id, ip_hash: selectedSummary.ip_hash, action: selectedSummary.is_excluded ? 'include' : 'exclude' })"
+                class="h-7 px-2.5 rounded-lg border text-[11px] font-bold cursor-pointer transition"
+                :class="selectedSummary.is_excluded
+                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                  : 'bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border-slate-200'"
               >
-                ✏️ نامگذاری
+                {{ selectedSummary.is_excluded ? 'بازگردانی' : 'مستثنی کردن' }}
+              </button>
+              <button
+                v-if="selectedSummary?.fingerprint || selectedSummary?.visitor_id"
+                type="button"
+                @click="$emit('open-alias-modal', selectedSummary.fingerprint || selectedSummary.visitor_id || '')"
+                class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-[11px] font-bold text-slate-700 cursor-pointer"
+              >
+                نام / لیبل
               </button>
               <button
                 type="button"
                 @click="drawerOpen = false"
-                class="h-8 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer"
               >
                 بستن
               </button>
             </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
-            <div v-if="detailLoading" class="py-16 text-center text-xs text-slate-400">
+          <!-- Compact Body -->
+          <div class="flex-1 overflow-y-auto px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-3.5 custom-scrollbar">
+            <div v-if="detailLoading" class="py-12 text-center text-xs text-slate-400">
               در حال دریافت تاریخچه کامل شخص...
             </div>
 
             <template v-else-if="selectedDetail">
-              <!-- Summary KPIs -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="text-[11px] text-slate-500">تعداد نشست</div>
-                  <div class="text-lg font-bold text-slate-900 mt-0.5">{{ toFa(selectedDetail.session_count) }}</div>
+              <!-- Compact KPI Strip -->
+              <div class="grid grid-cols-4 divide-x divide-x-reverse divide-slate-200 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">نشست</div>
+                  <div class="text-sm font-black text-slate-900">{{ toFa(selectedDetail.session_count) }}</div>
                 </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="text-[11px] text-slate-500">صفحات دیده‌شده</div>
-                  <div class="text-lg font-bold text-sky-700 mt-0.5">{{ toFa(selectedDetail.total_pageviews) }}</div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">صفحه</div>
+                  <div class="text-sm font-black text-sky-700">{{ toFa(selectedDetail.total_pageviews) }}</div>
                 </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="text-[11px] text-slate-500">کل زمان حضور</div>
-                  <div class="text-lg font-bold text-purple-700 mt-0.5">{{ formatDuration(selectedDetail.total_dwell_sec) }}</div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">حضور</div>
+                  <div class="text-xs font-black text-purple-700 leading-5">{{ formatDurationShort(selectedDetail.total_dwell_sec) }}</div>
                 </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div class="text-[11px] text-slate-500">عمق اسکرول</div>
-                  <div class="text-lg font-bold text-emerald-700 mt-0.5">{{ toFa(selectedDetail.max_scroll_pct) }}٪</div>
-                </div>
-              </div>
-
-              <!-- Pages Visited -->
-              <div class="space-y-2">
-                <h4 class="text-xs font-bold text-slate-800">صفحات بررسی‌شده توسط این شخص</h4>
-                <div class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-                  <div
-                    v-for="p in selectedDetail.pages"
-                    :key="p.url"
-                    class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 text-xs"
-                  >
-                    <span class="font-mono text-slate-700 truncate" dir="ltr">{{ p.url }}</span>
-                    <div class="flex items-center gap-3 shrink-0 text-[11px] text-slate-500">
-                      <span>{{ toFa(p.views) }} بازدید</span>
-                      <span>{{ formatDuration(p.dwell_sec) }}</span>
-                      <span class="font-bold text-emerald-700">{{ toFa(p.max_scroll_pct) }}٪ اسکرول</span>
-                    </div>
-                  </div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">اسکرول</div>
+                  <div class="text-sm font-black text-emerald-700">{{ toFa(selectedDetail.max_scroll_pct) }}٪</div>
                 </div>
               </div>
 
-              <!-- Sessions List -->
-              <div class="space-y-2">
-                <h4 class="text-xs font-bold text-slate-800">نشست‌های ثبت‌شده ({{ toFa(selectedDetail.sessions.length) }})</h4>
-                <div class="space-y-2">
+              <!-- Context Chips -->
+              <div v-if="selectedSummary" class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">
+                  ورود: {{ sourceLabel(selectedSummary.source_type) }}
+                </span>
+                <span v-if="selectedSummary.region" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono" dir="ltr">
+                  {{ selectedSummary.region }}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600" dir="ltr">
+                  {{ personaFor(selectedSummary).device }} · {{ personaFor(selectedSummary).browser }}
+                </span>
+                <span
+                  v-for="conv in (selectedSummary.conversions || [])"
+                  :key="conv"
+                  class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold"
+                >
+                  {{ conv }}
+                </span>
+              </div>
+
+              <!-- Sessions List (Compact) -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-[11px] font-black text-slate-800">نشست‌های ثبت‌شده ({{ toFa(selectedDetail.sessions.length) }})</h4>
+                  <span class="text-[10px] text-slate-400">برای مشاهده جزئیات کامل روی هر نشست کلیک کنید</span>
+                </div>
+                <div class="space-y-1">
                   <button
                     v-for="s in selectedDetail.sessions"
                     :key="s.session_id"
                     type="button"
                     @click="$emit('open-session', s.session_id)"
-                    class="w-full p-3 rounded-xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-200 hover:border-najmgreen transition flex items-center justify-between gap-3 text-xs text-right cursor-pointer"
+                    class="w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-300 transition flex items-center justify-between gap-2 text-xs text-right cursor-pointer"
                   >
-                    <div class="min-w-0">
-                      <div class="font-bold text-slate-800">{{ formatDuration(s.duration_sec) }} · {{ toFa(s.page_count) }} صفحه</div>
-                      <div class="text-[11px] text-slate-400 font-mono mt-0.5 truncate" dir="ltr">{{ s.pages.slice(0, 3).join(' → ') }}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-bold text-slate-800 text-[11px]">{{ formatDurationShort(s.duration_sec) }}</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="text-[11px] text-slate-600">{{ toFa(s.page_count) }} صفحه</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="text-[10px] text-slate-400">{{ formatTimeAgo(s.last_seen || s.first_seen) }}</span>
+                      </div>
+                      <div class="text-[10px] text-slate-500 font-mono truncate mt-0.5" dir="ltr">
+                        {{ (s.page_trail?.length ? s.page_trail : s.pages).slice(-4).join(' → ') || '/' }}
+                      </div>
                     </div>
-                    <span class="text-emerald-700 font-bold shrink-0">مرور مسیر ←</span>
+                    <span class="px-2 py-0.5 rounded bg-white border border-emerald-200 text-emerald-700 font-bold text-[10px] shrink-0">
+                      مسیر ←
+                    </span>
                   </button>
                 </div>
               </div>
 
-              <!-- Cross-Session Event Timeline -->
-              <div class="space-y-2">
-                <h4 class="text-xs font-bold text-slate-800">خط زمانی رویدادهای اخیر</h4>
-                <div class="space-y-2">
+              <!-- Pages Visited (Dense Rows + Inline Scroll Bar) -->
+              <div class="space-y-1.5">
+                <h4 class="text-[11px] font-black text-slate-800">صفحات دیده‌شده ({{ toFa(selectedDetail.pages.length) }})</h4>
+                <div class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white overflow-hidden">
                   <div
-                    v-for="(ev, i) in selectedDetail.timeline.slice().reverse().slice(0, 25)"
-                    :key="i"
-                    class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                    v-for="p in selectedDetail.pages"
+                    :key="p.url"
+                    class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"
                   >
-                    <div class="min-w-0">
-                      <span class="font-bold text-slate-800">{{ eventLabel(ev) }}</span>
-                      <span class="text-[11px] font-mono text-slate-400 mr-2" dir="ltr">{{ ev.url }}</span>
+                    <span class="font-mono text-slate-700 truncate min-w-0 flex-1" dir="ltr">{{ p.url }}</span>
+                    <div class="flex items-center gap-2 shrink-0 text-[10px] text-slate-500">
+                      <span>{{ toFa(p.views) }} بار</span>
+                      <span class="text-slate-300">|</span>
+                      <span>{{ formatDurationShort(p.dwell_sec) }}</span>
+                      <span class="text-slate-300">|</span>
+                      <div class="flex items-center gap-1 w-16">
+                        <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                          <div class="h-full bg-emerald-500 rounded-full" :style="{ width: `${Math.min(100, p.max_scroll_pct || 0)}%` }" />
+                        </div>
+                        <span class="font-bold text-emerald-700 w-7 text-left">{{ toFa(p.max_scroll_pct) }}٪</span>
+                      </div>
                     </div>
-                    <span class="text-[11px] text-slate-400 shrink-0">{{ formatTimeAgo(ev.timestamp) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact Event Timeline (Noisy heartbeats/field_perf hidden) -->
+              <div class="space-y-1.5">
+                <h4 class="text-[11px] font-black text-slate-800">رویدادهای کلیدی اخیر ({{ toFa(filteredPersonTimeline.length) }})</h4>
+                <div v-if="filteredPersonTimeline.length === 0" class="py-4 text-center text-[11px] text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+                  رویداد کلیدی ثبت نشده است.
+                </div>
+                <div v-else class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white overflow-hidden">
+                  <div
+                    v-for="(ev, i) in filteredPersonTimeline"
+                    :key="i"
+                    class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"
+                  >
+                    <div class="min-w-0 flex items-center gap-2 flex-1">
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="timelineDotColor(ev.event_name)" />
+                      <span class="font-bold text-slate-800 truncate">{{ eventLabel(ev) }}</span>
+                      <span class="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{{ ev.url }}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 shrink-0">{{ formatTimeAgo(ev.timestamp) }}</span>
                   </div>
                 </div>
               </div>
@@ -288,16 +409,20 @@ const props = defineProps<{
   visitors: UniqueVisitorSummary[]
   loading?: boolean
   authHeaders?: Record<string, string>
+  showExcluded?: boolean
+  currentFingerprint?: string
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'refresh'): void
   (e: 'open-session', sessionId: string): void
   (e: 'open-alias-modal', fingerprint: string): void
+  (e: 'toggle-show-excluded'): void
+  (e: 'toggle-exclude', payload: { fingerprint: string | null; visitor_id: string | null; ip_hash: string | null; action: 'exclude' | 'include' }): void
 }>()
 
 const search = ref('')
-const segment = ref<'all' | 'returning' | 'converted' | 'online'>('all')
+const segment = ref<'all' | 'returning' | 'converted' | 'online' | 'excluded'>('all')
 const drawerOpen = ref(false)
 const detailLoading = ref(false)
 const selectedSummary = ref<UniqueVisitorSummary | null>(null)
@@ -314,6 +439,32 @@ function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60)
   const s = Math.round(sec % 60)
   return s > 0 ? `${toFa(m)} دقیقه و ${toFa(s)} ثانیه` : `${toFa(m)} دقیقه`
+}
+
+function formatDurationShort(sec: number): string {
+  if (!sec || sec <= 0) return '۰ ث'
+  if (sec < 60) return `${toFa(Math.round(sec))} ث`
+  const m = Math.floor(sec / 60)
+  const s = Math.round(sec % 60)
+  return s > 0 ? `${toFa(m)}د ${toFa(s)}ث` : `${toFa(m)} د`
+}
+
+const filteredPersonTimeline = computed(() => {
+  const list = selectedDetail.value?.timeline || []
+  return list
+    .filter((ev) => ev.event_name !== 'heartbeat' && ev.event_name !== 'field_perf')
+    .slice()
+    .reverse()
+    .slice(0, 30)
+})
+
+function timelineDotColor(name: string): string {
+  if (['sales_handoff', 'volume_inquired', 'dieline_download', 'spec_configured'].includes(name)) return 'bg-emerald-600'
+  if (name === 'tap_heat') return 'bg-amber-500'
+  if (name === 'scroll_dwell' || name === 'scroll_depth') return 'bg-sky-500'
+  if (name === 'page_view') return 'bg-indigo-500'
+  if (name === 'ui_error' || name === 'hesitation_trigger') return 'bg-rose-500'
+  return 'bg-slate-400'
 }
 
 function formatTimeAgo(iso: string): string {
@@ -362,8 +513,16 @@ const segments = computed(() => [
   { key: 'all' as const, label: 'همه اشخاص', count: props.visitors.length },
   { key: 'returning' as const, label: 'بازگشتی‌ها', count: props.visitors.filter((v) => v.session_count > 1).length },
   { key: 'converted' as const, label: 'تبدیل‌شده‌ها', count: props.visitors.filter((v) => (v.conversions?.length || 0) > 0).length },
-  { key: 'online' as const, label: 'آنلاین', count: props.visitors.filter((v) => v.is_online).length }
+  { key: 'online' as const, label: 'آنلاین', count: props.visitors.filter((v) => v.is_online).length },
+  { key: 'excluded' as const, label: 'مستثنی‌ها / خودمان', count: props.visitors.filter((v) => v.is_excluded || v.is_admin).length }
 ])
+
+function selectSegment(key: 'all' | 'returning' | 'converted' | 'online' | 'excluded') {
+  segment.value = key
+  if (key === 'excluded' && !props.showExcluded) {
+    emit('toggle-show-excluded')
+  }
+}
 
 const filteredVisitors = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -371,6 +530,7 @@ const filteredVisitors = computed(() => {
     if (segment.value === 'returning' && v.session_count <= 1) return false
     if (segment.value === 'converted' && (!v.conversions || v.conversions.length === 0)) return false
     if (segment.value === 'online' && !v.is_online) return false
+    if (segment.value === 'excluded' && !v.is_excluded && !v.is_admin) return false
     if (!q) return true
     const hay = [
       v.alias,

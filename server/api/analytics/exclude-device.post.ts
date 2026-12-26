@@ -32,6 +32,22 @@ export default defineEventHandler(async (event) => {
     } else {
       delete reg.aliases[key]
     }
+  } else if (typeof alias === 'string' && ip_hash && typeof ip_hash === 'string') {
+    const trimmed = alias.trim()
+    const prev = reg.ipMeta[ip_hash]
+    if (trimmed) {
+      reg.aliases[ip_hash] = trimmed
+      reg.ipMeta[ip_hash] = {
+        label: trimmed,
+        updatedAt: new Date().toISOString(),
+        auto: prev?.auto ?? false
+      }
+    } else {
+      delete reg.aliases[ip_hash]
+      if (prev) {
+        reg.ipMeta[ip_hash] = { ...prev, label: undefined, updatedAt: new Date().toISOString() }
+      }
+    }
   }
 
   if (action === 'exclude') {

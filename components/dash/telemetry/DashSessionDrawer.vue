@@ -10,103 +10,142 @@
     >
       <div
         v-if="modelValue && sessionId"
-        class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end font-d4"
+        class="fixed inset-0 z-[80] bg-slate-900/25 backdrop-blur-xs flex justify-end font-d4"
         dir="rtl"
         @click.self="$emit('update:modelValue', false)"
       >
-        <div class="w-full max-w-xl bg-white h-[100dvh] shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
-          <!-- Drawer Header -->
-          <div class="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-slate-100 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 bg-slate-50/70">
+        <div class="w-full max-w-lg bg-white h-[100dvh] shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
+          <!-- Compact Drawer Header -->
+          <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/90">
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">مرور گام‌به‌گام مسیر کاربر</h3>
-                <span v-if="detail?.summary" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                  {{ toFa(detail.events?.length || 0) }} رویداد
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-sm font-black text-slate-900">مرور مسیر نشست</h3>
+                <span v-if="detail?.summary" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  {{ toFa(visibleEvents.length) }} رویداد
                 </span>
               </div>
-              <p class="text-xs font-mono text-slate-400 truncate mt-0.5" dir="ltr">{{ sessionId }}</p>
+              <p class="text-[10px] font-mono text-slate-400 truncate mt-0.5" dir="ltr">{{ sessionId }}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 @click="loadSession(true)"
-                class="h-9 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+                class="h-7 px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-700 cursor-pointer"
               >
                 بروزرسانی
               </button>
               <button
                 type="button"
                 @click="$emit('update:modelValue', false)"
-                class="h-9 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer"
               >
                 بستن
               </button>
             </div>
           </div>
 
-          <!-- Body -->
-          <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
-            <div v-if="loading && !detail" class="py-16 text-center text-sm text-slate-400">
+          <!-- Compact Body -->
+          <div class="flex-1 overflow-y-auto px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-3 custom-scrollbar">
+            <div v-if="loading && !detail" class="py-12 text-center text-xs text-slate-400">
               در حال بارگذاری مسیر کاربر...
             </div>
 
             <template v-else-if="detail">
-              <!-- Summary Strip -->
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                  <div class="text-xs text-slate-500">مدت حضور</div>
-                  <div class="text-base font-bold text-slate-900">{{ formatDuration(detail.summary?.duration_sec || 0) }}</div>
+              <!-- Compact Single-Row Summary Strip -->
+              <div class="grid grid-cols-4 divide-x divide-x-reverse divide-slate-200 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                <div class="px-2 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">مدت</div>
+                  <div class="text-xs font-black text-slate-900 leading-5">{{ formatDurationShort(detail.summary?.duration_sec || 0) }}</div>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                  <div class="text-xs text-slate-500">صفحات دیده‌شده</div>
-                  <div class="text-base font-bold text-slate-900">{{ toFa(detail.summary?.page_count || 0) }} صفحه</div>
+                <div class="px-2 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">صفحه</div>
+                  <div class="text-sm font-black text-sky-700">{{ toFa(detail.summary?.page_count || 0) }}</div>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 col-span-2 sm:col-span-1">
-                  <div class="text-xs text-slate-500">دستگاه و مرورگر</div>
-                  <div class="text-xs font-bold text-slate-800 truncate" dir="ltr">{{ formatDevice(detail.summary?.user_agent) }}</div>
+                <div class="px-2 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">کلیک</div>
+                  <div class="text-sm font-black text-amber-600">{{ toFa(detail.summary?.tap_count || 0) }}</div>
+                </div>
+                <div class="px-2 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">دستگاه</div>
+                  <div class="text-[10px] font-bold text-slate-800 leading-5 truncate" dir="ltr">{{ formatDevice(detail.summary?.user_agent) }}</div>
                 </div>
               </div>
 
-              <!-- Referrer / Entry -->
-              <div v-if="detail.summary?.referrer" class="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/70 flex items-center justify-between gap-3 text-xs">
-                <span class="font-bold text-emerald-900">منبع ورود:</span>
-                <span class="font-mono text-emerald-800 truncate" dir="ltr">{{ detail.summary.referrer }}</span>
+              <!-- Compact Referrer / Query / UTM -->
+              <div v-if="detail.summary?.referrer || detail.summary?.search_query || detail.summary?.utm_source" class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span v-if="detail.summary?.referrer" class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/70 text-emerald-800 font-mono truncate max-w-full" dir="ltr">
+                  ref: {{ detail.summary.referrer }}
+                </span>
+                <span v-if="detail.summary?.search_query" class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/70 text-indigo-800 font-bold">
+                  جست‌وجو: {{ detail.summary.search_query }}
+                </span>
+                <span v-if="detail.summary?.utm_source" class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200/70 text-amber-800 font-mono" dir="ltr">
+                  utm: {{ detail.summary.utm_source }}<span v-if="detail.summary?.utm_campaign"> / {{ detail.summary.utm_campaign }}</span>
+                </span>
               </div>
 
-              <!-- Step-by-Step Timeline -->
-              <div class="space-y-1">
-                <h4 class="text-sm font-bold text-slate-800 mb-3">ترتیب زمانی تعاملات</h4>
-
-                <div v-if="!detail.events || detail.events.length === 0" class="py-10 text-center text-sm text-slate-400">
-                  جزئیاتی برای این نشست ثبت نشده است.
-                </div>
-
-                <div v-else class="relative pr-6 space-y-4 before:content-[''] before:absolute before:top-2 before:bottom-2 before:right-2.5 before:w-0.5 before:bg-slate-200">
-                  <div
-                    v-for="(ev, idx) in detail.events"
-                    :key="ev.id || idx"
-                    class="relative p-4 rounded-2xl border bg-white transition-colors"
-                    :class="isHighlightEvent(ev.event_name) ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'"
+              <!-- Compact Path Trail -->
+              <div v-if="sessionTrail.length > 0" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-1 text-[10px]" dir="ltr">
+                <template v-for="(pUrl, pIdx) in sessionTrail" :key="pIdx">
+                  <span
+                    class="px-1.5 py-0.5 rounded font-mono border"
+                    :class="pIdx === sessionTrail.length - 1 ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-white border-slate-200 text-slate-700'"
                   >
-                    <span
-                      class="absolute -right-[21px] top-5 w-3 h-3 rounded-full ring-4 ring-white"
-                      :class="dotColor(ev.event_name)"
-                    />
+                    {{ pUrl }}
+                  </span>
+                  <span v-if="pIdx < sessionTrail.length - 1" class="text-slate-400">→</span>
+                </template>
+              </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                      <span class="text-sm font-bold text-slate-900">{{ translateEvent(ev) }}</span>
-                      <span class="text-xs font-mono text-slate-400" dir="ltr">{{ formatTime(ev.timestamp) }}</span>
+              <!-- Compact Timeline Header + Noise Filter -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-[11px] font-black text-slate-800">ترتیب زمانی تعاملات</h4>
+                  <button
+                    type="button"
+                    @click="showSystemEvents = !showSystemEvents"
+                    class="px-2 py-0.5 rounded-md text-[10px] font-bold border transition cursor-pointer"
+                    :class="showSystemEvents
+                      ? 'bg-slate-800 text-white border-slate-800'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
+                  >
+                    {{ showSystemEvents ? 'مخفی‌سازی پینگ و سرعت' : `نمایش پینگ و سرعت (${toFa(systemEventCount)})` }}
+                  </button>
+                </div>
+
+                <div v-if="visibleEvents.length === 0" class="py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+                  رویداد تعاملی ثبت نشده است؛ برای دیدن پینگ و سرعت دکمه بالا را بزنید.
+                </div>
+
+                <div v-else class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden">
+                  <div
+                    v-for="(ev, idx) in visibleEvents"
+                    :key="ev.id || idx"
+                    class="px-3 py-2 flex items-start justify-between gap-2 text-[11px] transition-colors"
+                    :class="isHighlightEvent(ev.event_name) ? 'bg-emerald-50/35' : ''"
+                  >
+                    <div class="min-w-0 flex items-start gap-2 flex-1">
+                      <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" :class="dotColor(ev.event_name)" />
+                      <div class="min-w-0 flex-1 space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span class="font-bold text-slate-900">{{ translateEvent(ev) }}</span>
+                          <span class="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{{ ev.url || '/' }}</span>
+                        </div>
+                        <div v-if="eventMetaTags(ev).length > 0" class="flex flex-wrap gap-1 text-[10px]">
+                          <span
+                            v-for="(tag, tIdx) in eventMetaTags(ev)"
+                            :key="tIdx"
+                            class="px-1.5 py-0.5 rounded font-bold"
+                            :class="tag.cls"
+                          >
+                            {{ tag.text }}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-
-                    <div class="text-xs font-mono text-slate-600 truncate" dir="ltr">{{ ev.url || '/' }}</div>
-
-                    <div v-if="ev.target_text || ev.target_selector || ev.scroll_depth" class="mt-2 flex flex-wrap gap-2 text-xs">
-                      <span v-if="ev.target_text" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">
-                        «{{ ev.target_text }}»
-                      </span>
-                      <span v-if="ev.scroll_depth" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">
-                        اسکرول {{ toFa(ev.scroll_depth) }}٪
-                      </span>
+                    <div class="text-left shrink-0 font-mono text-[10px] text-slate-400 leading-tight" dir="ltr">
+                      <div>{{ formatTime(ev.timestamp) }}</div>
+                      <div v-if="elapsedFromStart(ev.timestamp)" class="text-[9px] text-emerald-700/80">{{ elapsedFromStart(ev.timestamp) }}</div>
                     </div>
                   </div>
                 </div>
@@ -131,6 +170,7 @@ const emit = defineEmits<{
 
 const loading = ref(false)
 const detail = ref<any>(null)
+const showSystemEvents = ref(false)
 
 function toFa(val: number | string) {
   return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
@@ -143,6 +183,14 @@ function formatDuration(sec: number) {
   return `${toFa(m)} دقیقه و ${toFa(s)} ثانیه`
 }
 
+function formatDurationShort(sec: number) {
+  if (!sec || sec <= 0) return '۰ ث'
+  if (sec < 60) return `${toFa(Math.round(sec))} ث`
+  const m = Math.floor(sec / 60)
+  const s = Math.round(sec % 60)
+  return s > 0 ? `${toFa(m)}د ${toFa(s)}ث` : `${toFa(m)} د`
+}
+
 function formatTime(iso?: string) {
   if (!iso) return ''
   try {
@@ -152,38 +200,113 @@ function formatTime(iso?: string) {
   }
 }
 
+function elapsedFromStart(iso?: string): string {
+  const startIso = detail.value?.events?.[0]?.timestamp || detail.value?.summary?.first_seen
+  if (!iso || !startIso) return ''
+  const diffSec = Math.max(0, Math.round((new Date(iso).getTime() - new Date(startIso).getTime()) / 1000))
+  if (diffSec === 0) return '+0:00'
+  const m = Math.floor(diffSec / 60)
+  const s = diffSec % 60
+  return `+${m}:${String(s).padStart(2, '0')}`
+}
+
 function formatDevice(ua?: string | null) {
   if (!ua) return 'نامشخص'
   const os = /iPhone|iPad/i.test(ua) ? 'iOS' : /Android/i.test(ua) ? 'Android' : /Mac OS/i.test(ua) ? 'macOS' : /Windows/i.test(ua) ? 'Windows' : /Linux/i.test(ua) ? 'Linux' : 'OS'
-  const br = /Chrome/i.test(ua) && !/Edg/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) && !/Chrome/i.test(ua) ? 'Safari' : /Firefox/i.test(ua) ? 'Firefox' : 'Browser'
+  const br = /Edg\//i.test(ua) ? 'Edge' : /OPR\//i.test(ua) ? 'Opera' : /Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : /Firefox/i.test(ua) ? 'Firefox' : 'Browser'
   return `${os} · ${br}`
 }
 
+const sessionTrail = computed<string[]>(() => {
+  const s = detail.value?.summary
+  if (!s) return []
+  if (Array.isArray(s.page_trail) && s.page_trail.length > 0) return s.page_trail
+  return Array.isArray(s.pages) ? s.pages : []
+})
+
+const systemEventCount = computed(() => {
+  const raw = detail.value?.events || []
+  return raw.filter((ev: any) => ev.event_name === 'heartbeat' || ev.event_name === 'field_perf').length
+})
+
+const visibleEvents = computed(() => {
+  const raw = detail.value?.events || []
+  if (showSystemEvents.value) return raw
+  return raw.filter((ev: any) => ev.event_name !== 'heartbeat' && ev.event_name !== 'field_perf')
+})
+
 function isHighlightEvent(name: string) {
-  return ['consultation_submit', 'phone_click', 'whatsapp_click', 'dieline_download', 'tap_heat'].includes(name)
+  return ['sales_handoff', 'consultation_submit', 'dieline_download', 'spec_configured', 'volume_inquired', 'tap_heat'].includes(name)
 }
 
 function dotColor(name: string) {
-  if (name === 'consultation_submit') return 'bg-emerald-600'
-  if (name === 'phone_click' || name === 'whatsapp_click') return 'bg-teal-500'
+  if (['sales_handoff', 'consultation_submit', 'dieline_download', 'spec_configured', 'volume_inquired'].includes(name)) return 'bg-emerald-600'
   if (name === 'tap_heat' || name === 'click') return 'bg-amber-500'
-  if (name === 'scroll_depth') return 'bg-sky-500'
+  if (name === 'scroll_depth' || name === 'scroll_dwell' || name === 'page_dwell') return 'bg-sky-500'
+  if (name === 'page_view' || name === 'pageview') return 'bg-indigo-500'
+  if (name === 'field_perf') return 'bg-violet-400'
+  if (name === 'heartbeat') return 'bg-slate-300'
+  if (name === 'ui_error' || name === 'hesitation_trigger') return 'bg-rose-500'
   return 'bg-slate-400'
 }
 
 function translateEvent(ev: any) {
   const map: Record<string, string> = {
+    page_view: 'مشاهده صفحه',
     pageview: 'مشاهده صفحه',
     scroll_depth: 'اسکرول صفحه',
-    tap_heat: 'کلیک / لمس روی صفحه',
+    scroll_dwell: 'مطالعه و مکث',
+    page_dwell: 'زمان حضور در صفحه',
+    tap_heat: 'کلیک / لمس روی المان',
     click: 'کلیک کاربر',
-    phone_click: 'کلیک روی شماره تماس',
-    whatsapp_click: 'کلیک روی واتس‌اپ',
-    consultation_submit: 'ثبت فرم استعلام / مشاوره',
+    hesitation_trigger: 'تردید یا کلیک مکرر',
+    sales_handoff: 'ارتباط با فروش',
+    spec_configured: 'محاسبه ابعاد جعبه',
+    volume_inquired: 'استعلام تیراژ',
     dieline_download: 'دانلود فایل قالب تیغ',
-    page_leave: 'خروج از صفحه'
+    ui_error: 'خطای رابط کاربری',
+    mobile_issue: 'مشکل نمایش موبایل',
+    heartbeat: 'پینگ حضور (زنده)',
+    field_perf: 'سنجش سرعت صفحه'
   }
   return map[ev.event_name] || ev.event_name || 'رویداد'
+}
+
+function eventMetaTags(ev: any): Array<{ text: string; cls: string }> {
+  const props = ev.properties || {}
+  const tags: Array<{ text: string; cls: string }> = []
+  if (ev.event_name === 'field_perf') {
+    const metric = props.metric || props.name || ''
+    const val = props.value != null ? Number(props.value) : null
+    const rating = props.rating === 'good' ? 'خوب' : props.rating === 'needs-improvement' ? 'نیازمند بهبود' : props.rating === 'poor' ? 'ضعیف' : ''
+    const ratingCls = props.rating === 'good' ? 'bg-emerald-50 text-emerald-700' : props.rating === 'poor' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800'
+    if (metric) {
+      const formattedVal = val != null ? (metric === 'CLS' ? val.toFixed(3) : `${Math.round(val)}ms`) : ''
+      tags.push({ text: `${metric}: ${formattedVal}${rating ? ` (${rating})` : ''}`, cls: ratingCls })
+    }
+    return tags
+  }
+  if (props.title && ev.event_name === 'page_view') {
+    tags.push({ text: String(props.title), cls: 'bg-indigo-50 text-indigo-700' })
+  }
+  const targetLabel = props.target_label || ev.target_text
+  if (targetLabel) {
+    tags.push({ text: `«${targetLabel}»`, cls: 'bg-slate-100 text-slate-700' })
+  }
+  const scrollPct = props.stopped_at_pct ?? props.scroll_pct ?? ev.scroll_depth
+  if (scrollPct != null && Number(scrollPct) > 0) {
+    tags.push({ text: `عمق ${toFa(Math.round(Number(scrollPct)))}٪`, cls: 'bg-sky-50 text-sky-700' })
+  }
+  if (props.dwell_sec && Number(props.dwell_sec) > 0) {
+    tags.push({ text: `${toFa(Math.round(Number(props.dwell_sec)))} ث مکث`, cls: 'bg-amber-50 text-amber-800' })
+  }
+  if (props.section) {
+    tags.push({ text: String(props.section), cls: 'bg-slate-100 text-slate-600' })
+  }
+  if (props.channel) {
+    tags.push({ text: `کانال: ${props.channel}`, cls: 'bg-emerald-50 text-emerald-700' })
+  }
+  return tags
 }
 
 async function loadSession(silent = false) {
