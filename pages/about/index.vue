@@ -122,17 +122,13 @@
           </p>
         </div>
 
-        <!-- Board of Directors Showcase: horizontal cards on mobile, balanced 3-col cards on desktop -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          <div
-            v-for="(person, pIdx) in (ui?.team || defaultTeam)"
-            :key="pIdx"
-            class="relative group flex flex-row md:flex-col items-center md:items-stretch gap-4 md:gap-0 rounded-3xl bg-white border border-slate-200/70 p-3 md:p-3.5 shadow-sm hover:shadow-md hover:border-najmgreen/25 transition-all duration-300"
-          >
+        <!-- Board of Directors Showcase -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div v-for="(person, pIdx) in (ui?.team || defaultTeam)" :key="pIdx" class="relative space-y-3 group">
             <!-- Team Member Action [+] / [-] -->
             <AdminArrayItemActions path="team" :index="pIdx" />
 
-            <div class="w-24 h-24 md:w-full md:h-auto md:aspect-square shrink-0 rounded-2xl overflow-hidden bg-slate-100 relative">
+            <div class="aspect-square rounded-3xl overflow-hidden shadow-sm bg-white relative border border-slate-200/70">
               <picture v-if="person.image" class="w-full h-full block">
                 <source
                   v-if="avifTeamImage(person.image)"
@@ -147,19 +143,17 @@
                 />
               </picture>
               <div v-else class="w-full h-full flex flex-col items-center justify-center bg-slate-50 text-slate-400 gap-2">
-                <svg class="w-10 h-10 md:w-12 md:h-12 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="w-12 h-12 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                 </svg>
               </div>
             </div>
 
-            <div class="flex-1 min-w-0 md:pt-4 md:px-1 md:pb-1 space-y-2" :class="isRTL ? 'text-right' : 'text-left'">
-              <h3 class="text-base sm:text-lg font-bold text-gray-900 text-d4 leading-snug" v-editable="`team.${pIdx}.title`">
-                {{ person.title }}
-              </h3>
+            <div class="space-y-1.5" :class="isRTL ? 'text-right' : 'text-left'">
+              <h3 class="text-base font-bold text-gray-900 text-d4" v-editable="`team.${pIdx}.title`">{{ person.title }}</h3>
               <span
                 v-if="person.role"
-                class="inline-flex items-center px-2.5 py-1 rounded-full bg-najmgreen/10 text-najmgreen text-[11px] sm:text-xs font-bold text-d4 leading-none"
+                class="inline-block px-2.5 py-1 rounded-full bg-najmgreen text-white text-[10px] font-bold text-d4 shadow-xs"
                 v-editable="`team.${pIdx}.role`"
               >
                 {{ person.role }}
@@ -235,26 +229,26 @@
       </section>
 
       <!-- Section 5: Consultation CTA Banner -->
-      <section id="aboutus" class="scroll-mt-28 bg-najmgreen text-white rounded-3xl sm:rounded-[36px] p-6 sm:p-10 lg:p-12 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8 max-w-full overflow-hidden" :class="isRTL ? 'text-right' : 'text-left'">
+      <section id="aboutus" class="scroll-mt-28 bg-najmgreen text-white rounded-3xl md:rounded-[36px] p-6 md:p-10 lg:p-12 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 md:gap-8 max-w-full overflow-hidden" :class="isRTL ? 'text-right' : 'text-left'">
         <div class="space-y-3 max-w-2xl min-w-0 w-full lg:w-auto">
-          <h2 class="text-xl sm:text-3xl font-extrabold text-d4 leading-tight break-words" v-editable="'ctaTitle'">
+          <h2 class="text-xl md:text-3xl font-extrabold text-d4 leading-tight break-words" v-editable="'ctaTitle'">
             {{ ui?.ctaTitle || 'آماده‌اید بسته‌بندی محصول خود را به سطح بالاتری ببرید؟' }}
           </h2>
-          <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed break-words" v-editable="'ctaDescription'">
+          <p class="text-xs md:text-sm text-emerald-100/90 leading-relaxed break-words" v-editable="'ctaDescription'">
             {{ ui?.ctaDescription || 'با مهندسان ساختار و کارشناسان رنگ نجم مشورت کنید و نمونه اولیه فیزیکی رایگان دریافت نمایید.' }}
           </p>
         </div>
-        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0 min-w-0">
+        <div class="flex flex-col md:flex-row gap-3 w-full lg:w-auto shrink-0 min-w-0">
           <NuxtLink
             :to="localePath('/consultation')"
-            class="px-5 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-white text-najmgreen font-bold text-xs sm:text-sm hover:bg-emerald-50 transition text-center shadow-xs text-d4 w-full sm:w-auto break-words select-none"
+            class="px-5 md:px-8 py-3.5 md:py-4 rounded-2xl bg-white text-najmgreen font-bold text-xs md:text-sm hover:bg-emerald-50 transition text-center shadow-xs text-d4 w-full md:w-auto break-words md:whitespace-nowrap select-none"
             v-editable="'ctaBtn'"
           >
             {{ ui?.ctaBtn || (isRTL ? 'درخواست مشاوره و استعلام فنی' : 'Request Technical Consultation') }}
           </NuxtLink>
           <NuxtLink
             :to="localePath('/catalog')"
-            class="px-5 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition text-center border border-white/20 text-d4 w-full sm:w-auto break-words select-none"
+            class="px-5 md:px-8 py-3.5 md:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs md:text-sm transition text-center border border-white/20 text-d4 w-full md:w-auto break-words md:whitespace-nowrap select-none"
             v-editable="'ctaCatalogBtn'"
           >
             {{ ui?.ctaCatalogBtn || (isRTL ? 'دانلود کاتالوگ جامع' : 'Download Full Catalog') }}

@@ -1,22 +1,22 @@
 <!-- pages/contact.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 md:pt-12 pb-16 md:pb-20 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 md:space-y-12">
     <!-- Hero Header -->
-    <div class="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4">
+    <div class="text-center max-w-3xl mx-auto space-y-3 md:space-y-4">
       <span
-        class="inline-block px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs text-d4 font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 break-words"
+        class="inline-block px-3.5 py-1 md:px-4 md:py-1.5 rounded-full text-xs text-d4 font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 break-words"
         v-editable="'badge'"
       >
         {{ uiContent.badge }}
       </span>
       <h1
-        class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight text-d4 leading-[1.45] sm:leading-snug break-words"
+        class="text-2xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight text-d4 leading-[1.45] md:leading-snug break-words"
         v-editable="'title'"
       >
         {{ uiContent.title }}
       </h1>
       <p
-        class="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed max-w-2xl mx-auto break-words"
+        class="text-xs md:text-sm lg:text-base text-gray-600 leading-relaxed max-w-2xl mx-auto break-words"
         v-editable="'description'"
       >
         {{ uiContent.description }}
@@ -24,28 +24,30 @@
     </div>
 
     <!-- Contact Info Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       <!-- Card 1: Phone -->
       <div
-        class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
+        class="bg-white rounded-3xl p-5 md:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
         :class="isRTL ? 'text-right' : 'text-left'"
       >
         <div>
-          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
-            <Icon name="mdi:phone-in-talk-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
+          <div class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 md:mb-4">
+            <Icon name="mdi:phone-in-talk-outline" class="w-5 h-5 md:w-6 md:h-6" />
           </div>
-          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'phoneLabel'">
-            {{ uiContent.phoneLabel || 'تماس تلفنی مستقیم' }}
-          </h2>
-          <p class="text-xs text-gray-500 mb-3 sm:mb-4" v-editable="'phoneSub'">{{ uiContent.phoneSub || 'پاسخگویی در ساعات کاری' }}</p>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm md:text-base font-bold text-gray-900 mb-1 text-d4 leading-snug" v-editable="'phoneLabel'">
+              {{ uiContent.phoneLabel || 'تماس تلفنی مستقیم' }}
+            </h2>
+            <p class="text-xs text-gray-500 mb-3 md:mb-4 leading-relaxed" v-editable="'phoneSub'">{{ uiContent.phoneSub || 'پاسخگویی در ساعات کاری' }}</p>
+          </div>
         </div>
-        <div class="space-y-2 border-t border-gray-100 pt-3 sm:pt-4">
+        <div class="space-y-2 border-t border-gray-100 pt-3 md:pt-4">
           <div class="divide-y divide-gray-100/80" v-editable="'phone'">
             <a
               v-for="(item, pIdx) in parsedPhoneList"
               :key="pIdx"
               :href="cleanPhoneUrl(item.raw)"
-              class="block py-1 first:pt-0 last:pb-0 text-sm font-semibold text-gray-800 hover:text-najmgreen transition-colors"
+              class="block py-1 first:pt-0 last:pb-0 text-sm font-semibold text-gray-800 hover:text-najmgreen transition-colors whitespace-nowrap"
               :dir="isRTL ? 'rtl' : 'ltr'"
             >
               <bdi dir="ltr" class="font-mono tabular-nums">{{ item.number }}</bdi>
@@ -57,23 +59,26 @@
 
       <!-- Card 2: Email -->
       <div
-        class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
+        class="bg-white rounded-3xl p-5 md:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
         :class="isRTL ? 'text-right' : 'text-left'"
       >
         <div>
-          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
-            <Icon name="mdi:email-fast-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
+          <div class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 md:mb-4">
+            <Icon name="mdi:email-fast-outline" class="w-5 h-5 md:w-6 md:h-6" />
           </div>
-          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'emailLabel'">
-            {{ uiContent.emailLabel || 'مکاتبه و ارسال فایل' }}
-          </h2>
-          <p class="text-xs text-gray-500 mb-3 sm:mb-4" v-editable="'emailSub'">{{ uiContent.emailSub || 'ارسال فایل‌های طراحی' }}</p>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm md:text-base font-bold text-gray-900 mb-1 text-d4 leading-snug" v-editable="'emailLabel'">
+              {{ uiContent.emailLabel || 'مکاتبه و ارسال فایل' }}
+            </h2>
+            <p class="text-xs text-gray-500 mb-3 md:mb-4 leading-relaxed" v-editable="'emailSub'">{{ uiContent.emailSub || 'ارسال فایل‌های طراحی' }}</p>
+          </div>
         </div>
-        <div class="space-y-2 border-t border-gray-100 pt-3 sm:pt-4">
+        <div class="space-y-2 border-t border-gray-100 pt-3 md:pt-4">
           <div class="flex items-center justify-between gap-2">
             <a
               :href="`mailto:${uiContent.email || 'info@chapenajm.com'}`"
-              class="text-xs font-semibold text-gray-800 hover:text-najmgreen ltr font-mono break-all"
+              dir="ltr"
+              class="min-w-0 truncate text-[13px] md:text-xs font-semibold text-gray-800 hover:text-najmgreen font-mono"
               v-editable="'email'"
             >
               {{ uiContent.email || 'info@chapenajm.com' }}
@@ -91,7 +96,8 @@
           <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-100/80">
             <a
               :href="`mailto:${uiContent.salesEmail || 'sales@chapenajm.com'}`"
-              class="text-xs font-semibold text-gray-700 hover:text-najmgreen ltr font-mono break-all"
+              dir="ltr"
+              class="min-w-0 truncate text-[13px] md:text-xs font-semibold text-gray-700 hover:text-najmgreen font-mono"
               v-editable="'salesEmail'"
             >
               {{ uiContent.salesEmail || 'sales@chapenajm.com' }}
@@ -111,19 +117,21 @@
 
       <!-- Card 3: Address / Location -->
       <div
-        class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
+        class="bg-white rounded-3xl p-5 md:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
         :class="isRTL ? 'text-right' : 'text-left'"
       >
         <div>
-          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
-            <Icon name="mdi:map-marker-radius-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
+          <div class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 md:mb-4">
+            <Icon name="mdi:map-marker-radius-outline" class="w-5 h-5 md:w-6 md:h-6" />
           </div>
-          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'addressLabel'">
-            {{ uiContent.addressLabel || 'دفتر مرکزی و کارخانه' }}
-          </h2>
-          <p class="text-xs text-gray-600 leading-relaxed mb-3 break-words" v-editable="'address'">
-            {{ uiContent.address }}
-          </p>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm md:text-base font-bold text-gray-900 mb-1 text-d4 leading-snug" v-editable="'addressLabel'">
+              {{ uiContent.addressLabel || 'دفتر مرکزی و کارخانه' }}
+            </h2>
+            <p class="text-xs text-gray-600 leading-relaxed mb-3 break-words" v-editable="'address'">
+              {{ uiContent.address }}
+            </p>
+          </div>
         </div>
         <button
           @click="copyAddress"
@@ -136,35 +144,35 @@
 
       <!-- Card 4: Working Hours -->
       <div
-        class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
+        class="bg-white rounded-3xl p-5 md:p-6 shadow-xs border border-najmborder/40 flex flex-col justify-between hover:shadow-md transition-all duration-300"
         :class="isRTL ? 'text-right' : 'text-left'"
       >
         <div>
-          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 sm:mb-4">
-            <Icon name="mdi:clock-outline" class="w-5 h-5 sm:w-6 sm:h-6" />
+          <div class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-najmgrey text-najmgreen flex items-center justify-center mb-3 md:mb-4">
+            <Icon name="mdi:clock-outline" class="w-5 h-5 md:w-6 md:h-6" />
           </div>
-          <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-1 text-d4 break-words" v-editable="'hoursLabel'">
-            {{ uiContent.hoursLabel || 'ساعات کاری' }}
-          </h2>
-          <p class="text-xs text-gray-600 leading-relaxed mb-3 break-words" v-editable="'hours'">
-            {{ uiContent.hours }}
-          </p>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm md:text-base font-bold text-gray-900 mb-1 text-d4 leading-snug" v-editable="'hoursLabel'">
+              {{ uiContent.hoursLabel || 'ساعات کاری' }}
+            </h2>
+            <p class="text-xs text-gray-600 leading-relaxed mb-3 break-words" v-editable="'hours'">
+              {{ uiContent.hours }}
+            </p>
+          </div>
         </div>
-        <div class="border-t border-gray-100 pt-3">
-          <span class="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-bold" v-editable="'hoursSub'">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            {{ uiContent.hoursSub || 'واحد فنی فعال است' }}
-          </span>
+        <div class="border-t border-gray-100 pt-3 flex items-start gap-2">
+          <span class="shrink-0 mt-1.5 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+          <span class="min-w-0 text-xs leading-relaxed text-emerald-700 font-bold" v-editable="'hoursSub'">{{ uiContent.hoursSub || 'واحد فنی فعال است' }}</span>
         </div>
       </div>
     </div>
 
     <!-- Interactive Form & Map Container -->
-    <div class="bg-white rounded-3xl p-6 sm:p-12 shadow-xs border border-najmborder/40 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+    <div class="bg-white rounded-3xl p-5 md:p-12 shadow-xs border border-najmborder/40 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
       <!-- Quote Form -->
       <div class="lg:col-span-7 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
         <div class="space-y-1">
-          <h2 class="text-xl sm:text-2xl font-bold text-gray-900 text-d4 break-words" v-editable="'form.title'">
+          <h2 class="text-xl md:text-2xl font-bold text-gray-900 text-d4 break-words" v-editable="'form.title'">
             {{ uiContent.form.title }}
           </h2>
           <p v-if="uiContent.form.subtitle" class="text-xs text-gray-500" v-editable="'form.subtitle'">
@@ -173,7 +181,7 @@
         </div>
 
         <form @submit.prevent="handleSubmit" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-gray-700 mb-1.5" v-editable="'form.nameLabel'">
                 {{ (uiContent.form.nameLabel || 'نام و نام خانوادگی').replace(/\*+/g, '').trim() }}
@@ -184,7 +192,7 @@
                 type="text"
                 required
                 :placeholder="uiContent.form.namePlaceholder"
-                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base md:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
               />
             </div>
             <div>
@@ -197,7 +205,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-gray-700 mb-1.5" v-editable="'form.companyLabel'">
                 {{ uiContent.form.companyLabel || 'نام برند یا شرکت' }}
@@ -206,7 +214,7 @@
                 v-model="form.company"
                 type="text"
                 :placeholder="uiContent.form.companyPlaceholder"
-                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base md:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
               />
             </div>
             <div>
@@ -217,7 +225,7 @@
                 v-model="form.category"
                 type="text"
                 :placeholder="uiContent.form.categoryPlaceholder"
-                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base md:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
               />
             </div>
           </div>
@@ -231,7 +239,7 @@
               rows="4"
               required
               :placeholder="uiContent.form.messagePlaceholder"
-              class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition leading-relaxed resize-none"
+              class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base md:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition leading-relaxed resize-none"
             ></textarea>
           </div>
 
@@ -257,7 +265,7 @@
 
       <!-- Map & Directions -->
       <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
-        <div class="p-2 sm:p-2.5 rounded-3xl bg-gray-50/80 border border-najmborder/30 h-72 sm:h-80 w-full relative shadow-xs flex flex-col">
+        <div class="p-2 md:p-2.5 rounded-3xl bg-gray-50/80 border border-najmborder/30 h-72 md:h-80 w-full relative shadow-xs flex flex-col">
           <ClientOnly>
             <Map />
           </ClientOnly>
@@ -266,7 +274,7 @@
     </div>
 
     <!-- Management & Department Contact Directory -->
-    <section class="bg-white rounded-3xl p-4 sm:p-6 md:p-10 shadow-xs border border-najmborder/40 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
+    <section class="bg-white rounded-3xl p-4 md:p-10 shadow-xs border border-najmborder/40 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-5">
         <div class="space-y-1.5 min-w-0">
           <span
@@ -275,17 +283,18 @@
           >
             {{ uiContent.directoryBadge }}
           </span>
-          <h2 class="text-lg sm:text-xl md:text-2xl font-extrabold text-gray-900 text-d4 leading-snug" v-editable="'directoryTitle'">
+          <h2 class="text-lg md:text-2xl font-extrabold text-gray-900 text-d4 leading-snug" v-editable="'directoryTitle'">
             {{ uiContent.directoryTitle }}
           </h2>
         </div>
 
         <!-- 3 Fixed Landlines -->
-        <div class="flex flex-wrap items-center gap-2 shrink-0" dir="ltr">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
           <a
             v-for="(line, lIdx) in fixedLandlines"
             :key="lIdx"
             :href="`tel:${line.raw}`"
+            dir="ltr"
             class="px-3 py-1.5 rounded-xl bg-najmgrey hover:bg-najmgreen hover:text-white text-gray-800 text-xs font-mono font-bold transition-colors flex items-center gap-1.5"
           >
             <Icon name="mdi:phone-outline" class="w-3.5 h-3.5" />
@@ -294,7 +303,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
         <div
           v-for="(person, pIdx) in departmentDirectory"
           :key="pIdx"

@@ -63,17 +63,17 @@
           <div
             v-for="(item, index) in contactItemsList"
             :key="index"
-            class="flex flex-col md:flex-row md:items-center justify-between py-2.5 gap-1 md:gap-2 min-w-0"
+            class="flex flex-wrap items-center justify-between py-3 md:py-2.5 gap-x-3 gap-y-1 md:gap-2 min-w-0"
           >
             <span
-              class="text-white/95 font-bold font-d4 shrink-0"
+              class="text-white/95 font-bold font-d4 shrink-0 leading-relaxed"
               v-editable="`contact.items.${index}.name`"
             >
               {{ item?.name || '' }}
             </span>
             <div
               v-if="(item?.slug?.startsWith('tel:') || isPhoneName(item?.name)) && getPhoneLines(item?.value).length > 1"
-              class="flex flex-col divide-y divide-white/10 font-mono text-emerald-200"
+              class="ms-auto flex flex-col items-end divide-y divide-white/10 font-mono text-emerald-200 tabular-nums"
               dir="ltr"
               v-editable="`contact.items.${index}.value`"
             >
@@ -81,19 +81,19 @@
                 v-for="(line, lIdx) in getPhoneLines(item.value)"
                 :key="lIdx"
                 :href="cleanPhoneUrl(line)"
-                class="py-0.5 first:pt-0 last:pb-0 hover:text-white transition-colors block text-left"
+                class="py-0.5 first:pt-0 last:pb-0 hover:text-white transition-colors block whitespace-nowrap"
               >
                 {{ line }}
               </a>
             </div>
             <div
               v-else-if="item?.slug?.startsWith('tel:') || isPhoneName(item?.name)"
-              class="flex flex-wrap items-center gap-1.5"
-              :dir="isRTL && /الی|إلى/.test(item?.value || '') ? 'rtl' : 'ltr'"
+              class="ms-auto flex flex-wrap items-center gap-1.5 min-w-0"
             >
               <a
                 :href="cleanPhoneUrl(item?.value || item?.slug || '')"
-                class="font-mono text-emerald-200 hover:text-white transition-colors truncate"
+                :dir="isRTL && /الی|إلى/.test(item?.value || '') ? 'rtl' : 'ltr'"
+                class="font-mono text-emerald-200 hover:text-white transition-colors whitespace-nowrap tabular-nums"
                 v-editable="`contact.items.${index}.value`"
               >
                 {{ item?.value || '' }}
@@ -113,7 +113,7 @@
             <a
               v-else-if="item?.slug"
               :href="item.slug"
-              class="font-mono text-emerald-200 hover:text-white transition-colors truncate"
+              class="ms-auto min-w-0 max-w-full font-mono text-emerald-200 hover:text-white transition-colors truncate"
               dir="ltr"
               v-editable="`contact.items.${index}.value`"
             >
@@ -121,8 +121,8 @@
             </a>
             <span
               v-else-if="item"
-              class="break-words text-xs md:text-sm text-white/90"
-              :class="isRTL ? 'text-right' : 'text-left'"
+              class="basis-full md:basis-auto md:flex-1 min-w-0 break-words leading-relaxed text-xs md:text-sm text-white/90"
+              :class="isRTL ? 'text-right md:text-left' : 'text-left md:text-right'"
               v-editable="`contact.items.${index}.value`"
             >
               <div v-html="item?.value || ''" />

@@ -96,7 +96,7 @@
         </div>
 
         <!-- Action CTA -->
-        <div class="pt-4 flex flex-col sm:flex-row gap-3">
+        <div class="pt-4 flex flex-col md:flex-row gap-3">
           <NuxtLink
             :to="localePath('/contact')"
             class="flex-1 py-3.5 px-6 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs text-center shadow-xs transition text-d4"
