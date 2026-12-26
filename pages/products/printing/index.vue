@@ -131,13 +131,6 @@ definePageMeta({
 const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
-useAppSeo({
-  title: computed(() => localizedHeader.value.title),
-  description: computed(() => localizedHeader.value.description),
-  type: 'website',
-  slug: 'products/printing'
-})
-
 const { data: printingData, pending: loading } = await useAsyncData(
   'products-printing',
   () => $fetch<any>('/api/products?division=printing'),
@@ -171,6 +164,13 @@ const localizedHeader = computed(() => {
     title: 'چاپ کاتالوگ‌های چندلت، فولدرهای مدیریتی، سررسید و ست اداری',
     description: 'خطوط چاپ افست ۵ رنگ هایدلبرگ مجهز به برج ورنی، صحافی چسب گرم PUR و طلاکوب اختصاصی با تفکیک رنگ استاندارد اروپایی.'
   }
+})
+
+useAppSeo({
+  title: computed(() => localizedHeader.value.title),
+  description: computed(() => localizedHeader.value.description),
+  type: 'website',
+  slug: 'products/printing'
 })
 
 const categories = computed(() => {

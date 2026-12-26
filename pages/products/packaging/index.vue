@@ -131,13 +131,6 @@ definePageMeta({
 const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
-useAppSeo({
-  title: computed(() => localizedHeader.value.title),
-  description: computed(() => localizedHeader.value.description),
-  type: 'website',
-  slug: 'products/packaging'
-})
-
 const { data: packagingData, pending: loading } = await useAsyncData(
   'products-packaging',
   () => $fetch<any>('/api/products?division=packaging'),
@@ -171,6 +164,13 @@ const localizedHeader = computed(() => {
     title: 'تولید انواع هاردباکس، جعبه‌های ایندربرد دارویی و کارتن‌های لمینتی',
     description: 'خطوط اتوماتیک تولید جعبه‌های لوکس مگنتی، جعبه‌های بهداشتی فودگرید و کارتن‌های ۵ لایه صادراتی با بالاترین استانداردهای کیفی.'
   }
+})
+
+useAppSeo({
+  title: computed(() => localizedHeader.value.title),
+  description: computed(() => localizedHeader.value.description),
+  type: 'website',
+  slug: 'products/packaging'
 })
 
 const categories = computed(() => {
