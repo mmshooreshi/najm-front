@@ -17,6 +17,7 @@ export interface DashModulePermission {
 export type DashModuleId =
   | 'dashboard'
   | 'requests'
+  | 'warehouse'
   | 'messaging'
   | 'mail'
   | 'blog'
@@ -67,6 +68,20 @@ export const DASH_MODULES_CATALOG: DashModuleCatalogItem[] = [
       { key: 'view', label: 'مشاهده' },
       { key: 'edit', label: 'ویرایش وضعیت و یادداشت' },
       { key: 'send', label: 'ارسال پیامک' },
+      { key: 'delete', label: 'حذف' }
+    ],
+    sidebar: true
+  },
+  {
+    id: 'warehouse',
+    label: 'انبار و موجودی',
+    route: '/dash/warehouse',
+    icon: 'layers',
+    description: 'کنترل موجودی کاغذ، مقوا، ملزومات و کاردکس ورود و خروج',
+    actions: [
+      { key: 'view', label: 'مشاهده' },
+      { key: 'create', label: 'ثبت کالا' },
+      { key: 'edit', label: 'ثبت ورود/خروج و ویرایش' },
       { key: 'delete', label: 'حذف' }
     ],
     sidebar: true
@@ -274,6 +289,8 @@ export function buildDefaultPermissionsForRole(role: DashRoleId = 'sales'): Dash
         perms[action.key] = false
       } else if (role === 'production' || role === 'finance') {
         perms[action.key] = (action.key === 'edit' && item.id === 'requests') || item.id === 'mail'
+      } else if (role === 'warehouse') {
+        perms[action.key] = item.id === 'warehouse' || item.id === 'mail'
       } else {
         perms[action.key] = action.key !== 'delete' && action.key !== 'restore'
       }

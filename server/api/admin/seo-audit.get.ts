@@ -15,7 +15,8 @@ const PUBLIC_CONTENT_SLUGS = new Set([
   'footer',
   'products',
   'history',
-  'faq'
+  'faq',
+  'services-box-mockup'
 ])
 
 function isSameText(a: any, b: any): boolean {
@@ -44,8 +45,8 @@ export default defineEventHandler(async (event) => {
       const hasFa = Object.keys(fa).length > 0
       const hasEn = Object.keys(en).length > 0 && !isSameText(en, fa)
       const hasAr = Object.keys(ar).length > 0 && !isSameText(ar, fa)
-      const hasSeoTitle = Boolean(fa?.seo?.title)
-      const hasSeoDesc = Boolean(fa?.seo?.description)
+      const hasSeoTitle = Boolean(fa?.seo?.title || p.seoTitle || p.title)
+      const hasSeoDesc = Boolean(fa?.seo?.description || p.seoDescription)
 
       return {
         id: p.id,
@@ -71,7 +72,7 @@ export default defineEventHandler(async (event) => {
       trilingualCount,
       productsCount: productsRes?.totalItems ?? (productsRes?.items?.length || 0),
       blogCount: blogRes?.totalItems ?? (blogRes?.items?.length || 0),
-      sitemapUrls: 141,
+      sitemapUrls: 144,
       robotsHealthy: true,
       schemaTypes: ['Organization', 'LocalBusiness', 'WebSite', 'Product', 'Service', 'Article', 'FAQPage']
     },

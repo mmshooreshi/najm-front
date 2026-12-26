@@ -1,5 +1,5 @@
 // utils/dashRoles.ts
-export type DashRoleId = 'owner' | 'sales' | 'marketing' | 'design' | 'production' | 'finance'
+export type DashRoleId = 'owner' | 'sales' | 'marketing' | 'design' | 'production' | 'finance' | 'warehouse'
 
 export interface DashRoleProfile {
   id: DashRoleId
@@ -28,6 +28,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     allowedRoutes: [
       '/dash',
       '/dash/requests',
+      '/dash/warehouse',
       '/dash/messaging',
       '/dash/mail',
       '/dash/blog',
@@ -83,6 +84,14 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     defaultRoute: '/dash/requests',
     canVisualEdit: false,
     allowedRoutes: ['/dash', '/dash/requests', '/dash/mail']
+  },
+  warehouse: {
+    id: 'warehouse',
+    label: 'انباردار',
+    description: 'مدیریت موجودی کاغذ، مقوا، ملزومات و ثبت ورود و خروج انبار',
+    defaultRoute: '/dash/warehouse',
+    canVisualEdit: false,
+    allowedRoutes: ['/dash', '/dash/warehouse', '/dash/mail']
   }
 }
 
@@ -90,14 +99,14 @@ export const NAJM_STAFF_DIRECTORY: DashStaffMember[] = [
   { id: 'masoud', name: 'مسعود درویش‌توانگر', title: 'مدیریت چاپخانه', role: 'owner', phone: '۰۹۱۲۶۱۳۹۳۷۴' },
   { id: 'shooreshi', name: 'محمدمهدی شورشی', title: 'مدیریت کل و توسعه', role: 'owner', phone: 'تلفن ثابت' },
   { id: 'h.safari', name: 'هومن صفری', title: 'مدیریت کل', role: 'owner', phone: 'تلفن ثابت' },
-  { id: 'saeed-dt', name: 'سعید درویش‌توانگر', title: 'مدیریت سالن چاپ و امور فنی چاپ', role: 'production', phone: 'تلفن ثابت' },
-  { id: 'shahi', name: 'مهندس شاهی', title: 'مدیریت تعمیرات و امور فنی دستگاه‌ها', role: 'production', phone: 'تلفن ثابت' },
-  { id: 'vojdani', name: 'سعید وجدانی', title: 'مدیر بازاریابی', role: 'marketing', phone: '۰۹۱۲۵۳۰۸۷۶۹' },
-  { id: 'rahmanpour', name: 'آقای رحمان‌پور', title: 'هماهنگی سفارش مشتری و تحویل به سالن چاپ', role: 'sales', phone: '۰۹۳۳۳۲۰۴۲۰۳' },
+  { id: 'saeed-dt', name: 'سعید درویش‌توانگر', title: 'مدیر تولید', role: 'production', phone: 'تلفن ثابت' },
+  { id: 'chahi', name: 'مهندس چاهی', title: 'مدیر فنی', role: 'production', phone: 'تلفن ثابت' },
+  { id: 'vojdani', name: 'سعید وجدانی', title: 'مدیر اجرایی', role: 'marketing', phone: '۰۹۱۲۵۳۰۸۷۶۹' },
+  { id: 'rahmanpour', name: 'آقای رحمان‌پور', title: 'مدیر سفارشات', role: 'sales', phone: '۰۹۳۳۳۲۰۴۲۰۳' },
   { id: 'piri', name: 'خانم پیری', title: 'هماهنگی سفارش مشتری و تحویل به سالن چاپ', role: 'sales', phone: 'تلفن ثابت' },
-  { id: 'kalheidari', name: 'خانم کلهیدری', title: 'مسئول واحد طراحی و اصلاح فایل‌های مشتری', role: 'design', phone: 'تلفن ثابت' },
-  { id: 'rahmani', name: 'آقای رحمانی', title: 'جعبه‌سازی، کارتن‌سازی، لترپرس و خدمات پس از چاپ', role: 'production', phone: 'تلفن ثابت' },
-  { id: 'barahmand', name: 'آقای برهمند', title: 'ساخت ماکت و صحافی', role: 'production', phone: '۰۹۳۵۸۹۴۱۳۳۵' },
+  { id: 'keleidary', name: 'خانم کلیدری', title: 'مسئول واحد طراحی و اصلاح فایل‌های مشتری', role: 'design', phone: 'تلفن ثابت' },
+  { id: 'rahmani', name: 'آقای رحمانی', title: 'ناظر چاپ و مدیر پساچاپ', role: 'production', phone: 'تلفن ثابت' },
+  { id: 'berahmandpour', name: 'آقای برهمندپور', title: 'ساخت ماکت و صحافی', role: 'production', phone: '۰۹۳۵۸۹۴۱۳۳۵' },
   { id: 'hasanpour', name: 'خانم حسن‌پور', title: 'مسئول امور مالی', role: 'finance', phone: 'تلفن ثابت' }
 ]
 

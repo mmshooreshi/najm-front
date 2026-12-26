@@ -1,260 +1,209 @@
 {
   "FA": {
-    "badge": "زیرساخت صنعتی و خطوط تولید چاپ نجم",
-    "title": "امکانات، تجهیزات و ماشین‌آلات مدرن چاپ و بسته‌بندی",
-    "description": "مجموعه‌ای یکپارچه از پیشرفته‌ترین ماشین‌آلات چاپ افست، لیتوگرافی هوشمند CTP، خطوط تمام‌اتوماتیک دایکات بوبست و خدمات تکمیلی پس از چاپ با بالاترین استانداردهای کیفی جهانی.",
-    "stats": [
-      { "value": "+۱۰,۰۰۰", "label": "متر مربع مساحت خطوط تولید و انبارداری" },
-      { "value": "۱۸,۰۰۰", "label": "برگ در ساعت ظرفیت چاپ افست چندرنگ" },
-      { "value": "ISO 12647", "label": "دقت و کنترل رنگ مطابق استاندارد صنعتی" },
-      { "value": "۲۴/۷", "label": "پایش کیفی مستمر و تحویل منظم سفارشات" }
-    ],
+    "badge": "تجهیزات و خطوط تولید چاپ نجم",
+    "title": "ماشین‌آلات و تجهیزات چاپ و بسته‌بندی نجم",
+    "description": "فهرست واقعی ماشین‌آلات فعال چاپ افست، لیتوگرافی کامپیوتر به زینک (CtP) و سلفون حرارتی در کارخانه چاپ و بسته‌بندی نجم.",
+    "stats": [],
     "categories": [
-      { "key": "all", "label": "همه بخش‌ها" },
-      { "key": "printing", "label": "چاپ افست مدرن" },
-      { "key": "prepress", "label": "پیش از چاپ و لیتوگرافی" },
-      { "key": "finishing", "label": "پس از چاپ و تکمیلی" },
-      { "key": "quality", "label": "کنترل کیفیت و آزمایشگاه" },
-      { "key": "logistics", "label": "انبارداری و لجستیک" }
+      { "key": "all", "label": "همه دستگاه‌ها" },
+      { "key": "printing", "label": "چاپ افست" },
+      { "key": "prepress", "label": "لیتوگرافی (CtP)" },
+      { "key": "finishing", "label": "سلفون حرارتی" }
     ],
     "machines": [
       {
-        "id": "heidelberg-xl-106",
+        "id": "heidelberg-speedmaster-5c-1",
         "category": "printing",
-        "title": "ماشین چاپ افست هایدلبرگ Speedmaster XL 106",
-        "spec": "۶ رنگ همراه با برج لاک و ورنی پایه آب و UV",
-        "speed": "ظرفیت ۱۸,۰۰۰ برگ در ساعت",
-        "description": "مجهز به سیستم اسپکتروفتومتری هوشمند Inpress Control 3 برای تنظیم خودکار رجیستر و دانسیته رنگ بدون توقف ماشین.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "چاپ صنعتی تیراژ بالا"
+        "title": "ماشین چاپ افست دو ورقی هایدلبرگ اسپیدمستر، پنج رنگ",
+        "spec": "دو ورقی، ۵ رنگ (رنگ پنجم برای رنگ اختصاصی برند)",
+        "speed": "مناسب چاپ جعبه، کاتالوگ، بروشور و لیبل",
+        "description": "مناسب جعبه‌های کوچک و متوسط، کاتالوگ، بروشور و لیبل. رنگ پنجم برای رنگ اختصاصی برند به کار می‌آید.",
+        "image": "/images/sections/facilities/do-varaghi-1.webp",
+        "tag": "چاپ افست دو ورقی"
       },
       {
-        "id": "heidelberg-suprasetter-ctp",
+        "id": "heidelberg-speedmaster-74-5c",
+        "category": "printing",
+        "title": "ماشین چاپ افست دو ورقی هایدلبرگ اسپیدمستر ۷۴، پنج رنگ",
+        "spec": "حداکثر ابعاد ورق: ۵۲ در ۷۴ سانتی‌متر",
+        "speed": "۵ رنگ، مناسب تیراژهای کوچک تا متوسط",
+        "description": "ابعاد ورق حداکثر ۵۲ در ۷۴ سانتی‌متر. مناسب جعبه‌های کوچک و متوسط، کاتالوگ، بروشور و لیبل.",
+        "image": "/images/sections/facilities/do-varaghi-2.webp",
+        "tag": "هایدلبرگ اسپیدمستر ۷۴"
+      },
+      {
+        "id": "roland-700-4c",
+        "category": "printing",
+        "title": "ماشین چاپ افست چهار و نیم ورقی رولند ۷۰۰، چهار رنگ",
+        "spec": "ساخت آلمان، سال ۲۰۰۶ | حداکثر ابعاد ورق: ۷۴ در ۱۰۴ سانتی‌متر",
+        "speed": "۴ رنگ، مناسب تیراژهای بالا",
+        "description": "ساخت آلمان، سال ۲۰۰۶. ابعاد ورق حداکثر ۷۴ در ۱۰۴ سانتی‌متر. مناسب جعبه، کاتالوگ و تیراژهای بالا.",
+        "image": "/images/sections/facilities/roland-700.webp",
+        "tag": "رولند ۷۰۰ آلمان"
+      },
+      {
+        "id": "autobond-thermal-laminator",
+        "category": "finishing",
+        "title": "دستگاه سلفون حرارتی اتوماتیک اتوباند",
+        "spec": "ساخت انگلستان، سال ۲۰۰۷ | ابعاد تا ۱۰۵ در ۷۶ سانتی‌متر",
+        "speed": "سلفون حرارتی روی کاغذ و مقوا",
+        "description": "ساخت انگلستان، سال ۲۰۰۷. روی کاغذ و مقوا تا ابعاد حدود ۱۰۵ در ۷۶ سانتی‌متر سلفون می‌کشد.",
+        "image": "/images/sections/facilities/selofon.webp",
+        "tag": "سلفون حرارتی اتوباند"
+      },
+      {
+        "id": "heidelberg-trendsetter-3244",
         "category": "prepress",
-        "title": "پلیت‌ستر هایدلبرگ Suprasetter 106 CTP",
-        "spec": "لیتوگرافی حرارتی با رزولوشن ۲۵۴۰ dpi",
-        "speed": "تولید ۴۵ زینک در ساعت با فیلتر ترام هیبرید",
-        "description": "پرتودهی لیزری با کالیبراسیون طیف نوری برای انتقال دقیق‌ترین ترام‌های تصویری و پایداری در طول تیراژهای سنگین.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "پیش از چاپ دیجیتال"
-      },
-      {
-        "id": "bobst-novacut-106",
-        "category": "finishing",
-        "title": "دستگاه دایکات اتوماتیک Bobst Novacut 106 E",
-        "spec": "قالب‌زنی، تیغ‌زنی، پوشال‌برداری و برجسته‌سازی",
-        "speed": "سرعت ۸,۰۰۰ برگ در ساعت با دقت ±۰.۰۵ میلی‌متر",
-        "description": "فشار یکنواخت تا ۳۰۰ تن برای برش دقیق انواع جعبه‌های دارویی، آرایشی، فودگرید و هاردباکس‌های سخت.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "تیغ و قالب‌زنی سوئیسی"
-      },
-      {
-        "id": "heidelberg-diana-folder-gluer",
-        "category": "finishing",
-        "title": "خط جعبه‌چسبانی اتوماتیک هایدلبرگ Diana Easy 115",
-        "spec": "چسب گرم و سرد، قفل کف، ۴ گوشه و لاک‌باتم",
-        "speed": "سرعت خروجی تا ۳۰۰ متر در دقیقه",
-        "description": "سیستم اسکن نوری برای بررسی چسب‌خوری بی‌نقص و حذف اتوماتیک جعبه‌های دارای خطای تولید.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "مونتاژ و بسته‌بندی جعبه"
-      },
-      {
-        "id": "thermal-velvet-laminator",
-        "category": "finishing",
-        "title": "خط سلفون‌کشی حرارتی اتوماتیک و مخملی (Soft-Touch)",
-        "spec": "سلفون مات، براق، مخملی، ضدخش و متالایز",
-        "speed": "حرارت کنترل‌شده هیدرولیک تا ۱۰۰ متر در دقیقه",
-        "description": "چسبندگی بی‌نقص بدون ایجاد حباب روی انواع کاغذ و مقواهای سنگین حتی روی فرم‌های با تمپلات رنگی غلیظ.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "پوشش‌های لوکس"
-      },
-      {
-        "id": "xrite-qa-spectro",
-        "category": "quality",
-        "title": "آزمایشگاه کنترل کیفیت و اسپکتروفتومتری X-Rite",
-        "spec": "سنجش ترام، مقاومت سایش Sutherland و ترکیدگی مقوا",
-        "speed": "انطباق تضمین‌شده با استانداردهای دارویی و غذایی",
-        "description": "کالیبراسیون دوره‌ای بر اساس استانداردهای ایزو و تطابق صددرصدی رنگ چاپ با نمونه پروف دیجیتال تأییدشده.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "تضمین کیفیت ISO"
+        "title": "دستگاه لیتوگرافی (کامپیوتر به زینک) هایدلبرگ ترندستر ۳۲۴۴",
+        "spec": "پرتودهی لیزر حرارتی مستقیم بدون فیلم",
+        "speed": "آماده‌سازی و ظهور مستقیم زینک چاپ",
+        "description": "طرح تأییدشده را بدون فیلم و با لیزر حرارتی مستقیم روی زینک می‌زند و زینک همان‌جا ظاهر و آماده چاپ می‌شود.",
+        "image": "/images/sections/facilities/litografi.webp",
+        "tag": "لیتوگرافی CtP"
       }
     ],
     "consultationCta": {
       "title": "نیاز به بررسی فنی پروژه یا بازدید از کارخانه دارید؟",
-      "subtitle": "کارشناسان فنی و مهندسی بسته‌بندی نجم آماده پاسخگویی و هماهنگی جلسه حضوری هستند.",
+      "subtitle": "کارشناسان فنی چاپ نجم آماده پاسخگویی و هماهنگی جلسه حضوری هستند.",
       "button": "درخواست مشاوره و استعلام فنی"
     }
   },
   "EN": {
-    "badge": "Industrial Infrastructure & Production Lines",
-    "title": "Advanced Printing, Die-Cutting & Finishing Machinery",
-    "description": "An integrated facility featuring state-of-the-art multi-color Heidelberg offset presses, Suprasetter CTP lithography, automated Bobst die-cutters, and premium finishing equipment complying with global ISO standards.",
-    "stats": [
-      { "value": "+10,000", "label": "Sq. Meters Production & Warehousing Space" },
-      { "value": "18,000", "label": "Sheets/Hour High-Speed Offset Capacity" },
-      { "value": "ISO 12647-2", "label": "Industrial Color Control Standard" },
-      { "value": "24/7", "label": "Continuous QA & On-Time Scheduled Deliveries" }
-    ],
+    "badge": "Najm Printing Production Equipment",
+    "title": "Actual Printing & Packaging Machinery at Najm",
+    "description": "Verified inventory of active offset printing presses, Computer-to-Plate (CtP) lithography, and thermal lamination equipment at Najm Printing.",
+    "stats": [],
     "categories": [
-      { "key": "all", "label": "All Sections" },
+      { "key": "all", "label": "All Machines" },
       { "key": "printing", "label": "Offset Printing" },
-      { "key": "prepress", "label": "Pre-press & CTP" },
-      { "key": "finishing", "label": "Finishing & Die-Cutting" },
-      { "key": "quality", "label": "Quality Assurance Lab" },
-      { "key": "logistics", "label": "Warehousing & Logistics" }
+      { "key": "prepress", "label": "Lithography (CtP)" },
+      { "key": "finishing", "label": "Thermal Lamination" }
     ],
     "machines": [
       {
-        "id": "heidelberg-xl-106",
+        "id": "heidelberg-speedmaster-5c-1",
         "category": "printing",
-        "title": "Heidelberg Speedmaster XL 106 Offset Press",
-        "spec": "6-Color with In-line Water-based & UV Coating Tower",
-        "speed": "Capacity up to 18,000 sheets/hour",
-        "description": "Equipped with Inpress Control 3 inline spectrophotometry for dynamic auto-register and color density control.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "High-Volume Printing"
+        "title": "Heidelberg Speedmaster B2 Offset Press, 5-Color",
+        "spec": "B2 format, 5 colors (5th unit for spot brand colors)",
+        "speed": "Cartons, catalogs, brochures & labels",
+        "description": "Suitable for small and medium boxes, catalogs, brochures, and labels. The fifth color unit is used for dedicated brand spot colors.",
+        "image": "/images/sections/facilities/do-varaghi-1.webp",
+        "tag": "Heidelberg 5-Color"
       },
       {
-        "id": "heidelberg-suprasetter-ctp",
+        "id": "heidelberg-speedmaster-74-5c",
+        "category": "printing",
+        "title": "Heidelberg Speedmaster 74 Offset Press, 5-Color",
+        "spec": "Max sheet size: 52 × 74 cm",
+        "speed": "5-Color B2 sheet-fed offset",
+        "description": "Maximum sheet size 52 × 74 cm. Ideal for small and medium packaging boxes, catalogs, brochures, and labels.",
+        "image": "/images/sections/facilities/do-varaghi-2.webp",
+        "tag": "Speedmaster 74"
+      },
+      {
+        "id": "roland-700-4c",
+        "category": "printing",
+        "title": "MAN Roland 700 B1 Offset Press, 4-Color",
+        "spec": "Made in Germany, 2006 | Max sheet size: 74 × 104 cm",
+        "speed": "4-Color high-volume offset",
+        "description": "Manufactured in Germany (2006). Maximum sheet size 74 × 104 cm. Suited for packaging cartons, catalogs, and long runs.",
+        "image": "/images/sections/facilities/roland-700.webp",
+        "tag": "Roland 700"
+      },
+      {
+        "id": "autobond-thermal-laminator",
+        "category": "finishing",
+        "title": "Autobond Automatic Thermal Laminator",
+        "spec": "Made in UK, 2007 | Up to 105 × 76 cm",
+        "speed": "Thermal lamination for paper & board",
+        "description": "Manufactured in the UK (2007). Applies thermal lamination on paper and paperboard sheets up to approximately 105 × 76 cm.",
+        "image": "/images/sections/facilities/selofon.webp",
+        "tag": "Autobond Laminator"
+      },
+      {
+        "id": "heidelberg-trendsetter-3244",
         "category": "prepress",
-        "title": "Heidelberg Suprasetter 106 CTP System",
-        "spec": "Thermal Plate Imaging at 2540 dpi resolution",
-        "speed": "Up to 45 plates/hour with hybrid screening",
-        "description": "Laser diode thermal imaging ensuring razor-sharp halftone dot reproduction and robust press stability.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "Digital Pre-Press"
-      },
-      {
-        "id": "bobst-novacut-106",
-        "category": "finishing",
-        "title": "Bobst Novacut 106 E Autoplaten Die-Cutter",
-        "spec": "Die-cutting, Creasing, Stripping & Embossing",
-        "speed": "8,000 sheets/hour at ±0.05mm precision",
-        "description": "Delivers up to 300 metric tons of cutting force for pharmaceutical, cosmetic, and luxury rigid boxes.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "Swiss Die-Cutting"
-      },
-      {
-        "id": "heidelberg-diana-folder-gluer",
-        "category": "finishing",
-        "title": "Heidelberg Diana Easy 115 Automatic Folder-Gluer",
-        "spec": "Hot-melt & cold glue, crash-lock bottom, 4-corner cartons",
-        "speed": "Operating speeds up to 300 m/min",
-        "description": "Optical sensor inspection ensures flawless glue application and automatic ejection of defect cartons.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "Box Folding & Gluing"
-      },
-      {
-        "id": "thermal-velvet-laminator",
-        "category": "finishing",
-        "title": "Automatic Thermal & Soft-Touch Velvet Laminator",
-        "spec": "Matte, Gloss, Anti-scratch & Soft-Touch Velvet Films",
-        "speed": "Hydraulic temperature control up to 100 m/min",
-        "description": "Bubble-free adhesion on heavy cardboards and dark ink coverages without delamination.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "Luxury Coatings"
-      },
-      {
-        "id": "xrite-qa-spectro",
-        "category": "quality",
-        "title": "X-Rite Quality Assurance & Spectrophotometry Lab",
-        "spec": "Halftone analysis, Sutherland rub testing, burst test",
-        "speed": "Pharmaceutical & Food-Grade GMP compliance",
-        "description": "Continuous ISO color calibration ensuring 100% fidelity between approved digital proofs and run sheets.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "ISO Quality Guarantee"
+        "title": "Heidelberg Trendsetter 3244 CtP System",
+        "spec": "Filmless thermal laser plate imaging",
+        "speed": "Direct plate exposure & processing",
+        "description": "Images approved print artwork directly onto printing plates using a thermal laser without film, ready for immediate press mounting.",
+        "image": "/images/sections/facilities/litografi.webp",
+        "tag": "CtP Pre-Press"
       }
     ],
     "consultationCta": {
       "title": "Need technical consultation or a factory tour?",
-      "subtitle": "Najm engineering specialists are ready to discuss your structural requirements and quote your project.",
+      "subtitle": "Najm specialists are ready to discuss your printing requirements and schedule a visit.",
       "button": "Request Technical Consultation"
     }
   },
   "AR": {
-    "badge": "البنية التحتية الصناعية وخطوط إنتاج مطبعة نجم",
-    "title": "المرافق والمعدات والآلات الحديثة للطباعة والتغليف",
-    "description": "منظومة متكاملة من أحدث ماكينات طباعة الأوفست من هايدلبرغ، وليثوغرافيا CTP الذكية، وخطوط بوبست الأوتوماتيكية لقص وتكسير القوالب وخدمات ما بعد الطباعة بأعلى معايير الجودة العالمية.",
-    "stats": [
-      { "value": "+١٠,٠٠٠", "label": "متر مربع مساحة خطوط الإنتاج والمستودعات" },
-      { "value": "١٨,٠٠٠", "label": "ورقة في الساعة سعة طباعة الأوفست متعددة الألوان" },
-      { "value": "٩٩.٨٪", "label": "دقة مطابقة الألوان مع معايير ISO 12647" },
-      { "value": "٢٤/٧", "label": "مراقبة جودة مستمرة والتزام بمواعيد التسليم" }
-    ],
+    "badge": "معدات وخطوط إنتاج مطبعة نجم",
+    "title": "الماكينات والمعدات الفعلية للطباعة والتغليف في نجم",
+    "description": "القائمة الفعلية للماكينات العاملة في طباعة الأوفست، والليثوغرافيا (CtP)، والسلفنة الحرارية في مصنع نجم للطباعة والتغليف.",
+    "stats": [],
     "categories": [
-      { "key": "all", "label": "جميع الأقسام" },
-      { "key": "printing", "label": "طباعة الأوفست الحديثة" },
-      { "key": "prepress", "label": "ما قبل الطباعة والليثوغرافيا" },
-      { "key": "finishing", "label": "ما بعد الطباعة والتشطيب" },
-      { "key": "quality", "label": "مختبر ضبط الجودة" },
-      { "key": "logistics", "label": "التخزين والخدمات اللوجستية" }
+      { "key": "all", "label": "جميع الماكينات" },
+      { "key": "printing", "label": "طباعة الأوفست" },
+      { "key": "prepress", "label": "الليثوغرافيا (CtP)" },
+      { "key": "finishing", "label": "السلفنة الحرارية" }
     ],
     "machines": [
       {
-        "id": "heidelberg-xl-106",
+        "id": "heidelberg-speedmaster-5c-1",
         "category": "printing",
-        "title": "ماكينة طباعة أوفست هايدلبرغ Speedmaster XL 106",
-        "spec": "٦ ألوان مع برج ورنيش مائي وUV",
-        "speed": "سعة ١٨,٠٠٠ ورقة في الساعة",
-        "description": "مزودة بنظام قياس الطيف الذكي Inpress Control 3 لضبط تطابق الألوان تلقائياً دون إيقاف الماكينة.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "طباعة صناعية للكميات الكبيرة"
+        "title": "ماكينة طباعة أوفست هايدلبرغ سبيدماستر، خمسة ألوان",
+        "spec": "٥ ألوان (اللون الخامس للألوان الخاصة بالعلامة التجارية)",
+        "speed": "مناسبة للعلب والكتالوجات والبروشورات والملصقات",
+        "description": "مناسبة للعلب الصغيرة والمتوسطة، والكتالوجات، والبروشورات، والملصقات. يُستخدم اللون الخامس لألوان العلامة التجارية الخاصة.",
+        "image": "/images/sections/facilities/do-varaghi-1.webp",
+        "tag": "هايدلبرغ ٥ ألوان"
       },
       {
-        "id": "heidelberg-suprasetter-ctp",
+        "id": "heidelberg-speedmaster-74-5c",
+        "category": "printing",
+        "title": "ماكينة طباعة أوفست هايدلبرغ سبيدماستر ٧٤، خمسة ألوان",
+        "spec": "الحد الأقصى لمقاس الورق: ٥٢ × ٧٤ سم",
+        "speed": "٥ ألوان للكميات الصغيرة والمتوسطة",
+        "description": "مقاس الورق حتى ٥٢ في ٧٤ سنتيمتر. مناسبة للعلب الصغيرة والمتوسطة، والكتالوجات، والبروشورات، والملصقات.",
+        "image": "/images/sections/facilities/do-varaghi-2.webp",
+        "tag": "سبيدماستر ٧٤"
+      },
+      {
+        "id": "roland-700-4c",
+        "category": "printing",
+        "title": "ماكينة طباعة أوفست رولند ٧٠٠، أربعة ألوان",
+        "spec": "صنع ألمانيا، سنة ٢٠٠٦ | مقاس الورق حتى ٧٤ × ١٠٤ سم",
+        "speed": "٤ ألوان للكميات الكبيرة",
+        "description": "صنع ألمانيا، سنة ٢٠٠٦. أبعاد الورق القصوى ٧٤ في ١٠٤ سنتيمتر. مناسبة للعلب والكتالوجات والكميات الكبيرة.",
+        "image": "/images/sections/facilities/roland-700.webp",
+        "tag": "رولند ٧٠٠"
+      },
+      {
+        "id": "autobond-thermal-laminator",
+        "category": "finishing",
+        "title": "ماكينة سلفان حراري أوتوماتيكية أوتوباند",
+        "spec": "صنع بريطانيا، سنة ٢٠٠٧ | حتى مقاس ١٠٥ × ٧٦ سم",
+        "speed": "سلفنة حرارية للورق والكرتون",
+        "description": "صنع إنجلترا، سنة ٢٠٠٧. تقوم بالسلفنة الحرارية على الورق والكرتون حتى أبعاد تقارب ١٠٥ في ٧٦ سنتيمتر.",
+        "image": "/images/sections/facilities/selofon.webp",
+        "tag": "سلفان أوتوباند"
+      },
+      {
+        "id": "heidelberg-trendsetter-3244",
         "category": "prepress",
-        "title": "جهاز بليت سيتر هايدلبرغ Suprasetter 106 CTP",
-        "spec": "ليثوغرافيا حرارية بدقة ٢٥٤٠ نقطة في البوصة",
-        "speed": "إنتاج ٤٥ صفيحة في الساعة مع معالجة هجينة",
-        "description": "تعريض ليزري فائق الدقة لنقل أدق تفاصيل التصميم وثبات الألوان خلال فترات الطباعة الطويلة.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "ما قبل الطباعة الرقمية"
-      },
-      {
-        "id": "bobst-novacut-106",
-        "category": "finishing",
-        "title": "ماكينة دایکات أوتوماتيكية Bobst Novacut 106 E",
-        "spec": "قص القوالب، التكسير، إزالة الزوائد والنقش البارز",
-        "speed": "سرعة ٨,٠٠٠ ورقة في الساعة بدقة ±۰.۰۵ ملم",
-        "description": "ضغط متجانس يصل إلى ۳۰۰ طن لقص عبوات الأدوية ومستحضرات التجميل والعلب الفاخرة بدقة متناهية.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "قص قوالب سويسري"
-      },
-      {
-        "id": "heidelberg-diana-folder-gluer",
-        "category": "finishing",
-        "title": "خط طي ولصق العلب الأوتوماتيكي هايدلبرغ Diana Easy 115",
-        "spec": "غراء ساخن وبارد، قفل سفلي، و٤ زوايا",
-        "speed": "سرعة تشغيل تصل إلى ۳۰۰ متر في الدقيقة",
-        "description": "نظام فحص ضوئي يضمن لصقاً متقناً واستبعاداً تلقائياً لأي علبة تحتوي على عيب مصنعي.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "تجميع ولصق العلب"
-      },
-      {
-        "id": "thermal-velvet-laminator",
-        "category": "finishing",
-        "title": "خط سلفنة حراري ومخملي أوتوماتيكي (Soft-Touch)",
-        "spec": "سلفان مطفي، لامع، مخملي، ومقاوم للخدش",
-        "speed": "تحكم حراري هيدروليكي حتى ۱۰۰ متر في الدقيقة",
-        "description": "التصاق مثالي بدون فقاعات هواء على الكرتون والورق المقوى حتى مع التغطيات اللونية الكثيفة.",
-        "image": "/images/sections/facilities/facilities-1.avif",
-        "tag": "تغليفات فاخرة"
-      },
-      {
-        "id": "xrite-qa-spectro",
-        "category": "quality",
-        "title": "مختبر ضبط الجودة وقياس الطيف X-Rite",
-        "spec": "فحص التدرج اللوني، اختبار مقاومة الاحتكاك وقوة الانفجار",
-        "speed": "مطابقة معايير التصنيع الجيد للأدوية والأغذية",
-        "description": "معايرة دورية وفق معايير ISO لضمان مطابقة بنسبة ۱۰۰٪ بين البروفة المعتمدة والمطبوعات النهائية.",
-        "image": "/images/sections/facilities/machines-1.avif",
-        "tag": "ضمان جودة ISO"
+        "title": "جهاز ليثوغرافيا (كمبيوتر إلى زنك) هايدلبرغ ترندستر ٣٢٤٤",
+        "spec": "تعريض ليزر حراري مباشر بدون فيلم",
+        "speed": "تجهيز الزنكات مباشرة للطباعة",
+        "description": "ينقل التصميم المعتمد بدون فيلم وبواسطة ليزر حراري مباشرة إلى الزنك ويتم إظهاره وتجهيزه للطباعة في الموقع نفسه.",
+        "image": "/images/sections/facilities/litografi.webp",
+        "tag": "ليثوغرافيا CtP"
       }
     ],
     "consultationCta": {
       "title": "هل تحتاج إلى استشارة فنية أو زيارة للمصنع؟",
-      "subtitle": "مهندسو التغليف والطباعة في نجم جاهزون لمناقشة مشروعك وتقديم عروض أسعار دقيقة.",
-      "button": "طلب استشارة واستعلام فني"
+      "subtitle": "فريق نجم الفني مستعد للرد وتنسيق اجتماع حضوري لمشروعك.",
+      "button": "طلب استشارة فنية"
     }
   }
 }

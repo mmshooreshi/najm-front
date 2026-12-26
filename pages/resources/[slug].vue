@@ -56,7 +56,7 @@
         </div>
 
         <a
-          :href="currentResource.downloadUrl || '#'"
+          :href="resolvedDownloadUrl"
           download
           class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-xs whitespace-nowrap text-d4"
         >
@@ -163,6 +163,15 @@ const currentResource = computed(() => {
     ...fallbackResource,
     title: slug.value.replace(/-/g, ' ') || fallbackResource.title
   }
+})
+
+const resolvedDownloadUrl = computed(() => {
+  const raw = currentResource.value.downloadUrl
+  if (raw && raw !== '#') return raw
+  if (slug.value.includes('cmyk') || slug.value.includes('color')) {
+    return '/downloads/cmyk-color-guide-najm.pdf'
+  }
+  return '/downloads/cmyk-color-guide-najm.pdf'
 })
 
 useAppSeo({

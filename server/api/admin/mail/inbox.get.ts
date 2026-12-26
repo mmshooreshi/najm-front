@@ -15,5 +15,7 @@ export default defineEventHandler(async (event) => {
     return { ok: false, error: 'دسترسی به این صندوق ایمیل مجاز نیست.' }
   }
   const mailbox = requested || allowedMailboxes[0]
-  return fetchInboxViaJmap(mailbox, 25)
+  const rawFolder = String(query.folder || 'inbox').toLowerCase()
+  const folder = (['inbox', 'sent', 'drafts', 'archive', 'junk', 'trash'].includes(rawFolder) ? rawFolder : 'inbox') as any
+  return fetchInboxViaJmap(mailbox, 40, folder)
 })

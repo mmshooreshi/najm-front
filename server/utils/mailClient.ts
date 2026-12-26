@@ -155,7 +155,9 @@ function getMailboxPassword(cfg: MailSystemConfig, email: string): string {
   return cfg.mailboxConfigs?.[email]?.password || cfg.password || ''
 }
 
-export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
+export type MailFolderRole = 'inbox' | 'sent' | 'drafts' | 'archive' | 'junk' | 'trash'
+
+export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 40, folder: MailFolderRole = 'inbox') {
   const cfg = await readMailConfigAsync()
   const user = mailboxEmail || cfg.primaryEmail
   const pass = getMailboxPassword(cfg, user)
@@ -164,7 +166,9 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
       ok: false,
       configured: false,
       error: `گذرواژه صندوق ${user} هنوز تنظیم نشده است.`,
-      messages: []
+      messages: [],
+      folders: [],
+      contacts: []
     }
   }
 
@@ -179,57 +183,384 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 25) {
     const accountId = session?.primaryAccounts?.['urn:ietf:params:jmap:mail']
     const apiUrl = session?.apiUrl || cfg.jmapUrl
     if (!accountId) {
-      return { ok: false, configured: true, error: 'اکانت JMAP یافت نشد.', messages: [] }
+      return { ok: false, configured: true, error: 'اکانت JMAP یافت نشد.', messages: [], folders: [], contacts: [] }
+    }
+
+    // 1. Discover real JMAP folders + counts
+    const mbRes: any = await $fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      timeout: 6000,
+      body: {
+        using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+        methodCalls: [
+          ['Mailbox/get', { accountId, properties: ['id', 'name', 'role', 'totalEmails', 'unreadEmails'] }, 'mb1']
+        ]
+      }
+    })
+    const rawMailboxes: any[] = mbRes?.methodResponses?.[0]?.[1]?.list || []
+    const findByRole = (role: string) => rawMailboxes.find((m) => m.role === role)
+    const folders = (['inbox', 'sent', 'drafts', 'archive', 'junk', 'trash'] as MailFolderRole[]).map((role) => {
+      const m = findByRole(role)
+      return {
+        role,
+        id: m?.id || '',
+        total: Number(m?.totalEmails || 0),
+        unread: Number(m?.unreadEmails || 0)
+      }
+    })
+
+    const targetMb = findByRole(folder) || findByRole('inbox') || rawMailboxes[0]
+    const inboxMb = findByRole('inbox')
+
+    const calls: any[] = [
+      [
+        'Email/query',
+        {
+          accountId,
+          filter: targetMb?.id ? { inMailbox: targetMb.id } : undefined,
+          sort: [{ property: 'receivedAt', isAscending: false }],
+          limit
+        },
+        'q1'
+      ],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'q1', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'subject', 'from', 'to', 'cc', 'bcc', 'receivedAt', 'preview', 'keywords', 'mailboxIds', 'textBody', 'bodyValues'],
+          fetchTextBodyValues: true
+        },
+        'g1'
+      ]
+    ]
+
+    // When viewing Sent folder, also scan Inbox for recent MAILER-DAEMON bounces
+    if (folder === 'sent' && inboxMb?.id) {
+      calls.push([
+        'Email/query',
+        {
+          accountId,
+          filter: { inMailbox: inboxMb.id, from: 'MAILER-DAEMON' },
+          sort: [{ property: 'receivedAt', isAscending: false }],
+          limit: 20
+        },
+        'bq1'
+      ])
+      calls.push([
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'bq1', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'receivedAt', 'preview', 'textBody', 'bodyValues'],
+          fetchTextBodyValues: true
+        },
+        'bg1'
+      ])
     }
 
     const queryRes: any = await $fetch(apiUrl, {
       method: 'POST',
       headers,
-      timeout: 7000,
+      timeout: 8000,
       body: {
         using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
-        methodCalls: [
-          ['Email/query', { accountId, sort: [{ property: 'receivedAt', isAscending: false }], limit }, 'q1'],
-          [
-            'Email/get',
-            {
-              accountId,
-              '#ids': { resultOf: 'q1', name: 'Email/query', path: '/ids' },
-              properties: ['id', 'subject', 'from', 'to', 'cc', 'receivedAt', 'preview', 'keywords', 'textBody', 'bodyValues'],
-              fetchTextBodyValues: true
-            },
-            'g1'
-          ]
-        ]
+        methodCalls: calls
       }
     })
 
-    const list = queryRes?.methodResponses?.[1]?.[1]?.list || []
+    const list: any[] = queryRes?.methodResponses?.[1]?.[1]?.list || []
+    const bounceList: any[] = folder === 'sent' ? (queryRes?.methodResponses?.[3]?.[1]?.list || []) : []
+    const bounces = bounceList.map((b: any) => {
+      const pid = b.textBody?.[0]?.partId
+      const text = (pid && b.bodyValues?.[pid]?.value) || b.preview || ''
+      return {
+        ts: new Date(b.receivedAt || 0).getTime(),
+        text: String(text)
+      }
+    })
+
+    const contactMap = new Map<string, string>()
+    const addContact = (email?: string, name?: string) => {
+      const e = String(email || '').trim().toLowerCase()
+      if (!e || !e.includes('@') || e.includes('mailer-daemon')) return
+      if (!contactMap.has(e)) contactMap.set(e, String(name || '').trim())
+    }
+
     const messages = list.map((m: any) => {
       const partId = m.textBody?.[0]?.partId
       const fullText = (partId && m.bodyValues?.[partId]?.value) || m.preview || ''
+      const fromEmail = m.from?.[0]?.email || ''
+      const fromName = m.from?.[0]?.name || fromEmail || 'ناشناس'
+      const toList: any[] = Array.isArray(m.to) ? m.to : []
+      const ccList: any[] = Array.isArray(m.cc) ? m.cc : []
+      const bccList: any[] = Array.isArray(m.bcc) ? m.bcc : []
+
+      addContact(fromEmail, m.from?.[0]?.name)
+      for (const t of toList) addContact(t.email, t.name)
+      for (const c of ccList) addContact(c.email, c.name)
+
+      let deliveryStatus: 'delivered' | 'bounced' | 'draft' | 'received' = folder === 'drafts' ? 'draft' : folder === 'sent' ? 'delivered' : 'received'
+      let bounceReason = ''
+      if (folder === 'sent' && toList.length > 0 && bounces.length > 0) {
+        const sentTs = new Date(m.receivedAt || 0).getTime()
+        const recipients = toList.map((t) => String(t.email || '').toLowerCase()).filter(Boolean)
+        const matchedBounce = bounces.find(
+          (b) =>
+            b.ts >= sentTs - 10_000 &&
+            b.ts <= sentTs + 15 * 60_000 &&
+            recipients.some((rcpt) => b.text.toLowerCase().includes(rcpt))
+        )
+        if (matchedBounce) {
+          deliveryStatus = 'bounced'
+          bounceReason = matchedBounce.text.slice(0, 260)
+        }
+      }
+
+      const isBounceNotice = fromEmail.toLowerCase().includes('mailer-daemon')
+      const kw = m.keywords || {}
+      const labels = Object.keys(kw)
+        .filter((k) => k.startsWith('najm:') && kw[k])
+        .map((k) => k.slice(5))
+
       return {
         id: m.id,
         subject: m.subject || '(بدون موضوع)',
-        from: m.from?.[0]?.name || m.from?.[0]?.email || 'ناشناس',
-        fromEmail: m.from?.[0]?.email || '',
-        to: m.to?.map((t: any) => t.email).join(', ') || user,
-        cc: m.cc?.map((c: any) => c.email).join(', ') || '',
+        from: fromName,
+        fromEmail,
+        to: toList.map((t: any) => t.email).filter(Boolean).join(', ') || (folder === 'drafts' ? '' : user),
+        cc: ccList.map((c: any) => c.email).filter(Boolean).join(', '),
+        bcc: bccList.map((c: any) => c.email).filter(Boolean).join(', '),
         receivedAt: m.receivedAt,
         preview: m.preview || '',
         body: fullText,
-        unread: !m.keywords?.['$seen']
+        unread: !kw['$seen'],
+        flagged: Boolean(kw['$flagged']),
+        labels,
+        isDraft: folder === 'drafts' || Boolean(kw['$draft']),
+        isBounceNotice,
+        deliveryStatus,
+        bounceReason
       }
     })
 
-    return { ok: true, configured: true, messages }
+    const contacts = Array.from(contactMap.entries()).map(([email, name]) => ({ email, name }))
+    return { ok: true, configured: true, folder, folders, messages, contacts }
   } catch (err: any) {
     return {
       ok: false,
       configured: true,
       error: err?.message || 'خطا در اتصال به سرور Stalwart JMAP',
-      messages: []
+      messages: [],
+      folders: [],
+      contacts: []
     }
+  }
+}
+
+export async function saveDraftViaJmap(input: {
+  fromEmail: string
+  draftId?: string
+  to?: string
+  cc?: string
+  bcc?: string
+  subject?: string
+  body?: string
+}) {
+  const cfg = await readMailConfigAsync()
+  const user = input.fromEmail || cfg.primaryEmail
+  const pass = getMailboxPassword(cfg, user)
+  if (!cfg.jmapUrl || !user || !pass) {
+    return { ok: false, error: `گذرواژه صندوق ${user} تنظیم نشده است.` }
+  }
+  const headers = {
+    Authorization: buildAuthHeader(user, pass),
+    'Content-Type': 'application/json'
+  }
+  try {
+    const session: any = await $fetch(cfg.jmapUrl.replace(/\/+$/, '') + '/session', { headers, timeout: 6000 })
+    const accountId = session?.primaryAccounts?.['urn:ietf:params:jmap:mail']
+    const apiUrl = session?.apiUrl || cfg.jmapUrl
+    if (!accountId) return { ok: false, error: 'اکانت JMAP یافت نشد.' }
+
+    const mbRes: any = await $fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      timeout: 6000,
+      body: {
+        using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+        methodCalls: [['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'mb1']]
+      }
+    })
+    const draftsMb = (mbRes?.methodResponses?.[0]?.[1]?.list || []).find((m: any) => m.role === 'drafts')?.id
+    if (!draftsMb) return { ok: false, error: 'پوشه پیش‌نویس در سرور یافت نشد.' }
+
+    const parseAddr = (raw?: string) =>
+      (raw || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter((e) => e.includes('@'))
+        .map((email) => ({ email }))
+
+    const senderName = cfg.mailboxConfigs?.[user]?.displayName || undefined
+    const methodCalls: any[] = []
+    if (input.draftId) {
+      methodCalls.push(['Email/set', { accountId, destroy: [input.draftId] }, 'd0'])
+    }
+    methodCalls.push([
+      'Email/set',
+      {
+        accountId,
+        create: {
+          draft1: {
+            mailboxIds: { [draftsMb]: true },
+            keywords: { $draft: true, $seen: true },
+            from: [{ email: user, ...(senderName ? { name: senderName } : {}) }],
+            to: parseAddr(input.to),
+            ...(parseAddr(input.cc).length ? { cc: parseAddr(input.cc) } : {}),
+            ...(parseAddr(input.bcc).length ? { bcc: parseAddr(input.bcc) } : {}),
+            subject: input.subject || '',
+            bodyValues: { body1: { value: input.body || '', charset: 'utf-8' } },
+            textBody: [{ partId: 'body1', type: 'text/plain' }]
+          }
+        }
+      },
+      'e1'
+    ])
+
+    const res: any = await $fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      timeout: 8000,
+      body: { using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'], methodCalls }
+    })
+    const lastResp = res?.methodResponses?.find((r: any) => r[2] === 'e1')?.[1]
+    const createdId = lastResp?.created?.draft1?.id
+    return { ok: Boolean(createdId), draftId: createdId || '' }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'ذخیره پیش‌نویس ناموفق بود.' }
+  }
+}
+
+export async function updateEmailActionViaJmap(
+  mailboxEmail: string,
+  emailId: string,
+  action: 'read' | 'unread' | 'flag' | 'unflag' | 'label_add' | 'label_remove' | 'archive' | 'trash' | 'delete' | 'restore' | 'spam',
+  label?: string
+) {
+  const cfg = await readMailConfigAsync()
+  const user = mailboxEmail || cfg.primaryEmail
+  const pass = getMailboxPassword(cfg, user)
+  if (!cfg.jmapUrl || !user || !pass) {
+    return { ok: false, error: `گذرواژه صندوق ${user} تنظیم نشده است.` }
+  }
+  const headers = {
+    Authorization: buildAuthHeader(user, pass),
+    'Content-Type': 'application/json'
+  }
+  try {
+    const session: any = await $fetch(cfg.jmapUrl.replace(/\/+$/, '') + '/session', { headers, timeout: 6000 })
+    const accountId = session?.primaryAccounts?.['urn:ietf:params:jmap:mail']
+    const apiUrl = session?.apiUrl || cfg.jmapUrl
+    if (!accountId) return { ok: false, error: 'اکانت JMAP یافت نشد.' }
+
+    if (action === 'delete') {
+      await $fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        timeout: 6000,
+        body: {
+          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+          methodCalls: [['Email/set', { accountId, destroy: [emailId] }, 'del1']]
+        }
+      })
+      return { ok: true }
+    }
+
+    if (action === 'read' || action === 'unread' || action === 'flag' || action === 'unflag' || action === 'label_add' || action === 'label_remove') {
+      const updatePatch: Record<string, any> = {}
+      if (action === 'read') updatePatch['keywords/$seen'] = true
+      else if (action === 'unread') updatePatch['keywords/$seen'] = null
+      else if (action === 'flag') updatePatch['keywords/$flagged'] = true
+      else if (action === 'unflag') updatePatch['keywords/$flagged'] = null
+      else if (action === 'label_add' && label) updatePatch[`keywords/najm:${label}`] = true
+      else if (action === 'label_remove' && label) updatePatch[`keywords/najm:${label}`] = null
+
+      await $fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        timeout: 6000,
+        body: {
+          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+          methodCalls: [
+            [
+              'Email/set',
+              {
+                accountId,
+                update: {
+                  [emailId]: updatePatch
+                }
+              },
+              'u1'
+            ]
+          ]
+        }
+      })
+      return { ok: true }
+    }
+
+    const mbRes: any = await $fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      timeout: 6000,
+      body: {
+        using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+        methodCalls: [['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'mb1']]
+      }
+    })
+    const mbs: any[] = mbRes?.methodResponses?.[0]?.[1]?.list || []
+    const roleMap: Record<string, string> = { archive: 'archive', trash: 'trash', spam: 'junk', restore: 'inbox' }
+    let targetId = mbs.find((m) => m.role === roleMap[action])?.id
+
+    // Auto-create Archive mailbox if it doesn't exist yet on this account
+    if (!targetId && action === 'archive') {
+      const cr: any = await $fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        timeout: 6000,
+        body: {
+          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+          methodCalls: [['Mailbox/set', { accountId, create: { arc: { name: 'Archive', role: 'archive' } } }, 'mc1']]
+        }
+      })
+      targetId = cr?.methodResponses?.[0]?.[1]?.created?.arc?.id
+    }
+    if (!targetId) return { ok: false, error: 'پوشه مقصد یافت نشد.' }
+
+    await $fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      timeout: 6000,
+      body: {
+        using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+        methodCalls: [
+          [
+            'Email/set',
+            {
+              accountId,
+              update: {
+                [emailId]: { mailboxIds: { [targetId]: true } }
+              }
+            },
+            'mv1'
+          ]
+        ]
+      }
+    })
+    return { ok: true }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'اجرای عملیات روی ایمیل ناموفق بود.' }
   }
 }
 

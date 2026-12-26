@@ -5,6 +5,7 @@ import {
   readAdminDirectory,
   saveAdminDirectory,
   deletePocketBaseUser,
+  syncAdminsToContactPage,
   logAdminActivity
 } from '~/server/utils/adminStore'
 
@@ -38,6 +39,7 @@ export default defineEventHandler(async (event) => {
 
   dir.admins = dir.admins.filter((a) => a.id !== id)
   await saveAdminDirectory(dir)
+  await syncAdminsToContactPage(dir.admins).catch(() => {})
   await deletePocketBaseUser(target.email, target.pbUserId).catch(() => {})
 
   await logAdminActivity({

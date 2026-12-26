@@ -32,8 +32,10 @@ export interface AdminAccount {
   email: string
   phone: string
   role: DashRoleId
+  roleLabel?: string
   isSuperAdmin: boolean
   active: boolean
+  showOnContact?: boolean
   mailboxAddress?: string
   permissions: DashPermissionsMap
   passwordHash?: string
@@ -198,9 +200,15 @@ const STAFF_EMAIL_MAP: Record<string, { email: string; mailboxAddress: string; l
     mailboxAddress: 's.tavangar@chapenajm.com',
     legacyEmails: ['saeed-dt@chapenajm.com']
   },
+  chahi: {
+    email: 'chahi@chapenajm.com',
+    mailboxAddress: 'chahi@chapenajm.com',
+    legacyEmails: ['shahi@chapenajm.com']
+  },
   shahi: {
-    email: 'shahi@chapenajm.com',
-    mailboxAddress: 'shahi@chapenajm.com'
+    email: 'chahi@chapenajm.com',
+    mailboxAddress: 'chahi@chapenajm.com',
+    legacyEmails: ['shahi@chapenajm.com']
   },
   vojdani: {
     email: 's.vojdani@chapenajm.com',
@@ -215,17 +223,29 @@ const STAFF_EMAIL_MAP: Record<string, { email: string; mailboxAddress: string; l
     email: 'piri@chapenajm.com',
     mailboxAddress: 'piri@chapenajm.com'
   },
+  keleidary: {
+    email: 'keleidary@chapenajm.com',
+    mailboxAddress: 'keleidary@chapenajm.com',
+    legacyEmails: ['kalheidari@chapenajm.com']
+  },
   kalheidari: {
-    email: 'kalheidari@chapenajm.com',
-    mailboxAddress: 'kalheidari@chapenajm.com'
+    email: 'keleidary@chapenajm.com',
+    mailboxAddress: 'keleidary@chapenajm.com',
+    legacyEmails: ['kalheidari@chapenajm.com']
   },
   rahmani: {
     email: 'rahmani@chapenajm.com',
     mailboxAddress: 'rahmani@chapenajm.com'
   },
+  berahmandpour: {
+    email: 'berahmandpour@chapenajm.com',
+    mailboxAddress: 'berahmandpour@chapenajm.com',
+    legacyEmails: ['barahmand@chapenajm.com']
+  },
   barahmand: {
-    email: 'barahmand@chapenajm.com',
-    mailboxAddress: 'barahmand@chapenajm.com'
+    email: 'berahmandpour@chapenajm.com',
+    mailboxAddress: 'berahmandpour@chapenajm.com',
+    legacyEmails: ['barahmand@chapenajm.com']
   },
   hasanpour: {
     email: 'hasanpour@chapenajm.com',
@@ -670,4 +690,100 @@ export async function buildWeeklyActivitySummary(days = 7) {
 
 export function createPasswordHash(password: string): string {
   return hashPasswordLocal(password)
+}
+
+const DEFAULT_HIDDEN_FROM_CONTACT = new Set(['shooreshi', 'h.safari'])
+
+export function isAdminVisibleOnContact(admin: Pick<AdminAccount, 'id' | 'active' | 'showOnContact'>): boolean {
+  if (admin.active === false) return false
+  if (typeof admin.showOnContact === 'boolean') return admin.showOnContact
+  return !DEFAULT_HIDDEN_FROM_CONTACT.has(admin.id)
+}
+
+function toDialablePhone(display: string, intl = false): string {
+  const digits = String(display || '')
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/\D/g, '')
+  if (digits.length >= 10) {
+    if (intl) return digits.startsWith('0') ? `+98${digits.slice(1)}` : `+${digits}`
+    return digits
+  }
+  return intl ? '+982166797911' : '02166797911'
+}
+
+/**
+ * Single Source of Truth: sync active/visible admins from /dash/admins
+ * directly to the public Contact Page departmentDirectory (FA + email/phone in EN/AR).
+ */
+export async function syncAdminsToContactPage(admins: AdminAccount[]): Promise<boolean> {
+  try {
+    const contactFile = path.join(DATA_DIR, 'content', 'contact.json')
+    const remote = await fetchPbPageDoc<Record<string, any>>('contact')
+    const current = remote || readLocalJson<Record<string, any>>(contactFile) || {}
+
+    const prevEn: any[] = Array.isArray(current?.EN?.departmentDirectory) ? current.EN.departmentDirectory : []
+    const prevAr: any[] = Array.isArray(current?.AR?.departmentDirectory) ? current.AR.departmentDirectory : []
+
+    const findMatch = (list: any[], email: string, name: string) =>
+      list.find((x) => (x.email || '').toLowerCase() === email.toLowerCase()) ||
+      list.find((x) => x.name === name)
+
+    const visible = admins.filter((a) => isAdminVisibleOnContact(a))
+
+    const faList = visible.map((a) => {
+      const email = (a.mailboxAddress || a.email || '').trim().toLowerCase()
+      const display = (a.phone || '').trim() || 'تلفن ثابت'
+      const name = a.name.startsWith('آقای ') || a.name.startsWith('خانم ') || a.name.startsWith('مهندس ')
+        ? (a.name.startsWith('مهندس ') ? `آقای ${a.name}` : a.name)
+        : `آقای ${a.name}`
+      return {
+        name,
+        role: a.title || '',
+        tel: toDialablePhone(display, false),
+        display,
+        email
+      }
+    })
+
+    const enList = visible.map((a) => {
+      const email = (a.mailboxAddress || a.email || '').trim().toLowerCase()
+      const displayFa = (a.phone || '').trim() || 'تلفن ثابت'
+      const prev = findMatch(prevEn, email, a.name)
+      const isLandline = !displayFa || displayFa.includes('تلفن') || displayFa.includes('ثابت')
+      return {
+        name: prev?.name || a.name,
+        role: prev?.role || a.title || '',
+        tel: toDialablePhone(displayFa, true),
+        display: isLandline ? 'Landline' : (prev?.display && prev.display !== 'Landline' ? prev.display : toDialablePhone(displayFa, false)),
+        email
+      }
+    })
+
+    const arList = visible.map((a) => {
+      const email = (a.mailboxAddress || a.email || '').trim().toLowerCase()
+      const displayFa = (a.phone || '').trim() || 'تلفن ثابت'
+      const prev = findMatch(prevAr, email, a.name)
+      const isLandline = !displayFa || displayFa.includes('تلفن') || displayFa.includes('ثابت')
+      return {
+        name: prev?.name || a.name,
+        role: prev?.role || a.title || '',
+        tel: toDialablePhone(displayFa, true),
+        display: isLandline ? 'هاتف ثابت' : (prev?.display && prev.display !== 'هاتف ثابت' ? prev.display : displayFa),
+        email
+      }
+    })
+
+    const nextDoc = {
+      ...current,
+      FA: { ...(current.FA || {}), departmentDirectory: faList },
+      EN: { ...(current.EN || {}), departmentDirectory: enList },
+      AR: { ...(current.AR || {}), departmentDirectory: arList }
+    }
+
+    writeLocalJson(contactFile, nextDoc)
+    return await savePbPageDoc('contact', nextDoc)
+  } catch {
+    return false
+  }
 }

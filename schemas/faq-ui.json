@@ -2,7 +2,7 @@
   "FA": {
     "stats": "مرکز راهنما و پاسخ به سوالات متداول",
     "title": "پرسش‌های متداول (FAQ)",
-    "subtitle": "پاسخ کامل به تمامی سوالات مرتبط با حداقل تیراژ، فرمت فایل‌های چاپی، زمان‌بندی تولید، نحوه ساخت ماکت اولیه و فرآیند ارسال سفارشات.",
+    "subtitle": "پاسخ کامل به تمامی سوالات مرتبط با تیراژ سفارش، فرمت فایل‌های چاپی، زمان‌بندی تولید، نحوه ساخت ماکت اولیه و فرآیند ارسال سفارشات.",
     "categories": [
       { "id": "all", "label": "همه پرسش‌ها" },
       { "id": "ordering", "label": "ثبت سفارش و تیراژ" },
@@ -14,8 +14,8 @@
       {
         "id": 1,
         "category": "ordering",
-        "question": "حداقل تیراژ سفارش برای جعبه‌های مقوایی و هاردباکس چقدر است؟",
-        "answer": "برای جعبه‌های مقوایی افست (ایندربرد و پشت طوسی)، حداقل تیراژ اقتصادی ۱,۰۰۰ عدد و برای هاردباکس‌های سخت دست‌ساز و اتوماتیک حداقل تیراژ ۵۰۰ عدد می‌باشد. سفارش در تیراژهای بالاتر هزینه قالب و تنظیم لیتوگرافی را سرشکن کرده و قیمت واحد را به شدت کاهش می‌دهد."
+        "question": "حداقل تیراژ سفارش چقدر است؟",
+        "answer": "حداقل تیراژ نداریم؛ هر تعداد که لازم داشته باشید چاپ می‌کنیم. ولی در چاپ افست، بیشتر هزینه‌ها به تعداد بستگی ندارد و برای تعداد کم هم کامل پرداخت می‌شود:\n• آماده‌سازی: زینک، قالب و تنظیم دستگاه برای هر تیراژی لازم است.\n• کاغذ پرتی: برای تنظیم رنگ و دستگاه، حدود ۲۰ تا ۳۰ برگ مصرف می‌شود؛ چه ۳ برگ چاپ کنید چه ۵٬۰۰۰ برگ.\n• لترپرس و سلفون: این مراحل کف تیراژ دارند؛ یعنی اگر تعداد شما از آن حد کمتر باشد، هزینهٔ همان حد کف حساب می‌شود.\nتنها هزینه‌ای که با تعداد کم و زیاد می‌شود، کاغذ خود کار است. پس در تیراژ بالا هزینه‌های ثابت سرشکن می‌شود و هر عدد ارزان‌تر درمی‌آید؛ در تیراژ کم، هر عدد گران‌تر تمام می‌شود."
       },
       {
         "id": 2,
@@ -33,7 +33,7 @@
         "id": 4,
         "category": "production",
         "question": "فرآیند ساخت ماکت و نمونه فیزیکی پیش از چاپ اصلی چگونه است؟",
-        "answer": "پیش از آغاز چاپ تیراژ، ماکت سه‌بعدی تیغ‌زده‌شده از متریال انتخابی (Mockup بدون چاپ) جهت تست ابعاد، جای‌گیری محصول و استحکام برای مشتری تولید و ارسال می‌گردد. همچنین در صورت نیاز، نمونه چاپی دیجیتال (پروف دیجیتال رنگ) برای تطابق تقریبی رنگ ارائه می‌شود."
+        "answer": "پیش از آغاز چاپ تیراژ، ماکت سفید و بدون چاپ از مقوای سفید موجود (مانند ایندربرد یا گلاسه) جهت تست ابعاد، جای‌گیری محصول و بررسی ساختار ساخته می‌شود. همچنین در صورت نیاز، نمونه چاپی دیجیتال (پروف دیجیتال رنگ) برای تطابق تقریبی رنگ ارائه می‌شود."
       },
       {
         "id": 5,
@@ -64,8 +64,8 @@
       {
         "id": 1,
         "category": "ordering",
-        "question": "What is the Minimum Order Quantity (MOQ) for cartons and rigid boxes?",
-        "answer": "For folding carton boxes (SBS and greyback board), the economical MOQ is 1,000 units. For rigid luxury hardboxes, the MOQ is 500 units. Higher run lengths significantly lower the unit price by amortizing die-cutting and plate preparation costs."
+        "question": "Do you have a minimum order quantity (MOQ)?",
+        "answer": "We have no minimum order quantity — we print any run size you need. However, in offset printing most setup costs are fixed regardless of quantity (plates, die-making, press setup, ~20–30 makeready waste sheets, and minimum run charges for letterpress/lamination). Higher quantities amortize those fixed costs and significantly lower the unit price."
       },
       {
         "id": 2,

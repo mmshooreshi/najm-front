@@ -55,8 +55,8 @@
         <!-- Badges / Key Specs -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-right">
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
-            <span class="block text-[11px] text-gray-500 mb-0.5">حداقل تیراژ:</span>
-            <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4">{{ currentProduct.minOrder }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">تیراژ:</span>
+            <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 leading-snug">هر تعداد. در تیراژ بالاتر، قیمت هر عدد کمتر می‌شود.</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">زمان تحویل:</span>

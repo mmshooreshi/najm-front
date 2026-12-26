@@ -219,12 +219,25 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <input
-          v-model="mailSearch"
-          type="text"
-          placeholder="جستجو در ایمیل‌ها..."
-          class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:border-najmgreen focus:outline-none w-full sm:w-48"
-        />
+        <div class="relative w-full sm:w-52">
+          <input
+            ref="mailSearchInputRef"
+            v-model="mailSearch"
+            type="text"
+            placeholder="جستجوی سریع (کلید / )..."
+            class="h-9 pr-8 pl-7 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none w-full"
+          />
+          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
+          <button
+            v-if="mailSearch"
+            type="button"
+            @click="mailSearch = ''"
+            class="absolute left-2 top-2 text-slate-400 hover:text-slate-700 cursor-pointer"
+            title="پاک کردن جستجو"
+          >
+            <AdminIcon name="x" class="w-3.5 h-3.5" />
+          </button>
+        </div>
         <button
           @click="unreadOnly = !unreadOnly"
           class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap"
@@ -233,25 +246,94 @@
           خوانده‌نشده
         </button>
         <button
-          @click="loadInbox"
-          :disabled="loadingInbox"
-          class="h-9 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+          @click="starredOnly = !starredOnly"
+          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+          :class="starredOnly ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600'"
         >
-          {{ loadingInbox ? 'دریافت...' : 'بروزرسانی' }}
+          <span>★</span>
+          <span>نشان‌دار</span>
+        </button>
+        <button
+          @click="loadInbox(false)"
+          :disabled="loadingInbox"
+          class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+          title="بروزرسانی دستی (بررسی خودکار هر ۲۰ ثانیه فعال است)"
+        >
+          <span class="w-1.5 h-1.5 rounded-full" :class="silentRefreshing ? 'bg-emerald-500 animate-ping' : 'bg-emerald-500'" />
+          <span>{{ loadingInbox ? 'دریافت...' : 'بروزرسانی' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Folder Tabs + Color Label Filter Strip -->
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 px-1">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          v-for="f in folderTabs"
+          :key="f.role"
+          type="button"
+          @click="selectFolder(f.role)"
+          class="h-9 px-3.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer"
+          :class="activeFolder === f.role
+            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <AdminIcon :name="f.icon" class="w-3.5 h-3.5" />
+          <span>{{ f.label }}</span>
+          <span
+            v-if="getFolderCount(f.role) > 0"
+            class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold"
+            :class="activeFolder === f.role
+              ? 'bg-white/20 text-white'
+              : f.role === 'inbox' && getFolderUnread(f.role) > 0
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-slate-100 text-slate-600'"
+          >
+            {{ new Intl.NumberFormat('fa-IR').format(f.role === 'inbox' && getFolderUnread(f.role) > 0 ? getFolderUnread(f.role) : getFolderCount(f.role)) }}
+          </span>
+        </button>
+      </div>
+
+      <!-- Color Categories Filter -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          v-for="lbl in mailLabelCatalog"
+          :key="lbl.id"
+          type="button"
+          @click="activeLabelFilter = activeLabelFilter === lbl.id ? '' : lbl.id"
+          class="h-7 px-2.5 rounded-full text-[11px] font-bold border transition inline-flex items-center gap-1.5 cursor-pointer"
+          :class="activeLabelFilter === lbl.id ? lbl.activeClass : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
+        >
+          <span class="w-2 h-2 rounded-full" :class="lbl.dotClass" />
+          <span>{{ lbl.label }}</span>
         </button>
       </div>
     </div>
 
     <!-- Inbox + Reader Split (Viewport-contained independent scroll on desktop) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-16.5rem)] lg:min-h-[460px]">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-19rem)] lg:min-h-[460px]">
       <!-- Message List -->
       <div class="lg:col-span-5 rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col min-h-[380px] lg:min-h-0 lg:h-full">
         <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
-          <span class="text-sm font-bold text-slate-800" dir="ltr">{{ activeMailbox }}</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm font-bold text-slate-900 truncate">{{ activeFolderLabel }}</span>
+            <span class="text-[11px] font-mono text-slate-400 truncate hidden sm:inline" dir="ltr">{{ activeMailbox }}</span>
+          </div>
           <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ new Intl.NumberFormat('fa-IR').format(filteredMessages.length) }}</span>
         </div>
 
-        <div v-if="inboxError" class="p-8 text-center my-auto space-y-3">
+        <div v-if="loadingInbox && !messages.length" class="p-4 space-y-3 flex-1">
+          <div v-for="n in 5" :key="n" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 animate-pulse space-y-2">
+            <div class="flex justify-between gap-4">
+              <div class="h-3.5 bg-slate-200 rounded w-1/3" />
+              <div class="h-3 bg-slate-200 rounded w-16" />
+            </div>
+            <div class="h-3.5 bg-slate-200 rounded w-3/4" />
+            <div class="h-3 bg-slate-100 rounded w-full" />
+          </div>
+        </div>
+
+        <div v-else-if="inboxError" class="p-8 text-center my-auto space-y-3">
           <p class="text-sm font-bold text-amber-700">{{ inboxError }}</p>
           <button
             type="button"
@@ -263,72 +345,229 @@
         </div>
 
         <div v-else-if="!loadingInbox && filteredMessages.length === 0" class="p-10 text-center my-auto text-sm text-slate-400">
-          پیامی یافت نشد.
+          پیامی در «{{ activeFolderLabel }}» یافت نشد.
         </div>
 
         <div v-else class="divide-y divide-slate-100 overflow-y-auto custom-scrollbar flex-1 min-h-0">
-          <button
+          <div
             v-for="msg in filteredMessages"
             :key="msg.id"
-            @click="selectedMessage = msg"
-            class="w-full text-right p-4 hover:bg-slate-50 transition-colors space-y-1.5 cursor-pointer"
-            :class="selectedMessage?.id === msg.id ? 'bg-emerald-50/60' : ''"
+            @click="selectMessage(msg)"
+            class="w-full text-right p-4 hover:bg-slate-50 transition-colors space-y-1.5 cursor-pointer relative"
+            :class="selectedMessage?.id === msg.id ? 'bg-emerald-50/70' : ''"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-bold text-slate-900 truncate">{{ msg.from }}</span>
-              <span class="text-xs text-slate-400 shrink-0" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button
+                  type="button"
+                  @click.stop="toggleFlag(msg)"
+                  class="text-sm leading-none shrink-0 cursor-pointer transition hover:scale-110"
+                  :class="msg.flagged ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'"
+                  :title="msg.flagged ? 'برداشتن نشان' : 'نشان‌دار کردن'"
+                >
+                  {{ msg.flagged ? '★' : '☆' }}
+                </button>
+                <span v-if="msg.unread && activeFolder === 'inbox'" class="w-2 h-2 rounded-full bg-najmgreen shrink-0" />
+                <span class="text-sm font-bold text-slate-900 truncate">
+                  {{ activeFolder === 'sent' || activeFolder === 'drafts' ? `به: ${msg.to || '(بدون گیرنده)'}` : msg.from }}
+                </span>
+              </div>
+              <span class="text-[11px] text-slate-400 shrink-0" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
             </div>
-            <div class="text-sm font-bold truncate" :class="msg.unread ? 'text-najmgreen' : 'text-slate-700'">
-              {{ msg.subject }}
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold truncate flex-1" :class="msg.unread && activeFolder === 'inbox' ? 'text-najmgreen' : 'text-slate-700'">
+                {{ msg.subject }}
+              </span>
+              <span
+                v-if="msg.deliveryStatus === 'bounced'"
+                class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0"
+              >
+                برگشت‌خورده
+              </span>
+              <span
+                v-else-if="msg.deliveryStatus === 'delivered' && activeFolder === 'sent'"
+                class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0"
+              >
+                ارسال شد
+              </span>
+              <span
+                v-else-if="msg.isDraft"
+                class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0"
+              >
+                پیش‌نویس
+              </span>
+              <span
+                v-else-if="msg.isBounceNotice"
+                class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0"
+              >
+                خطای تحویل
+              </span>
             </div>
-            <p class="text-xs text-slate-500 line-clamp-1">{{ msg.preview }}</p>
-          </button>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs text-slate-500 line-clamp-1 flex-1">{{ msg.preview }}</p>
+              <div v-if="msg.labels?.length" class="flex items-center gap-1 shrink-0">
+                <span
+                  v-for="lid in msg.labels"
+                  :key="lid"
+                  class="w-2.5 h-2.5 rounded-full ring-1 ring-white"
+                  :class="getLabelMeta(lid)?.dotClass || 'bg-slate-400'"
+                  :title="getLabelMeta(lid)?.label || lid"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Reader Pane -->
-      <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 min-h-[420px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden select-text">
-        <template v-if="selectedMessage">
-          <div class="border-b border-slate-100 pb-4 space-y-2 select-text">
+      <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 min-h-[420px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden select-text relative">
+        <div v-if="messageSwitching" class="absolute inset-x-0 top-0 h-0.5 bg-najmgreen/20 overflow-hidden">
+          <div class="h-full w-1/3 bg-najmgreen animate-pulse" />
+        </div>
+        <div v-if="messageSwitching" class="space-y-4 animate-pulse py-2">
+          <div class="h-6 bg-slate-200 rounded-lg w-2/3" />
+          <div class="h-4 bg-slate-100 rounded w-1/2" />
+          <div class="h-px bg-slate-100 my-4" />
+          <div class="space-y-2.5">
+            <div class="h-4 bg-slate-100 rounded w-full" />
+            <div class="h-4 bg-slate-100 rounded w-5/6" />
+            <div class="h-4 bg-slate-100 rounded w-2/3" />
+          </div>
+        </div>
+        <template v-else-if="selectedMessage">
+          <div class="border-b border-slate-100 pb-4 space-y-2.5 select-text">
             <div class="flex items-start justify-between gap-3">
-              <h2 class="text-lg font-bold text-slate-900 select-text">{{ selectedMessage.subject }}</h2>
+              <div class="space-y-1 min-w-0">
+                <h2 class="text-lg font-bold text-slate-900 select-text break-words">{{ selectedMessage.subject }}</h2>
+                <div v-if="selectedMessage.deliveryStatus === 'bounced'" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1">
+                  <div class="font-bold">این ایمیل به مقصد نرسید (برگشت‌خورده)</div>
+                  <div v-if="selectedMessage.bounceReason" class="text-[11px] font-mono text-rose-700 line-clamp-3" dir="ltr">{{ selectedMessage.bounceReason }}</div>
+                </div>
+                <div v-else-if="selectedMessage.deliveryStatus === 'delivered' && activeFolder === 'sent'" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
+                  <AdminIcon name="check" class="w-3.5 h-3.5" />
+                  <span>با موفقیت ارسال شد (بدون خطای برگشتی)</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0 select-none">
+                <button
+                  type="button"
+                  @click="toggleFlag(selectedMessage)"
+                  class="px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition"
+                  :class="selectedMessage.flagged ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-500'"
+                  :title="selectedMessage.flagged ? 'برداشتن نشان' : 'نشان‌دار کردن'"
+                >
+                  {{ selectedMessage.flagged ? '★' : '☆' }}
+                </button>
+                <button
+                  v-if="activeFolder !== 'drafts'"
+                  type="button"
+                  @click="runMailAction(selectedMessage, selectedMessage.unread ? 'read' : 'unread')"
+                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600 text-xs font-bold cursor-pointer transition"
+                >
+                  {{ selectedMessage.unread ? 'خوانده شد' : 'خوانده‌نشده' }}
+                </button>
+                <button
+                  v-if="activeFolder === 'inbox' || activeFolder === 'sent'"
+                  type="button"
+                  @click="runMailAction(selectedMessage, 'archive')"
+                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-sky-50 border-slate-200 hover:border-sky-200 text-slate-600 hover:text-sky-800 text-xs font-bold cursor-pointer transition"
+                >
+                  آرشیو
+                </button>
+                <button
+                  v-if="activeFolder === 'inbox'"
+                  type="button"
+                  @click="runMailAction(selectedMessage, 'spam')"
+                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-amber-50 border-slate-200 hover:border-amber-200 text-slate-600 hover:text-amber-800 text-xs font-bold cursor-pointer transition"
+                >
+                  اسپم
+                </button>
+                <button
+                  v-if="activeFolder === 'trash' || activeFolder === 'junk' || activeFolder === 'archive'"
+                  type="button"
+                  @click="runMailAction(selectedMessage, 'restore')"
+                  class="px-2.5 py-1.5 rounded-xl border bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer transition"
+                >
+                  بازگردانی
+                </button>
+                <button
+                  type="button"
+                  @click="runMailAction(selectedMessage, activeFolder === 'trash' || activeFolder === 'drafts' ? 'delete' : 'trash')"
+                  class="px-2.5 py-1.5 rounded-xl border bg-white hover:bg-rose-50 border-slate-200 hover:border-rose-200 text-rose-600 text-xs font-bold cursor-pointer transition"
+                >
+                  {{ activeFolder === 'trash' || activeFolder === 'drafts' ? 'حذف دائم' : 'حذف' }}
+                </button>
+                <button
+                  type="button"
+                  @click="copySelectedMessage"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer"
+                  :class="copiedMessage
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                    : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'"
+                  title="کپی کل متن ایمیل"
+                >
+                  <AdminIcon :name="copiedMessage ? 'check' : 'copy'" class="w-3.5 h-3.5" />
+                  <span>{{ copiedMessage ? 'کپی شد' : 'کپی' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Color Labels Bar -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 select-none">
+              <span class="text-[11px] text-slate-400 font-semibold ml-1">برچسب:</span>
               <button
+                v-for="lbl in mailLabelCatalog"
+                :key="lbl.id"
                 type="button"
-                @click="copySelectedMessage"
-                class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer select-none"
-                :class="copiedMessage
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                  : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'"
-                title="کپی کل متن ایمیل"
+                @click="toggleLabel(selectedMessage, lbl.id)"
+                class="px-2 py-0.5 rounded-full text-[11px] font-bold border transition inline-flex items-center gap-1 cursor-pointer"
+                :class="selectedMessage.labels?.includes(lbl.id) ? lbl.activeClass : 'bg-white text-slate-400 border-slate-200 hover:text-slate-700'"
               >
-                <AdminIcon :name="copiedMessage ? 'check' : 'copy'" class="w-3.5 h-3.5" />
-                <span>{{ copiedMessage ? 'کپی شد' : 'کپی' }}</span>
+                <span class="w-1.5 h-1.5 rounded-full" :class="lbl.dotClass" />
+                <span>{{ lbl.label }}</span>
               </button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 select-text">
               <span>از: <strong class="text-slate-800 select-text" dir="ltr">{{ selectedMessage.fromEmail || selectedMessage.from }}</strong></span>
               <span dir="ltr" class="select-text">{{ formatMailDate(selectedMessage.receivedAt) }}</span>
             </div>
-            <div v-if="selectedMessage.to" class="text-xs text-slate-400 select-text" dir="ltr">
+            <div v-if="selectedMessage.to || selectedMessage.cc" class="text-xs text-slate-400 select-text" dir="ltr">
               To: {{ selectedMessage.to }} <span v-if="selectedMessage.cc">· CC: {{ selectedMessage.cc }}</span>
             </div>
           </div>
           <div class="py-5 text-base text-slate-700 leading-relaxed whitespace-pre-wrap flex-1 overflow-y-auto select-text cursor-text">
             {{ selectedMessage.body || selectedMessage.preview }}
           </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
             <button
-              @click="openCompose('', `Fwd: ${selectedMessage.subject}`, `\n\n--- پیام هدایت‌شده ---\nاز: ${selectedMessage.fromEmail || selectedMessage.from}\n\n${selectedMessage.body || selectedMessage.preview}`)"
-              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors cursor-pointer"
-            >
-              هدایت (Forward)
-            </button>
-            <button
-              @click="openCompose(selectedMessage.fromEmail, `Re: ${selectedMessage.subject}`)"
+              v-if="selectedMessage.isDraft"
+              @click="openDraftForEdit(selectedMessage)"
               class="px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold transition-colors cursor-pointer"
             >
-              پاسخ به این ایمیل
+              ادامه ویرایش پیش‌نویس
             </button>
+            <template v-else>
+              <button
+                @click="openCompose('', `Fwd: ${selectedMessage.subject}`, `\n\n--- پیام فورواردشده ---\nاز: ${selectedMessage.fromEmail || selectedMessage.from}\n\n${selectedMessage.body || selectedMessage.preview}`)"
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors cursor-pointer"
+              >
+                فوروارد
+              </button>
+              <button
+                v-if="selectedMessage.cc || (selectedMessage.to && selectedMessage.to.includes(','))"
+                @click="openCompose(selectedMessage.fromEmail, `Re: ${selectedMessage.subject}`, '', selectedMessage.cc)"
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors cursor-pointer"
+              >
+                پاسخ به همه
+              </button>
+              <button
+                @click="openCompose(activeFolder === 'sent' ? selectedMessage.to : selectedMessage.fromEmail, `Re: ${selectedMessage.subject}`)"
+                class="px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold transition-colors cursor-pointer"
+              >
+                پاسخ به این ایمیل
+              </button>
+            </template>
           </div>
         </template>
         <div v-else class="m-auto text-center space-y-2 text-slate-400">
@@ -403,25 +642,100 @@
               <label class="text-xs font-bold text-slate-700">فرستنده</label>
               <DashSelect v-model="compose.from" dir="ltr" :options="mailboxes" />
             </div>
-            <div class="space-y-1">
+            <div class="space-y-1 relative">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-bold text-slate-700">گیرنده</label>
                 <button type="button" @click="showCcBcc = !showCcBcc" class="text-xs font-bold text-najmgreen hover:underline cursor-pointer">
                   {{ showCcBcc ? 'بستن CC / BCC' : '+ افزودن CC / BCC' }}
                 </button>
               </div>
-              <input v-model="compose.to" type="email" dir="ltr" placeholder="client@example.com" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+              <input
+                v-model="compose.to"
+                type="text"
+                dir="ltr"
+                autocomplete="off"
+                placeholder="name@chapenajm.com"
+                @focus="activeSuggestField = 'to'"
+                @blur="closeSuggestDelayed"
+                class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none"
+              />
+              <div
+                v-if="activeSuggestField === 'to' && contactSuggestions('to').length"
+                class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto py-1"
+                dir="ltr"
+              >
+                <button
+                  v-for="c in contactSuggestions('to')"
+                  :key="c.email"
+                  type="button"
+                  @mousedown.prevent="pickSuggestedEmail('to', c.email)"
+                  class="w-full px-3 py-2 text-left hover:bg-emerald-50 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                >
+                  <span class="font-mono font-bold text-slate-900 truncate">{{ c.email }}</span>
+                  <span v-if="c.name" class="text-slate-500 truncate text-[11px]" dir="rtl">{{ c.name }}</span>
+                </button>
+              </div>
             </div>
           </div>
 
           <div v-if="showCcBcc" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="space-y-1">
+            <div class="space-y-1 relative">
               <label class="text-xs font-bold text-slate-700">رونوشت (CC)</label>
-              <input v-model="compose.cc" type="text" dir="ltr" placeholder="a@domain.com, b@domain.com" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono" />
+              <input
+                v-model="compose.cc"
+                type="text"
+                dir="ltr"
+                autocomplete="off"
+                placeholder="a@domain.com, b@domain.com"
+                @focus="activeSuggestField = 'cc'"
+                @blur="closeSuggestDelayed"
+                class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none"
+              />
+              <div
+                v-if="activeSuggestField === 'cc' && contactSuggestions('cc').length"
+                class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-44 overflow-y-auto py-1"
+                dir="ltr"
+              >
+                <button
+                  v-for="c in contactSuggestions('cc')"
+                  :key="c.email"
+                  type="button"
+                  @mousedown.prevent="pickSuggestedEmail('cc', c.email)"
+                  class="w-full px-3 py-2 text-left hover:bg-emerald-50 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                >
+                  <span class="font-mono font-bold text-slate-900 truncate">{{ c.email }}</span>
+                  <span v-if="c.name" class="text-slate-500 truncate text-[11px]" dir="rtl">{{ c.name }}</span>
+                </button>
+              </div>
             </div>
-            <div class="space-y-1">
+            <div class="space-y-1 relative">
               <label class="text-xs font-bold text-slate-700">رونوشت مخفی (BCC)</label>
-              <input v-model="compose.bcc" type="text" dir="ltr" placeholder="c@domain.com" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono" />
+              <input
+                v-model="compose.bcc"
+                type="text"
+                dir="ltr"
+                autocomplete="off"
+                placeholder="c@domain.com"
+                @focus="activeSuggestField = 'bcc'"
+                @blur="closeSuggestDelayed"
+                class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none"
+              />
+              <div
+                v-if="activeSuggestField === 'bcc' && contactSuggestions('bcc').length"
+                class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-44 overflow-y-auto py-1"
+                dir="ltr"
+              >
+                <button
+                  v-for="c in contactSuggestions('bcc')"
+                  :key="c.email"
+                  type="button"
+                  @mousedown.prevent="pickSuggestedEmail('bcc', c.email)"
+                  class="w-full px-3 py-2 text-left hover:bg-emerald-50 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                >
+                  <span class="font-mono font-bold text-slate-900 truncate">{{ c.email }}</span>
+                  <span v-if="c.name" class="text-slate-500 truncate text-[11px]" dir="rtl">{{ c.name }}</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -473,15 +787,25 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between pt-3 border-t border-slate-100 shrink-0">
-          <span class="text-xs font-bold text-emerald-700">{{ sendFeedback }}</span>
-          <button
-            @click="sendMail"
-            :disabled="sending"
-            class="px-6 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            {{ sending ? 'در حال ارسال...' : 'ارسال ایمیل' }}
-          </button>
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 shrink-0">
+          <span class="text-xs font-bold" :class="sendFeedback.includes('خطا') || sendFeedback.includes('ناموفق') ? 'text-rose-700' : 'text-emerald-700'">{{ sendFeedback }}</span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="saveDraft"
+              :disabled="savingDraft"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {{ savingDraft ? 'ذخیره...' : 'ذخیره پیش‌نویس' }}
+            </button>
+            <button
+              @click="sendMail"
+              :disabled="sending"
+              class="px-6 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {{ sending ? 'در حال ارسال...' : 'ارسال ایمیل' }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -556,12 +880,18 @@ const filteredMessages = computed(() => {
   const q = mailSearch.value.trim().toLowerCase()
   return messages.value.filter((m) => {
     if (unreadOnly.value && !m.unread) return false
+    if (starredOnly.value && !m.flagged) return false
+    if (activeLabelFilter.value && !m.labels?.includes(activeLabelFilter.value)) return false
     if (!q) return true
+    const labelNames = (m.labels || []).map((id: string) => getLabelMeta(id)?.label || id).join(' ')
     return (
       String(m.subject || '').toLowerCase().includes(q) ||
       String(m.from || '').toLowerCase().includes(q) ||
       String(m.fromEmail || '').toLowerCase().includes(q) ||
-      String(m.preview || '').toLowerCase().includes(q)
+      String(m.to || '').toLowerCase().includes(q) ||
+      String(m.preview || '').toLowerCase().includes(q) ||
+      String(m.body || '').toLowerCase().includes(q) ||
+      labelNames.toLowerCase().includes(q)
     )
   })
 })
@@ -612,14 +942,102 @@ async function saveMailboxSettings() {
   }
 }
 
+// Folders, Star, Color Categories & Smart Auto-Refresh
+type FolderRole = 'inbox' | 'sent' | 'drafts' | 'archive' | 'junk' | 'trash'
+const activeFolder = ref<FolderRole>('inbox')
+const folders = ref<Array<{ role: FolderRole; id: string; total: number; unread: number }>>([])
+const folderTabs: Array<{ role: FolderRole; label: string; icon: string }> = [
+  { role: 'inbox', label: 'صندوق ورودی', icon: 'mail' },
+  { role: 'sent', label: 'ارسال‌شده', icon: 'send' },
+  { role: 'drafts', label: 'پیش‌نویس‌ها', icon: 'edit' },
+  { role: 'archive', label: 'آرشیو', icon: 'layers' },
+  { role: 'junk', label: 'اسپم', icon: 'shield' },
+  { role: 'trash', label: 'زباله‌دان', icon: 'trash' }
+]
+
+const mailLabelCatalog = [
+  { id: 'order', label: 'سفارش', dotClass: 'bg-emerald-500', activeClass: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+  { id: 'finance', label: 'مالی', dotClass: 'bg-sky-500', activeClass: 'bg-sky-50 text-sky-800 border-sky-300' },
+  { id: 'design', label: 'طراحی و ماکت', dotClass: 'bg-violet-500', activeClass: 'bg-violet-50 text-violet-800 border-violet-300' },
+  { id: 'urgent', label: 'فوری', dotClass: 'bg-rose-500', activeClass: 'bg-rose-50 text-rose-800 border-rose-300' },
+  { id: 'partner', label: 'همکاری', dotClass: 'bg-amber-500', activeClass: 'bg-amber-50 text-amber-800 border-amber-300' }
+]
+const getLabelMeta = (id: string) => mailLabelCatalog.find((l) => l.id === id)
+const activeLabelFilter = ref('')
+const starredOnly = ref(false)
+const mailSearchInputRef = ref<HTMLInputElement | null>(null)
+const messageSwitching = ref(false)
+const silentRefreshing = ref(false)
+let switchTimer: ReturnType<typeof setTimeout> | null = null
+let autoRefreshTimer: ReturnType<typeof setInterval> | null = null
+const activeFolderLabel = computed(() => folderTabs.find((f) => f.role === activeFolder.value)?.label || 'صندوق ورودی')
+const getFolderCount = (role: FolderRole) => folders.value.find((f) => f.role === role)?.total || 0
+const getFolderUnread = (role: FolderRole) => folders.value.find((f) => f.role === role)?.unread || 0
+
+const knownContacts = ref<Array<{ email: string; name: string }>>([])
+const activeSuggestField = ref<'to' | 'cc' | 'bcc' | null>(null)
+const CONTACTS_STORAGE_KEY = 'najm_mail_recent_contacts_v1'
+
+function mergeContacts(list: Array<{ email: string; name?: string }>) {
+  const map = new Map<string, string>()
+  for (const c of knownContacts.value) map.set(c.email.toLowerCase(), c.name || '')
+  for (const c of list) {
+    const em = String(c?.email || '').trim().toLowerCase()
+    if (!em || !em.includes('@') || em.includes('mailer-daemon')) continue
+    if (!map.has(em) || (!map.get(em) && c.name)) map.set(em, String(c.name || '').trim())
+  }
+  knownContacts.value = Array.from(map.entries()).map(([email, name]) => ({ email, name }))
+  try {
+    localStorage.setItem(CONTACTS_STORAGE_KEY, JSON.stringify(knownContacts.value.slice(0, 120)))
+  } catch {}
+}
+
+function loadLocalContacts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY) || '[]')
+    if (Array.isArray(raw)) mergeContacts(raw)
+  } catch {}
+}
+
+async function loadDirectoryContacts() {
+  try {
+    const res: any = await $fetch('/api/admin/mail/contacts')
+    if (res?.ok && Array.isArray(res.contacts)) mergeContacts(res.contacts)
+  } catch {}
+}
+
+function contactSuggestions(field: 'to' | 'cc' | 'bcc') {
+  const raw = String(compose[field] || '')
+  const parts = raw.split(',')
+  const current = (parts[parts.length - 1] || '').trim().toLowerCase()
+  const already = new Set(parts.slice(0, -1).map((p) => p.trim().toLowerCase()).filter(Boolean))
+  return knownContacts.value
+    .filter((c) => !already.has(c.email.toLowerCase()))
+    .filter((c) => !current || c.email.toLowerCase().includes(current) || (c.name || '').toLowerCase().includes(current))
+    .slice(0, 8)
+}
+
+function pickSuggestedEmail(field: 'to' | 'cc' | 'bcc', email: string) {
+  const parts = String(compose[field] || '').split(',')
+  parts[parts.length - 1] = ` ${email}`
+  compose[field] = parts.map((p) => p.trim()).filter(Boolean).join(', ')
+  activeSuggestField.value = null
+}
+
+function closeSuggestDelayed() {
+  setTimeout(() => { activeSuggestField.value = null }, 150)
+}
+
 // Spacious Rich Compose
 const composeOpen = ref(false)
 const showCcBcc = ref(false)
 const sending = ref(false)
+const savingDraft = ref(false)
 const sendFeedback = ref('')
 const composeDir = ref<'rtl' | 'ltr'>('rtl')
 const composeEditorRef = ref<HTMLElement | null>(null)
 const compose = reactive({
+  draftId: '',
   from: 'info@chapenajm.com',
   to: '',
   cc: '',
@@ -703,26 +1121,109 @@ async function saveConfig() {
   }
 }
 
-async function loadInbox() {
-  loadingInbox.value = true
-  inboxError.value = ''
+async function loadInbox(silent = false) {
+  if (silent && (loadingInbox.value || silentRefreshing.value || composeOpen.value)) return
+  if (silent) silentRefreshing.value = true
+  else {
+    loadingInbox.value = true
+    inboxError.value = ''
+  }
   try {
+    const prevIds = new Set(messages.value.map((m) => m.id))
+    const prevSelectedId = selectedMessage.value?.id
     const res: any = await $fetch('/api/admin/mail/inbox', {
-      query: { mailbox: activeMailbox.value }
+      query: { mailbox: activeMailbox.value, folder: activeFolder.value }
     })
     if (res?.ok) {
-      messages.value = res.messages || []
-      selectedMessage.value = messages.value[0] || null
-    } else {
+      const incoming = res.messages || []
+      if (silent && prevIds.size > 0 && activeFolder.value === 'inbox') {
+        const newCount = incoming.filter((m: any) => !prevIds.has(m.id)).length
+        if (newCount > 0 && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', text: `${new Intl.NumberFormat('fa-IR').format(newCount)} ایمیل جدید دریافت شد.` }
+          }))
+        }
+      }
+      messages.value = incoming
+      if (Array.isArray(res.folders)) folders.value = res.folders
+      if (Array.isArray(res.contacts)) mergeContacts(res.contacts)
+      if (silent && prevSelectedId) {
+        selectedMessage.value = messages.value.find((m) => m.id === prevSelectedId) || messages.value[0] || null
+      } else if (!selectedMessage.value || !messages.value.some((m) => m.id === selectedMessage.value?.id)) {
+        selectedMessage.value = messages.value[0] || null
+      }
+    } else if (!silent) {
       messages.value = []
       selectedMessage.value = null
       inboxError.value = res?.error || 'دریافت ایمیل ناموفق بود.'
     }
   } catch {
-    inboxError.value = 'خطا در ارتباط با سرور ایمیل.'
+    if (!silent) inboxError.value = 'خطا در ارتباط با سرور ایمیل.'
   } finally {
-    loadingInbox.value = false
+    if (silent) silentRefreshing.value = false
+    else loadingInbox.value = false
   }
+}
+
+function selectFolder(role: FolderRole) {
+  activeFolder.value = role
+  selectedMessage.value = null
+  messages.value = []
+  loadInbox(false)
+}
+
+function selectMessage(msg: any) {
+  if (selectedMessage.value?.id === msg?.id) return
+  if (switchTimer) clearTimeout(switchTimer)
+  messageSwitching.value = true
+  switchTimer = setTimeout(() => {
+    selectedMessage.value = msg
+    messageSwitching.value = false
+    if (msg?.unread && activeFolder.value === 'inbox') {
+      runMailAction(msg, 'read', true)
+    }
+  }, 110)
+}
+
+async function toggleFlag(msg: any) {
+  if (!msg?.id) return
+  const next = !msg.flagged
+  msg.flagged = next
+  await $fetch('/api/admin/mail/action', {
+    method: 'POST',
+    body: { mailbox: activeMailbox.value, id: msg.id, action: next ? 'flag' : 'unflag' }
+  }).catch(() => { msg.flagged = !next })
+}
+
+async function toggleLabel(msg: any, labelId: string) {
+  if (!msg?.id) return
+  const cur = Array.isArray(msg.labels) ? [...msg.labels] : []
+  const has = cur.includes(labelId)
+  msg.labels = has ? cur.filter((x: string) => x !== labelId) : [...cur, labelId]
+  await $fetch('/api/admin/mail/action', {
+    method: 'POST',
+    body: { mailbox: activeMailbox.value, id: msg.id, action: has ? 'label_remove' : 'label_add', label: labelId }
+  }).catch(() => { msg.labels = cur })
+}
+
+async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unflag' | 'archive' | 'trash' | 'delete' | 'restore' | 'spam', silent = false) {
+  if (!msg?.id) return
+  if (action === 'delete' && typeof window !== 'undefined' && !window.confirm('این ایمیل برای همیشه حذف شود؟')) return
+  try {
+    const res: any = await $fetch('/api/admin/mail/action', {
+      method: 'POST',
+      body: { mailbox: activeMailbox.value, id: msg.id, action }
+    })
+    if (res?.ok) {
+      if (action === 'read') msg.unread = false
+      else if (action === 'unread') msg.unread = true
+      else {
+        messages.value = messages.value.filter((m) => m.id !== msg.id)
+        if (selectedMessage.value?.id === msg.id) selectedMessage.value = messages.value[0] || null
+      }
+      if (!silent) loadInbox(true)
+    }
+  } catch {}
 }
 
 function selectMailbox(mb: string) {
@@ -731,14 +1232,16 @@ function selectMailbox(mb: string) {
   loadInbox()
 }
 
-function openCompose(to = '', subject = '', initialBody = '') {
+function openCompose(to = '', subject = '', initialBody = '', cc = '', draftId = '') {
+  compose.draftId = draftId
   compose.from = activeMailbox.value
   compose.to = to
-  compose.cc = ''
+  compose.cc = cc
   compose.bcc = ''
   compose.subject = subject
   compose.body = initialBody
   compose.htmlBody = ''
+  showCcBcc.value = Boolean(cc)
   sendFeedback.value = ''
   composeOpen.value = true
   nextTick(() => {
@@ -747,6 +1250,37 @@ function openCompose(to = '', subject = '', initialBody = '') {
       syncEditorBody()
     }
   })
+}
+
+function openDraftForEdit(msg: any) {
+  openCompose(msg.to || '', msg.subject === '(بدون موضوع)' ? '' : msg.subject, msg.body || '', msg.cc || '', msg.id)
+}
+
+async function saveDraft() {
+  syncEditorBody()
+  savingDraft.value = true
+  sendFeedback.value = ''
+  try {
+    const res: any = await $fetch('/api/admin/mail/draft', {
+      method: 'POST',
+      body: compose
+    })
+    if (res?.ok) {
+      compose.draftId = res.draftId || compose.draftId
+      sendFeedback.value = 'پیش‌نویس ذخیره شد.'
+      if (activeFolder.value === 'drafts') loadInbox()
+      else {
+        const mb = folders.value.find((f) => f.role === 'drafts')
+        if (mb && !compose.draftId) mb.total++
+      }
+    } else {
+      sendFeedback.value = res?.error || 'ذخیره پیش‌نویس ناموفق بود.'
+    }
+  } catch {
+    sendFeedback.value = 'خطا در ذخیره پیش‌نویس.'
+  } finally {
+    savingDraft.value = false
+  }
 }
 
 function syncEditorBody() {
@@ -792,8 +1326,19 @@ async function sendMail() {
       body: compose
     })
     if (res?.ok) {
+      const sentAddrs = [compose.to, compose.cc, compose.bcc]
+        .join(',')
+        .split(',')
+        .map((e) => e.trim())
+        .filter((e) => e.includes('@'))
+        .map((email) => ({ email }))
+      if (sentAddrs.length) mergeContacts(sentAddrs)
+      compose.draftId = ''
       sendFeedback.value = 'ایمیل با موفقیت ارسال شد.'
-      setTimeout(() => { composeOpen.value = false }, 700)
+      setTimeout(() => {
+        composeOpen.value = false
+        loadInbox()
+      }, 650)
     } else {
       sendFeedback.value = res?.error || 'ارسال ناموفق بود.'
     }
@@ -808,13 +1353,31 @@ function onKeyDownEsc(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     if (mailboxModalOpen.value) mailboxModalOpen.value = false
     else if (composeOpen.value) composeOpen.value = false
+  } else if (e.key === '/' && !composeOpen.value && !mailboxModalOpen.value) {
+    const tag = (e.target as HTMLElement)?.tagName
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !(e.target as HTMLElement)?.isContentEditable) {
+      e.preventDefault()
+      mailSearchInputRef.value?.focus()
+    }
+  }
+}
+
+function onVisibilityChange() {
+  if (document.visibilityState === 'visible') {
+    loadInbox(true)
   }
 }
 
 onMounted(async () => {
   window.addEventListener('keydown', onKeyDownEsc)
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  loadLocalContacts()
   await loadConfig()
-  await Promise.all([refreshStatus(), loadInbox()])
+  await Promise.all([refreshStatus(), loadInbox(false), loadDirectoryContacts()])
+  // Lightweight background polling every 20s only while tab is visible
+  autoRefreshTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') loadInbox(true)
+  }, 20_000)
   if (!mailHydrated.value) {
     if (mailStatus.value && !mailStatus.value.complete) {
       showSettings.value = true
@@ -825,5 +1388,8 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeyDownEsc)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer)
+  if (switchTimer) clearTimeout(switchTimer)
 })
 </script>

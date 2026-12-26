@@ -6,6 +6,7 @@ import {
   saveAdminDirectory,
   sanitizeAdmin,
   upsertPocketBaseUser,
+  syncAdminsToContactPage,
   logAdminActivity
 } from '~/server/utils/adminStore'
 import { readMailConfigAsync, writeMailConfigAsync } from '~/server/utils/mailClient'
@@ -91,8 +92,10 @@ export default defineEventHandler(async (event) => {
     email: nextEmail,
     phone: nextPhone,
     role: nextRole,
+    roleLabel: body?.roleLabel !== undefined ? String(body.roleLabel || '').trim() || undefined : current.roleLabel,
     isSuperAdmin: nextSuper,
     active: nextActive,
+    showOnContact: body?.showOnContact !== undefined ? Boolean(body.showOnContact) : current.showOnContact,
     mailboxAddress: nextMailbox,
     permissions: nextPermissions,
     notes: nextNotes,
@@ -101,6 +104,7 @@ export default defineEventHandler(async (event) => {
 
   dir.admins[idx] = updated
   await saveAdminDirectory(dir)
+  await syncAdminsToContactPage(dir.admins).catch(() => {})
 
   // Keep PocketBase user record in sync
   const pbSync = await upsertPocketBaseUser({

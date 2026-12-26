@@ -1,6 +1,6 @@
 // server/api/admin/mail/send.post.ts
 import { defineEventHandler, readBody, getCookie, getHeader, createError } from 'h3'
-import { sendEmailViaJmap } from '~/server/utils/mailClient'
+import { sendEmailViaJmap, updateEmailActionViaJmap } from '~/server/utils/mailClient'
 import { getScopedMailContext } from '~/server/utils/mailAccess'
 
 export default defineEventHandler(async (event) => {
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
   }
   const fromMailbox = requestedFrom || allowedMailboxes[0]
 
-  return sendEmailViaJmap(
+  const res = await sendEmailViaJmap(
     String(body.to),
     String(body.subject),
     String(body.body || ''),
@@ -31,4 +31,8 @@ export default defineEventHandler(async (event) => {
       htmlBody: body.htmlBody ? String(body.htmlBody) : undefined
     }
   )
+  if (res?.ok && body.draftId) {
+    await updateEmailActionViaJmap(fromMailbox, String(body.draftId), 'delete').catch(() => {})
+  }
+  return res
 })

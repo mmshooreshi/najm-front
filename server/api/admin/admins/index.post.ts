@@ -7,6 +7,7 @@ import {
   saveAdminDirectory,
   sanitizeAdmin,
   upsertPocketBaseUser,
+  syncAdminsToContactPage,
   createPasswordHash,
   logAdminActivity,
   type AdminAccount
@@ -116,8 +117,10 @@ export default defineEventHandler(async (event) => {
     email,
     phone,
     role,
+    roleLabel: body?.roleLabel ? String(body.roleLabel).trim() : undefined,
     isSuperAdmin,
     active,
+    showOnContact: body?.showOnContact !== undefined ? Boolean(body.showOnContact) : true,
     mailboxAddress: mailboxAddress || undefined,
     permissions,
     passwordHash: createPasswordHash(password),
@@ -132,6 +135,7 @@ export default defineEventHandler(async (event) => {
 
   dir.admins.push(newAdmin)
   await saveAdminDirectory(dir)
+  await syncAdminsToContactPage(dir.admins).catch(() => {})
 
   await logAdminActivity({
     type: 'admin_created',

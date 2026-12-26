@@ -186,7 +186,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
       return [
         { stepLabel: 'مرحله بعد', title: 'لیتوگرافی دیجیتال CTP و زینک لیزری', desc: 'انتقال فایل به پلیت‌های بدون شیمیایی Heidelberg', href: '/services/lithography-and-plates', icon: 'mdi:laser-pointer' },
         { stepLabel: 'قالب‌های آماده', title: 'مرکز دانلود قالب‌های تیغ استاندارد', desc: 'فایل‌های آماده AI و PDF انواع جعبه‌های دارویی و لوکس', href: '/resources', icon: 'mdi:file-cad' },
-        { stepLabel: 'ماکت‌سازی', title: 'درخواست ماکت فیزیکی رایگان', desc: 'ساخت نمونه آزمایشی ابعاد پیش از تیراژ نهایی', href: '/consultation', icon: 'mdi:cube-scan' }
+        { stepLabel: 'ماکت‌سازی', title: 'درخواست ماکت سفید جعبه', desc: 'ساخت نمونه آزمایشی ابعاد پیش از تیراژ نهایی (هزینه بسته به نوع جعبه)', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
       ]
     }
     if (slug === 'lithography-and-plates') {

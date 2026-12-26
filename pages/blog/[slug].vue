@@ -147,11 +147,17 @@ const currentPost = computed(() => {
   }
 })
 
+const DUPLICATE_BLOG_SLUGS = new Set([
+  'luxury-hardbox-finishing-guide',
+  'offset-vs-digital-printing-guide'
+])
+
 useAppSeo({
   title: computed(() => currentPost.value.title),
   description: computed(() => currentPost.value.excerpt),
   image: computed(() => currentPost.value.image),
   type: 'article',
+  noindex: DUPLICATE_BLOG_SLUGS.has(slug.value),
   slug: computed(() => `blog/${slug.value}`)
 })
 </script>

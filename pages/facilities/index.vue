@@ -22,11 +22,11 @@
           class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-3xl mx-auto"
           v-editable="'description'"
         >
-          {{ ui.description || 'مجموعه‌ای یکپارچه از پیشرفته‌ترین ماشین‌آلات چاپ افست، لیتوگرافی هوشمند CTP، خطوط تمام‌اتوماتیک دایکات بوبست و خدمات تکمیلی پس از چاپ با بالاترین استانداردهای کیفی جهانی.' }}
+          {{ ui.description || 'فهرست واقعی ماشین‌آلات فعال چاپ افست، لیتوگرافی کامپیوتر به زینک (CtP) و سلفون حرارتی در کارخانه چاپ و بسته‌بندی نجم.' }}
         </p>
 
-        <!-- Stats Bar -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6">
+        <!-- Stats Bar (hidden when empty until client approval) -->
+        <div v-if="statsList.length > 0" class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6">
           <div
             v-for="(st, idx) in statsList"
             :key="idx"
@@ -194,82 +194,65 @@ useAppSeo({
 
 const activeCategory = ref('all')
 
-const statsList = computed(() => ui.value?.stats || [
-  { value: '+۱۰,۰۰۰', label: 'متر مربع مساحت خطوط تولید و انبارداری' },
-  { value: '۱۸,۰۰۰', label: 'برگ در ساعت ظرفیت چاپ افست چندرنگ' },
-  { value: 'ISO 12647', label: 'دقت و کنترل رنگ مطابق استاندارد صنعتی' },
-  { value: '۲۴/۷', label: 'پایش کیفی مستمر و تحویل منظم سفارشات' }
-])
+const statsList = computed<Array<{ value: string; label: string }>>(() => Array.isArray(ui.value?.stats) ? ui.value.stats : [])
 
 const categoriesList = computed(() => ui.value?.categories || [
-  { key: 'all', label: 'همه بخش‌ها' },
-  { key: 'printing', label: 'چاپ افست مدرن' },
-  { key: 'prepress', label: 'پیش از چاپ و لیتوگرافی' },
-  { key: 'finishing', label: 'پس از چاپ و تکمیلی' },
-  { key: 'quality', label: 'کنترل کیفیت و آزمایشگاه' },
-  { key: 'logistics', label: 'انبارداری و لجستیک' }
+  { key: 'all', label: 'همه دستگاه‌ها' },
+  { key: 'printing', label: 'چاپ افست' },
+  { key: 'prepress', label: 'لیتوگرافی (CtP)' },
+  { key: 'finishing', label: 'سلفون حرارتی' }
 ])
 
 const machinesList = computed(() => ui.value?.machines || [
   {
-    id: 'heidelberg-xl-106',
+    id: 'heidelberg-speedmaster-5c-1',
     category: 'printing',
-    title: 'ماشین چاپ افست هایدلبرگ Speedmaster XL 106',
-    spec: '۶ رنگ همراه با برج لاک و ورنی پایه آب و UV',
-    speed: 'ظرفیت ۱۸,۰۰۰ برگ در ساعت',
-    description: 'مجهز به سیستم اسپکتروفتومتری هوشمند Inpress Control 3 برای تنظیم خودکار رجیستر و دانسیته رنگ بدون توقف ماشین.',
-    image: '/images/sections/facilities/machines-1.avif',
-    tag: 'چاپ صنعتی تیراژ بالا'
+    title: 'ماشین چاپ افست دو ورقی هایدلبرگ اسپیدمستر، پنج رنگ',
+    spec: 'دو ورقی، ۵ رنگ (رنگ پنجم برای رنگ اختصاصی برند)',
+    speed: 'مناسب چاپ جعبه، کاتالوگ، بروشور و لیبل',
+    description: 'مناسب جعبه‌های کوچک و متوسط، کاتالوگ، بروشور و لیبل. رنگ پنجم برای رنگ اختصاصی برند به کار می‌آید.',
+    image: '/images/sections/facilities/do-varaghi-1.webp',
+    tag: 'چاپ افست دو ورقی'
   },
   {
-    id: 'heidelberg-suprasetter-ctp',
+    id: 'heidelberg-speedmaster-74-5c',
+    category: 'printing',
+    title: 'ماشین چاپ افست دو ورقی هایدلبرگ اسپیدمستر ۷۴، پنج رنگ',
+    spec: 'حداکثر ابعاد ورق: ۵۲ در ۷۴ سانتی‌متر',
+    speed: '۵ رنگ، مناسب تیراژهای کوچک تا متوسط',
+    description: 'ابعاد ورق حداکثر ۵۲ در ۷۴ سانتی‌متر. مناسب جعبه‌های کوچک و متوسط، کاتالوگ، بروشور و لیبل.',
+    image: '/images/sections/facilities/do-varaghi-2.webp',
+    tag: 'هایدلبرگ اسپیدمستر ۷۴'
+  },
+  {
+    id: 'roland-700-4c',
+    category: 'printing',
+    title: 'ماشین چاپ افست چهار و نیم ورقی رولند ۷۰۰، چهار رنگ',
+    spec: 'ساخت آلمان، سال ۲۰۰۶ | حداکثر ابعاد ورق: ۷۴ در ۱۰۴ سانتی‌متر',
+    speed: '۴ رنگ، مناسب تیراژهای بالا',
+    description: 'ساخت آلمان، سال ۲۰۰۶. ابعاد ورق حداکثر ۷۴ در ۱۰۴ سانتی‌متر. مناسب جعبه، کاتالوگ و تیراژهای بالا.',
+    image: '/images/sections/facilities/roland-700.webp',
+    tag: 'رولند ۷۰۰ آلمان'
+  },
+  {
+    id: 'autobond-thermal-laminator',
+    category: 'finishing',
+    title: 'دستگاه سلفون حرارتی اتوماتیک اتوباند',
+    spec: 'ساخت انگلستان، سال ۲۰۰۷ | ابعاد تا ۱۰۵ در ۷۶ سانتی‌متر',
+    speed: 'سلفون حرارتی روی کاغذ و مقوا',
+    description: 'ساخت انگلستان، سال ۲۰۰۷. روی کاغذ و مقوا تا ابعاد حدود ۱۰۵ در ۷۶ سانتی‌متر سلفون می‌کشد.',
+    image: '/images/sections/facilities/selofon.webp',
+    tag: 'سلفون حرارتی اتوباند'
+  },
+  {
+    id: 'heidelberg-trendsetter-3244',
     category: 'prepress',
-    title: 'پلیت‌ستر هایدلبرگ Suprasetter 106 CTP',
-    spec: 'لیتوگرافی حرارتی با رزولوشن ۲۵۴۰ dpi',
-    speed: 'تولید ۴۵ زینک در ساعت با فیلتر ترام هیبرید',
-    description: 'پرتودهی لیزری با کالیبراسیون طیف نوری برای انتقال دقیق‌ترین ترام‌های تصویری و پایداری در طول تیراژهای سنگین.',
-    image: '/images/sections/facilities/facilities-1.avif',
-    tag: 'پیش از چاپ دیجیتال'
-  },
-  {
-    id: 'bobst-novacut-106',
-    category: 'finishing',
-    title: 'دستگاه دایکات اتوماتیک Bobst Novacut 106 E',
-    spec: 'قالب‌زنی، تیغ‌زنی، پوشال‌برداری و برجسته‌سازی',
-    speed: 'سرعت ۸,۰۰۰ برگ در ساعت با دقت ±۰.۰۵ میلی‌متر',
-    description: 'فشار یکنواخت تا ۳۰۰ تن برای برش دقیق انواع جعبه‌های دارویی، آرایشی، فودگرید و هاردباکس‌های سخت.',
-    image: '/images/sections/facilities/facilities-1.avif',
-    tag: 'تیغ و قالب‌زنی سوئیسی'
-  },
-  {
-    id: 'heidelberg-diana-folder-gluer',
-    category: 'finishing',
-    title: 'خط جعبه‌چسبانی اتوماتیک هایدلبرگ Diana Easy 115',
-    spec: 'چسب گرم و سرد، قفل کف، ۴ گوشه و لاک‌باتم',
-    speed: 'سرعت خروجی تا ۳۰۰ متر در دقیقه',
-    description: 'سیستم اسکن نوری برای بررسی چسب‌خوری بی‌نقص و حذف اتوماتیک جعبه‌های دارای خطای تولید.',
-    image: '/images/sections/facilities/machines-1.avif',
-    tag: 'مونتاژ و بسته‌بندی جعبه'
-  },
-  {
-    id: 'thermal-velvet-laminator',
-    category: 'finishing',
-    title: 'خط سلفون‌کشی حرارتی اتوماتیک و مخملی (Soft-Touch)',
-    spec: 'سلفون مات، براق، مخملی، ضدخش و متالایز',
-    speed: 'حرارت کنترل‌شده هیدرولیک تا ۱۰۰ متر در دقیقه',
-    description: 'چسبندگی بی‌نقص بدون ایجاد حباب روی انواع کاغذ و مقواهای سنگین حتی روی فرم‌های با تمپلات رنگی غلیظ.',
-    image: '/images/sections/facilities/facilities-1.avif',
-    tag: 'پوشش‌های لوکس'
-  },
-  {
-    id: 'xrite-qa-spectro',
-    category: 'quality',
-    title: 'آزمایشگاه کنترل کیفیت و اسپکتروفتومتری X-Rite',
-    spec: 'سنجش ترام، مقاومت سایش Sutherland و ترکیدگی مقوا',
-    speed: 'انطباق تضمین‌شده با استانداردهای دارویی و غذایی',
-    description: 'کالیبراسیون دوره‌ای بر اساس استانداردهای ایزو و تطابق صددرصدی رنگ چاپ با نمونه پروف دیجیتال تأییدشده.',
-    image: '/images/sections/facilities/machines-1.avif',
-    tag: 'تضمین کیفیت ISO'
+    title: 'دستگاه لیتوگرافی (کامپیوتر به زینک) هایدلبرگ ترندستر ۳۲۴۴',
+    spec: 'پرتودهی لیزر حرارتی مستقیم بدون فیلم',
+    speed: 'آماده‌سازی و ظهور مستقیم زینک چاپ',
+    description: 'طرح تأییدشده را بدون فیلم و با لیزر حرارتی مستقیم روی زینک می‌زند و زینک همان‌جا ظاهر و آماده چاپ می‌شود.',
+    image: '/images/sections/facilities/litografi.webp',
+    tag: 'لیتوگرافی CtP'
   }
 ])
 

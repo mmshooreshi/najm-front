@@ -129,6 +129,7 @@ const { canVisualEdit, isRouteAllowed, isSuperAdmin } = useDashRole()
 const allNavItems = [
   { to: '/dash', icon: 'dashboard', label: 'پیشخوان' },
   { to: '/dash/requests', icon: 'mail', label: 'درخواست‌ها و استعلام' },
+  { to: '/dash/warehouse', icon: 'layers', label: 'انبار و موجودی' },
   { to: '/dash/messaging', icon: 'chat', label: 'پیام‌رسان و ربات‌ها' },
   { to: '/dash/mail', icon: 'mail', label: 'ایمیل سازمانی (@chapenajm)' },
   { to: '/dash/blog', icon: 'file', label: 'نوشته‌ها و مقالات' },

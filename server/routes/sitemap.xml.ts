@@ -15,6 +15,12 @@ const routes: SitemapRoute[] = [
     "changefreq": "daily"
   },
   {
+    "path": "/services/box-mockup",
+    "priority": "0.95",
+    "changefreq": "weekly",
+    "lastmod": "2026-12-26"
+  },
+  {
     "path": "/catalog",
     "priority": "0.95",
     "changefreq": "weekly"
@@ -256,10 +262,9 @@ export default defineEventHandler((event) => {
   setResponseHeader(event, 'Cache-Control', 'public, max-age=3600, s-maxage=86400')
 
   const baseUrl = 'https://chapenajm.com'
-  const defaultLastMod = '2025-10-18'
+  const defaultLastMod = '2026-12-26'
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
-  xml += '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>\n'
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
   xml += '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 

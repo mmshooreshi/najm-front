@@ -112,8 +112,16 @@
         v-for="req in filteredRequests"
         :key="req.id"
         @click="expandedId = expandedId === req.id ? null : req.id"
-        class="rounded-2xl bg-white border border-slate-200 hover:border-najmgreen/60 hover:bg-emerald-50/15 hover:shadow-md transition-all duration-150 overflow-hidden cursor-pointer group"
-        :class="expandedId === req.id ? 'border-najmgreen/70 shadow-md ring-1 ring-najmgreen/15' : ''"
+        class="rounded-2xl bg-white border border-r-4 hover:shadow-md transition-all duration-200 cursor-pointer group relative"
+        :class="[
+          expandedId === req.id ? 'border-najmgreen/70 shadow-md ring-1 ring-najmgreen/15 z-20' : 'border-slate-200 hover:border-najmgreen/60 hover:bg-emerald-50/10',
+          justUpdatedId === req.id ? 'ring-2 ring-emerald-400/70 bg-emerald-50/40' : '',
+          req.status === 'new' ? 'border-r-emerald-500' :
+          req.status === 'called_no_answer' ? 'border-r-rose-500' :
+          req.status === 'contacted' ? 'border-r-amber-500' :
+          req.status === 'completed' ? 'border-r-sky-500' :
+          'border-r-slate-300'
+        ]"
       >
         <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-start gap-3 min-w-0 flex-1">
@@ -130,6 +138,30 @@
                 <span v-if="req.company" class="text-xs text-slate-500">({{ req.company }})</span>
                 <span v-if="req.mockupRequested" class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/70 text-[10px] font-bold">
                   درخواست ماکت
+                </span>
+                <span
+                  v-if="req.assignedToName"
+                  class="px-2 py-0.5 rounded-md text-[10px] font-bold border"
+                  :class="req.assignedTo === 'vojdani'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : req.assignedTo === 'berahmandpour'
+                      ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+                      : 'bg-sky-50 text-sky-800 border-sky-200'"
+                >
+                  نزد: {{ req.assignedToName }}
+                </span>
+                <span
+                  v-if="getLastHandoffBadge(req)"
+                  class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[10px] font-bold"
+                  :title="getLastHandoffBadge(req)?.note || ''"
+                >
+                  {{ getLastHandoffBadge(req)?.label }}
+                </span>
+                <span
+                  v-if="req.reviewedBy?.length && !getLastHandoffBadge(req)"
+                  class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold"
+                >
+                  دیده شده: {{ req.reviewedBy[req.reviewedBy.length - 1].name }}
                 </span>
                 <span v-if="req.archived" class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold">
                   آرشیوشده
@@ -149,8 +181,8 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0" @click.stop>
-            <div class="w-36 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0 relative z-30" @click.stop>
+            <div class="w-40 shrink-0 relative">
               <DashSelect
                 :model-value="req.status"
                 size="sm"
@@ -163,6 +195,13 @@
                 ]"
                 @change="(val: string) => onStatusSelect(req, val)"
               />
+              <span
+                v-if="savingStatusId === req.id"
+                class="absolute -left-2 -top-2 w-4 h-4 rounded-full bg-white border border-emerald-300 flex items-center justify-center shadow-xs pointer-events-none"
+                title="در حال ذخیره..."
+              >
+                <span class="w-2.5 h-2.5 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
+              </span>
             </div>
 
             <a
@@ -208,7 +247,7 @@
         </div>
 
         <!-- Expandable Rich Details -->
-        <div v-if="expandedId === req.id" @click.stop class="px-5 pb-5 pt-4 border-t border-slate-100 bg-slate-50/80 space-y-4 text-xs cursor-default">
+        <div v-if="expandedId === req.id" @click.stop class="px-5 pb-5 pt-4 border-t border-slate-100 bg-slate-50/80 rounded-b-2xl space-y-4 text-xs cursor-default">
           <div v-if="req.description" class="p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
             <span class="font-bold text-slate-900">توضیحات مشتری: </span>{{ req.description }}
           </div>
@@ -260,6 +299,70 @@
             >
               {{ req.archived ? 'خارج کردن از آرشیو' : 'آرشیو درخواست' }}
             </button>
+          </div>
+
+          <!-- Workflow Routing & Handoff History -->
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-slate-900">گردش کار و ارجاع سفارش</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                  مسئول فعلی: {{ req.assignedToName || 'آقای رحمان‌پور' }}
+                </span>
+              </div>
+
+              <button
+                v-if="req.mockupRequested && req.assignedTo === 'vojdani'"
+                type="button"
+                @click="forwardLead(req, 'berahmandpour')"
+                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer transition self-start"
+              >
+                بررسی شد ← ارجاع به آقای برهمندپور (ماکت)
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="sm:w-56 shrink-0">
+                <DashSelect
+                  :model-value="req._forwardTarget || req.assignedTo || 'vojdani'"
+                  size="sm"
+                  :options="handoffTargetOptions"
+                  @change="(val: string) => { req._forwardTarget = val }"
+                />
+              </div>
+              <input
+                v-model="req._handoffNote"
+                type="text"
+                placeholder="یادداشت ارجاع (مثلاً: نیاز مشتری بررسی شد، ابعاد ۱۵×۱۰، لطفاً ماکت زده شود)..."
+                @keyup.enter="forwardLead(req, req._forwardTarget || req.assignedTo || 'vojdani')"
+                class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+              />
+              <button
+                type="button"
+                @click="forwardLead(req, req._forwardTarget || req.assignedTo || 'vojdani')"
+                class="h-9 px-3.5 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer transition shrink-0"
+              >
+                ثبت یادداشت و ارجاع
+              </button>
+            </div>
+
+            <div v-if="req.handoffHistory?.length" class="space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="text-[11px] font-bold text-slate-500">تاریخچه بررسی و ارجاع:</div>
+              <div
+                v-for="ho in [...req.handoffHistory].reverse()"
+                :key="ho.id || ho.ts"
+                class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px]"
+              >
+                <div class="space-y-0.5 min-w-0">
+                  <div class="font-bold text-slate-800">
+                    {{ ho.fromName === 'سیستم' ? 'ارجاع خودکار سیستم' : `${ho.fromName} دید و ارجاع داد` }}
+                    <span class="text-najmgreen">← {{ ho.toName }}</span>
+                  </div>
+                  <div v-if="ho.note" class="text-slate-600 leading-relaxed">{{ ho.note }}</div>
+                </div>
+                <span class="text-[10px] text-slate-400 shrink-0">{{ ho.timeLabel || formatDateTime(ho.ts) }}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -420,6 +523,56 @@ const newCount = computed(() => requests.value.filter(r => !r.archived && r.stat
 const noAnswerCount = computed(() => requests.value.filter(r => !r.archived && r.status === 'called_no_answer').length)
 const contactedCount = computed(() => requests.value.filter(r => !r.archived && r.status === 'contacted').length)
 const completedCount = computed(() => requests.value.filter(r => !r.archived && r.status === 'completed').length)
+const handoffTargetOptions = [
+  { value: 'vojdani', label: 'سعید وجدانی (مدیر اجرایی - بررسی اولیه)' },
+  { value: 'berahmandpour', label: 'آقای برهمندپور (ساخت ماکت و صحافی)' },
+  { value: 'rahmanpour', label: 'آقای رحمان‌پور (مدیر سفارشات)' },
+  { value: 'keleidary', label: 'خانم کلیدری (طراحی و فایل)' },
+  { value: 'saeed-dt', label: 'سعید درویش‌توانگر (مدیر تولید)' },
+  { value: 'rahmani', label: 'آقای رحمانی (ناظر چاپ و پساچاپ)' },
+  { value: 'chahi', label: 'مهندس چاهی (مدیر فنی)' },
+  { value: 'hasanpour', label: 'خانم حسن‌پور (امور مالی)' }
+]
+
+function getLastHandoffBadge(req: any): { label: string; note: string } | null {
+  const hist = req?.handoffHistory
+  if (!Array.isArray(hist) || hist.length === 0) return null
+  const lastHuman = [...hist].reverse().find((h: any) => h.fromId && h.fromId !== 'system')
+  if (!lastHuman) return null
+  const fromShort = String(lastHuman.fromName || '').replace('آقای ', '').replace('خانم ', '')
+  const toShort = String(lastHuman.toName || '').replace('آقای ', '').replace('خانم ', '')
+  const noteSuffix = lastHuman.note ? ' + یادداشت' : ''
+  return {
+    label: `${fromShort} دید${noteSuffix} ← ${toShort}`,
+    note: lastHuman.note || ''
+  }
+}
+
+async function forwardLead(req: any, targetId: string) {
+  const note = String(req._handoffNote || req.notes || '').trim()
+  try {
+    const res = await $fetch<any>(`/api/admin/requests/${req.id}`, {
+      method: 'PATCH',
+      body: {
+        forwardTo: targetId,
+        handoffNote: note
+      }
+    })
+    if (res?.lead) {
+      Object.assign(req, res.lead)
+    }
+    req._handoffNote = ''
+    req._forwardTarget = targetId
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'success', text: `درخواست با موفقیت به ${req.assignedToName} ارجاع داده شد.` }
+    }))
+  } catch {
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'error', text: 'خطا در ارجاع درخواست.' }
+    }))
+  }
+}
+
 const archivedCount = computed(() => requests.value.filter(r => Boolean(r.archived)).length)
 
 async function toggleArchiveLead(req: any) {
@@ -621,16 +774,38 @@ function getWhatsAppUrl(req: any): string {
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
 }
 
-// Status Updates
+const savingStatusId = ref<string | null>(null)
+const justUpdatedId = ref<string | null>(null)
+
+// Status Updates with loading indicator, card color flash & server confirmation toast
 async function onStatusSelect(req: any, newStatus: string) {
+  if (!req?.id || req.status === newStatus) return
+  const prevStatus = req.status
   req.status = newStatus
-  await $fetch(`/api/admin/requests/${req.id}`, {
-    method: 'PATCH',
-    body: { status: newStatus }
-  }).catch(() => null)
-  window.dispatchEvent(new CustomEvent('toast', {
-    detail: { type: 'success', text: `وضعیت استعلام به "${statusText(newStatus)}" تغییر یافت.` }
-  }))
+  savingStatusId.value = req.id
+  try {
+    const res = await $fetch<any>(`/api/admin/requests/${req.id}`, {
+      method: 'PATCH',
+      body: { status: newStatus }
+    })
+    if (res?.success === false) {
+      throw new Error('save failed')
+    }
+    justUpdatedId.value = req.id
+    setTimeout(() => {
+      if (justUpdatedId.value === req.id) justUpdatedId.value = null
+    }, 1200)
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'success', text: `وضعیت استعلام به «${statusText(newStatus)}» ذخیره شد.` }
+    }))
+  } catch {
+    req.status = prevStatus
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'error', text: 'خطا در ذخیره وضعیت! لطفاً دوباره تلاش کنید.' }
+    }))
+  } finally {
+    if (savingStatusId.value === req.id) savingStatusId.value = null
+  }
 }
 
 // 1-Click "تماس گرفتیم پاسخ نداد" Flow

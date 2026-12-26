@@ -146,22 +146,25 @@
           />
         </div>
 
-        <select
-          v-model="roleFilter"
-          class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:border-najmgreen"
-        >
-          <option value="all">همه نقش‌ها</option>
-          <option v-for="r in rolesList" :key="r.id" :value="r.id">{{ r.label }}</option>
-        </select>
+        <div class="w-48 shrink-0">
+          <DashSelect
+            v-model="roleFilter"
+            size="sm"
+            :options="[{ value: 'all', label: 'همه نقش‌ها' }, ...rolesList.map((r) => ({ value: r.id, label: r.label }))]"
+          />
+        </div>
 
-        <select
-          v-model="statusFilter"
-          class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:border-najmgreen"
-        >
-          <option value="all">همه وضعیت‌ها</option>
-          <option value="active">فقط فعال</option>
-          <option value="inactive">فقط غیرفعال</option>
-        </select>
+        <div class="w-40 shrink-0">
+          <DashSelect
+            v-model="statusFilter"
+            size="sm"
+            :options="[
+              { value: 'all', label: 'همه وضعیت‌ها' },
+              { value: 'active', label: 'فقط فعال' },
+              { value: 'inactive', label: 'فقط غیرفعال' }
+            ]"
+          />
+        </div>
       </div>
 
       <!-- Admins List -->
@@ -206,7 +209,7 @@
                     {{ adm.active ? 'فعال' : 'غیرفعال' }}
                   </span>
                   <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
-                    {{ roleLabel(adm.role) }}
+                    {{ adm.roleLabel || roleLabel(adm.role) }}
                   </span>
                 </div>
 
@@ -368,6 +371,7 @@ import AdminIcon from '~/components/admin/AdminIcon.vue'
 import AdminFormModal from '~/components/dash/admins/AdminFormModal.vue'
 import AdminPasswordModal from '~/components/dash/admins/AdminPasswordModal.vue'
 import AdminWeeklyAnalytics from '~/components/dash/admins/AdminWeeklyAnalytics.vue'
+import DashSelect from '~/components/dash/DashSelect.vue'
 import { DASH_ROLES } from '~/utils/dashRoles'
 import { useDashRole } from '~/composables/useDashRole'
 import {

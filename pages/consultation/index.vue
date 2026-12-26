@@ -139,10 +139,10 @@
                   v-for="(qty, qIdx) in quantitiesList"
                   :key="qty"
                   type="button"
-                  @click="selectedQuantity = qty"
+                  @click="selectedQuantity = qty; form.customQuantity = ''"
                   class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
                   :class="[
-                    selectedQuantity === qty
+                    selectedQuantity === qty && !form.customQuantity
                       ? 'bg-najmgreen text-white shadow-2xs scale-102'
                       : '!bg-najmback text-gray-700 hover:bg-gray-200 border border-gray-200/80'
                   ]"
@@ -150,6 +150,45 @@
                   <span v-editable="`quantities.${qIdx}`">{{ qty }}</span>
                 </button>
               </div>
+              <input
+                v-model="form.customQuantity"
+                type="text"
+                @input="syncCustomQuantity"
+                placeholder="یا تیراژ دلخواه خود را بنویسید (مثلاً: ۲۰۰ عدد یا ۷,۵۰۰ عدد)..."
+                class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-najmback/50 border border-gray-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none transition"
+              />
+            </div>
+
+            <!-- Optional Dimensions & Deadline -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-gray-100">
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-gray-800">ابعاد (اختیاری)</label>
+                <input
+                  v-model="form.dimensions"
+                  type="text"
+                  placeholder="مثال: ۱۰ × ۱۵ × ۲۰ سانتی‌متر"
+                  class="w-full px-3 py-2 rounded-xl bg-najmback/50 border border-gray-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                />
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-gray-800">موعد تحویل مدنظر (اختیاری)</label>
+                <input
+                  v-model="form.deadline"
+                  type="text"
+                  placeholder="مثال: تا ۲ هفته آینده یا تاریخ مشخص"
+                  class="w-full px-3 py-2 rounded-xl bg-najmback/50 border border-gray-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                />
+              </div>
+            </div>
+
+            <!-- Optional File Attachment -->
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-gray-800">فایل پیوست طرح یا نمونه (اختیاری)</label>
+              <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-najmback/50 border border-dashed border-gray-300 hover:border-najmgreen cursor-pointer text-xs text-gray-600 transition">
+                <span class="truncate">{{ form.attachmentName || 'انتخاب فایل (PDF, AI, JPG, PNG, ZIP)...' }}</span>
+                <Icon name="mdi:paperclip" class="w-4 h-4 text-najmgreen shrink-0" />
+                <input type="file" class="hidden" accept=".pdf,.ai,.psd,.jpg,.jpeg,.png,.zip,.rar,.cdr" @change="onFilePick" />
+              </label>
             </div>
 
             <!-- Time Slots -->
@@ -340,8 +379,22 @@ const form = reactive({
   name: '',
   phone: '',
   company: '',
-  mockupRequested: true
+  customQuantity: '',
+  dimensions: '',
+  deadline: '',
+  attachmentName: '',
+  mockupRequested: false
 })
+
+function syncCustomQuantity() {
+  if (form.customQuantity.trim()) selectedQuantity.value = form.customQuantity.trim()
+}
+
+function onFilePick(e: Event) {
+  const input = e.target as HTMLInputElement
+  const f = input?.files?.[0]
+  form.attachmentName = f ? `${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)` : ''
+}
 
 const defaultCategories = [
   { id: 'folding-carton', title: 'جعبه مقوایی و ایندربرد', desc: 'دارویی، آرایشی، فودگرید' },
@@ -382,11 +435,14 @@ async function handleSubmit() {
   try {
     await submitRequest({
       category: selectedCategory.value,
-      quantity: selectedQuantity.value,
+      quantity: form.customQuantity.trim() || selectedQuantity.value,
       timeSlot: selectedTimeSlot.value,
       name: form.name,
       phone: form.phone,
       company: form.company,
+      dimensions: form.dimensions.trim(),
+      deadline: form.deadline.trim(),
+      attachmentName: form.attachmentName,
       mockupRequested: form.mockupRequested,
       createdAt: new Date().toISOString()
     })
@@ -402,6 +458,10 @@ function resetForm() {
   form.name = ''
   form.phone = ''
   form.company = ''
-  form.mockupRequested = true
+  form.customQuantity = ''
+  form.dimensions = ''
+  form.deadline = ''
+  form.attachmentName = ''
+  form.mockupRequested = false
 }
 </script>

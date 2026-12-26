@@ -88,15 +88,21 @@
 
             <div class="space-y-1.5">
               <label class="block text-xs font-bold text-slate-700">نقش پایه</label>
-              <select
+              <DashSelect
                 v-model="form.role"
+                :options="roleSelectOptions"
                 @change="onRoleChange"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700">عنوان نمایشی نقش (قابل ویرایش)</label>
+              <input
+                v-model="form.roleLabel"
+                type="text"
+                :placeholder="defaultRoleLabel"
                 class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen"
-              >
-                <option v-for="r in rolesList" :key="r.id" :value="r.id">
-                  {{ r.label }}
-                </option>
-              </select>
+              />
             </div>
 
             <div v-if="!isEdit" class="space-y-1.5">
@@ -138,6 +144,11 @@
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
               <input v-model="form.permissions.visualEdit" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
               <span class="text-xs font-bold text-slate-800">دسترسی ویرایش بصری سایت (?edit=true)</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input v-model="form.showOnContact" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+              <span class="text-xs font-bold text-slate-800">نمایش در فهرست تماس عمومی سایت (/contact)</span>
             </label>
           </div>
 
@@ -314,6 +325,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import { DASH_ROLES, type DashRoleId } from '~/utils/dashRoles'
+import DashSelect from '~/components/dash/DashSelect.vue'
 import {
   DASH_MODULES_CATALOG,
   buildDefaultPermissionsForRole,
@@ -336,6 +348,8 @@ const emit = defineEmits<{
 
 const isEdit = computed(() => Boolean(props.admin?.id))
 const rolesList = computed(() => Object.values(DASH_ROLES))
+const roleSelectOptions = computed(() => rolesList.value.map((r) => ({ value: r.id, label: r.label })))
+const defaultRoleLabel = computed(() => (DASH_ROLES as any)[form.role]?.label || '')
 const saving = ref(false)
 const errorMsg = ref('')
 
@@ -345,8 +359,10 @@ const form = reactive<{
   title: string
   phone: string
   role: DashRoleId
+  roleLabel: string
   password: string
   active: boolean
+  showOnContact: boolean
   isSuperAdmin: boolean
   createMailbox: boolean
   mailboxLocalPart: string
@@ -360,8 +376,10 @@ const form = reactive<{
   title: '',
   phone: '',
   role: 'sales',
+  roleLabel: '',
   password: '',
   active: true,
+  showOnContact: true,
   isSuperAdmin: false,
   createMailbox: false,
   mailboxLocalPart: '',
@@ -382,8 +400,12 @@ watch(
       form.title = props.admin.title || ''
       form.phone = props.admin.phone || ''
       form.role = (props.admin.role || 'sales') as DashRoleId
+      form.roleLabel = props.admin.roleLabel || ''
       form.password = ''
       form.active = props.admin.active !== false
+      form.showOnContact = typeof props.admin.showOnContact === 'boolean'
+        ? props.admin.showOnContact
+        : !['shooreshi', 'h.safari'].includes(props.admin.id)
       form.isSuperAdmin = Boolean(props.admin.isSuperAdmin)
       form.createMailbox = false
       form.mailboxAddress = props.admin.mailboxAddress || ''
@@ -397,8 +419,10 @@ watch(
       form.title = ''
       form.phone = ''
       form.role = 'sales'
+      form.roleLabel = ''
       form.password = ''
       form.active = true
+      form.showOnContact = true
       form.isSuperAdmin = false
       form.createMailbox = true
       form.mailboxLocalPart = ''
@@ -493,7 +517,9 @@ async function submit() {
           title: form.title,
           phone: form.phone,
           role: form.role,
+          roleLabel: form.roleLabel.trim(),
           active: form.active,
+          showOnContact: form.showOnContact,
           isSuperAdmin: form.isSuperAdmin,
           mailboxAddress: form.mailboxAddress,
           createMailbox: form.createMailbox,
@@ -511,7 +537,9 @@ async function submit() {
           title: form.title,
           phone: form.phone,
           role: form.role,
+          roleLabel: form.roleLabel.trim(),
           active: form.active,
+          showOnContact: form.showOnContact,
           isSuperAdmin: form.isSuperAdmin,
           createMailbox: form.createMailbox,
           mailboxLocalPart: form.mailboxLocalPart,

@@ -330,6 +330,6 @@ useAppSeo({
   description: computed(() => pageData.value.seo?.description || pageData.value.intro),
   type: 'service',
   slug: '/services/box-mockup',
-  faqs: computed(() => pageData.value.faqs)
+  faqItems: computed(() => pageData.value.faqs)
 })
 </script>

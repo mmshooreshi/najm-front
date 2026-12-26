@@ -56,8 +56,8 @@
         <!-- Badges / Key Specs -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
-            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('حداقل تیراژ:', 'Min Run:', 'الحد الأدنى للطلب:') }}</span>
-            <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 break-words" v-editable="'minOrder'">{{ product.minOrder }}</span>
+            <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('تیراژ:', 'Run Size:', 'الكمية:') }}</span>
+            <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 break-words leading-snug" v-editable="'minOrder'">{{ tr('هر تعداد. در تیراژ بالاتر، قیمت هر عدد کمتر می‌شود.', 'Any quantity. Higher runs lower unit price.', 'أي كمية. الكميات الأعلى تقلل سعر الوحدة.') }}</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('زمان تحویل:', 'Lead Time:', 'مدة التسليم:') }}</span>

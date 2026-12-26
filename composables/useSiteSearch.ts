@@ -302,7 +302,7 @@ const searchDocuments: SearchDoc[] = [
     categoryLabelFa: 'مشاوره رایگان',
     categoryLabelEn: 'Free Advisory',
     categoryLabelAr: 'استشارة مجانية',
-    descFa: 'رزرو جلسه مشاوره با مهندسان ساختار، بررسی گرماژ مقوا و ساخت ماکت فیزیکی رایگان',
+    descFa: 'رزرو جلسه مشاوره با مهندسان ساختار، بررسی گرماژ مقوا و درخواست ماکت سفید پیش از چاپ',
     descEn: 'Book a session with packaging engineers, review board caliper & request free prototypes',
     descAr: 'حجز جلسة استشارية مع مهندسي الهياكل وفحص العينات وتصنيع ماكت مجاني',
     url: '/consultation',

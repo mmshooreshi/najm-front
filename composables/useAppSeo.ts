@@ -204,7 +204,7 @@ export function useAppSeo(options: SeoOptions = {}) {
         },
         {
           question: 'What printing and finishing machinery operates in Najm facilities?',
-          answer: 'Our plant is equipped with Heidelberg Speedmaster 5-color offset presses, CTP thermal platesetters, automatic high-speed die-cutters, hot foil stamping, and automated folder-gluers compliant with ISO 12647-2.'
+          answer: 'Our facility operates two Heidelberg Speedmaster 5-color B2 offset presses (including Speedmaster 74, up to 52×74 cm), a German-made 4-color MAN Roland 700 press (74×104 cm), an Autobond automatic thermal laminator (UK, up to 105×76 cm), and a Heidelberg Trendsetter 3244 thermal CtP system.'
         },
         {
           question: 'What is the turnaround time for sample prototyping and delivery?',
@@ -224,7 +224,7 @@ export function useAppSeo(options: SeoOptions = {}) {
         },
         {
           question: 'ما هي الآلات وخطوط الطباعة المتوفرة في مصنع مجمع نجم؟',
-          answer: 'المجمع مجهز بماكينات طباعة أوفست هايدلبرغ سبيدماستر ۵ ألوان، پلیت‌ستر حراري CTP، ماكينات داي كت أوتوماتيكية، بصمة حرارية ذهبية، وخطوط تجميع العلب وفق معايير ISO 12647-2.'
+          answer: 'يضم المصنع ماكينتي طباعة أوفست هايدلبرغ سبيدماستر ٥ ألوان (بما في ذلك سبيدماستر ٧٤ حتى مقاس ٥٢×٧٤ سم)، وماكينة رولند ٧٠٠ الألمانية ٤ ألوان (حتى ٧٤×١٠٤ سم)، وماكينة سلفان حراري أوتوماتيكية أوتوباند البريطانية (حتى ١٠٥×٧٦ سم)، وجهاز ليثوغرافيا هايدلبرغ ترندستر ٣٢٤٤.'
         },
         {
           question: 'كم يستغرق تجهيز النموذج الأولي وتسليم الطلب النهائي؟',
@@ -243,7 +243,7 @@ export function useAppSeo(options: SeoOptions = {}) {
       },
       {
         question: 'چه ماشین‌آلات و خطوط چاپی در چاپ نجم مستقر هستند؟',
-        answer: 'مجتمع مجهز به خطوط چاپ افست ورقی هایدلبرگ Speedmaster، پلیت‌ستر حرارتی CTP، دستگاه‌های دایکات و تیغ‌زنی تمام اتوماتیک، طلاکوب گرم و خطوط جعبه‌چسبانی مدرن با استاندارد ISO 12647-2 می‌باشد.'
+        answer: 'تجهیزات فعال چاپ نجم شامل دو دستگاه چاپ افست دو ورقی هایدلبرگ اسپیدمستر پنج رنگ (از جمله اسپیدمستر ۷۴ با ابعاد حداکثر ۵۲×۷۴ سانتی‌متر)، ماشین چاپ چهار و نیم ورقی رولند ۷۰۰ چهار رنگ ساخت آلمان (۷۴×۱۰۴ سانتی‌متر)، دستگاه سلفون حرارتی اتوماتیک اتوباند ساخت انگلستان (تا ۱۰۵×۷۶ سانتی‌متر) و لیتوگرافی هایدلبرگ ترندستر ۳۲۴۴ (CtP) است.'
       },
       {
         question: 'مدت زمان نمونه‌سازی و تحویل نهایی سفارشات چقدر است؟',

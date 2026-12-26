@@ -24,6 +24,44 @@ function ensureStorageDir() {
   } catch (err) {}
 }
 
+const STAFF_SHORT_NAMES: Record<string, string> = {
+  vojdani: 'سعید وجدانی',
+  berahmandpour: 'آقای برهمندپور',
+  rahmanpour: 'آقای رحمان‌پور',
+  piri: 'خانم پیری',
+  keleidary: 'خانم کلیدری',
+  'saeed-dt': 'سعید درویش‌توانگر',
+  rahmani: 'آقای رحمانی',
+  chahi: 'مهندس چاهی',
+  hasanpour: 'خانم حسن‌پور',
+  masoud: 'مسعود درویش‌توانگر'
+}
+
+export function getStaffDisplayName(id?: string | null): string {
+  if (!id) return ''
+  return STAFF_SHORT_NAMES[id] || id
+}
+
+export function isMockupLead(lead: any): boolean {
+  if (lead?.mockupRequested) return true
+  const hay = `${lead?.category || ''} ${lead?.description || ''} ${lead?.productContext || ''}`.toLowerCase()
+  return hay.includes('ماکت') || hay.includes('mockup') || hay.includes('mock-up')
+}
+
+function getTehranTimeLabel(date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat('fa-IR', {
+      timeZone: 'Asia/Tehran',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date)
+  } catch {
+    return ''
+  }
+}
+
 /** Normalize and backfill missing lead properties */
 export function normalizeLeads(leads: any[]): any[] {
   if (!Array.isArray(leads)) return []
@@ -55,6 +93,12 @@ export function normalizeLeads(leads: any[]): any[] {
       } catch {}
     }
 
+    const mockup = isMockupLead(l)
+    const assignedTo = l.assignedTo || (mockup ? 'vojdani' : 'rahmanpour')
+    const assignedToName = l.assignedToName || getStaffDisplayName(assignedTo)
+    const handoffHistory = Array.isArray(l.handoffHistory) ? l.handoffHistory : []
+    const reviewedBy = Array.isArray(l.reviewedBy) ? l.reviewedBy : []
+
     return {
       ...l,
       status: l.status || 'new',
@@ -66,7 +110,12 @@ export function normalizeLeads(leads: any[]): any[] {
       notes: l.notes || '',
       smsSentCount: typeof l.smsSentCount === 'number' ? l.smsSentCount : 0,
       lastCalledAt: l.lastCalledAt || null,
-      lastSmsAt: l.lastSmsAt || null
+      lastSmsAt: l.lastSmsAt || null,
+      assignedTo,
+      assignedToName,
+      stage: l.stage || (mockup ? 'triage' : 'sales'),
+      handoffHistory,
+      reviewedBy
     }
   })
 }
@@ -160,6 +209,25 @@ export async function createLead(lead: any): Promise<any> {
     minute: '2-digit'
   }).format(now)
 
+  const mockup = isMockupLead(lead)
+  const initialAssignee = lead.assignedTo || (mockup ? 'vojdani' : 'rahmanpour')
+  const initialAssigneeName = getStaffDisplayName(initialAssignee)
+  const timeLabel = getTehranTimeLabel(now)
+  const initialHistory = mockup
+    ? [
+        {
+          id: `ho-${ts}`,
+          fromId: 'system',
+          fromName: 'سیستم',
+          toId: initialAssignee,
+          toName: initialAssigneeName,
+          note: 'درخواست ماکت — ارجاع اولیه به سعید وجدانی برای بررسی نیاز مشتری پیش از ارسال به واحد ماکت',
+          ts: now.toISOString(),
+          timeLabel
+        }
+      ]
+    : []
+
   const newLead = {
     id: `req-${ts}-${Math.random().toString(36).slice(2, 6)}`,
     ...lead,
@@ -173,7 +241,12 @@ export async function createLead(lead: any): Promise<any> {
     notes: lead.notes || '',
     smsSentCount: 0,
     lastCalledAt: null,
-    lastSmsAt: null
+    lastSmsAt: null,
+    assignedTo: initialAssignee,
+    assignedToName: initialAssigneeName,
+    stage: lead.stage || (mockup ? 'triage' : 'sales'),
+    handoffHistory: initialHistory,
+    reviewedBy: []
   }
 
   // Prepend to top
