@@ -83,7 +83,7 @@
                 <div class="text-xs text-gray-500 break-words" v-editable="'metrics.1.label'">{{ ui?.metrics?.[1]?.label || 'تیراژ سالانه' }}</div>
               </div>
               <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
-                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.2.value'">{{ ui?.metrics?.[2]?.value || 'ISO 12647' }}</div>
+                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.2.value'">{{ ui?.metrics?.[2]?.value || 'کنترل رنگ' }}</div>
                 <div class="text-xs text-gray-500 break-words" v-editable="'metrics.2.label'">{{ ui?.metrics?.[2]?.label || 'انطباق رنگی' }}</div>
               </div>
             </div>
@@ -161,7 +161,7 @@
             </h2>
           </div>
           <p class="text-xs sm:text-sm text-gray-500 max-w-md leading-relaxed" :class="isRTL ? 'text-right' : 'text-left'" v-editable="'facilityDescription'">
-            {{ ui?.facilityDescription || 'سرمایه‌گذاری پیوسته در تکنولوژی‌های هایدلبرگ و بوبست ضامن دقت میکرونی و سرعت صنعتی در تحویل سفارشات است.' }}
+            {{ ui?.facilityDescription || 'سرمایه‌گذاری پیوسته در تکنولوژی‌های روز چاپ و پس از چاپ ضامن دقت بالا و سرعت صنعتی در تحویل سفارشات است.' }}
           </p>
         </div>
 
@@ -317,7 +317,7 @@ const defaultMachines = [
     image: '/images/about/machines-1.png'
   },
   {
-    brand: 'BOBST DIE-CUTTING',
+    brand: 'AUTO DIE-CUTTING',
     title: 'دایکات و پوشال‌برداری اتوماتیک',
     desc: 'تیغ‌زنی، خط‌تا و برجسته‌سازی انواع مقوای ایندربرد و فلوت‌دار با دقت بالا.',
     image: '/images/about/machines-2.png'

@@ -1,78 +1,77 @@
 <!-- components/dash/telemetry/DashTelemetryVisitors.vue -->
 <template>
-  <div class="space-y-5 font-d4">
-    <!-- Top Search & Segment Bar -->
-    <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <AdminIcon name="users" class="w-4 h-4 text-emerald-700 shrink-0" />
-          <h3 class="text-sm font-bold text-slate-900">اشخاص و پروفایل بازدیدکنندگان (Persons & Profiles)</h3>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            {{ toFa(filteredVisitors.length) }} شخص
-          </span>
-        </div>
-
-        <div
-          v-if="search && (focusKey && search === focusKey)"
-          class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900"
-        >
-          <span class="font-bold">
-            فیلتر تمرکز فعال روی: <span class="font-mono" dir="ltr">{{ focusKey }}</span>
-          </span>
+  <div class="space-y-4 font-d4">
+    <!-- Compact Segment & Search Bar (global refresh & excluded toggle live in top dashboard bar) -->
+    <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <!-- Cohort / Segment Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
           <button
+            v-for="seg in segments"
+            :key="seg.key"
             type="button"
-            @click="clearFocusFilter"
-            class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold hover:bg-emerald-100 cursor-pointer"
-          >
-            نمایش همه مستثنی‌ها
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-          <button
-            type="button"
-            @click="$emit('toggle-show-excluded')"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 border whitespace-nowrap"
-            :class="showExcluded
-              ? 'bg-amber-50 text-amber-800 border-amber-300 shadow-2xs'
+            @click="selectSegment(seg.key)"
+            class="px-3 py-1.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 border whitespace-nowrap"
+            :class="segment === seg.key
+              ? 'bg-najmgreen text-white border-najmgreen shadow-xs'
               : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
-            title="نمایش دستگاه‌های ادمین و مستثنی‌شده در لیست اشخاص"
           >
-            <AdminIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
-            <span>{{ showExcluded ? 'مستثنی‌ها نمایش داده می‌شوند' : 'نمایش خودم و مستثنی‌ها' }}</span>
+            <span>{{ seg.label }}</span>
+            <span class="text-[11px] opacity-80">{{ toFa(seg.count) }}</span>
           </button>
+        </div>
+
+        <!-- View Switcher + Search Input -->
+        <div class="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 shrink-0">
+            <button
+              type="button"
+              @click="viewMode = 'crowd'"
+              class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer whitespace-nowrap"
+              :class="viewMode === 'crowd' ? 'bg-white text-najmgreen shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
+            >
+              میدان آواتار
+            </button>
+            <button
+              type="button"
+              @click="viewMode = 'cards'"
+              class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer whitespace-nowrap"
+              :class="viewMode === 'cards' ? 'bg-white text-najmgreen shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
+            >
+              کارت‌ها
+            </button>
+          </div>
           <input
             v-model="search"
             type="text"
             placeholder="جستجو نام، شهر، IP، UTM یا صفحه..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-full sm:w-60 flex-1 min-w-0"
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-full lg:w-60"
           />
           <button
+            v-if="search"
             type="button"
-            @click="$emit('refresh')"
-            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
-            :disabled="loading"
+            @click="search = ''"
+            class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer shrink-0"
+            title="پاک کردن جستجو"
           >
-            <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-            <span>بروزرسانی</span>
+            ✕
           </button>
         </div>
       </div>
 
-      <!-- Cohort / Segment Pills -->
-      <div class="flex flex-wrap items-center gap-2 text-xs">
+      <div
+        v-if="search && (focusKey && search === focusKey)"
+        class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900"
+      >
+        <span class="font-bold">
+          فیلتر تمرکز فعال روی: <span class="font-mono" dir="ltr">{{ focusKey }}</span>
+        </span>
         <button
-          v-for="seg in segments"
-          :key="seg.key"
           type="button"
-          @click="selectSegment(seg.key)"
-          class="px-3 py-1.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 border"
-          :class="segment === seg.key
-            ? 'bg-najmgreen text-white border-najmgreen shadow-xs'
-            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+          @click="clearFocusFilter"
+          class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold hover:bg-emerald-100 cursor-pointer"
         >
-          <span>{{ seg.label }}</span>
-          <span class="text-[11px] opacity-80">({{ toFa(seg.count) }})</span>
+          نمایش همه مستثنی‌ها
         </button>
       </div>
     </div>
@@ -113,6 +112,16 @@
     <div v-else-if="filteredVisitors.length === 0" class="p-10 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
       شخصی با فیلترهای انتخاب‌شده یافت نشد.
     </div>
+
+    <!-- Abstract Tiny Avatar Crowd Stage -->
+    <DashTelemetryCrowd
+      v-else-if="viewMode === 'crowd'"
+      :visitors="filteredVisitors"
+      :focus-actor-key="crowdFocusActorKey"
+      :auto-play-token="crowdAutoPlayToken"
+      @select-visitor="openVisitor"
+      @clear-focus="crowdFocusActorKey = null"
+    />
 
     <!-- Clean Compact Persons Grid -->
     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -325,8 +334,15 @@
                   {{ selectedSummary.region }}
                 </span>
                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600" dir="ltr">
-                  {{ personaFor(selectedSummary).device }} · {{ personaFor(selectedSummary).browser }}
+                  {{ deviceFullLabel(selectedDetail || selectedSummary) }} · {{ browserFullLabel(selectedDetail || selectedSummary) }}
                 </span>
+                <button
+                  type="button"
+                  @click="replaySelectedVisitor"
+                  class="px-2 py-0.5 rounded-md bg-najmgreen hover:bg-emerald-800 text-white font-bold cursor-pointer transition"
+                >
+                  ▶ بازپخش حرکت این کاربر
+                </button>
                 <span
                   v-for="conv in (selectedSummary.conversions || [])"
                   :key="conv"
@@ -334,6 +350,18 @@
                 >
                   {{ conv }}
                 </span>
+              </div>
+
+              <!-- Hardware & Device Specs -->
+              <div v-if="selectedDeviceSpecs.length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10px]">
+                <div
+                  v-for="spec in selectedDeviceSpecs"
+                  :key="spec.label"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-1.5"
+                >
+                  <span class="text-slate-400 shrink-0">{{ spec.label }}</span>
+                  <span class="font-bold text-slate-800 truncate" :dir="spec.ltr ? 'ltr' : 'rtl'">{{ spec.value }}</span>
+                </div>
               </div>
 
               <!-- Sessions List (Compact) -->
@@ -427,6 +455,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
+import DashTelemetryCrowd from '~/components/dash/telemetry/DashTelemetryCrowd.vue'
 import type { UniqueVisitorSummary, UniqueVisitorDetail, UniqueVisitorTimelineItem } from '~/types/telemetry'
 import { formatFriendlyFingerprint } from '~/composables/useFriendlyFingerprint'
 
@@ -450,6 +479,9 @@ const emit = defineEmits<{
 
 const search = ref('')
 const segment = ref<'all' | 'returning' | 'converted' | 'online' | 'excluded'>('all')
+const viewMode = ref<'crowd' | 'cards'>('crowd')
+const crowdFocusActorKey = ref<string | null>(null)
+const crowdAutoPlayToken = ref(0)
 const drawerOpen = ref(false)
 const detailLoading = ref(false)
 const selectedSummary = ref<UniqueVisitorSummary | null>(null)
@@ -505,6 +537,53 @@ function formatTimeAgo(iso: string): string {
 
 function personaFor(v: UniqueVisitorSummary) {
   return formatFriendlyFingerprint(v.fingerprint || v.actor_key, v.user_agent)
+}
+
+function deviceFullLabel(v: UniqueVisitorSummary): string {
+  const m = v.device_meta
+  const model = m?.model || v.device?.model
+  const os = m?.os || v.device?.os || v.device?.name || 'نامشخص'
+  const ver = m?.os_version || v.device?.os_version
+  return [model, `${os}${ver ? ' ' + ver : ''}`].filter(Boolean).join(' · ')
+}
+
+function browserFullLabel(v: UniqueVisitorSummary): string {
+  const b = v.device_meta?.browser || v.browser?.name || 'نامشخص'
+  const ver = v.device_meta?.browser_version || v.browser?.version
+  return ver ? `${b} ${ver}` : b
+}
+
+const selectedDeviceSpecs = computed(() => {
+  const v = selectedDetail.value || selectedSummary.value
+  if (!v) return []
+  const m = v.device_meta || {}
+  const rows: Array<{ label: string; value: string; ltr?: boolean }> = []
+  const model = m.model || v.device?.model
+  if (model) rows.push({ label: 'مدل', value: model, ltr: true })
+  const os = m.os || v.device?.os
+  const osVer = m.os_version || v.device?.os_version
+  if (os) rows.push({ label: 'سیستم‌عامل', value: osVer ? `${os} ${osVer}` : os, ltr: true })
+  const br = m.browser || v.browser?.name
+  const brVer = m.browser_version || v.browser?.version
+  if (br) rows.push({ label: 'مرورگر', value: brVer ? `${br} ${brVer}` : br, ltr: true })
+  if (m.memory_gb) rows.push({ label: 'رم', value: `${toFa(m.memory_gb)} GB` })
+  if (m.cpu_cores) rows.push({ label: 'پردازنده', value: `${toFa(m.cpu_cores)} هسته` })
+  if (m.screen) rows.push({ label: 'نمایشگر', value: m.screen, ltr: true })
+  if (m.viewport) rows.push({ label: 'پنجره', value: m.viewport, ltr: true })
+  if (m.dpr) rows.push({ label: 'DPR', value: `${toFa(m.dpr)}×` })
+  if (m.network) rows.push({ label: 'شبکه', value: m.network, ltr: true })
+  if (m.timezone) rows.push({ label: 'منطقه زمانی', value: m.timezone, ltr: true })
+  if (m.language) rows.push({ label: 'زبان', value: m.language, ltr: true })
+  return rows
+})
+
+function replaySelectedVisitor() {
+  const key = selectedSummary.value?.actor_key || selectedDetail.value?.actor_key
+  if (!key) return
+  drawerOpen.value = false
+  viewMode.value = 'crowd'
+  crowdFocusActorKey.value = key
+  crowdAutoPlayToken.value += 1
 }
 
 function sourceLabel(src: string): string {

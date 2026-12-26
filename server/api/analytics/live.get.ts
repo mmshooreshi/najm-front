@@ -31,10 +31,11 @@ export default defineEventHandler(async (event): Promise<{ live: LiveRealTimeSta
 
   const query = getQuery(event)
   const minutes = query.minutes ? Math.min(60, Math.max(1, Number(query.minutes))) : 5
-  const excludeAdmin = query.exclude_admin !== 'false' && query.exclude_admin !== '0'
-  const includeExcluded = query.include_excluded === 'true' || query.include_excluded === '1'
+  const onlyAdmin = query.only_admin === 'true' || query.only_admin === '1'
+  const excludeAdmin = onlyAdmin ? false : (query.exclude_admin !== 'false' && query.exclude_admin !== '0')
+  const includeExcluded = onlyAdmin ? true : (query.include_excluded === 'true' || query.include_excluded === '1')
 
-  const live = getLiveRealTimeStats(minutes, excludeAdmin, includeExcluded)
+  const live = getLiveRealTimeStats(minutes, excludeAdmin, includeExcluded, onlyAdmin)
 
   return { live }
 })

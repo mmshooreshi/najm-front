@@ -97,9 +97,22 @@ export function useAppSeo(options: SeoOptions = {}) {
 
   // Title calculation
   const pageTitle = computed(() => {
+    const knownBrands = [
+      brandName.value,
+      'چاپ و بسته‌بندی نجم',
+      'چاپ نجم',
+      'مجتمع چاپ نجم',
+      'Najm Printing & Packaging',
+      'Najm Printing',
+      'Najm Complex',
+      'مجمع نجم للطباعة والتغليف',
+      'مجمع نجم للطباعة',
+      'مجمع نجم'
+    ]
+
     if (adminSeoOverrides.value?.title) {
       const raw = adminSeoOverrides.value.title
-      if (raw.includes(brandName.value) || raw.includes('چاپ و بسته‌بندی نجم')) return raw
+      if (knownBrands.some(b => raw.includes(b))) return raw
       return `${raw} | ${brandName.value}`
     }
 
@@ -115,18 +128,6 @@ export function useAppSeo(options: SeoOptions = {}) {
       if (currentLang.value === 'AR') return `${brandName.value} | طباعة أوفست وتغليف فاخر`
       return `${brandName.value} | چاپ افست و جعبه‌سازی صنعتی`
     }
-    const knownBrands = [
-      brandName.value,
-      'چاپ و بسته‌بندی نجم',
-      'چاپ نجم',
-      'مجتمع چاپ نجم',
-      'Najm Printing & Packaging',
-      'Najm Printing',
-      'Najm Complex',
-      'مجمع نجم للطباعة والتغليف',
-      'مجمع نجم للطباعة',
-      'مجمع نجم'
-    ]
     if (knownBrands.some(b => raw.includes(b))) {
       return raw
     }
@@ -434,7 +435,7 @@ export function useAppSeo(options: SeoOptions = {}) {
           if (currentLang.value === 'EN') {
             return [
               'Heidelberg Speedmaster 5-Color Sheetfed Offset Printing',
-              'Roland 700 & 200 Industrial Offset Presses',
+              'Roland 700 Industrial Offset Press',
               'Automatic Thermal Lamination (Auto Band)',
               'Pharmaceutical & Cosmetic Carton Packaging',
               'Luxury Rigid Boxes & Custom Magnetic Boxes',
@@ -447,19 +448,19 @@ export function useAppSeo(options: SeoOptions = {}) {
           if (currentLang.value === 'AR') {
             return [
               'طباعة أوفست ملونة بماكينات هايدلبرغ الألمانية SM74',
-              'ماكينات رولاند ۷۰۰ ورولاند ۲۰۰ الصناعية',
+              'ماكينات رولاند ۷۰۰ الصناعية',
               'سلفان حراري أوتوماتيكي ومات وبراق',
               'تصنيع علب الكرتون الصلب والفاخر (هاردبوكس)',
               'تغليف عبوات الأدوية ومستحضرات التجميل المعتمدة',
               'علب المنتجات الغذائية الصحية المقاومة للرطوبة',
               'بصمة حرارية ذهبية وفضية ويو في موضعي',
-              'قص وتكسير آلي دقيق بماكينات بوبست السويسرية',
+              'قص وتكسير آلي دقيق وتصنيع العلب',
               'خطوط لصق وتجميع العلب الأوتوماتيكية'
             ]
           }
           return [
             'چاپ افست هایدلبرگ دوورقی ۵ رنگ SM74',
-            'چاپ افست رولند ۷۰۰ و رولند ۲۰۰',
+            'چاپ افست رولند ۷۰۰',
             'سلفون حرارتی اتوماتیک Auto band',
             'تولید انواع جعبه مقوایی و بهداشتی',
             'جعبه‌های دارویی طبق استانداردهای بهداشت',

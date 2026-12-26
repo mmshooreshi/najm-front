@@ -533,10 +533,19 @@
                 </button>
                 <button
                   type="button"
-                  @click="runMailAction(selectedMessage, activeFolder === 'trash' || activeFolder === 'drafts' ? 'delete' : 'trash')"
+                  @click="runMailAction(selectedMessage, activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'delete' : 'trash')"
                   class="px-2.5 py-1.5 rounded-xl border bg-white hover:bg-rose-50 border-slate-200 hover:border-rose-200 text-rose-600 text-xs font-bold cursor-pointer transition"
                 >
-                  {{ activeFolder === 'trash' || activeFolder === 'drafts' ? 'حذف دائم' : 'حذف' }}
+                  {{ activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'حذف دائم' : 'انتقال به زباله‌دان' }}
+                </button>
+                <button
+                  v-if="activeFolder !== 'trash' && activeFolder !== 'drafts' && activeFolder !== 'junk'"
+                  type="button"
+                  @click="runMailAction(selectedMessage, 'delete')"
+                  class="px-2.5 py-1.5 rounded-xl border bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700 text-xs font-bold cursor-pointer transition"
+                  title="حذف همیشگی برای آزادسازی فضا"
+                >
+                  حذف دائم
                 </button>
                 <button
                   type="button"
@@ -1271,8 +1280,14 @@ async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unf
         if (selectedMessage.value?.id === msg.id) selectedMessage.value = messages.value[0] || null
       }
       if (!silent) loadInbox(true)
+    } else if (!silent && typeof window !== 'undefined') {
+      window.alert(res?.error || 'انجام عملیات روی ایمیل ناموفق بود.')
     }
-  } catch {}
+  } catch (err: any) {
+    if (!silent && typeof window !== 'undefined') {
+      window.alert(err?.data?.message || err?.message || 'خطا در ارتباط با سرور ایمیل.')
+    }
+  }
 }
 
 function selectMailbox(mb: string) {

@@ -42,12 +42,14 @@
         <div class="space-y-2 border-t border-gray-100 pt-3 sm:pt-4">
           <div class="divide-y divide-gray-100/80" v-editable="'phone'">
             <a
-              v-for="(num, pIdx) in phoneList"
+              v-for="(item, pIdx) in parsedPhoneList"
               :key="pIdx"
-              :href="cleanPhoneUrl(num)"
-              class="block py-1 first:pt-0 last:pb-0 text-sm font-semibold text-gray-800 hover:text-najmgreen ltr font-mono transition-colors"
+              :href="cleanPhoneUrl(item.raw)"
+              class="block py-1 first:pt-0 last:pb-0 text-sm font-semibold text-gray-800 hover:text-najmgreen transition-colors"
+              :dir="isRTL ? 'rtl' : 'ltr'"
             >
-              {{ num }}
+              <bdi dir="ltr" class="font-mono tabular-nums">{{ item.number }}</bdi>
+              <span v-if="item.suffix" class="mr-1.5 text-xs font-medium text-gray-600 font-d4">{{ item.suffix }}</span>
             </a>
           </div>
         </div>
@@ -407,12 +409,25 @@ const phoneList = computed<string[]>(() => {
   return []
 })
 
+const parsedPhoneList = computed(() => {
+  return phoneList.value.map((raw) => {
+    const m = raw.match(/^(.*?)\s+((?:الی|إلى|to)\s+[\d۰-۹٠-٩]+)$/i)
+    if (m) {
+      return { raw, number: m[1].trim(), suffix: m[2].trim() }
+    }
+    return { raw, number: raw, suffix: '' }
+  })
+})
+
 function cleanPhoneUrl(phone: string): string {
   const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
   const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
   let res = phone
   persianDigits.forEach((d, i) => { res = res.replaceAll(d, String(i)) })
   arabicDigits.forEach((d, i) => { res = res.replaceAll(d, String(i)) })
+  res = res.replace(/\s*(?:الی|إلى|to)\s*\d+\s*$/i, '')
+  res = res.replace(/\s*[-–—]\s*\d{1,2}\s*$/, '')
+  res = res.replace(/[()]/g, ' ')
   if (res.includes('667979113')) res = res.replace('667979113', '66797911')
   const match = res.match(/(\+?\d[\d\s-]{5,}\d)/)
   if (match) {

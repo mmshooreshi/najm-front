@@ -330,7 +330,7 @@ const hero = computed(() => {
   return {
     eyebrow: isEn ? 'Najm Technical Printing & Packaging' : (isAr ? 'خدمات مطبعة وتغليف نجم' : 'خدمات تخصصی چاپ و بسته‌بندی نجم'),
     title: fallbackTitle.value,
-    subtitle: isEn ? 'Industrial excellence with advanced Heidelberg presses & Bobst converting' : (isAr ? 'جودة صناعية فائقة مع أحدث ماكينات هايدلبرغ' : 'بالاترین کیفیت تولید با خطوط مدرن هایدلبرگ و تجهیزات پس از چاپ'),
+    subtitle: isEn ? 'Industrial excellence with advanced Heidelberg presses & converting lines' : (isAr ? 'جودة صناعية فائقة مع أحدث ماكينات هايدلبرغ' : 'بالاترین کیفیت تولید با خطوط مدرن هایدلبرگ و تجهیزات پس از چاپ'),
     description: isEn ? 'Comprehensive pre-press, offset printing and luxury post-press finishing executed to ISO color standards.' : (isAr ? 'خدمات شاملة لما قبل الطباعة والأوفست والتشطيب وفق المعايير العالمية.' : 'ارائه کلیه خدمات پیش از چاپ، چاپ و پس از چاپ با رعایت استانداردهای کیفی بین‌المللی و دقت میکرونی.'),
     highlights: isEn ? ['Rapid Turnaround', 'Certified Color Stability', 'Free Technical Consulting'] : (isAr ? ['سرعة التسليم', 'ثبات لوني معتمد', 'استشارة فنية مجانية'] : ['سرعت در تحویل', 'تضمین ثبات رنگ', 'مشاوره فنی رایگان']),
     topImage: null,

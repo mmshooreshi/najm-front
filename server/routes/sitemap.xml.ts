@@ -131,11 +131,6 @@ const routes: SitemapRoute[] = [
     "changefreq": "monthly"
   },
   {
-    "path": "/services/box-mockup",
-    "priority": "0.95",
-    "changefreq": "weekly"
-  },
-  {
     "path": "/services/pre-press",
     "priority": "0.85",
     "changefreq": "monthly"
@@ -226,16 +221,6 @@ const routes: SitemapRoute[] = [
     "changefreq": "monthly"
   },
   {
-    "path": "/blog/luxury-hardbox-finishing-guide",
-    "priority": "0.8",
-    "changefreq": "monthly"
-  },
-  {
-    "path": "/blog/offset-vs-digital-printing-guide",
-    "priority": "0.8",
-    "changefreq": "monthly"
-  },
-  {
     "path": "/news",
     "priority": "0.8",
     "changefreq": "weekly"
@@ -247,11 +232,6 @@ const routes: SitemapRoute[] = [
   },
   {
     "path": "/news/heidelberg-new-press-installation",
-    "priority": "0.75",
-    "changefreq": "monthly"
-  },
-  {
-    "path": "/news/iso-12647-color-certificate-renewal",
     "priority": "0.75",
     "changefreq": "monthly"
   }

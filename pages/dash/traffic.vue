@@ -1,43 +1,46 @@
 <!-- pages/dash/traffic.vue -->
 <template>
-  <div class="space-y-6 select-none font-d4 text-slate-900">
-    <!-- Top Header & Live Beacon -->
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
-      <div class="space-y-1.5">
-        <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">آمار بازدید و تحلیل رفتار کاربران</h2>
-          <button
-            type="button"
-            @click="switchTab('live')"
-            class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-100 transition"
-          >
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span>{{ formatFaNumber(uniqueOnlineCount) }} آنلاین</span>
-          </button>
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-            آخرین بروزرسانی: {{ lastUpdatedLabel }}
+  <div class="space-y-4 select-none font-d4 text-slate-900">
+    <!-- Top Unified Command Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Live Status Cluster -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          @click="switchTab('live')"
+          class="h-8 px-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-100 transition whitespace-nowrap"
+          title="مشاهده کاربران آنلاین"
+        >
+          <span class="relative flex h-2 w-2 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <NuxtLink
-            to="/dash/backups"
-            class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border flex items-center gap-1 transition"
-            :class="(syncHealth?.pendingRetryCount || 0) === 0
-              ? 'bg-emerald-50/70 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-              : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'"
-            title="وضعیت همگام‌سازی و پشتیبان‌گیری داده‌های آمار"
-          >
-            <span>{{ (syncHealth?.pendingRetryCount || 0) === 0 ? '✓ ذخیره ابری فعال' : `⏳ ${formatFaNumber(syncHealth?.pendingRetryCount || 0)} در صف` }}</span>
-          </NuxtLink>
-        </div>
-        <p class="text-xs sm:text-sm text-slate-500">
-          پایش یکپارچه ورودی‌های گوگل، پیمایش، کلیک‌ها، قیف تبدیل و سلامت نمایش در موبایل.
-        </p>
+          <span>{{ formatFaNumber(uniqueOnlineCount) }} آنلاین</span>
+        </button>
+
+        <NuxtLink
+          to="/dash/backups"
+          class="h-8 px-2.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition whitespace-nowrap"
+          :class="(syncHealth?.pendingRetryCount || 0) === 0
+            ? 'bg-white text-emerald-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50'
+            : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'"
+          title="وضعیت همگام‌سازی و پشتیبان‌گیری ابری"
+        >
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="(syncHealth?.pendingRetryCount || 0) === 0 ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+          <span>{{ (syncHealth?.pendingRetryCount || 0) === 0 ? 'ذخیره ابری' : `${formatFaNumber(syncHealth?.pendingRetryCount || 0)} در صف` }}</span>
+        </NuxtLink>
+
+        <span
+          class="hidden sm:inline-flex items-center gap-1 h-8 px-2 text-[11px] font-medium text-slate-400 whitespace-nowrap"
+          :title="`آخرین بروزرسانی: ${lastUpdatedLabel}`"
+        >
+          <AdminIcon name="clock" class="w-3.5 h-3.5 shrink-0 opacity-70" />
+          <span>{{ lastUpdatedLabel }}</span>
+        </span>
       </div>
 
-      <!-- Controls & Filter Toolbar -->
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <!-- Primary Controls -->
+      <div class="flex flex-wrap items-center gap-2">
         <!-- Time Range Selector -->
         <div class="flex items-center max-w-full overflow-x-auto no-scrollbar p-0.5 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs">
           <button
@@ -47,68 +50,47 @@
             @click="changeTimeRange(opt.value)"
             class="px-2.5 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
             :class="selectedTimeRange === opt.value
-              ? 'bg-najmgreen text-white shadow-xs font-black'
+              ? 'bg-najmgreen text-white shadow-xs'
               : 'text-slate-500 hover:text-slate-900'"
           >
             {{ opt.label }}
           </button>
         </div>
 
-        <!-- Exclude Admin Routes Toggle -->
-        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 transition shadow-2xs">
-          <input
-            type="checkbox"
-            v-model="excludeAdmin"
-            @change="fetchData"
-            class="rounded border-slate-300 bg-slate-100 text-emerald-600 focus:ring-0 cursor-pointer"
-          />
-          <span>حذف صفحات ادمین</span>
-        </label>
-
-        <!-- Temporary Show Excluded / Own Traffic Toggle (All Tabs) -->
-        <button
-          type="button"
-          @click="toggleShowExcludedVisitors"
-          class="px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
-          :class="showExcludedVisitors
-            ? 'bg-amber-50 border-amber-300 text-amber-900'
-            : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'"
-          title="نمایش موقت ترافیک خودمان و دستگاه‌های مستثنی‌شده در کل داشبورد (بدون حذف از لیست استثنا)"
-        >
-          <AdminIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
-          <span>{{ showExcludedVisitors ? 'در حال نمایش مستثنی‌ها (موقت)' : 'نمایش موقت خودمان' }}</span>
-        </button>
-
         <!-- Export CSV Button -->
         <button
           type="button"
           @click="exportStatsCsv"
-          class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
+          class="h-8 px-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
           title="دانلود گزارش آماری CSV"
         >
-          <AdminIcon name="download" class="w-3.5 h-3.5" />
-          <span>خروجی CSV</span>
+          <AdminIcon name="download" class="w-3.5 h-3.5 shrink-0" />
+          <span class="hidden sm:inline">CSV</span>
         </button>
 
         <!-- Telemetry Settings Toggle -->
         <button
           type="button"
           @click="showTelemetrySettings = !showTelemetrySettings"
-          class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
+          class="h-8 px-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
+          :class="showTelemetrySettings
+            ? 'bg-slate-900 border-slate-900 text-white'
+            : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'"
+          title="تنظیمات رصد و دستگاه‌های مستثنا"
         >
-          <AdminIcon name="cog" class="w-3.5 h-3.5" />
-          <span>تنظیمات رصد</span>
+          <AdminIcon name="cog" class="w-3.5 h-3.5 shrink-0" />
+          <span class="hidden sm:inline">تنظیمات رصد</span>
         </button>
 
-        <!-- Refresh Button (fixed min-width avoids layout width jump) -->
+        <!-- Refresh Button -->
         <button
           type="button"
           @click="fetchData"
-          class="min-w-[104px] justify-center px-3.5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs whitespace-nowrap"
+          class="h-8 min-w-[92px] justify-center px-3 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs whitespace-nowrap"
           :disabled="loading"
         >
-          <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-          <span>{{ loading ? 'در حال دریافت' : 'بروزرسانی' }}</span>
+          <AdminIcon name="refresh" class="w-3.5 h-3.5 shrink-0" :class="{ 'animate-spin': loading || (activeTab === 'visitors' && visitorsLoading) }" />
+          <span>{{ loading ? 'دریافت...' : 'بروزرسانی' }}</span>
         </button>
       </div>
     </div>
@@ -177,80 +159,111 @@
       </div>
     </div>
 
-    <!-- Unified Hub Navigation Tabs -->
-    <div class="flex items-center gap-1 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs text-xs overflow-x-auto custom-scrollbar">
-      <button
-        type="button"
-        @click="switchTab('overview')"
-        class="px-3.5 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-        :class="activeTab === 'overview' ? 'bg-najmgreen text-white shadow-xs font-black' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
-      >
-        <AdminIcon name="chart-pie" class="w-4 h-4" />
-        <span>نمای کلی</span>
-      </button>
+    <!-- Unified Navigation Tabs & Global Filters -->
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          @click="switchTab('overview')"
+          class="px-3 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+          :class="activeTab === 'overview' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <AdminIcon name="chart-pie" class="w-4 h-4" />
+          <span>نمای کلی</span>
+        </button>
 
-      <button
-        type="button"
-        @click="switchTab('heatmaps')"
-        class="px-3.5 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-        :class="activeTab === 'heatmaps' ? 'bg-najmgreen text-white shadow-xs font-black' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
-      >
-        <AdminIcon name="eye" class="w-4 h-4" />
-        <span>صفحات و کلیک‌ها</span>
-      </button>
+        <button
+          type="button"
+          @click="switchTab('heatmaps')"
+          class="px-3 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+          :class="activeTab === 'heatmaps' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <AdminIcon name="eye" class="w-4 h-4" />
+          <span>صفحات و کلیک‌ها</span>
+        </button>
 
-      <button
-        type="button"
-        @click="switchTab('journeys')"
-        class="px-3.5 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-        :class="activeTab === 'journeys' ? 'bg-najmgreen text-white shadow-xs font-black' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
-      >
-        <AdminIcon name="clock" class="w-4 h-4" />
-        <span>مسیر کاربران</span>
-      </button>
+        <button
+          type="button"
+          @click="switchTab('journeys')"
+          class="px-3 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+          :class="activeTab === 'journeys' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <AdminIcon name="clock" class="w-4 h-4" />
+          <span>مسیر کاربران</span>
+        </button>
 
-      <button
-        type="button"
-        @click="switchTab('live')"
-        class="px-3.5 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap relative"
-        :class="activeTab === 'live' ? 'bg-najmgreen text-white shadow-xs font-black' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
-      >
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-        </span>
-        <span>کاربران آنلاین</span>
-      </button>
+        <button
+          type="button"
+          @click="switchTab('live')"
+          class="px-3 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap relative"
+          :class="activeTab === 'live' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>آنلاین</span>
+        </button>
 
-      <button
-        type="button"
-        @click="switchTab('visitors')"
-        class="px-3.5 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-        :class="activeTab === 'visitors' ? 'bg-najmgreen text-white shadow-xs font-black' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
-      >
-        <AdminIcon name="users" class="w-4 h-4" />
-        <span>اشخاص و پروفایل‌ها</span>
-      </button>
+        <button
+          type="button"
+          @click="switchTab('visitors')"
+          class="px-3 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+          :class="activeTab === 'visitors' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <AdminIcon name="users" class="w-4 h-4" />
+          <span>اشخاص</span>
+        </button>
 
-      <button
-        type="button"
-        @click="switchTab('funnel')"
-        class="px-3.5 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-        :class="activeTab === 'funnel' ? 'bg-najmgreen text-white shadow-xs font-black' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
-      >
-        <AdminIcon name="sparkles" class="w-4 h-4" />
-        <span>قیف تبدیل و سرعت</span>
-      </button>
+        <button
+          type="button"
+          @click="switchTab('funnel')"
+          class="px-3 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+          :class="activeTab === 'funnel' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <AdminIcon name="sparkles" class="w-4 h-4" />
+          <span>قیف و سرعت</span>
+        </button>
 
-      <button
-        type="button"
-        @click="switchTab('seo')"
-        class="px-3.5 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-        :class="activeTab === 'seo' ? 'bg-najmgreen text-white shadow-xs font-black' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
-      >
-        <AdminIcon name="link" class="w-4 h-4" />
-        <span>سلامت سئو</span>
-      </button>
+        <button
+          type="button"
+          @click="switchTab('seo')"
+          class="px-3 py-2 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+          :class="activeTab === 'seo' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+        >
+          <AdminIcon name="link" class="w-4 h-4" />
+          <span>سلامت سئو</span>
+        </button>
+      </div>
+
+      <!-- Global Data Filters (single source of truth across all tabs) -->
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0 xl:border-r xl:border-slate-200 xl:pr-2 pt-1.5 xl:pt-0 border-t xl:border-t-0 border-slate-100">
+        <label
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100 transition whitespace-nowrap"
+          title="حذف بازدید صفحات پنل ادمین از آمار"
+        >
+          <input
+            type="checkbox"
+            v-model="excludeAdmin"
+            @change="fetchData"
+            class="rounded border-slate-300 bg-white text-emerald-600 focus:ring-0 cursor-pointer"
+          />
+          <span>حذف ادمین</span>
+        </label>
+
+        <button
+          type="button"
+          @click="toggleShowExcludedVisitors"
+          class="px-2.5 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          :class="showExcludedVisitors
+            ? 'bg-amber-50 border-amber-300 text-amber-900'
+            : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'"
+          title="نمایش موقت ترافیک خودمان و دستگاه‌های مستثنی‌شده در کل داشبورد (بدون حذف از لیست استثنا)"
+        >
+          <AdminIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
+          <span>{{ showExcludedVisitors ? 'مستثنی‌ها: فعال' : 'نمایش مستثنی‌ها' }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Zero-Data Auto-Fallback Banner (if any) -->
@@ -1299,11 +1312,11 @@ const targetFpToAlias = ref('')
 const aliasInputText = ref('')
 
 const timeRangeOptions = [
-  { label: 'کل تاریخچه', value: 'all' },
-  { label: '۳۰ روز اخیر', value: '30d' },
-  { label: '۷ روز اخیر', value: '7d' },
-  { label: '۲۴ ساعت اخیر', value: '24h' },
-  { label: '۱ ساعت اخیر', value: '1h' }
+  { label: 'همه', value: 'all' },
+  { label: '۳۰ روز', value: '30d' },
+  { label: '۷ روز', value: '7d' },
+  { label: '۲۴ ساعت', value: '24h' },
+  { label: '۱ ساعت', value: '1h' }
 ]
 
 import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'

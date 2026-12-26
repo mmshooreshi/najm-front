@@ -1,6 +1,6 @@
 # Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم)
 
-> Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم) is a premier industrial printing and packaging manufacturer based in Tehran, Iran, founded in 1999 (1378). The facility operates high-speed multi-color Heidelberg Speedmaster offset presses, chemical-free thermal CTP laser platesetters, Bobst automated die-cutters, and automatic rigid box (hardbox) lines, delivering certified packaging for pharmaceutical, cosmetic, food, and export industries.
+> Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم) is a premier industrial printing and packaging manufacturer based in Tehran, Iran, founded in 1999 (1378). The facility operates high-speed multi-color Heidelberg Speedmaster offset presses, chemical-free thermal CTP laser platesetters, automated die-cutters, and automatic rigid box (hardbox) lines, delivering certified packaging for pharmaceutical, cosmetic, food, and export industries.
 
 ## Company & Facility Profile
 
@@ -9,11 +9,10 @@
 - **Direct Phone**: +98 (21) 6679 7911-3 / +98 (21) 6678 9577 / +98 990 340 0074
 - **Email**: info@chapenajm.com
 - **Working Hours**: Saturday to Wednesday 08:00 – 17:30 | Thursday 08:00 – 13:00 (IRST)
-- **Facility Scale**: +10,000 sqm production and warehousing floor, +15,000,000 units annual output, 99.8% ISO 12647-2 color fidelity rate.
+- **Facility Scale**: +10,000 sqm production and warehousing floor, +15,000,000 units annual output.
 - **Machinery Fleet**:
   - *Heidelberg Speedmaster XL 106*: 6-color offset press with aqueous/UV coating tower, 18,000 sheets/hour with Prinect Inpress Control 3 spectrophotometry.
   - *Heidelberg Suprasetter 106 CTP*: Direct-to-plate thermal laser imaging at 2540 DPI resolution with hybrid micro-halftones.
-  - *Bobst Novacut 106 E*: High-precision automatic die-cutting and blanking system with 300-ton cutting pressure and ±0.05 mm registration.
   - *Heidelberg Diana Easy 115*: High-speed automatic folder-gluer for crash lock-bottom and multi-point boxes up to 300 m/min.
   - *Thermal Soft-Touch Laminator*: Velvet, matte, gloss, and metallized thermal film lamination.
   - *X-Rite QA Spectrophotometry Lab*: Densitometry, rub-resistance, and board burst testing for international compliance.
@@ -24,7 +23,7 @@
 
 - [Home](https://chapenajm.com/): Comprehensive company overview, equipment fleet, real-time dieline showcase, customer portfolio, and interactive consultation tools.
 - [About Us](https://chapenajm.com/about): Corporate history since 1999, management and engineering team profiles, technical machinery specs, ISO certifications, and factory tour information.
-- [Machinery & Facilities](https://chapenajm.com/facilities): Detailed breakdown of prepress CTP, offset pressrooms, Bobst converting, quality control laboratories, and logistics warehouse capacity.
+- [Machinery & Facilities](https://chapenajm.com/facilities): Detailed breakdown of prepress CTP, offset pressrooms, converting lines, quality control laboratories, and logistics warehouse capacity.
 - [Company History & Timeline](https://chapenajm.com/history): 25-year milestone journey from early prepress color separation (1999) to advanced 5-color Speedmasters (2021) and sustainable green packaging (2026).
 - [Contact Us](https://chapenajm.com/contact): Direct phone lines, email addresses, Tehran factory location with interactive map, and quick quote inquiry form.
 - [Technical Consultation & Mockup](https://chapenajm.com/consultation): 3-step interactive consultation wizard to calculate print forms, choose substrate calipers, and request free physical unprinted 3D mockups.
@@ -52,7 +51,7 @@
 - [Structural Design & Prototyping](https://chapenajm.com/services/design-and-layout): CAD dieline engineering, 3D digital simulation, structural prototyping, and prepress imposition.
 - [CTP Lithography & Laser Plates](https://chapenajm.com/services/lithography-and-plates): Direct thermal platesetting at 2540 DPI, Pantone ink formulations, and ISO color profile calibration.
 - [Sheetfed Offset Printing](https://chapenajm.com/services/printing-and-packaging): Multi-color industrial offset printing with online Prinect spectrophotometric ink density regulation and spot varnish.
-- [Post-Press Finishing & Converting](https://chapenajm.com/services/finishing-services): Swiss Bobst die-cutting, blind embossing, micro-embossing, hot foil stamping, soft-touch velvet lamination, and automated carton gluing.
+- [Post-Press Finishing & Converting](https://chapenajm.com/services/finishing-services): Automatic die-cutting, blind embossing, micro-embossing, hot foil stamping, soft-touch velvet lamination, and automated carton gluing.
 - [Warehousing & Logistics](https://chapenajm.com/services/storage-and-warehousing): 10,000+ sqm climate-controlled board storage, palletized shrink-wrap packaging, and nationwide heavy transit dispatch.
 
 ---
@@ -78,7 +77,6 @@
 - [Company News & Announcements](https://chapenajm.com/news): Factory expansions, expo participations, and ISO standard renewals.
   - [Tehran Pack & Print Expo 2026](https://chapenajm.com/news/tehran-pack-print-expo-2026): Official recap of Najm's showcase at the 30th International Print & Packaging Exhibition.
   - [Heidelberg Press Installation](https://chapenajm.com/news/heidelberg-new-press-installation): Commissioning of second 5-color Heidelberg Speedmaster line in Plant #2.
-  - [ISO 12647-2 Certification Renewal](https://chapenajm.com/news/iso-12647-color-certificate-renewal): Annual audit and certification for sheetfed offset color accuracy.
 
 ---
 

@@ -155,13 +155,13 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
     if (lang === 'AR') {
       return [
         { stepLabel: 'ملفات الألوان', title: 'دليل إعداد اللون الأسود الغني CMYK', desc: 'فصل الألوان القياسي ومعايرة ألواح الطباعة', href: '/resources/guide-cmyk-color-profile', icon: 'mdi:palette-swatch' },
-        { stepLabel: 'طباعة الأوفست', title: 'طباعة أوفست هايدلبرغ ۵ ألوان', desc: 'ضبط لوني رقمي وفق معيار ISO 12647-2', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
+        { stepLabel: 'طباعة الأوفست', title: 'طباعة أوفست هايدلبرغ ۵ ألوان', desc: 'ضبط لوني رقمي ومطابقة دقيقة للألوان', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
         { stepLabel: 'الكتالوج الشامل', title: 'تحميل كتالوج التغليف والخدمات ۲۰۲۶', desc: 'المواصفات الكاملة للعبوات وخطوط الإنتاج', href: '/resources/catalog-general-2026', icon: 'mdi:book-open-page-variant' }
       ]
     }
     return [
       { stepLabel: 'پروفایل رنگی', title: 'راهنمای تنظیم رنگ مشکی پرکلاغی CMYK', desc: 'ترکیب استاندارد رنگ‌ها و تفکیک رنگ لیتوگرافی', href: '/resources/guide-cmyk-color-profile', icon: 'mdi:palette-swatch' },
-      { stepLabel: 'خط چاپ افست', title: 'چاپ افست ۵ رنگ هایدلبرگ Speedmaster', desc: 'کنترل آنلاین رنگ با استاندارد کیفی ISO 12647-2', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
+      { stepLabel: 'خط چاپ افست', title: 'چاپ افست ۵ رنگ هایدلبرگ Speedmaster', desc: 'کنترل آنلاین و یکدستی رنگ در تیراژ بالا', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
       { stepLabel: 'کاتالوگ جامع', title: 'دانلود کاتالوگ بسته‌بندی و خدمات ۲۰۲۶', desc: 'مشخصات کامل انواع جعبه و خدمات کارخانه', href: '/resources/catalog-general-2026', icon: 'mdi:book-open-page-variant' }
     ]
   }
@@ -213,21 +213,21 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
     if (slug === 'printing-and-packaging') {
       if (lang === 'EN') {
         return [
-          { stepLabel: 'Next Stage', title: 'Lamination, Hot Foil & Bobst Die-Cutting', desc: 'Automated post-press finishing and folder-gluer lines', href: '/services/finishing-services', icon: 'mdi:gold' },
-          { stepLabel: 'Plant Specs', title: '5-Color Speedmaster Press Specs', desc: '15,000 sheets/hr capacity with custom spot Pantone inks', href: '/facilities', icon: 'mdi:factory' },
+          { stepLabel: 'Next Stage', title: 'Lamination, Hot Foil & Die-Cutting', desc: 'Automated post-press finishing and folder-gluer lines', href: '/services/finishing-services', icon: 'mdi:gold' },
+          { stepLabel: 'Plant Specs', title: '5-Color Speedmaster Press Specs', desc: 'Precision sheetfed printing with custom spot Pantone inks', href: '/facilities', icon: 'mdi:factory' },
           { stepLabel: 'Products', title: 'Pharma & Export Folding Cartons', desc: 'Technical caliper options and sanitary board grades', href: '/products/packaging/boxes', icon: 'mdi:package-variant' }
         ]
       }
       if (lang === 'AR') {
         return [
           { stepLabel: 'المرحلة التالية', title: 'السلفان الحراري والتذهيب والدايكات', desc: 'خدمات ما بعد الطباعة وخطوط اللصق الأوتوماتيكية', href: '/services/finishing-services', icon: 'mdi:gold' },
-          { stepLabel: 'تجهيزات المصنع', title: 'مواصفات خط هايدلبرغ ۵ ألوان', desc: 'سرعة ۱۵,۰۰۰ فرخ بالساعة مع ألوان بانتون الخاصة', href: '/facilities', icon: 'mdi:factory' },
+          { stepLabel: 'تجهيزات المصنع', title: 'مواصفات خط هايدلبرغ ۵ ألوان', desc: 'طباعة عالية الدقة مع ألوان بانتون الخاصة', href: '/facilities', icon: 'mdi:factory' },
           { stepLabel: 'المنتجات', title: 'علب الكرتون الدوائية والتصديرية', desc: 'المواصفات الفنية وأوزان الكرتون المتاحة', href: '/products/packaging/boxes', icon: 'mdi:package-variant' }
         ]
       }
       return [
-        { stepLabel: 'مرحله بعد', title: 'سلفون حرارتی، طلاکوب و دایکات بوبست', desc: 'خدمات تکمیلی پس از چاپ و خطوط جعبه‌چسبانی', href: '/services/finishing-services', icon: 'mdi:gold' },
-        { stepLabel: 'تجهیزات کارخانه', title: 'مشخصات خط چاپ ۵ رنگ Speedmaster', desc: 'سرعت ۱۵,۰۰۰ برگ و چاپ همزمان رنگ‌های ساختگی', href: '/facilities', icon: 'mdi:factory' },
+        { stepLabel: 'مرحله بعد', title: 'سلفون حرارتی، طلاکوب و دایکات', desc: 'خدمات تکمیلی پس از چاپ و خطوط جعبه‌چسبانی', href: '/services/finishing-services', icon: 'mdi:gold' },
+        { stepLabel: 'تجهیزات کارخانه', title: 'مشخصات خط چاپ ۵ رنگ Speedmaster', desc: 'کنترل دقیق رنگ و چاپ همزمان رنگ‌های ساختگی', href: '/facilities', icon: 'mdi:factory' },
         { stepLabel: 'محصولات', title: 'انواع جعبه‌های مقوایی دارویی و صادراتی', desc: 'مشخصات فنی و گرماژهای قابل سفارش', href: '/products/packaging/boxes', icon: 'mdi:package-variant' }
       ]
     }
@@ -255,20 +255,20 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
     // Default service fallback
     if (lang === 'EN') {
       return [
-        { stepLabel: 'Offset Press', title: 'Heidelberg 5-Color Offset Printing', desc: 'Industrial runs under ISO 12647-2 color standards', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
+        { stepLabel: 'Offset Press', title: 'Heidelberg 5-Color Offset Printing', desc: 'Industrial runs with online color control', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
         { stepLabel: 'Post-Press', title: 'Lamination, Hot Foil & Die-Cutting', desc: 'Hot stamping, spot UV, and protective food-grade coatings', href: '/services/finishing-services', icon: 'mdi:gold' },
         { stepLabel: 'Consultation', title: 'Engineering Quote & Sizing', desc: 'Optimize board caliper, layout nesting & unit cost', href: '/consultation', icon: 'mdi:phone' }
       ]
     }
     if (lang === 'AR') {
       return [
-        { stepLabel: 'خطوط الطباعة', title: 'طباعة أوفست هايدلبرغ ۵ ألوان', desc: 'إنتاج صناعي وفق معيار الألوان ISO 12647-2', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
+        { stepLabel: 'خطوط الطباعة', title: 'طباعة أوفست هايدلبرغ ۵ ألوان', desc: 'إنتاج صناعي مع ضبط لوني دقيق', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
         { stepLabel: 'ما بعد الطباعة', title: 'السلفان الحراري والتذهيب والدايكات', desc: 'بصمة حرارية ويوفي موضعي وطلاءات حماية', href: '/services/finishing-services', icon: 'mdi:gold' },
         { stepLabel: 'استشارة فنية', title: 'طلب عرض سعر وهندسة المنتج', desc: 'حساب المقاسات المثلى والأوزان والتكلفة التنافسية', href: '/consultation', icon: 'mdi:phone' }
       ]
     }
     return [
-      { stepLabel: 'خطوط چاپ', title: 'چاپ افست ۵ رنگ هایدلبرگ', desc: 'تولید تیراژهای صنعتی با استاندارد ISO 12647-2', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
+      { stepLabel: 'خطوط چاپ', title: 'چاپ افست ۵ رنگ هایدلبرگ', desc: 'تولید تیراژهای صنعتی با کنترل دقیق رنگ', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
       { stepLabel: 'خدمات پس از چاپ', title: 'سلفون حرارتی، طلاکوب و دایکات', desc: 'طلاکوب گرم، یووی سیلندری و پوشش‌های محافظ', href: '/services/finishing-services', icon: 'mdi:gold' },
       { stepLabel: 'مشاوره فنی', title: 'استعلام قیمت و مشاوره مهندسی محصول', desc: 'محاسبه بهینه ابعاد، گرماژ و قیمت رقابتی', href: '/consultation', icon: 'mdi:phone' }
     ]
@@ -278,20 +278,20 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
   if (props.type === 'product-packaging' || props.type === 'product-printing' || props.type === 'product-industry') {
     if (lang === 'EN') {
       return [
-        { stepLabel: 'Production Line', title: 'Heidelberg 5-Color & Bobst Die-Cutting', desc: 'Inspect our factory machinery and daily output capacity', href: '/facilities', icon: 'mdi:factory' },
+        { stepLabel: 'Production Line', title: 'Heidelberg 5-Color & Automatic Die-Cutting', desc: 'Inspect our factory machinery and daily output capacity', href: '/facilities', icon: 'mdi:factory' },
         { stepLabel: 'Finishing', title: 'Matte/Gloss Lamination, Foil & Spot UV', desc: 'Tactile finishes and food-grade protective coatings', href: '/services/finishing-services', icon: 'mdi:gold' },
         { stepLabel: 'Prototyping', title: 'White Box Mockup Before Print', desc: 'Verify structural fit and dimensions prior to mass production', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
       ]
     }
     if (lang === 'AR') {
       return [
-        { stepLabel: 'تجهيزات الإنتاج', title: 'خطوط هايدلبرغ ۵ ألوان ودايكات بوبست', desc: 'استعرض ماكينات المصنع والطاقة الإنتاجية اليومية', href: '/facilities', icon: 'mdi:factory' },
+        { stepLabel: 'تجهيزات الإنتاج', title: 'خطوط هايدلبرغ ۵ ألوان والدايكات الآلي', desc: 'استعرض ماكينات المصنع والطاقة الإنتاجية اليومية', href: '/facilities', icon: 'mdi:factory' },
         { stepLabel: 'خدمات التكميل', title: 'سلفان مات ولامع وتذهيب ويوفي بارز', desc: 'تأثيرات بصرية فاخرة وطلاءات صحية للغذاء والدواء', href: '/services/finishing-services', icon: 'mdi:gold' },
         { stepLabel: 'النمذجة', title: 'تصنيع ماكيت أبيض قبل الطباعة', desc: 'اختبار الأبعاد وهندسة العبوة قبل الإنتاج الكمي', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
       ]
     }
     return [
-      { stepLabel: 'تجهیزات تولید', title: 'خط چاپ ۵ رنگ هایدلبرگ و دایکات بوبست', desc: 'مشاهده ماشین‌آلات تولید و ظرفیت روزانه کارخانه', href: '/facilities', icon: 'mdi:factory' },
+      { stepLabel: 'تجهیزات تولید', title: 'خط چاپ ۵ رنگ هایدلبرگ و دایکات اتوماتیک', desc: 'مشاهده ماشین‌آلات تولید و ظرفیت روزانه کارخانه', href: '/facilities', icon: 'mdi:factory' },
       { stepLabel: 'خدمات تکمیلی', title: 'سلفون مات، براق، طلاکوب و یووی برجسته', desc: 'جلوه‌های بصری و پوشش‌های بهداشتی فودگرید', href: '/services/finishing-services', icon: 'mdi:gold' },
       { stepLabel: 'نمونه‌سازی', title: 'ساخت ماکت سفید جعبه پیش از چاپ', desc: 'تست اندازه و ساختار جعبه پیش از تولید انبوه', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
     ]

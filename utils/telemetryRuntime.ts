@@ -74,18 +74,110 @@ export function bootTelemetryRuntime(nuxtApp: any) {
     }
   }
 
+  let lastTrackedUrl = ''
+  let lastTrackedAt = 0
+  let pendingRouteTimer: any = null
+
+  // Lightweight hardware & browser trait snapshot (collected once, non-blocking)
+  let cachedDeviceMeta: Record<string, any> | null = null
+  function collectBaseDeviceMeta(): Record<string, any> {
+    if (cachedDeviceMeta) return cachedDeviceMeta
+    const navAny = navigator as any
+    const meta: Record<string, any> = {}
+    try {
+      const mem = Number(navAny.deviceMemory)
+      if (Number.isFinite(mem) && mem > 0) meta.memory_gb = mem
+      const cores = Number(navAny.hardwareConcurrency)
+      if (Number.isFinite(cores) && cores > 0) meta.cpu_cores = cores
+      if (window.screen?.width && window.screen?.height) {
+        meta.screen = `${window.screen.width}x${window.screen.height}`
+      }
+      if (window.innerWidth && window.innerHeight) {
+        meta.viewport = `${window.innerWidth}x${window.innerHeight}`
+      }
+      if (window.devicePixelRatio) {
+        meta.dpr = Math.round(window.devicePixelRatio * 100) / 100
+      }
+      if (navAny.connection?.effectiveType) {
+        meta.network = String(navAny.connection.effectiveType)
+      }
+      if (navigator.language) meta.language = navigator.language
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+        if (tz) meta.timezone = tz
+      } catch {}
+      // Android model fallback from UA string (e.g. "SM-S918B")
+      const androidModelMatch = ua.match(/Android\s+[\d.]+;\s*([^;)]+?)\s*(?:Build\/|\))/i)
+      if (androidModelMatch?.[1]) {
+        const m = androidModelMatch[1].trim()
+        if (m && m !== 'K' && m.length <= 40) meta.model = m
+      }
+      // Enhance asynchronously via Client Hints when available (Chromium)
+      if (navAny.userAgentData?.getHighEntropyValues) {
+        navAny.userAgentData
+          .getHighEntropyValues(['model', 'platform', 'platformVersion', 'fullVersionList'])
+          .then((vals: any) => {
+            if (vals?.model && String(vals.model).trim()) meta.model = String(vals.model).trim()
+            if (vals?.platform) meta.os = String(vals.platform)
+            if (vals?.platformVersion) meta.os_version = String(vals.platformVersion)
+            if (Array.isArray(vals?.fullVersionList)) {
+              const primary = vals.fullVersionList.find((b: any) => b?.brand && !/not.?a.?brand|chromium/i.test(b.brand)) || vals.fullVersionList[0]
+              if (primary?.brand) meta.browser = String(primary.brand)
+              if (primary?.version) meta.browser_version = String(primary.version)
+            }
+          })
+          .catch(() => {})
+      }
+    } catch {}
+    cachedDeviceMeta = meta
+    return meta
+  }
+  // Prime Client Hints early without blocking
+  collectBaseDeviceMeta()
+
   function trackLightweightPageView(pathMeta?: any) {
     if (!basicEnabled && !exoticEnabled) return
     const currentRoute = pathMeta || router.currentRoute?.value
     const p = currentRoute?.path || window.location.pathname || ''
     if (p.startsWith('/dash') || p.startsWith('/admin-login')) return
+    const fullUrl = currentRoute?.fullPath || (window.location.pathname + window.location.search)
+    const now = Date.now()
+    if (fullUrl === lastTrackedUrl && now - lastTrackedAt < 2000) return
+    lastTrackedUrl = fullUrl
+    lastTrackedAt = now
+
     const category = (currentRoute?.meta?.category as string) || p.split('/')[1] || 'home'
     const traffic = getTrafficSourceInfo()
-    trackEvent('page_view', {
-      title: document.title || 'Chap-e Najm',
-      category,
-      ...traffic
-    })
+    const device_meta = {
+      ...collectBaseDeviceMeta(),
+      viewport: `${window.innerWidth}x${window.innerHeight}`
+    }
+    trackEvent(
+      'page_view',
+      {
+        title: document.title || 'Chap-e Najm',
+        category,
+        ...traffic,
+        device_meta
+      },
+      true,
+      fullUrl
+    )
+  }
+
+  function scheduleRoutePageView(to: any, onSettled?: () => void) {
+    if (pendingRouteTimer) {
+      clearTimeout(pendingRouteTimer)
+      pendingRouteTimer = null
+    }
+    const targetPath = to?.path || window.location.pathname
+    // Wait briefly so Nuxt Suspense + useHead commit the new route's document.title
+    pendingRouteTimer = setTimeout(() => {
+      pendingRouteTimer = null
+      if (window.location.pathname !== targetPath) return
+      trackLightweightPageView(to)
+      onSettled?.()
+    }, 220)
   }
 
   const runIdle = (fn: () => void) => {
@@ -129,14 +221,15 @@ export function bootTelemetryRuntime(nuxtApp: any) {
     router.afterEach((to) => {
       if (exoticEnabled && exoticStarted) {
         flushScrollDwell()
-        scheduleIdleScanAndTag(document, () => {
-          trackLightweightPageView(to)
-          refreshDwellObservers()
-          checkHorizontalOverflow()
+        scheduleRoutePageView(to, () => {
+          scheduleIdleScanAndTag(document, () => {
+            refreshDwellObservers()
+            checkHorizontalOverflow()
+          })
         })
       } else if (basicEnabled) {
         flushBasicEngagement()
-        runIdle(() => trackLightweightPageView(to))
+        scheduleRoutePageView(to)
       }
     })
 

@@ -616,6 +616,7 @@ export interface TelemetryQueryOptions {
   limit?: number
   includeExcluded?: boolean
   excludeAdmin?: boolean
+  onlyAdmin?: boolean
   excludeFingerprints?: string[]
   excludePages?: string[]
   filterUtm?: string
@@ -652,29 +653,50 @@ function getTimeRangeCutoff(timeRange?: string, since?: string): string | null {
 function parseBrowserInfo(ua?: string | null): { name: string; icon: string; version?: string } {
   if (!ua) return { name: 'مرورگر وب', icon: 'globe' }
   const lower = ua.toLowerCase()
-  if (lower.includes('bale')) return { name: 'پیام‌رسان بله', icon: 'globe' }
-  if (lower.includes('telegram')) return { name: 'تلگرام', icon: 'globe' }
-  if (lower.includes('instagram')) return { name: 'اینستاگرام', icon: 'globe' }
-  if (lower.includes('edg/') || lower.includes('edge/')) return { name: 'Microsoft Edge', icon: 'edge' }
-  if (lower.includes('samsungbrowser')) return { name: 'سامسونگ اینترنت', icon: 'globe' }
-  if (lower.includes('opr/') || lower.includes('opera/')) return { name: 'اپرا (Opera)', icon: 'globe' }
-  if (lower.includes('firefox/') || lower.includes('fxios/')) return { name: 'فایرفاکس (Firefox)', icon: 'firefox' }
-  if (lower.includes('chrome/') || lower.includes('crios/')) return { name: 'گوگل کروم (Chrome)', icon: 'chrome' }
-  if (lower.includes('safari/')) return { name: 'سافاری (Safari)', icon: 'safari' }
+  const extractVer = (re: RegExp) => {
+    const m = ua.match(re)
+    return m?.[1] ? m[1].split('.').slice(0, 2).join('.') : undefined
+  }
+  if (lower.includes('bale')) return { name: 'پیام‌رسان بله', icon: 'globe', version: extractVer(/bale\/([\d.]+)/i) }
+  if (lower.includes('telegram')) return { name: 'تلگرام', icon: 'globe', version: extractVer(/telegram\/([\d.]+)/i) }
+  if (lower.includes('instagram')) return { name: 'اینستاگرام', icon: 'globe', version: extractVer(/instagram\s+([\d.]+)/i) }
+  if (lower.includes('edg/') || lower.includes('edge/')) return { name: 'Microsoft Edge', icon: 'edge', version: extractVer(/edg(?:e)?\/([\d.]+)/i) }
+  if (lower.includes('samsungbrowser')) return { name: 'سامسونگ اینترنت', icon: 'globe', version: extractVer(/samsungbrowser\/([\d.]+)/i) }
+  if (lower.includes('opr/') || lower.includes('opera/')) return { name: 'اپرا (Opera)', icon: 'globe', version: extractVer(/(?:opr|opera)\/([\d.]+)/i) }
+  if (lower.includes('firefox/') || lower.includes('fxios/')) return { name: 'فایرفاکس (Firefox)', icon: 'firefox', version: extractVer(/(?:firefox|fxios)\/([\d.]+)/i) }
+  if (lower.includes('chrome/') || lower.includes('crios/')) return { name: 'گوگل کروم (Chrome)', icon: 'chrome', version: extractVer(/(?:chrome|crios)\/([\d.]+)/i) }
+  if (lower.includes('safari/')) return { name: 'سافاری (Safari)', icon: 'safari', version: extractVer(/version\/([\d.]+)/i) }
   return { name: 'مرورگر دسکتاپ', icon: 'globe' }
 }
 
-function parseDeviceDetails(ua?: string | null): { name: string; icon: string; os: string; type: string } {
+function parseDeviceDetails(ua?: string | null): { name: string; icon: string; os: string; os_version?: string; model?: string; type: string } {
   if (!ua) return { name: 'دستگاه نامشخص', icon: 'desktop', os: 'نامشخص', type: 'desktop' }
   const lower = ua.toLowerCase()
-  if (/ipad/i.test(lower)) return { name: 'آیپد (iPadOS)', icon: 'apple', os: 'iPadOS', type: 'tablet' }
-  if (/iphone|ipod/i.test(lower)) return { name: 'آیفون (iOS)', icon: 'apple', os: 'iOS', type: 'mobile' }
+  if (/ipad/i.test(lower)) {
+    const v = ua.match(/OS\s+([\d_]+)/i)?.[1]?.replace(/_/g, '.')
+    return { name: 'آیپد (iPadOS)', icon: 'apple', os: 'iPadOS', os_version: v, model: 'iPad', type: 'tablet' }
+  }
+  if (/iphone|ipod/i.test(lower)) {
+    const v = ua.match(/OS\s+([\d_]+)/i)?.[1]?.replace(/_/g, '.')
+    const isPod = /ipod/i.test(lower)
+    return { name: isPod ? 'آیپاد (iOS)' : 'آیفون (iOS)', icon: 'apple', os: 'iOS', os_version: v, model: isPod ? 'iPod' : 'iPhone', type: 'mobile' }
+  }
   if (/android/i.test(lower)) {
     const isTab = !/mobile/i.test(lower)
-    return { name: isTab ? 'تبلت اندروید' : 'گوشی اندروید', icon: 'android', os: 'Android', type: isTab ? 'tablet' : 'mobile' }
+    const v = ua.match(/Android\s+([\d.]+)/i)?.[1]
+    const rawModel = ua.match(/Android\s+[\d.]+;\s*([^;)]+?)\s*(?:Build\/|\))/i)?.[1]?.trim()
+    const model = rawModel && rawModel !== 'K' && rawModel.length <= 40 ? rawModel : undefined
+    return { name: isTab ? 'تبلت اندروید' : 'گوشی اندروید', icon: 'android', os: 'Android', os_version: v, model, type: isTab ? 'tablet' : 'mobile' }
   }
-  if (/macintosh|mac os x/i.test(lower)) return { name: 'مک (macOS)', icon: 'apple', os: 'macOS', type: 'desktop' }
-  if (/windows/i.test(lower)) return { name: 'ویندوز (Windows)', icon: 'windows', os: 'Windows', type: 'desktop' }
+  if (/macintosh|mac os x/i.test(lower)) {
+    const v = ua.match(/Mac OS X\s+([\d_]+)/i)?.[1]?.replace(/_/g, '.')
+    return { name: 'مک (macOS)', icon: 'apple', os: 'macOS', os_version: v, model: 'Mac', type: 'desktop' }
+  }
+  if (/windows/i.test(lower)) {
+    const nt = ua.match(/Windows NT\s+([\d.]+)/i)?.[1]
+    const winMap: Record<string, string> = { '10.0': '10/11', '6.3': '8.1', '6.2': '8', '6.1': '7' }
+    return { name: 'ویندوز (Windows)', icon: 'windows', os: 'Windows', os_version: nt ? (winMap[nt] || nt) : undefined, type: 'desktop' }
+  }
   if (/linux/i.test(lower)) return { name: 'لینوکس (Linux)', icon: 'desktop', os: 'Linux', type: 'desktop' }
   return { name: 'رایانه رومیزی', icon: 'desktop', os: 'دسکتاپ', type: 'desktop' }
 }
@@ -685,22 +707,26 @@ function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, d
   const steps: any[] = []
   let stepIdx = 1
 
-  // 1. Landing step
-  const firstEv = events[0]
+  // 1. Landing step (skip heartbeat-only first event if possible)
+  const firstEv = events.find((e) => e.event_name !== 'heartbeat') || events[0]
   const firstUrl = firstEv.url?.split('?')[0] || '/'
   steps.push({
     step: stepIdx++,
     type: 'landing',
     title: 'ورود به سایت',
     subtitle: firstUrl,
+    url: firstUrl,
     badge: sourceType,
     timestamp: firstEv.timestamp
   })
 
   // 2. Process chronological interactions
   let lastUrl = firstUrl
-  for (let i = 1; i < events.length; i++) {
+  for (let i = 0; i < events.length; i++) {
     const ev = events[i]
+    if (ev === firstEv && ev.event_name === 'page_view') continue
+    if (ev.event_name === 'heartbeat' || ev.event_name === 'field_perf') continue
+
     const cleanUrl = ev.url?.split('?')[0] || '/'
     const props = ev.properties || {}
 
@@ -711,6 +737,7 @@ function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, d
           type: 'page',
           title: 'مشاهده صفحه',
           subtitle: cleanUrl,
+          url: cleanUrl,
           timestamp: ev.timestamp
         })
         lastUrl = cleanUrl
@@ -722,32 +749,42 @@ function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, d
         type: 'tap',
         title: label,
         subtitle: cleanUrl,
+        url: cleanUrl,
         icon: 'cursor-click',
         target_id: props.target_id,
         target_label: props.target_label,
         timestamp: ev.timestamp
       })
-    } else if (ev.event_name === 'scroll_dwell') {
-      const dwell = Number(props.dwell_sec || 0)
+    } else if (ev.event_name === 'scroll_dwell' || ev.event_name === 'page_dwell') {
+      const dwell = Math.round(Number(props.dwell_sec || 0))
       if (dwell >= 3) {
-        steps.push({
-          step: stepIdx++,
-          type: 'dwell',
-          title: `مطالعه و مکث (${dwell} ثانیه)`,
-          subtitle: props.section ? `بخش: ${props.section}` : cleanUrl,
-          dwell_sec: dwell,
-          timestamp: ev.timestamp
-        })
+        const lastStep = steps[steps.length - 1]
+        if (lastStep && lastStep.type === 'dwell' && lastStep.url === cleanUrl) {
+          lastStep.dwell_sec = (lastStep.dwell_sec || 0) + dwell
+          lastStep.title = `مطالعه و مکث (${lastStep.dwell_sec} ثانیه)`
+          lastStep.timestamp = ev.timestamp
+          if (props.section) lastStep.subtitle = `بخش: ${props.section}`
+        } else {
+          steps.push({
+            step: stepIdx++,
+            type: 'dwell',
+            title: `مطالعه و مکث (${dwell} ثانیه)`,
+            subtitle: props.section ? `بخش: ${props.section}` : cleanUrl,
+            url: cleanUrl,
+            dwell_sec: dwell,
+            timestamp: ev.timestamp
+          })
+        }
       }
     } else if (['sales_handoff', 'dieline_download', 'spec_configured', 'volume_inquired'].includes(ev.event_name)) {
       let title = 'تبدیل هدف'
-      let subtitle = ''
+      let subtitle = cleanUrl
       if (ev.event_name === 'sales_handoff') {
         title = `ارتباط فروش (${props.channel || 'واتساپ'})`
-        subtitle = props.spec_summary || ''
+        subtitle = props.spec_summary || cleanUrl
       } else if (ev.event_name === 'dieline_download') {
         title = `دانلود قالب (${props.box_type || 'جعبه'})`
-        subtitle = props.dimensions || ''
+        subtitle = props.dimensions || cleanUrl
       } else if (ev.event_name === 'spec_configured') {
         title = `محاسبه ابعاد (${props.packaging_type || 'جعبه'})`
       } else if (ev.event_name === 'volume_inquired') {
@@ -759,12 +796,13 @@ function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, d
         type: 'conversion',
         title,
         subtitle,
-        badge: '🎯 هدف',
+        url: cleanUrl,
+        badge: 'هدف',
         timestamp: ev.timestamp
       })
     }
 
-    if (steps.length >= 15) break
+    if (steps.length >= 25) break
   }
 
   return steps
@@ -941,8 +979,29 @@ export function getSessionList(
       continue
     }
 
+    // Sort chronological (oldest -> newest) BEFORE building page order and current page
+    data.events.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+
+    const orderedUniquePages: string[] = []
+    const seenPages = new Set<string>()
+    const pageTrail: string[] = []
+    let currentPage = '/'
+
+    for (const ev of data.events) {
+      if (ev.event_name === 'heartbeat') continue
+      const cleanUrl = (ev.url || '/').split('?')[0] || '/'
+      currentPage = cleanUrl
+      if (!seenPages.has(cleanUrl)) {
+        seenPages.add(cleanUrl)
+        orderedUniquePages.push(cleanUrl)
+      }
+      if (pageTrail[pageTrail.length - 1] !== cleanUrl) {
+        pageTrail.push(cleanUrl)
+      }
+    }
+
     // Omit heartbeat-only or admin-only phantom sessions with zero real views/interactions
-    if (!data.hasPrimaryEvent || data.urls.size === 0) {
+    if (!data.hasPrimaryEvent || orderedUniquePages.length === 0) {
       continue
     }
 
@@ -955,8 +1014,6 @@ export function getSessionList(
       }
     }
 
-    // Sort chronological
-    data.events.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
     const firstSeen = data.events[0]?.timestamp || new Date().toISOString()
     const lastSeen = data.events[data.events.length - 1]?.timestamp || firstSeen
 
@@ -989,7 +1046,7 @@ export function getSessionList(
       first_seen: firstSeen,
       last_seen: lastSeen,
       duration_sec: durationSec,
-      page_count: data.urls.size,
+      page_count: orderedUniquePages.length,
       event_count: data.events.filter(e => e.event_name !== 'heartbeat').length || data.events.length,
       tap_count: data.tapCount,
       referrer: data.referrer,
@@ -1008,7 +1065,9 @@ export function getSessionList(
       utm_campaign: data.utmCampaign,
       search_query: data.searchQuery,
       source_type: sourceType,
-      pages: Array.from(data.urls),
+      pages: orderedUniquePages,
+      current_page: currentPage,
+      page_trail: pageTrail.slice(-25),
       journey_steps: journeySteps
     })
   }
@@ -1839,7 +1898,12 @@ export function getTrafficStatsOverview(
 /**
  * Get real-time stats of active visitors within the last N minutes (deduplicated by visitor_id/fingerprint/ip_hash)
  */
-export function getLiveRealTimeStats(minutes = 5, excludeAdmin = true, includeExcluded = false): LiveRealTimeStats {
+export function getLiveRealTimeStats(
+  minutes = 5,
+  excludeAdmin = true,
+  includeExcluded = false,
+  onlyAdmin = false
+): LiveRealTimeStats {
   initDb()
   const cutoff = new Date(Date.now() - minutes * 60 * 1000).toISOString()
   const excludedFps = new Set(getExcludedFingerprints())
@@ -1866,7 +1930,7 @@ export function getLiveRealTimeStats(minutes = 5, excludeAdmin = true, includeEx
   // Filter exclusions, bots, bot farms, and admin
   const liveBotFps = detectBotFarmFingerprints(recentEvents)
   recentEvents = recentEvents.filter((e) =>
-    shouldKeepEvent(e, { excludeAdmin, includeExcluded, ownerReg, localExcludedFps: excludedFps, botFarmFps: liveBotFps })
+    shouldKeepEvent(e, { excludeAdmin, includeExcluded, onlyAdmin, ownerReg, localExcludedFps: excludedFps, botFarmFps: liveBotFps })
   )
 
   // Get active sessions (deduplicated into unique visitors)
@@ -1874,16 +1938,17 @@ export function getLiveRealTimeStats(minutes = 5, excludeAdmin = true, includeEx
     limit: 80,
     includeExcluded,
     excludeAdmin,
+    onlyAdmin,
     since: cutoff
   })
 
   const uniqueVisitorKeys = new Set<string>()
   const pageVisitorsMap = new Map<string, Set<string>>()
   for (const s of activeSessions) {
-    const actorKey = s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
+    const actorKey = s.fingerprint || s.visitor_id || s.ip_hash || s.session_id
     uniqueVisitorKeys.add(actorKey)
-    if (s.pages && s.pages.length > 0) {
-      const current = s.pages[s.pages.length - 1]
+    const current = s.current_page || (s.pages && s.pages[s.pages.length - 1])
+    if (current) {
       if (!pageVisitorsMap.has(current)) pageVisitorsMap.set(current, new Set())
       pageVisitorsMap.get(current)!.add(actorKey)
     }
@@ -1979,8 +2044,11 @@ function extractVisitorAggregates(
     total_taps: number
     max_scroll_pct: number
     total_dwell_sec: number
-    device: { name: string; icon: string; os?: string; type: string }
+    device: { name: string; icon: string; os?: string; os_version?: string; model?: string; type: string }
     browser: { name: string; icon: string; version?: string }
+    device_meta: Record<string, any> | null
+    current_page: string
+    page_trail: Array<{ url: string; timestamp: string }>
     source_type: SessionSummary['source_type']
     referrer: string | null
     utm_source: string | null
@@ -2030,6 +2098,9 @@ function extractVisitorAggregates(
         total_dwell_sec: 0,
         device: s.device || { name: 'نامشخص', icon: 'desktop', os: 'Unknown', type: 'desktop' },
         browser: s.browser || { name: 'نامشخص', icon: 'globe' },
+        device_meta: null,
+        current_page: s.current_page || (s.pages?.[s.pages.length - 1] || '/'),
+        page_trail: [],
         source_type: s.source_type || 'direct',
         referrer: s.referrer || null,
         utm_source: s.utm_source || null,
@@ -2116,6 +2187,14 @@ function extractVisitorAggregates(
 
     if (ev.event_name === 'page_view') {
       pAgg.views += 1
+      if (props.device_meta && typeof props.device_meta === 'object') {
+        b.device_meta = { ...(b.device_meta || {}), ...props.device_meta }
+      }
+      b.current_page = pageUrl
+      const lastTrail = b.page_trail[b.page_trail.length - 1]
+      if (!lastTrail || lastTrail.url !== pageUrl) {
+        b.page_trail.push({ url: pageUrl, timestamp: ev.timestamp })
+      }
       b.timeline.push({
         timestamp: ev.timestamp,
         event_name: 'page_view',
@@ -2217,6 +2296,12 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
       .sort((a, c) => c.count - a.count)
       .slice(0, 15)
 
+    const sortedTrail = b.page_trail
+      .slice()
+      .sort((a, c) => a.timestamp.localeCompare(c.timestamp))
+      .filter((pt, idx, arr) => idx === 0 || arr[idx - 1].url !== pt.url)
+      .slice(-40)
+
     list.push({
       actor_key: b.actor_key,
       short_id: computeShortActorId(b.actor_key),
@@ -2241,6 +2326,9 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
       total_dwell_sec: Math.max(b.total_dwell_sec, b.total_duration_sec),
       device: b.device,
       browser: b.browser,
+      device_meta: b.device_meta,
+      current_page: sortedTrail[sortedTrail.length - 1]?.url || b.current_page || pages[0]?.url || '/',
+      page_trail: sortedTrail,
       source_type: b.source_type,
       referrer: b.referrer,
       utm_source: b.utm_source,
@@ -2310,6 +2398,12 @@ export function getUniqueUserDetail(
     cleanTimeline.push(item)
   }
 
+  const sortedTrail = matchedBucket.page_trail
+    .slice()
+    .sort((a, c) => a.timestamp.localeCompare(c.timestamp))
+    .filter((pt, idx, arr) => idx === 0 || arr[idx - 1].url !== pt.url)
+    .slice(-60)
+
   return {
     actor_key: matchedBucket.actor_key,
     short_id: computeShortActorId(matchedBucket.actor_key),
@@ -2334,6 +2428,9 @@ export function getUniqueUserDetail(
     total_dwell_sec: Math.max(matchedBucket.total_dwell_sec, matchedBucket.total_duration_sec),
     device: matchedBucket.device,
     browser: matchedBucket.browser,
+    device_meta: matchedBucket.device_meta,
+    current_page: sortedTrail[sortedTrail.length - 1]?.url || matchedBucket.current_page || pages[0]?.url || '/',
+    page_trail: sortedTrail,
     source_type: matchedBucket.source_type,
     referrer: matchedBucket.referrer,
     utm_source: matchedBucket.utm_source,

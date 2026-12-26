@@ -178,9 +178,9 @@ const searchDocuments: SearchDoc[] = [
     categoryLabelFa: 'خدمات چاپ',
     categoryLabelEn: 'Printing Services',
     categoryLabelAr: 'خدمات الطباعة',
-    descFa: 'سیستم‌های کنترل آنلاین اسپکتروفتومتری Prinect با سرعت ۱۵,۰۰۰ برگ در ساعت',
-    descEn: 'Prinect inline spectrophotometric closed-loop color control up to 15,000 sheets/hour',
-    descAr: 'أنظمة التحكم الطيفي المغلقة بسرعة تصل إلى 15,000 ورقة في الساعة',
+    descFa: 'سیستم‌های کنترل آنلاین اسپکتروفتومتری Prinect برای ثبات دقیق رنگ',
+    descEn: 'Prinect inline spectrophotometric closed-loop color control for consistent printing',
+    descAr: 'أنظمة التحكم الطيفي المغلقة لضمان ثبات الألوان',
     url: '/services/printing-and-packaging',
     keywords: ['چاپ افست', 'هایدلبرگ', '۵ رنگ', 'ورقی', 'پنتون', 'اسپکتوفتومتری', 'offset', 'heidelberg', 'offset printing', 'طباعة أوفست', 'هايدلبرغ']
   },
@@ -257,11 +257,11 @@ const searchDocuments: SearchDoc[] = [
     categoryLabelFa: 'صفحات وبسایت',
     categoryLabelEn: 'Site Pages',
     categoryLabelAr: 'صفحات الموقع',
-    descFa: 'معرفی خطوط ۵ رنگ هایدلبرگ، دایکات اتوماتیک بوبست، خطوط هاردباکس و آزمایشگاه QC',
-    descEn: 'Tour Heidelberg 5-color presses, Bobst die-cutters, rigid box lines & QC laboratory',
-    descAr: 'جولة تعريفية بماكينات هايدلبرغ وبوبست وخطوط الصناديق الصلبة ومختبر الجودة',
+    descFa: 'معرفی خطوط ۵ رنگ هایدلبرگ، دایکات اتوماتیک، خطوط هاردباکس و کنترل کیفیت',
+    descEn: 'Tour Heidelberg 5-color presses, automatic die-cutters, rigid box lines & QC laboratory',
+    descAr: 'جولة تعريفية بماكينات هايدلبرغ وخطوط القص والصناديق الصلبة ومختبر الجودة',
     url: '/facilities',
-    keywords: ['کارخانه', 'تجهیزات', 'ماشین آلات', 'امکانات', 'بوبست', 'هایدلبرگ', 'facilities', 'factory', 'machines', 'equipment', 'المصنع', 'الآلات']
+    keywords: ['کارخانه', 'تجهیزات', 'ماشین آلات', 'امکانات', 'دایکات', 'هایدلبرگ', 'facilities', 'factory', 'machines', 'equipment', 'المصنع', 'الآلات']
   },
   {
     id: 'page-about',

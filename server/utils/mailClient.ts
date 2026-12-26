@@ -466,7 +466,7 @@ export async function updateEmailActionViaJmap(
     if (!accountId) return { ok: false, error: 'اکانت JMAP یافت نشد.' }
 
     if (action === 'delete') {
-      await $fetch(apiUrl, {
+      const delRes: any = await $fetch(apiUrl, {
         method: 'POST',
         headers,
         timeout: 6000,
@@ -475,6 +475,14 @@ export async function updateEmailActionViaJmap(
           methodCalls: [['Email/set', { accountId, destroy: [emailId] }, 'del1']]
         }
       })
+      const setResp = delRes?.methodResponses?.[0]?.[1]
+      if (setResp?.notDestroyed && setResp.notDestroyed[emailId]) {
+        const reason = setResp.notDestroyed[emailId]?.description || setResp.notDestroyed[emailId]?.type || 'unknown'
+        return { ok: false, error: `حذف دائم ایمیل توسط سرور رد شد: ${reason}` }
+      }
+      if (!setResp?.destroyed?.includes?.(emailId)) {
+        return { ok: false, error: 'پاسخ معتبری از سرور ایمیل برای حذف دائم دریافت نشد.' }
+      }
       return { ok: true }
     }
 
@@ -523,22 +531,28 @@ export async function updateEmailActionViaJmap(
     const roleMap: Record<string, string> = { archive: 'archive', trash: 'trash', spam: 'junk', restore: 'inbox' }
     let targetId = mbs.find((m) => m.role === roleMap[action])?.id
 
-    // Auto-create Archive mailbox if it doesn't exist yet on this account
-    if (!targetId && action === 'archive') {
+    // Auto-create Archive / Trash / Junk mailbox if it doesn't exist yet on this account
+    if (!targetId && (action === 'archive' || action === 'trash' || action === 'spam')) {
+      const createSpec: Record<string, { name: string; role: string }> = {
+        archive: { name: 'Archive', role: 'archive' },
+        trash: { name: 'Trash', role: 'trash' },
+        spam: { name: 'Junk', role: 'junk' }
+      }
+      const spec = createSpec[action]
       const cr: any = await $fetch(apiUrl, {
         method: 'POST',
         headers,
         timeout: 6000,
         body: {
           using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
-          methodCalls: [['Mailbox/set', { accountId, create: { arc: { name: 'Archive', role: 'archive' } } }, 'mc1']]
+          methodCalls: [['Mailbox/set', { accountId, create: { mb: spec } }, 'mc1']]
         }
       })
-      targetId = cr?.methodResponses?.[0]?.[1]?.created?.arc?.id
+      targetId = cr?.methodResponses?.[0]?.[1]?.created?.mb?.id
     }
     if (!targetId) return { ok: false, error: 'پوشه مقصد یافت نشد.' }
 
-    await $fetch(apiUrl, {
+    const mvRes: any = await $fetch(apiUrl, {
       method: 'POST',
       headers,
       timeout: 6000,
@@ -558,6 +572,11 @@ export async function updateEmailActionViaJmap(
         ]
       }
     })
+    const mvResp = mvRes?.methodResponses?.[0]?.[1]
+    if (mvResp?.notUpdated && mvResp.notUpdated[emailId]) {
+      const reason = mvResp.notUpdated[emailId]?.description || mvResp.notUpdated[emailId]?.type || 'unknown'
+      return { ok: false, error: `انتقال ایمیل توسط سرور رد شد: ${reason}` }
+    }
     return { ok: true }
   } catch (err: any) {
     return { ok: false, error: err?.message || 'اجرای عملیات روی ایمیل ناموفق بود.' }

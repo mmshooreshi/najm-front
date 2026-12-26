@@ -1,5 +1,26 @@
 // types/telemetry.ts
 
+export interface DeviceMeta {
+  model?: string | null
+  os?: string | null
+  os_version?: string | null
+  browser?: string | null
+  browser_version?: string | null
+  memory_gb?: number | null
+  cpu_cores?: number | null
+  screen?: string | null
+  viewport?: string | null
+  dpr?: number | null
+  network?: string | null
+  language?: string | null
+  timezone?: string | null
+}
+
+export interface VisitorTrailPoint {
+  url: string
+  timestamp: string
+}
+
 export type TelemetryEventMap = {
   page_view: {
     title: string
@@ -10,6 +31,7 @@ export type TelemetryEventMap = {
     utm_term?: string | null
     utm_content?: string | null
     search_query?: string | null
+    device_meta?: DeviceMeta | null
   }
   dieline_download: {
     box_type: string
@@ -130,6 +152,7 @@ export interface JourneyStep {
   type: 'landing' | 'page' | 'tap' | 'dwell' | 'conversion' | 'exit'
   title: string
   subtitle?: string
+  url?: string
   icon?: string
   badge?: string
   dwell_sec?: number
@@ -164,7 +187,9 @@ export interface SessionSummary {
   utm_campaign: string | null
   search_query: string | null
   source_type: 'chatgpt' | 'ai_assistant' | 'google_organic' | 'google_ads' | 'direct' | 'referral' | 'social' | 'utm' | 'other'
-  pages: string[]      // list of distinct URLs visited (ordered)
+  pages: string[]      // list of distinct URLs visited (chronological first-visit order)
+  current_page?: string // most recent page URL visited in chronological order
+  page_trail?: string[] // chronological sequence of pages visited (consecutive duplicates collapsed)
   journey_steps?: JourneyStep[]
 }
 
@@ -308,8 +333,11 @@ export interface UniqueVisitorSummary {
   total_taps: number
   max_scroll_pct: number
   total_dwell_sec: number
-  device: { name: string; icon: string; os?: string; type: string }
+  device: { name: string; icon: string; os?: string; os_version?: string; model?: string; type: string }
   browser: { name: string; icon: string; version?: string }
+  device_meta?: DeviceMeta | null
+  current_page?: string
+  page_trail?: VisitorTrailPoint[]
   source_type: SessionSummary['source_type']
   referrer: string | null
   utm_source: string | null

@@ -120,7 +120,7 @@ const headerContent = computed(() => {
   return {
     badge: 'خدمات صنعتی و مهندسی چاپ',
     title: 'خدمات تخصصی چاپ افست و جعبه‌سازی صنعتی',
-    description: 'زنجیره کامل تولید از طراحی ساختاری و لیتوگرافی CTP حرارتی تا چاپ ورقی ۵ رنگ هایدلبرگ، سلفون حرارتی و دایکات اتوماتیک بوبست زیر یک سقف.'
+    description: 'زنجیره کامل تولید از طراحی ساختاری و لیتوگرافی CTP حرارتی تا چاپ ورقی ۵ رنگ هایدلبرگ، سلفون حرارتی و دایکات اتوماتیک زیر یک سقف.'
   }
 })
 
@@ -150,7 +150,7 @@ const servicesList = computed(() => {
         step: 'Stage 02 • Lithography',
         title: 'CTP Thermal Laser Platesetting',
         desc: 'Direct-to-plate Heidelberg Suprasetter technology delivering 2540 DPI dot sharpness without chemical drift.',
-        features: ['Chemical-Free Thermal Plates', 'ISO 12647-2 Color Calibration', 'Dot Retention Guarantee']
+        features: ['Chemical-Free Thermal Plates', 'Precision Color Calibration', 'Dot Retention Guarantee']
       },
       {
         slug: 'printing-and-packaging',
@@ -158,15 +158,15 @@ const servicesList = computed(() => {
         step: 'Stage 03 • Press',
         title: '5-Color Sheetfed Offset Printing',
         desc: 'Heidelberg Speedmaster XL 5-color printing with online spectrophotometer for certified color stability.',
-        features: ['Pantone & Spot Color Inks', 'In-line Protective Coating', '15,000 Sheets/Hour Throughput']
+        features: ['Pantone & Spot Color Inks', 'In-line Protective Coating', 'Online Color Control']
       },
       {
         slug: 'finishing-services',
         icon: 'mdi:gold',
         step: 'Stage 04 • Post-Press',
         title: 'Lamination, Hot Foil & Die-Cutting',
-        desc: 'Automated thermal lamination (matte/gloss/soft-touch), hot foil stamping, embossing, and Bobst high-speed die-cutting.',
-        features: ['Thermal Soft-Touch Lamination', 'High-Speed Automated Bobst Die-Cut', 'Spot & Sand UV Varnishing']
+        desc: 'Automated thermal lamination (matte/gloss/soft-touch), hot foil stamping, embossing, and high-speed automatic die-cutting.',
+        features: ['Thermal Soft-Touch Lamination', 'Automated High-Speed Die-Cut', 'Spot & Sand UV Varnishing']
       },
       {
         slug: 'storage-and-warehousing',
@@ -202,7 +202,7 @@ const servicesList = computed(() => {
         step: 'المرحلة ٠٢ • الليثوغرافيا',
         title: 'الليثوغرافيا الرقمية وصفائح CTP الحرارية',
         desc: 'تقنية هايدلبرغ Suprasetter بدقة ۲۵۴۰ DPI بدون وسائط كيميائية مع ثبات كامل لنقاط الترام.',
-        features: ['صفائح حرارية دقيقة بدون كيميائيات', 'معايرة لونیة وفق ISO 12647-2', 'دقة تفريغ الألوان']
+        features: ['صفائح حرارية دقيقة بدون كيميائيات', 'معايرة لونية دقيقة', 'دقة تفريغ الألوان']
       },
       {
         slug: 'printing-and-packaging',
@@ -210,15 +210,15 @@ const servicesList = computed(() => {
         step: 'المرحلة ٠٣ • الطباعة',
         title: 'طباعة أوفست ۵ ألوان هايدلبرغ',
         desc: 'ماكينات هايدلبرغ سبيدماستر مع نظام تحكم لوني رقمي متطور لأعلى ثبات لوني.',
-        features: ['طباعة ألوان بانتون الخاصة', 'ورنيش حماية مائي فوري', 'سرعة ۱۵,۰۰۰ فرخ بالساعة']
+        features: ['طباعة ألوان بانتون الخاصة', 'ورنيش حماية مائي فوري', 'تحكم لوني رقمي']
       },
       {
         slug: 'finishing-services',
         icon: 'mdi:gold',
         step: 'المرحلة ٠٤ • ما بعد الطباعة',
         title: 'خدمات التشطيب، السلفان والتذهيب والدايكات',
-        desc: 'سلفان حراري مخملي ومات، بصمة حرارية ذهبية، يو في موضعي، وتكسير بماكينات بوبست.',
-        features: ['سلفان حراري مخملي مات وبراق', 'تكسير آلي دقيق بماكينات بوبست', 'طلاكوب وبصمة حرارية']
+        desc: 'سلفان حراري مخملي ومات، بصمة حرارية ذهبية، يو في موضعي، وتكسير آلي دقيق.',
+        features: ['سلفان حراري مخملي مات وبراق', 'تكسير آلي دقيق', 'طلاكوب وبصمة حرارية']
       },
       {
         slug: 'storage-and-warehousing',
@@ -253,7 +253,7 @@ const servicesList = computed(() => {
       step: 'مرحله ۰۲ • لیتوگرافی',
       title: 'لیتوگرافی دیجیتال CTP و تهیه زینک‌های لیزری',
       desc: 'خروجی مستقیم پلیت بدون استفاده از فیلم با دستگاه Heidelberg Suprasetter با وضوح ۲۵۴۰DPI و ترام‌گذاری دقیق.',
-      features: ['پلیت‌ستر حرارتی بدون شیمیایی', 'کالیبراسیون استاندارد ISO 12647-2', 'حفظ دقیق ترام‌های هایلایت']
+      features: ['پلیت‌ستر حرارتی بدون شیمیایی', 'کالیبراسیون دقیق رنگ', 'حفظ دقیق ترام‌های هایلایت']
     },
     {
       slug: 'printing-and-packaging',
@@ -261,15 +261,15 @@ const servicesList = computed(() => {
       step: 'مرحله ۰۳ • چاپ افست',
       title: 'چاپ افست ورقی ۵ رنگ هایدلبرگ و جعبه‌سازی',
       desc: 'خطوط چاپ افست هایدلبرگ Speedmaster با کنترل آنلاین رنگ Prinect جهت تضمین ثبات رنگ در کل تیراژ.',
-      features: ['چاپ همزمان رنگ‌های ساختگی پنتون', 'ورنی پایه‌آب محافظ روی خط', 'سرعت تولید ۱۵,۰۰۰ برگ در ساعت']
+      features: ['چاپ همزمان رنگ‌های ساختگی پنتون', 'ورنی پایه‌آب محافظ روی خط', 'کنترل آنلاین و یکدستی رنگ']
     },
     {
       slug: 'finishing-services',
       icon: 'mdi:gold',
       step: 'مرحله ۰۴ • پس از چاپ',
       title: 'سلفون حرارتی، طلاکوب گرم، یووی و دایکات',
-      desc: 'خطوط سلفون‌کشی اتوماتیک Auto-band، طلاکوب، یووی سیلندری و دایکات‌های تمام‌اتوماتیک Bobst با قدرت ۳۰۰ تن.',
-      features: ['سلفون مات، براق و مخملی (سافت تاچ)', 'دایکات پرسرعت بوبست با دقت صدم میلیمتر', 'طلاکوب، نقره‌کوب و یووی موضعی']
+      desc: 'خطوط سلفون‌کشی اتوماتیک Auto-band، طلاکوب، یووی سیلندری و دایکات‌های تمام‌اتوماتیک.',
+      features: ['سلفون مات، براق و مخملی (سافت تاچ)', 'دایکات پرسرعت با دقت بالا', 'طلاکوب، نقره‌کوب و یووی موضعی']
     },
     {
       slug: 'storage-and-warehousing',

@@ -19,14 +19,11 @@ export default defineNuxtPlugin((nuxtApp) => {
   const ua = navigator.userAgent || ''
   if (/bot\b|lighthouse|pagespeed|chrome-lighthouse|headlesschrome/i.test(ua)) return
 
-  const initialPath = window.location.pathname || ''
-  if (initialPath.startsWith('/dash') || initialPath.startsWith('/admin-login')) return
-
   const runIdle = (fn: () => void) => {
     if (typeof (window as any).requestIdleCallback === 'function') {
-      ;(window as any).requestIdleCallback(fn, { timeout: 3500 })
+      ;(window as any).requestIdleCallback(fn, { timeout: 1200 })
     } else {
-      setTimeout(fn, 600)
+      setTimeout(fn, 300)
     }
   }
 
@@ -37,7 +34,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           .then((m) => m.bootTelemetryRuntime(nuxtApp))
           .catch(() => {})
       })
-    }, 1200)
+    }, 350)
 
   if (document.readyState === 'complete') {
     schedule()

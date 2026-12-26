@@ -13,7 +13,7 @@
     "metrics": [
       { "value": "+۲۵ سال", "label": "سابقه مستمر" },
       { "value": "+۱۵M", "label": "تیراژ سالانه" },
-      { "value": "ISO 12647", "label": "استاندارد کنترل رنگ" }
+      { "value": "کنترل رنگ", "label": "نظارت مستمر بر کیفیت" }
     ],
     "teamBadge": "سرمایه انسانی و تخصص فنی",
     "teamTitle": "تیم متخصص؛ هدایت‌گران کیفیت در چاپ نجم",
@@ -40,7 +40,7 @@
     ],
     "facilityBadge": "ناوگان ماشین‌آلات صنعتی",
     "facilityTitle": "تجهیزات مدرن چاپ افست و خطوط تکمیلی",
-    "facilityDescription": "سرمایه‌گذاری پیوسته در تکنولوژی‌های هایدلبرگ و بوبست ضامن دقت میکرونی و سرعت صنعتی در تحویل سفارشات است.",
+    "facilityDescription": "سرمایه‌گذاری پیوسته در تکنولوژی‌های روز چاپ و پس از چاپ ضامن دقت بالا و سرعت صنعتی در تحویل سفارشات است.",
     "machines": [
       {
         "brand": "HEIDELBERG SPEEDMASTER",
@@ -49,7 +49,7 @@
         "image": "/images/about/machines-1.png"
       },
       {
-        "brand": "BOBST DIE-CUTTING",
+        "brand": "AUTO DIE-CUTTING",
         "title": "دایکات و پوشال‌برداری اتوماتیک",
         "desc": "تیغ‌زنی، خط‌تا و برجسته‌سازی انواع مقوای ایندربرد و فلوت‌دار با دقت بالا.",
         "image": "/images/about/machines-2.png"
@@ -87,7 +87,7 @@
     "metrics": [
       { "value": "+25 Years", "label": "Continuous Experience" },
       { "value": "+15M", "label": "Annual Run Volume" },
-      { "value": "ISO 12647", "label": "Color Control Standard" }
+      { "value": "Color QC", "label": "Inline Color Monitoring" }
     ],
     "teamBadge": "Human Capital & Engineering",
     "teamTitle": "Expert Team; Driving Quality Across Every Run",
@@ -114,7 +114,7 @@
     ],
     "facilityBadge": "Industrial Machinery Fleet",
     "facilityTitle": "Advanced Offset Printing & Finishing Equipment",
-    "facilityDescription": "Continuous investment in Heidelberg and Bobst technologies guarantees micron-level accuracy and industrial throughput.",
+    "facilityDescription": "Continuous investment in modern printing and converting technologies guarantees high accuracy and industrial throughput.",
     "machines": [
       {
         "brand": "HEIDELBERG SPEEDMASTER",
@@ -123,7 +123,7 @@
         "image": "/images/about/machines-1.png"
       },
       {
-        "brand": "BOBST DIE-CUTTING",
+        "brand": "AUTO DIE-CUTTING",
         "title": "Automatic Die-Cutting & Stripping",
         "desc": "High-precision cutting, creasing, and embossing for SBS, greyback, and micro-flute board.",
         "image": "/images/about/machines-2.png"
@@ -161,7 +161,7 @@
     "metrics": [
       { "value": "+25 عاماً", "label": "خبرة متواصلة" },
       { "value": "+15M", "label": "إنتاج سنوي" },
-      { "value": "ISO 12647", "label": "معيار ضبط الألوان" }
+      { "value": "ضبط الألوان", "label": "مراقبة جودة مستمرة" }
     ],
     "teamBadge": "الكوادر البشرية والخبرة الهندسية",
     "teamTitle": "فريق متخصص؛ رواد الجودة في مطبعة نجم",
@@ -188,7 +188,7 @@
     ],
     "facilityBadge": "أسطول الماكينات الصناعية",
     "facilityTitle": "تجهيزات حديثة لطباعة الأوفست والتشطيب",
-    "facilityDescription": "الاستثمار المستمر في تقنيات هايدلبرغ وبوبست يضمن دقة متناهية وسرعة صناعية في تسليم الطلبات.",
+    "facilityDescription": "الاستثمار المستمر في أحدث تقنيات الطباعة والتغليف يضمن دقة عالية وسرعة صناعية في تسليم الطلبات.",
     "machines": [
       {
         "brand": "HEIDELBERG SPEEDMASTER",
@@ -197,8 +197,8 @@
         "image": "/images/about/machines-1.png"
       },
       {
-        "brand": "BOBST DIE-CUTTING",
-        "title": "قص وتفريغ آلي بالقوالب (بوبست)",
+        "brand": "AUTO DIE-CUTTING",
+        "title": "قص وتفريغ آلي بالقوالب",
         "desc": "قص وتكسير وبروز عالي الدقة لجميع أنواع كرتون الإنفربورد والمايكروفلوت.",
         "image": "/images/about/machines-2.png"
       },

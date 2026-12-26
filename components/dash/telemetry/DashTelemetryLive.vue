@@ -77,10 +77,13 @@
                   </span>
                 </div>
                 <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
-                  <span class="font-mono truncate max-w-full sm:max-w-[200px]" dir="ltr">{{ u.currentPage }}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono font-bold truncate max-w-full sm:max-w-[220px]" dir="ltr">{{ u.currentPage }}</span>
                   <span>·</span>
                   <span>{{ formatFaNumber(u.pageCount) }} صفحه</span>
                   <span v-if="u.sessionCount > 1" class="text-[11px] text-slate-400">({{ formatFaNumber(u.sessionCount) }} تب/نشست)</span>
+                </div>
+                <div v-if="u.trail.length > 1" class="text-[11px] text-slate-400 font-mono truncate max-w-full sm:max-w-[360px] mt-1" dir="ltr">
+                  {{ u.trail.slice(-4).join(' → ') }}
                 </div>
               </div>
             </div>
@@ -156,9 +159,11 @@ const uniqueActiveUsers = computed(() => {
   const map = new Map<string, any>()
 
   for (const s of sessions) {
-    const key = s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
+    const key = s.fingerprint || s.visitor_id || s.ip_hash || s.session_id
     const existing = map.get(key)
     const sTime = new Date(s.last_seen || 0).getTime()
+    const sCurrentPage = s.current_page || (s.pages && s.pages[s.pages.length - 1]) || '/'
+    const sTrail = (s.page_trail && s.page_trail.length > 0 ? s.page_trail : s.pages) || []
 
     if (!existing) {
       map.set(key, {
@@ -168,7 +173,8 @@ const uniqueActiveUsers = computed(() => {
         lastSeenTs: sTime,
         pageCount: s.page_count || 1,
         sessionCount: 1,
-        currentPage: (s.pages && s.pages[s.pages.length - 1]) || '/',
+        currentPage: sCurrentPage,
+        trail: [...sTrail],
         persona: formatFriendlyFingerprint(s.fingerprint, s.user_agent)
       })
     } else {
@@ -178,7 +184,8 @@ const uniqueActiveUsers = computed(() => {
         existing.lastSeenTs = sTime
         existing.lastSeen = s.last_seen
         existing.latestSessionId = s.session_id
-        existing.currentPage = (s.pages && s.pages[s.pages.length - 1]) || existing.currentPage
+        existing.currentPage = sCurrentPage
+        if (sTrail.length > 0) existing.trail = [...sTrail]
       }
     }
   }

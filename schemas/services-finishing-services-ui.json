@@ -4,8 +4,8 @@
       "eyebrow": "خدمات تکمیلی و پس از چاپ",
       "title": "سلفون‌کشی، طلاکوب، برجسته‌سازی و دایکات اتوماتیک",
       "subtitle": "خلق تمایز بصری و لمسی روی جعبه‌ها با پیشرفته‌ترین افکت‌های لوکس",
-      "description": "خطوط تکمیلی مجهز به دستگاه‌های تمام‌اتوماتیک دایکات بابست (Bobst)، سیستم‌های پوشش UV سیلندری و طلاکوب دیجیتال و حرارتی، ارزش محصول شما را در قفسه فروشگاه چند برابر می‌کنند.",
-      "highlights": ["سلفون مات حرارتی و سافت‌تاچ", "طلاکوب و نقره‌کوب دقیق", "دایکات لبه‌صاف بابست"]
+      "description": "خطوط تکمیلی مجهز به دستگاه‌های تمام‌اتوماتیک دایکات، سیستم‌های پوشش UV سیلندری و طلاکوب دیجیتال و حرارتی، ارزش محصول شما را در قفسه فروشگاه چند برابر می‌کنند.",
+      "highlights": ["سلفون مات حرارتی و سافت‌تاچ", "طلاکوب و نقره‌کوب دقیق", "دایکات دقیق لبه‌صاف"]
     },
     "serviceIncludes": {
       "title": "مجموعه خدمات تکمیلی تخصصی",
@@ -34,9 +34,9 @@
     "hero": {
       "eyebrow": "Post-Press Converting & Embellishment",
       "title": "Lamination, Hot Foil Stamping, Embossing & Auto Die-Cutting",
-      "subtitle": "Transforming packaging with tactile luxury finishes and Bobst high-precision converting",
-      "description": "Equipped with automatic Bobst die-cutters, cylinder spot UV coaters, and precision hot foil stampers to maximize shelf impact and brand distinction.",
-      "highlights": ["Thermal Soft-Touch Lamination", "Micro-Foil Stamping Precision", "Bobst Automatic Die-Cutting"]
+      "subtitle": "Transforming packaging with tactile luxury finishes and high-precision converting",
+      "description": "Equipped with automatic die-cutters, cylinder spot UV coaters, and precision hot foil stampers to maximize shelf impact and brand distinction.",
+      "highlights": ["Thermal Soft-Touch Lamination", "Micro-Foil Stamping Precision", "Automatic Die-Cutting"]
     },
     "serviceIncludes": {
       "title": "Specialized Post-Press Services",
@@ -65,9 +65,9 @@
     "hero": {
       "eyebrow": "خدمات ما بعد الطباعة والمؤثرات الفاخرة",
       "title": "السلوفان، البصمة الحرارية، البروز والقص الآلي",
-      "subtitle": "إضفاء التميز البصري والملمس الفاخر على العلب بماكينات بوبست السويسرية",
+      "subtitle": "إضفاء التميز البصري والملمس الفاخر على العلب بخطوط القص والتشطيب الدقيقة",
       "description": "خطوط مؤتمتة بالكامل لقص وتكسير الكرتون وتطبيق السلوفان المخملي والبصمات الذهبية لرفع القيمة السوقية لمنتجك.",
-      "highlights": ["سلوفان حراري وسوفت تاتش", "بصمة حرارية دقيقة", "قص آلي سريع من بوبست"]
+      "highlights": ["سلوفان حراري وسوفت تاتش", "بصمة حرارية دقيقة", "قص وتكسير آلي دقيق"]
     },
     "serviceIncludes": {
       "title": "مجموعة الخدمات التكميلية المتخصصة",

@@ -306,7 +306,8 @@ export function classifyReferrer(ref?: string | null): {
 export function trackEvent<K extends TelemetryEventName>(
   eventName: K,
   properties: TelemetryEventMap[K],
-  immediate = false
+  immediate = false,
+  overrideUrl?: string
 ): void {
   if (typeof window === 'undefined') return
 
@@ -314,7 +315,8 @@ export function trackEvent<K extends TelemetryEventName>(
   const { source: refSource, category: refCat } = classifyReferrer(ref)
 
   // Fast route locale check
-  const path = window.location.pathname
+  const effectiveUrl = overrideUrl || (window.location.pathname + window.location.search)
+  const path = effectiveUrl.split('?')[0]
   const locale: 'FA' | 'EN' | 'AR' = path === '/en' || path.startsWith('/en/') ? 'EN' : (path === '/ar' || path.startsWith('/ar/') ? 'AR' : 'FA')
 
   const ownerFlag = isOwnerClient()
@@ -323,7 +325,7 @@ export function trackEvent<K extends TelemetryEventName>(
     session_id: getTelemetrySessionId(),
     visitor_id: getVisitorId(),
     timestamp: new Date().toISOString(),
-    url: window.location.pathname + window.location.search,
+    url: effectiveUrl,
     referrer: ref,
     referrer_source: refSource,
     referrer_category: refCat,
