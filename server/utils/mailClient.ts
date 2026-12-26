@@ -472,6 +472,50 @@ export async function saveDraftViaJmap(input: {
   }
 }
 
+interface CachedJmapSession {
+  accountId: string
+  apiUrl: string
+  roles: Record<string, string>
+  expiresAt: number
+}
+
+const jmapSessionCache = new Map<string, CachedJmapSession>()
+const JMAP_SESSION_TTL_MS = 5 * 60 * 1000
+
+async function getJmapSession(
+  jmapUrl: string,
+  user: string,
+  headers: Record<string, string>,
+  forceRefresh = false
+): Promise<{ accountId: string; apiUrl: string; roles: Record<string, string> } | null> {
+  const key = `${jmapUrl}|${user}`
+  if (!forceRefresh) {
+    const cached = jmapSessionCache.get(key)
+    if (cached && cached.expiresAt > Date.now()) {
+      return { accountId: cached.accountId, apiUrl: cached.apiUrl, roles: cached.roles }
+    }
+  }
+  const session: any = await $fetch(jmapUrl.replace(/\/+$/, '') + '/session', { headers, timeout: 4500 })
+  const accountId = session?.primaryAccounts?.['urn:ietf:params:jmap:mail']
+  const apiUrl = session?.apiUrl || jmapUrl
+  if (!accountId) return null
+  const entry: CachedJmapSession = { accountId, apiUrl, roles: {}, expiresAt: Date.now() + JMAP_SESSION_TTL_MS }
+  jmapSessionCache.set(key, entry)
+  return { accountId: entry.accountId, apiUrl: entry.apiUrl, roles: entry.roles }
+}
+
+function cacheJmapMailboxes(jmapUrl: string, user: string, mailboxes: any[]) {
+  const key = `${jmapUrl}|${user}`
+  const entry = jmapSessionCache.get(key)
+  if (!entry) return
+  const roles: Record<string, string> = {}
+  for (const m of mailboxes) {
+    if (m?.role && m?.id) roles[m.role] = m.id
+  }
+  entry.roles = roles
+  entry.expiresAt = Date.now() + JMAP_SESSION_TTL_MS
+}
+
 export async function updateEmailActionViaJmap(
   mailboxEmail: string,
   emailId: string,
@@ -488,48 +532,46 @@ export async function updateEmailActionViaJmap(
     Authorization: buildAuthHeader(user, pass),
     'Content-Type': 'application/json'
   }
+  const cacheKey = `${cfg.jmapUrl}|${user}`
   try {
-    const session: any = await $fetch(cfg.jmapUrl.replace(/\/+$/, '') + '/session', { headers, timeout: 6000 })
-    const accountId = session?.primaryAccounts?.['urn:ietf:params:jmap:mail']
-    const apiUrl = session?.apiUrl || cfg.jmapUrl
-    if (!accountId) return { ok: false, error: 'اکانت JMAP یافت نشد.' }
+    const sess = await getJmapSession(cfg.jmapUrl, user, headers)
+    if (!sess) return { ok: false, error: 'اکانت JMAP یافت نشد.' }
+    const { accountId, apiUrl, roles } = sess
 
     if (action === 'empty_trash') {
       const folderRole = emailId === 'junk' ? 'junk' : 'trash'
-      const mbRes: any = await $fetch(apiUrl, {
-        method: 'POST',
-        headers,
-        timeout: 6000,
-        body: {
-          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
-          methodCalls: [['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'mb0']]
-        }
-      })
-      const targetMbId = (mbRes?.methodResponses?.[0]?.[1]?.list || []).find((m: any) => m.role === folderRole)?.id
+      let targetMbId = roles[folderRole]
+      if (!targetMbId) {
+        const mbRes: any = await $fetch(apiUrl, {
+          method: 'POST',
+          headers,
+          timeout: 4500,
+          body: {
+            using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+            methodCalls: [['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'mb0']]
+          }
+        })
+        const list = mbRes?.methodResponses?.[0]?.[1]?.list || []
+        cacheJmapMailboxes(cfg.jmapUrl, user, list)
+        targetMbId = list.find((m: any) => m.role === folderRole)?.id
+      }
       if (!targetMbId) return { ok: true, destroyed: 0 }
 
-      const qRes: any = await $fetch(apiUrl, {
+      // Single batched JMAP call: query IDs and destroy via result reference
+      const batchRes: any = await $fetch(apiUrl, {
         method: 'POST',
         headers,
-        timeout: 6000,
+        timeout: 6500,
         body: {
           using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
-          methodCalls: [['Email/query', { accountId, filter: { inMailbox: targetMbId }, limit: 500 }, 'eq0']]
+          methodCalls: [
+            ['Email/query', { accountId, filter: { inMailbox: targetMbId }, limit: 500 }, 'eq0'],
+            ['Email/set', { accountId, '#destroy': { resultOf: 'eq0', name: 'Email/query', path: '/ids' } }, 'delAll']
+          ]
         }
       })
-      const ids: string[] = qRes?.methodResponses?.[0]?.[1]?.ids || []
-      if (ids.length === 0) return { ok: true, destroyed: 0 }
-
-      const dRes: any = await $fetch(apiUrl, {
-        method: 'POST',
-        headers,
-        timeout: 10000,
-        body: {
-          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
-          methodCalls: [['Email/set', { accountId, destroy: ids }, 'delAll']]
-        }
-      })
-      const destroyedCount = (dRes?.methodResponses?.[0]?.[1]?.destroyed || []).length
+      const dResp = batchRes?.methodResponses?.find((r: any) => r?.[2] === 'delAll')?.[1]
+      const destroyedCount = (dResp?.destroyed || []).length
       return { ok: true, destroyed: destroyedCount }
     }
 
@@ -537,7 +579,7 @@ export async function updateEmailActionViaJmap(
       const delRes: any = await $fetch(apiUrl, {
         method: 'POST',
         headers,
-        timeout: 6000,
+        timeout: 5500,
         body: {
           using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
           methodCalls: [['Email/set', { accountId, destroy: [emailId] }, 'del1']]
@@ -566,7 +608,7 @@ export async function updateEmailActionViaJmap(
       await $fetch(apiUrl, {
         method: 'POST',
         headers,
-        timeout: 6000,
+        timeout: 5500,
         body: {
           using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
           methodCalls: [
@@ -586,23 +628,13 @@ export async function updateEmailActionViaJmap(
       return { ok: true }
     }
 
-    const mbRes: any = await $fetch(apiUrl, {
-      method: 'POST',
-      headers,
-      timeout: 6000,
-      body: {
-        using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
-        methodCalls: [['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'mb1']]
-      }
-    })
-    const mbs: any[] = mbRes?.methodResponses?.[0]?.[1]?.list || []
     let restoreRole = 'inbox'
     if (action === 'restore') {
       try {
         const metaRes: any = await $fetch(apiUrl, {
           method: 'POST',
           headers,
-          timeout: 6000,
+          timeout: 4500,
           body: {
             using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
             methodCalls: [['Email/get', { accountId, ids: [emailId], properties: ['keywords', 'from'] }, 'eg1']]
@@ -616,7 +648,23 @@ export async function updateEmailActionViaJmap(
       } catch {}
     }
     const roleMap: Record<string, string> = { archive: 'archive', trash: 'trash', spam: 'junk', restore: restoreRole }
-    let targetId = mbs.find((m) => m.role === roleMap[action])?.id
+    const targetRole = roleMap[action]
+    let targetId = roles[targetRole]
+
+    if (!targetId) {
+      const mbRes: any = await $fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        timeout: 4500,
+        body: {
+          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+          methodCalls: [['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'mb1']]
+        }
+      })
+      const mbs: any[] = mbRes?.methodResponses?.[0]?.[1]?.list || []
+      cacheJmapMailboxes(cfg.jmapUrl, user, mbs)
+      targetId = mbs.find((m) => m.role === targetRole)?.id
+    }
 
     // Auto-create Archive / Trash / Junk mailbox if it doesn't exist yet on this account
     if (!targetId && (action === 'archive' || action === 'trash' || action === 'spam')) {
@@ -629,20 +677,24 @@ export async function updateEmailActionViaJmap(
       const cr: any = await $fetch(apiUrl, {
         method: 'POST',
         headers,
-        timeout: 6000,
+        timeout: 4500,
         body: {
           using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
           methodCalls: [['Mailbox/set', { accountId, create: { mb: spec } }, 'mc1']]
         }
       })
       targetId = cr?.methodResponses?.[0]?.[1]?.created?.mb?.id
+      if (targetId) {
+        const entry = jmapSessionCache.get(cacheKey)
+        if (entry) entry.roles[targetRole] = targetId
+      }
     }
     if (!targetId) return { ok: false, error: 'پوشه مقصد یافت نشد.' }
 
     const mvRes: any = await $fetch(apiUrl, {
       method: 'POST',
       headers,
-      timeout: 6000,
+      timeout: 5500,
       body: {
         using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
         methodCalls: [
@@ -666,6 +718,8 @@ export async function updateEmailActionViaJmap(
     }
     return { ok: true }
   } catch (err: any) {
+    // Clear cache on transport error so next retry gets fresh session/roles
+    jmapSessionCache.delete(cacheKey)
     return { ok: false, error: err?.message || 'اجرای عملیات روی ایمیل ناموفق بود.' }
   }
 }
