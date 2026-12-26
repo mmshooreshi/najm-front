@@ -310,17 +310,19 @@
       </template>
     </div>
 
-    <!-- Non-Obstructive Frosted Hover Inspector Card -->
+    <!-- Non-Obstructive Frosted Hover Inspector Card (positioned above/below, never blocking horizontal neighbors) -->
     <Teleport to="body">
-      <div
-        v-if="hoveredVisitor"
-        @mouseenter="cancelHoverClose"
-        @mouseleave="onHoverEnd(hoveredVisitor)"
-        @click.stop
-        class="fixed z-[80] w-60 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] border border-slate-200/90 text-[11px] font-d4 space-y-2 transition-all duration-150"
-        dir="rtl"
-        :style="tooltipStyle"
-      >
+      <Transition name="crowd-tip">
+        <div
+          v-if="hoveredVisitor"
+          :key="hoveredVisitor.actor_key"
+          @mouseenter="cancelHoverClose"
+          @mouseleave="onHoverEnd(hoveredVisitor)"
+          @click.stop
+          class="crowd-popover fixed z-[80] w-60 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] border border-slate-200/90 text-[11px] font-d4 space-y-2"
+          dir="rtl"
+          :style="tooltipStyle"
+        >
         <!-- Header: Identity & Status -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -416,7 +418,8 @@
           </span>
           <span class="truncate max-w-[85px]" dir="ltr">{{ hoveredVisitor.region || 'نامشخص' }}</span>
         </div>
-      </div>
+        </div>
+      </Transition>
     </Teleport>
 
     <!-- Dedicated Presence Bar Hover Pill -->
@@ -467,6 +470,7 @@ const emit = defineEmits<{
 const localFocusKey = ref<string | null>(null)
 const effectiveFocusKey = computed(() => props.focusActorKey || localFocusKey.value)
 const langSwitchEffects = ref<Record<string, string>>({})
+let hoverOpenTimer: ReturnType<typeof setTimeout> | null = null
 let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null
 
 const stageRef = ref<HTMLElement | null>(null)
@@ -947,6 +951,13 @@ watch(
   }
 )
 
+function cancelHoverOpen() {
+  if (hoverOpenTimer) {
+    clearTimeout(hoverOpenTimer)
+    hoverOpenTimer = null
+  }
+}
+
 function cancelHoverClose() {
   if (hoverCloseTimer) {
     clearTimeout(hoverCloseTimer)
@@ -956,24 +967,41 @@ function cancelHoverClose() {
 
 function onHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
   cancelHoverClose()
+  cancelHoverOpen()
   hoveredDurationVisitor.value = null
-  hoveredVisitor.value = v
   const el = e.currentTarget as HTMLElement | null
-  if (el) {
-    const r = el.getBoundingClientRect()
-    hoverRect.value = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+  const rect = el
+    ? (() => {
+        const r = el.getBoundingClientRect()
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+      })()
+    : { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }
+
+  const apply = () => {
+    hoverRect.value = rect
+    hoveredVisitor.value = v
+  }
+
+  // If already inspecting another avatar, switch immediately; from idle use brief intent delay
+  if (hoveredVisitor.value) {
+    apply()
   } else {
-    hoverRect.value = { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }
+    hoverOpenTimer = setTimeout(() => {
+      hoverOpenTimer = null
+      apply()
+    }, 110)
   }
 }
 
 function onHoverEnd(v: UniqueVisitorSummary) {
+  cancelHoverOpen()
   cancelHoverClose()
   hoverCloseTimer = setTimeout(() => {
+    hoverCloseTimer = null
     if (hoveredVisitor.value?.actor_key === v.actor_key) {
       hoveredVisitor.value = null
     }
-  }, 180)
+  }, 90)
 }
 
 function onBarHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
@@ -1009,25 +1037,22 @@ function openVisitorDetails(v: UniqueVisitorSummary) {
 const tooltipStyle = computed(() => {
   const CARD_W = 240
   const CARD_H = 185
-  const GAP = 12
+  const GAP = 10
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800
   const r = hoverRect.value
 
-  let x: number
+  // Strictly prefer BELOW or ABOVE so horizontal neighbors remain 100% accessible
+  const centerX = (r.left + r.right) / 2
+  const x = Math.min(Math.max(12, centerX - CARD_W / 2), Math.max(12, vw - CARD_W - 12))
   let y: number
-
-  // Prefer placing beside the avatar so the avatar itself stays 100% visible
-  if (r.left - CARD_W - GAP >= 12) {
-    x = r.left - CARD_W - GAP
-    y = Math.min(Math.max(12, r.top - 16), Math.max(12, vh - CARD_H - 12))
-  } else if (r.right + GAP + CARD_W <= vw - 12) {
-    x = r.right + GAP
-    y = Math.min(Math.max(12, r.top - 16), Math.max(12, vh - CARD_H - 12))
+  if (r.bottom + GAP + CARD_H <= vh - 12) {
+    y = r.bottom + GAP
+  } else if (r.top - GAP - CARD_H >= 12) {
+    y = r.top - GAP - CARD_H
   } else {
-    // Fallback: strictly below or above the avatar
-    x = Math.min(Math.max(12, (r.left + r.right) / 2 - CARD_W / 2), Math.max(12, vw - CARD_W - 12))
-    y = r.bottom + GAP + CARD_H <= vh - 12 ? r.bottom + GAP : Math.max(12, r.top - CARD_H - GAP)
+    // Tight viewport fallback: place beside if vertically cramped
+    y = Math.min(Math.max(12, r.top - 12), Math.max(12, vh - CARD_H - 12))
   }
 
   return { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }
@@ -1049,6 +1074,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimer()
+  cancelHoverOpen()
+  cancelHoverClose()
   if (resizeObserver) {
     resizeObserver.disconnect()
     resizeObserver = null
@@ -1073,5 +1100,22 @@ onBeforeUnmount(() => {
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   will-change: transform;
+}
+
+.crowd-popover {
+  will-change: opacity, transform;
+  transform-origin: top center;
+}
+.crowd-tip-enter-active {
+  transition: opacity 0.14s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.crowd-tip-leave-active {
+  transition: opacity 0.1s ease, transform 0.1s ease;
+  pointer-events: none;
+}
+.crowd-tip-enter-from,
+.crowd-tip-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0) scale(0.97);
 }
 </style>

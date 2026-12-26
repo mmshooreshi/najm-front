@@ -1,14 +1,14 @@
 <!-- components/dash/telemetry/TimeRangePicker.vue -->
-<!-- Compact, icon-led segmented time-range control with a GPU-only sliding indicator.
-     Click, drag-to-scrub (pointer) and arrow keys; RTL-aware. Zero layout thrash:
-     the indicator moves with transform only and geometry is measured once per resize. -->
+<!-- Compact, icon-led segmented time-range control with per-range unique visitor count,
+     proportional total-duration bar, and a GPU-only sliding indicator.
+     Click, drag-to-scrub (pointer) and arrow keys; RTL-aware. -->
 <template>
   <div
     ref="rootRef"
     role="radiogroup"
     aria-label="بازه زمانی"
     tabindex="0"
-    class="trp relative inline-flex items-center h-8 p-0.5 rounded-xl bg-slate-100/90 border border-slate-200/80 shadow-2xs select-none touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-najmgreen/30"
+    class="trp relative inline-flex items-center h-11 p-1 gap-0.5 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs select-none touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-najmgreen/35 focus-visible:border-najmgreen/40 overflow-x-auto max-w-full"
     :class="dragging ? 'cursor-grabbing' : 'cursor-pointer'"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
@@ -25,14 +25,14 @@
       </svg>
     </span>
 
-    <!-- Sliding indicator -->
+    <!-- Sliding active pill indicator (GPU transform only, no clashing border) -->
     <span
-      class="trp-indicator absolute top-0.5 bottom-0.5 left-0 rounded-[10px] bg-white shadow-sm ring-1 ring-black/[0.04] pointer-events-none"
+      class="trp-indicator absolute top-1 bottom-1 left-0 rounded-xl bg-white shadow-[0_1px_4px_rgba(15,23,42,0.10),0_0_0_1px_rgba(1,68,57,0.12)] pointer-events-none"
       :class="{ 'trp-indicator--ready': ready, 'trp-indicator--drag': dragging }"
       :style="indicatorStyle"
       aria-hidden="true"
     >
-      <span v-if="loading" class="trp-shimmer absolute inset-0 rounded-[10px] overflow-hidden"></span>
+      <span v-if="loading" class="trp-shimmer absolute inset-0 rounded-xl overflow-hidden"></span>
     </span>
 
     <button
@@ -43,19 +43,38 @@
       role="radio"
       tabindex="-1"
       :aria-checked="opt.value === modelValue"
-      :title="opt.label"
-      class="trp-btn relative z-10 h-full min-w-[2.15rem] px-2 rounded-[10px] text-[11px] font-bold tabular-nums whitespace-nowrap flex items-center justify-center gap-1"
-      :class="i === visualIndex ? 'text-najmgreen' : 'text-slate-500 hover:text-slate-800'"
+      :title="tooltipFor(opt)"
+      class="trp-btn relative z-10 h-full min-w-[2.95rem] px-2.5 pt-1 pb-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 whitespace-nowrap outline-none shrink-0"
+      :class="i === visualIndex ? 'text-najmgreen' : 'text-slate-600 hover:text-slate-900'"
     >
-      <svg v-if="opt.value === 'all'" viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-        <path d="M6.5 15.5c-2 0-3.5-1.6-3.5-3.5s1.5-3.5 3.5-3.5c3.5 0 7.5 7 11 7 2 0 3.5-1.6 3.5-3.5s-1.5-3.5-3.5-3.5c-3.5 0-7.5 7-11 7z" />
-      </svg>
-      <span v-else>{{ opt.short }}</span>
-      <span
-        v-if="cached?.[opt.value] && opt.value !== modelValue"
-        class="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-emerald-400/80"
-        aria-hidden="true"
-      ></span>
+      <!-- Top row: range label + tiny avatar count -->
+      <span class="inline-flex items-center gap-1 leading-none">
+        <svg v-if="opt.value === 'all'" viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6.5 15.5c-2 0-3.5-1.6-3.5-3.5s1.5-3.5 3.5-3.5c3.5 0 7.5 7 11 7 2 0 3.5-1.6 3.5-3.5s-1.5-3.5-3.5-3.5c-3.5 0-7.5 7-11 7z" />
+        </svg>
+        <span v-else class="text-[11px] font-extrabold">{{ opt.short }}</span>
+
+        <span
+          v-if="hasMeta(opt.value)"
+          class="inline-flex items-center gap-[2px] text-[9px] font-bold leading-none tabular-nums"
+          :class="i === visualIndex ? 'text-emerald-700' : 'text-slate-400'"
+        >
+          <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 shrink-0" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="3.5" />
+            <path d="M5.5 19c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5" />
+          </svg>
+          <span>{{ toFa(metaFor(opt.value).visitors) }}</span>
+        </span>
+      </span>
+
+      <!-- Bottom thin proportional total-duration bar -->
+      <span class="w-full h-[3px] rounded-full bg-slate-200/80 overflow-hidden mt-[2px]" aria-hidden="true">
+        <span
+          class="trp-bar block h-full rounded-full origin-right"
+          :class="i === visualIndex ? 'bg-najmgreen' : (metaFor(opt.value).durationSec > 0 ? 'bg-emerald-500/55' : 'bg-transparent')"
+          :style="{ transform: `scaleX(${barRatio(opt.value)})` }"
+        />
+      </span>
     </button>
   </div>
 </template>
@@ -69,11 +88,16 @@ export interface TimeRangeOption {
   short: string
 }
 
+export interface TimeRangeStat {
+  visitors: number
+  durationSec: number
+}
+
 const props = defineProps<{
   modelValue: string
   options: TimeRangeOption[]
   loading?: boolean
-  cached?: Record<string, boolean>
+  stats?: Record<string, TimeRangeStat>
 }>()
 
 const emit = defineEmits<{
@@ -96,6 +120,52 @@ let resizeObs: ResizeObserver | null = null
 const selectedIndex = computed(() => Math.max(0, props.options.findIndex((o) => o.value === props.modelValue)))
 const visualIndex = computed(() => previewIndex.value ?? selectedIndex.value)
 
+const maxDuration = computed(() => {
+  const s = props.stats
+  if (!s) return 0
+  let max = 0
+  for (const opt of props.options) {
+    const d = Number(s[opt.value]?.durationSec || 0)
+    if (d > max) max = d
+  }
+  return max
+})
+
+function hasMeta(val: string): boolean {
+  return Boolean(props.stats && props.stats[val] !== undefined)
+}
+
+function metaFor(val: string): TimeRangeStat {
+  return props.stats?.[val] || { visitors: 0, durationSec: 0 }
+}
+
+function barRatio(val: string): number {
+  const max = maxDuration.value
+  const d = metaFor(val).durationSec
+  if (max <= 0 || d <= 0) return 0
+  // Slight floor so non-zero ranges remain visually perceptible
+  return Math.min(1, Math.max(0.08, d / max))
+}
+
+function toFa(n: number | string): string {
+  return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+}
+
+function formatDurationFa(sec: number): string {
+  if (!sec || sec <= 0) return '۰ ثانیه'
+  if (sec < 60) return `${toFa(Math.round(sec))} ثانیه`
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  if (h > 0) return m > 0 ? `${toFa(h)} ساعت و ${toFa(m)} دقیقه` : `${toFa(h)} ساعت`
+  return `${toFa(m)} دقیقه`
+}
+
+function tooltipFor(opt: TimeRangeOption): string {
+  if (!hasMeta(opt.value)) return opt.label
+  const st = metaFor(opt.value)
+  return `${opt.label} · ${toFa(st.visitors)} شخص یکتا · مجموع حضور ${formatDurationFa(st.durationSec)}`
+}
+
 const indicatorStyle = computed(() => {
   const g = geometry.value[visualIndex.value]
   if (!g) return { opacity: 0 }
@@ -113,10 +183,11 @@ function measure() {
   const root = rootRef.value
   if (!root) return
   const rootRect = root.getBoundingClientRect()
+  const scrollLeft = root.scrollLeft
   geometry.value = btnEls.map((el) => {
     if (!el) return { x: 0, w: 0 }
     const r = el.getBoundingClientRect()
-    return { x: r.left - rootRect.left, w: r.width }
+    return { x: r.left - rootRect.left + scrollLeft, w: r.width }
   })
   if (!ready.value) requestAnimationFrame(() => { ready.value = true })
 }
@@ -124,7 +195,7 @@ function measure() {
 function indexFromClientX(clientX: number): number {
   const root = rootRef.value
   if (!root || geometry.value.length === 0) return selectedIndex.value
-  const x = clientX - root.getBoundingClientRect().left
+  const x = clientX - root.getBoundingClientRect().left + root.scrollLeft
   let best = 0
   let bestDist = Infinity
   geometry.value.forEach((g, i) => {
@@ -191,6 +262,7 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 watch(() => props.options.length, () => nextTick(measure))
+watch(() => props.stats, () => nextTick(measure), { deep: true })
 
 onMounted(() => {
   nextTick(measure)
@@ -198,7 +270,6 @@ onMounted(() => {
     resizeObs = new ResizeObserver(() => measure())
     resizeObs.observe(rootRef.value)
   }
-  // Fonts (Persian digits) can shift widths after first paint
   ;(document as any).fonts?.ready?.then?.(() => measure())
 })
 
@@ -209,6 +280,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.trp {
+  scrollbar-width: none;
+}
+.trp::-webkit-scrollbar {
+  display: none;
+}
 .trp-indicator {
   will-change: transform, width;
   opacity: 0;
@@ -216,22 +293,26 @@ onBeforeUnmount(() => {
 .trp-indicator--ready {
   opacity: 1;
   transition:
-    transform 0.34s cubic-bezier(0.32, 0.72, 0, 1),
-    width 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.32s cubic-bezier(0.32, 0.72, 0, 1),
     opacity 0.2s ease;
 }
 .trp-indicator--drag {
   transition:
-    transform 0.16s cubic-bezier(0.32, 0.72, 0, 1),
-    width 0.16s cubic-bezier(0.32, 0.72, 0, 1);
-  box-shadow: 0 2px 8px rgba(13, 92, 69, 0.18);
+    transform 0.14s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.14s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 2px 10px rgba(1, 68, 57, 0.14);
 }
 .trp-btn {
-  transition: color 0.2s ease, transform 0.12s ease;
+  transition: color 0.18s ease, transform 0.12s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .trp-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
+}
+.trp-bar {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  will-change: transform;
 }
 .trp-hand {
   transform-origin: 12px 12px;
@@ -255,7 +336,8 @@ onBeforeUnmount(() => {
 }
 @media (prefers-reduced-motion: reduce) {
   .trp-indicator--ready,
-  .trp-indicator--drag { transition: none; }
+  .trp-indicator--drag,
+  .trp-bar { transition: none; }
   .trp-hand--spin,
   .trp-shimmer::after { animation: none; }
 }

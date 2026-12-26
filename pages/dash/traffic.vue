@@ -54,7 +54,7 @@
           :model-value="selectedTimeRange"
           :options="timeRangeOptions"
           :loading="loading || visitorsLoading"
-          :cached="cachedRangeKeys"
+          :stats="timeRangeStats"
           @change="(v: any) => changeTimeRange(v)"
         />
 
@@ -1327,7 +1327,56 @@ const TRAFFIC_CACHE_TTL_MS = 3 * 60 * 1000
 const trafficMemCache = new Map<string, { stats: Partial<TrafficStatsOverview>; sessions: SessionSummary[]; syncHealth?: any; ts: number }>()
 const visitorsMemCache = new Map<string, { visitors: UniqueVisitorSummary[]; ts: number }>()
 const cachedRangeKeys = ref<Record<string, boolean>>({})
+const visitorsCacheVersion = ref(0)
 let sliderDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
+const RANGE_WINDOW_MS: Record<string, number> = {
+  '1h': 1 * 3600 * 1000,
+  '2h': 2 * 3600 * 1000,
+  '4h': 4 * 3600 * 1000,
+  '24h': 24 * 3600 * 1000,
+  '7d': 7 * 86400 * 1000,
+  '30d': 30 * 86400 * 1000
+}
+
+// Per-range unique visitor count & total active duration (zero extra requests:
+// derived from cached 'all' baseline when available, else exact per-range cache entries)
+const timeRangeStats = computed<Record<string, { visitors: number; durationSec: number }>>(() => {
+  void visitorsCacheVersion.value
+  const out: Record<string, { visitors: number; durationSec: number }> = {}
+  const now = Date.now()
+  const allKey = getVisitorsCacheKey('all')
+  const allCached = visitorsMemCache.get(allKey)?.visitors
+  const baseline = allCached && allCached.length > 0 ? allCached : (selectedTimeRange.value === 'all' ? visitorsList.value : null)
+
+  for (const opt of timeRangeOptions) {
+    const r = opt.value
+    const exactCached = visitorsMemCache.get(getVisitorsCacheKey(r))?.visitors
+    if (exactCached) {
+      let dur = 0
+      for (const v of exactCached) dur += Math.max(0, Number(v.total_duration_sec || 0))
+      out[r] = { visitors: exactCached.length, durationSec: dur }
+      continue
+    }
+    if (baseline) {
+      const win = RANGE_WINDOW_MS[r]
+      const list = win
+        ? baseline.filter((v) => {
+            const t = new Date(v.last_seen || v.first_seen || 0).getTime()
+            return Number.isFinite(t) && now - t <= win
+          })
+        : baseline
+      let dur = 0
+      for (const v of list) dur += Math.max(0, Number(v.total_duration_sec || 0))
+      out[r] = { visitors: list.length, durationSec: dur }
+    } else if (r === selectedTimeRange.value && visitorsList.value.length > 0) {
+      let dur = 0
+      for (const v of visitorsList.value) dur += Math.max(0, Number(v.total_duration_sec || 0))
+      out[r] = { visitors: visitorsList.value.length, durationSec: dur }
+    }
+  }
+  return out
+})
 
 function getTrafficCacheKey(range = selectedTimeRange.value): string {
   return `${range}|${showExcludedVisitors.value ? 'inc' : 'exc'}|${excludeAdmin.value ? '1' : '0'}|${activeUtmFilter.value || ''}`
@@ -1387,6 +1436,7 @@ function readVisitorsCache(key: string) {
 function writeVisitorsCache(key: string, visitors: UniqueVisitorSummary[]) {
   const entry = { visitors, ts: Date.now() }
   visitorsMemCache.set(key, entry)
+  visitorsCacheVersion.value++
   if (typeof sessionStorage !== 'undefined') {
     try {
       sessionStorage.setItem(`najm_vc_${key}`, JSON.stringify(entry))
@@ -1490,6 +1540,36 @@ function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitor
   if (tab === 'seo' && seoAudit.value.pages.length === 0) {
     fetchSeoAudit()
   }
+}
+
+async function warmAllVisitorsBaseline() {
+  try {
+    const allKey = getVisitorsCacheKey('all')
+    const cached = readVisitorsCache(allKey)
+    if (cached && cached.visitors.length > 0 && Date.now() - cached.ts < TRAFFIC_CACHE_TTL_MS) {
+      visitorsCacheVersion.value++
+      return
+    }
+    const params = new URLSearchParams()
+    if (showExcludedVisitors.value) {
+      params.set('include_excluded', 'true')
+      params.set('exclude_admin', 'false')
+    } else {
+      params.set('exclude_admin', excludeAdmin.value ? 'true' : 'false')
+      if (excludedFpsList.value.length > 0) params.set('exclude_fps', excludedFpsList.value.join(','))
+    }
+    params.set('time_range', 'all')
+    params.set('limit', '300')
+    if (excludedPagesList.value.length > 0) params.set('exclude_pages', excludedPagesList.value.join(','))
+    if (activeUtmFilter.value) params.set('filter_utm', activeUtmFilter.value)
+    const res = await $fetch<{ visitors?: UniqueVisitorSummary[] }>(`/api/analytics/visitors?${params.toString()}`, {
+      credentials: 'include',
+      headers: getAuthHeaders()
+    })
+    if (Array.isArray(res?.visitors)) {
+      writeVisitorsCache(allKey, res.visitors)
+    }
+  } catch {}
 }
 
 async function fetchVisitors(force = false) {
@@ -1994,6 +2074,7 @@ onMounted(() => {
   if (activeTab.value === 'visitors') {
     void fetchVisitors(true)
   }
+  void warmAllVisitorsBaseline()
   if (activeTab.value === 'seo') {
     void fetchSeoAudit()
   }
