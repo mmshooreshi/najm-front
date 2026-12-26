@@ -1,6 +1,6 @@
 <!-- pages/catalog.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-12">
     <!-- Header -->
     <div class="text-center max-w-3xl mx-auto space-y-4">
       <span
@@ -10,7 +10,7 @@
         {{ uiContent.badge }}
       </span>
       <h1
-        class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight text-d4 leading-tight break-words"
+        class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight text-d4 leading-[1.45] sm:leading-snug break-words"
         v-editable="'title'"
       >
         {{ uiContent.title }}
@@ -63,16 +63,16 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
-          <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
+          <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40 flex sm:block items-center justify-between">
             <span class="block text-gray-400 text-[10px]">{{ tr('تعداد صفحات:', 'Pages Count:', 'عدد الصفحات:') }}</span>
             <span class="font-bold text-gray-800 break-words" v-editable="'featured.pagesCount'">{{ uiContent.featured.pagesCount }}</span>
           </div>
-          <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40">
+          <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40 flex sm:block items-center justify-between">
             <span class="block text-gray-400 text-[10px]">{{ tr('ویرایش و انتشار:', 'Edition / Year:', 'الإصدار والنشر:') }}</span>
             <span class="font-bold text-gray-800 break-words" v-editable="'featured.lastUpdate'">{{ uiContent.featured.lastUpdate }}</span>
           </div>
-          <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40 col-span-2 sm:col-span-1">
+          <div class="p-3 bg-najmgrey/50 rounded-xl border border-najmborder/40 flex sm:block items-center justify-between">
             <span class="block text-gray-400 text-[10px]">{{ tr('کیفیت و رزولوشن:', 'Print Resolution:', 'الدقة والجودة:') }}</span>
             <span class="font-bold text-gray-800 break-words" v-editable="'featured.resolution'">{{ uiContent.featured.resolution }}</span>
           </div>

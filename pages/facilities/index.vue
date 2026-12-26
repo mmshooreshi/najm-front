@@ -1,28 +1,28 @@
 <!-- pages/facilities/index.vue -->
 <template>
-  <div class="facilities-page min-h-screen bg-[#FBFBFA] pt-24 pb-20 px-4 sm:px-6 lg:px-8" :dir="isRTL ? 'rtl' : 'ltr'">
-    <div class="max-w-7xl mx-auto space-y-16">
+  <div class="facilities-page min-h-[100svh] bg-[#FBFBFA] pt-6 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8" :dir="isRTL ? 'rtl' : 'ltr'">
+    <div class="max-w-7xl mx-auto space-y-10 sm:space-y-14">
       
       <!-- Hero Header Section -->
-      <div class="text-center max-w-4xl mx-auto space-y-5">
+      <div class="text-center max-w-4xl mx-auto space-y-4 sm:space-y-5">
         <span
           class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20"
           v-editable="'badge'"
         >
-          <Icon name="mdi:cog-outline" class="w-4 h-4 animate-spin" />
-          {{ ui.badge || 'زیرساخت صنعتی و خطوط تولید چاپ نجم' }}
+          <Icon name="mdi:cog-outline" class="w-4 h-4 animate-spin shrink-0" />
+          {{ ui.badge || tr('زیرساخت صنعتی و خطوط تولید چاپ نجم', 'Industrial Infrastructure & Production Lines', 'البنية التحتية الصناعية وخطوط الإنتاج') }}
         </span>
         <h1
-          class="text-3xl sm:text-5xl font-black text-gray-900 text-d4 tracking-tight leading-tight"
+          class="text-2xl sm:text-5xl font-black text-gray-900 text-d4 tracking-tight leading-[1.45] sm:leading-snug"
           v-editable="'title'"
         >
-          {{ ui.title || 'امکانات، تجهیزات و ماشین‌آلات مدرن چاپ و بسته‌بندی' }}
+          {{ ui.title || tr('امکانات، تجهیزات و ماشین‌آلات مدرن چاپ و بسته‌بندی', 'Modern Printing & Packaging Machinery and Facilities', 'الآلات والتجهيزات الحديثة للطباعة والتغليف') }}
         </h1>
         <p
           class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-3xl mx-auto"
           v-editable="'description'"
         >
-          {{ ui.description || 'فهرست واقعی ماشین‌آلات فعال چاپ افست، لیتوگرافی کامپیوتر به زینک (CtP) و سلفون حرارتی در کارخانه چاپ و بسته‌بندی نجم.' }}
+          {{ ui.description || tr('فهرست واقعی ماشین‌آلات فعال چاپ افست، لیتوگرافی کامپیوتر به زینک (CtP) و سلفون حرارتی در کارخانه چاپ و بسته‌بندی نجم.', 'Active sheetfed offset presses, thermal CtP platesetters, and automated thermal lamination lines at Najm Printing & Packaging plant.', 'قائمة ماكينات طباعة الأوفست النشطة، وأجهزة الليثوغرافيا الحرارية (CtP)، وخطوط السلفنة الحرارية في مصنع نجم.') }}
         </p>
 
         <!-- Stats Bar (hidden when empty until client approval) -->
@@ -42,18 +42,19 @@
         </div>
       </div>
 
-      <!-- Category Filter Tabs (Full-width responsive with smooth auto-centering on click) -->
-      <div class="w-full max-w-full overflow-x-auto py-2 px-1 sm:px-0 scroll-smooth no-scrollbar">
-        <div class="flex items-center justify-start sm:justify-center gap-2 min-w-max mx-auto px-2">
+      <!-- Category Filter Tabs (Cleanly wrapped on mobile so no pill label is ever trimmed) -->
+      <div class="w-full max-w-full py-1">
+        <div class="flex flex-wrap items-center justify-center gap-2 mx-auto">
           <button
             v-for="cat in categoriesList"
             :key="cat.key"
             :id="`fac-cat-${cat.key}`"
-            @click="selectCategory(cat.key, $event)"
-            class="px-5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 select-none active:scale-95"
+            type="button"
+            @click="selectCategory(cat.key)"
+            class="px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap select-none active:scale-95"
             :class="[
               activeCategory === cat.key
-                ? 'bg-najmgreen text-white shadow-xs scale-[1.02]'
+                ? 'bg-najmgreen text-white shadow-xs'
                 : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
             ]"
           >
@@ -81,7 +82,7 @@
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <span class="absolute top-4 right-4 px-3 py-1 rounded-full text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
-                {{ m.tag || 'صنعتی' }}
+                {{ m.tag || tr('صنعتی', 'Industrial', 'صناعي') }}
               </span>
             </div>
 
@@ -109,13 +110,14 @@
           </div>
 
           <!-- Bottom Action -->
-          <div class="p-6 pt-0">
+          <div class="p-5 sm:p-6 pt-0">
             <button
-              @click="openModal()"
-              class="w-full py-3 rounded-2xl bg-najmback hover:bg-emerald-50 hover:text-najmgreen text-gray-700 text-xs font-bold transition flex items-center justify-center gap-2 border border-gray-200 cursor-pointer"
+              type="button"
+              @click="openCapacityModal(m)"
+              class="w-full py-3 rounded-2xl bg-najmback hover:bg-emerald-50 hover:text-najmgreen text-gray-700 text-xs font-bold transition flex items-center justify-center gap-2 border border-gray-200 cursor-pointer active:scale-[0.98]"
             >
-              <Icon name="mdi:calculator" class="w-4 h-4" />
-              <span>{{ isRTL ? 'استعلام ظرفیت این خط' : 'Inquire Line Capacity' }}</span>
+              <Icon name="mdi:calendar-clock" class="w-4 h-4 shrink-0" />
+              <span>{{ tr('استعلام ظرفیت این خط', 'Inquire Line Capacity', 'استعلام سعة هذا الخط') }}</span>
             </button>
           </div>
         </article>
@@ -125,31 +127,33 @@
       </div>
 
       <!-- Factory Consultation & Tour CTA -->
-      <div class="bg-najmgreen text-white rounded-3xl sm:rounded-[36px] p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8 text-start">
+      <div class="bg-najmgreen text-white rounded-3xl sm:rounded-[36px] p-6 sm:p-10 md:p-12 shadow-xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 sm:gap-8 text-start">
         <div class="space-y-3 max-w-2xl">
           <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-white/15 text-emerald-100 border border-white/20">
-            بازدید حضوری و جلسه فنی
+            {{ tr('بازدید حضوری و جلسه فنی', 'Factory Tour & Technical Review', 'زيارة ميدانية ومراجعة فنية') }}
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-d4 leading-tight">
-            {{ ui.consultationCta?.title || 'نیاز به بررسی فنی پروژه یا بازدید از کارخانه دارید؟' }}
+          <h2 class="text-xl sm:text-3xl font-extrabold text-d4 leading-[1.45] sm:leading-snug">
+            {{ ui.consultationCta?.title || tr('نیاز به بررسی فنی پروژه یا بازدید از کارخانه دارید؟', 'Need a Technical Project Review or Factory Tour?', 'هل تحتاج إلى استشارة فنية أو زيارة للمصنع؟') }}
           </h2>
           <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
-            {{ ui.consultationCta?.subtitle || 'کارشناسان فنی و مهندسی بسته‌بندی نجم آماده پاسخگویی و هماهنگی جلسه حضوری هستند.' }}
+            {{ ui.consultationCta?.subtitle || tr('کارشناسان فنی و مهندسی بسته‌بندی نجم آماده پاسخگویی و هماهنگی جلسه حضوری هستند.', 'Najm packaging engineers are ready to review your project and schedule an on-site visit.', 'فريق نجم الفني مستعد للرد وتنسيق اجتماع حضوري لمشروعك.') }}
           </p>
         </div>
 
-        <div class="shrink-0 flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+        <div class="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full md:w-auto">
           <button
+            type="button"
             @click="openModal()"
-            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white text-najmgreen font-bold text-xs sm:text-sm shadow-md hover:bg-emerald-50 transition cursor-pointer text-d4"
+            class="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-white text-najmgreen font-bold text-xs sm:text-sm shadow-md hover:bg-emerald-50 transition cursor-pointer text-d4 whitespace-nowrap text-center"
           >
-            {{ ui.consultationCta?.button || 'درخواست مشاوره و استعلام فنی' }}
+            {{ ui.consultationCta?.button || tr('درخواست مشاوره و استعلام فنی', 'Request Technical Consultation', 'طلب استشارة فنية') }}
           </button>
           <a
             href="tel:02166797911"
-            class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition text-center font-mono border border-white/20"
+            dir="ltr"
+            class="w-full sm:w-auto px-6 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition text-center font-mono border border-white/20 whitespace-nowrap"
           >
-            ۰۲۱ - ۶۶ ۷۹ ۷۹ ۱۱
+            {{ tr('۰۲۱ - ۶۶ ۷۹ ۷۹ ۱۱', '+98 21 6679 7911', '٠٢١ - ٦٦ ٧٩ ٧٩ ١١') }}
           </a>
         </div>
       </div>
@@ -161,6 +165,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { usePageUI } from '~/composables/ui/usePageUI'
+import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
 import { useConsultation } from '~/composables/useConsultation'
 
@@ -169,10 +174,11 @@ definePageMeta({
   layout: 'default',
 })
 
-const { ui } = usePageUI('facilities')
-const { language } = useLocale()
+const { ui, allUi } = usePageUI('facilities')
+useAdminEditable('facilities', allUi)
+const { language, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
-const { openModal } = useConsultation()
+const { openModal, openCapacityModal } = useConsultation()
 
 useAppSeo({
   title: {
@@ -197,10 +203,10 @@ const activeCategory = ref('all')
 const statsList = computed<Array<{ value: string; label: string }>>(() => Array.isArray(ui.value?.stats) ? ui.value.stats : [])
 
 const categoriesList = computed(() => ui.value?.categories || [
-  { key: 'all', label: 'همه دستگاه‌ها' },
-  { key: 'printing', label: 'چاپ افست' },
-  { key: 'prepress', label: 'لیتوگرافی (CtP)' },
-  { key: 'finishing', label: 'سلفون حرارتی' }
+  { key: 'all', label: tr('همه دستگاه‌ها', 'All Machinery', 'جميع الماكينات') },
+  { key: 'printing', label: tr('چاپ افست', 'Offset Printing', 'طباعة أوفست') },
+  { key: 'prepress', label: tr('لیتوگرافی (CtP)', 'Prepress (CtP)', 'ليثوغرافيا (CtP)') },
+  { key: 'finishing', label: tr('سلفون حرارتی', 'Thermal Lamination', 'سلفان حراري') }
 ])
 
 const machinesList = computed(() => ui.value?.machines || [
@@ -261,13 +267,7 @@ const filteredMachines = computed(() => {
   return machinesList.value.filter(m => m.category === activeCategory.value)
 })
 
-function selectCategory(key: string, event?: Event) {
+function selectCategory(key: string) {
   activeCategory.value = key
-  const btn = event?.currentTarget as HTMLElement | null
-  btn?.scrollIntoView({
-    behavior: 'smooth',
-    inline: 'center',
-    block: 'nearest'
-  })
 }
 </script>

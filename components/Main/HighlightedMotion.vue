@@ -326,10 +326,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-section {
-  direction: rtl;
-}
-
 .hero-highlight-pill {
   background-color: var(--base-bg);
   color: var(--base-color);

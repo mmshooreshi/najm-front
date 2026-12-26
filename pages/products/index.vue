@@ -1,8 +1,8 @@
 <!-- pages/products/index.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen bg-najmback pb-24">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] bg-najmback pb-24">
     <!-- Hero Section -->
-    <section class="pt-12 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+    <section class="pt-6 sm:pt-12 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
       <div class="bg-white rounded-3xl p-5 sm:p-12 shadow-xs border border-najmborder/40 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8">
         <div class="space-y-3 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
           <span
@@ -12,7 +12,7 @@
             {{ uiContent.badge }}
           </span>
           <h1
-            class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight text-d4 break-words"
+            class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-[1.45] sm:leading-snug text-d4 break-words"
             v-editable="'title'"
           >
             {{ uiContent.title }}
@@ -31,10 +31,11 @@
             <input
               v-model="searchQuery"
               type="text"
-              :placeholder="uiContent.searchPlaceholder || 'جستجوی نام محصول، متریال یا نوع جعبه...'"
-              class="w-full h-12 pl-11 pr-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+              :placeholder="uiContent.searchPlaceholder || tr('جستجوی نام محصول، متریال یا نوع جعبه...', 'Search product, material, or box type...', 'ابحث عن اسم المنتج، الخامة أو نوع العلبة...')"
+              class="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+              :class="isRTL ? 'pl-11 pr-4' : 'pr-11 pl-4'"
             />
-            <Icon name="mdi:magnify" class="w-5 h-5 text-gray-400 absolute left-3.5 top-3.5" />
+            <Icon name="mdi:magnify" class="w-5 h-5 text-gray-400 absolute top-3.5" :class="isRTL ? 'left-3.5' : 'right-3.5'" />
           </div>
 
           <div class="flex items-center gap-2.5 text-sm">
@@ -227,17 +228,17 @@
           </div>
 
           <!-- Middle Technical Details -->
-          <div class="grid grid-cols-3 gap-4 text-xs w-full md:w-auto text-center border-t md:border-t-0 md:border-r border-gray-100 pt-3 md:pt-0 pr-0 md:pr-6">
-            <div>
-              <div class="text-[10px] text-gray-400">{{ tr('متریال پایه', 'Base Material', 'الخامة الأساسية') }}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-xs w-full md:w-auto text-center border-t md:border-t-0 md:border-r border-gray-100 pt-3 md:pt-0 pr-0 md:pr-6">
+            <div class="flex sm:block items-center justify-between px-2 sm:px-0">
+              <div class="text-[11px] sm:text-[10px] text-gray-400">{{ tr('متریال پایه', 'Base Material', 'الخامة الأساسية') }}</div>
               <div class="font-bold text-gray-800 text-d4">{{ prod.material }}</div>
             </div>
-            <div>
-              <div class="text-[10px] text-gray-400">{{ tr('حداقل تیراژ', 'Min Run', 'الحد الأدنى للطلب') }}</div>
+            <div class="flex sm:block items-center justify-between px-2 sm:px-0">
+              <div class="text-[11px] sm:text-[10px] text-gray-400">{{ tr('حداقل تیراژ', 'Min Run', 'الحد الأدنى للطلب') }}</div>
               <div class="font-bold text-najmgreen text-d4">{{ prod.minQty }}</div>
             </div>
-            <div>
-              <div class="text-[10px] text-gray-400">{{ tr('زمان تحویل', 'Lead Time', 'مدة التسليم') }}</div>
+            <div class="flex sm:block items-center justify-between px-2 sm:px-0">
+              <div class="text-[11px] sm:text-[10px] text-gray-400">{{ tr('زمان تحویل', 'Lead Time', 'مدة التسليم') }}</div>
               <div class="font-bold text-gray-800 text-d4">{{ prod.leadTime }}</div>
             </div>
           </div>

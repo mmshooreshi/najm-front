@@ -1,8 +1,8 @@
 <!-- pages/news/[slug].vue -->
 <template>
-  <div dir="rtl" class="min-h-screen bg-najmback pb-28 text-gray-800">
+  <div dir="rtl" class="min-h-[100svh] bg-najmback pb-28 text-gray-800">
     <!-- Header -->
-    <header class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6 text-right">
+    <header class="pt-6 sm:pt-12 pb-10 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6 text-right">
       <nav class="flex items-center gap-2 text-xs text-gray-500">
         <NuxtLink to="/" class="hover:text-najmgreen">خانه</NuxtLink>
         <span>/</span>

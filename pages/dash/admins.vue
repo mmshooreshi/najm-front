@@ -15,7 +15,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <button
           type="button"
           :disabled="loading"
@@ -38,7 +38,7 @@
     </div>
 
     <!-- 4 KPI Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-3">
         <div>
           <div class="text-xs text-slate-500 font-semibold">کل ادمین‌ها</div>
@@ -86,34 +86,34 @@
 
     <!-- Navigation Tabs -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex p-1 rounded-2xl bg-white border border-slate-200 gap-1">
+      <div class="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-2xl bg-white border border-slate-200 gap-1">
         <button
           type="button"
           @click="activeTab = 'admins'"
-          class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+          class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
           :class="activeTab === 'admins' ? 'bg-najmgreen text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-50'"
         >
-          <AdminIcon name="users" class="w-4 h-4" />
+          <AdminIcon name="users" class="w-4 h-4 shrink-0" />
           <span>ادمین‌ها و دسترسی‌ها</span>
         </button>
 
         <button
           type="button"
           @click="activeTab = 'analytics'"
-          class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+          class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
           :class="activeTab === 'analytics' ? 'bg-najmgreen text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-50'"
         >
-          <AdminIcon name="chart-pie" class="w-4 h-4" />
+          <AdminIcon name="chart-pie" class="w-4 h-4 shrink-0" />
           <span>نمودار و فعالیت هفتگی</span>
         </button>
 
         <button
           type="button"
           @click="activeTab = 'audit'"
-          class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+          class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
           :class="activeTab === 'audit' ? 'bg-najmgreen text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-50'"
         >
-          <AdminIcon name="history" class="w-4 h-4" />
+          <AdminIcon name="history" class="w-4 h-4 shrink-0" />
           <span>گزارش رویدادها</span>
         </button>
       </div>
@@ -123,7 +123,7 @@
         <select
           v-model.number="daysWindow"
           @change="loadActivity"
-          class="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-najmgreen"
+          class="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:border-najmgreen"
         >
           <option :value="7">{{ fa(7) }} روز اخیر</option>
           <option :value="14">{{ fa(14) }} روز اخیر</option>
@@ -142,11 +142,11 @@
             v-model="searchQuery"
             type="text"
             placeholder="جستجو بر اساس نام، ایمیل، سمت یا ایمیل سازمانی..."
-            class="w-full h-10 pr-9 pl-3 rounded-xl border border-slate-200 bg-slate-50/50 text-xs text-slate-900 focus:outline-none focus:border-najmgreen focus:bg-white"
+            class="w-full h-10 pr-9 pl-3 rounded-xl border border-slate-200 bg-slate-50/50 text-base sm:text-xs text-slate-900 focus:outline-none focus:border-najmgreen focus:bg-white"
           />
         </div>
 
-        <div class="w-48 shrink-0">
+        <div class="w-full sm:w-48 shrink-0">
           <DashSelect
             v-model="roleFilter"
             size="sm"
@@ -154,7 +154,7 @@
           />
         </div>
 
-        <div class="w-40 shrink-0">
+        <div class="w-full sm:w-40 shrink-0">
           <DashSelect
             v-model="statusFilter"
             size="sm"

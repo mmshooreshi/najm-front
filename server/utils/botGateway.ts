@@ -349,24 +349,32 @@ function buildLeadMessage(lead: any, rule?: BotEventRule): string {
     for (const [k, v] of Object.entries(tokens)) {
       out = out.split(k).join(v)
     }
-    return out.trim()
+    return out
+      .split('\n')
+      .map((l) => (l ? `\u200F${l}` : ''))
+      .join('\n')
+      .trim()
   }
 
+  const esc = (s: any) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const code = (s: any) => `\u2066<code>${esc(s)}</code>\u2069`
+  const nameLabel = `${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}`
+
   const lines = [
-    `🔔 درخواست استعلام جدید در سایت چاپ نجم`,
-    '━━━━━━━━━━━━━━━━',
-    fields.includes('name') ? `👤 نام: ${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}` : '',
-    fields.includes('phone') ? `📞 تماس: \u2066${lead?.phone || '---'}\u2069` : '',
-    fields.includes('product') ? `📦 محصول: ${lead?.category || lead?.productContext || 'مشاوره بسته‌بندی'}` : '',
-    fields.includes('quantity') ? `🔢 تیراژ: ${toFaDigits(lead?.quantity || 'نامشخص')}` : '',
-    fields.includes('timeSlot') && lead?.timeSlot ? `⏰ زمان تماس: ${toFaDigits(lead.timeSlot)}` : '',
-    fields.includes('mockup') && lead?.mockupRequested ? `🎨 درخواست ماکت: بله` : '',
+    `\u200F◆ <b>درخواست استعلام جدید در چاپ نجم</b>`,
+    `\u200F──────────────────────`,
+    fields.includes('name') ? `\u200F┌ نام مشتری: <b>${esc(nameLabel)}</b>` : '',
+    fields.includes('phone') ? `\u200F│ تماس: ${code(lead?.phone || '---')}` : '',
+    fields.includes('product') ? `\u200F│ محصول: <b>${esc(lead?.category || lead?.productContext || 'مشاوره بسته‌بندی')}</b>` : '',
+    fields.includes('quantity') ? `\u200F│ تیراژ: <b>${esc(toFaDigits(lead?.quantity || 'نامشخص'))}</b>` : '',
+    fields.includes('timeSlot') && lead?.timeSlot ? `\u200F│ زمان تماس: ${esc(toFaDigits(lead.timeSlot))}` : '',
+    fields.includes('mockup') && lead?.mockupRequested ? `\u200F│ ماکت ابعادی: بله` : '',
     fields.includes('page') && (lead?.sourcePage || lead?.referer)
-      ? `🌐 صفحه ثبت: \u2066${lead?.sourcePage || '/'}\u2069${lead?.referer && lead?.referer !== 'ورود مستقیم' ? ` · منبع: ${lead.referer}` : ''}`
+      ? `\u200F│ صفحه ثبت: ${code(lead?.sourcePage || '/')}${lead?.referer && lead?.referer !== 'ورود مستقیم' ? ` · منبع: ${esc(lead.referer)}` : ''}`
       : '',
-    lead?.journey ? `🧭 مسیر: \u2066${lead.journey}\u2069` : '',
-    fields.includes('notes') && lead?.description ? `📝 توضیحات: ${lead.description}` : '',
-    lead?.id ? `\n🔍 پرونده کامل: /l_${leadCmdToken(String(lead.id))}` : ''
+    lead?.journey ? `\u200F│ مسیر کاربر: \u2066${esc(lead.journey)}\u2069` : '',
+    fields.includes('notes') && lead?.description ? `\u200F└ توضیحات: ${esc(lead.description)}` : `\u200F└ ثبت‌شده در پنل CRM`,
+    lead?.id ? `\n\u200F▸ پرونده و اقدام: \u2066/l_${leadCmdToken(String(lead.id))}\u2069` : ''
   ].filter(Boolean)
   return lines.join('\n')
 }
@@ -375,15 +383,23 @@ function buildInlineKeyboard(leadId: string) {
   return {
     inline_keyboard: [
       [
-        { text: '📞 تماس گرفتم', callback_data: `lead:${leadId}:contacted` },
-        { text: '📵 پاسخ نداد', callback_data: `lead:${leadId}:called_no_answer` }
+        { text: '✓ تماس گرفتم', callback_data: `lead:${leadId}:contacted` },
+        { text: '○ پاسخ نداد', callback_data: `lead:${leadId}:called_no_answer` }
       ],
       [
-        { text: '✅ تکمیل / پیش‌فاکتور', callback_data: `lead:${leadId}:completed` },
-        { text: '🔍 جزئیات کامل', callback_data: `cmd:lead:${leadId}` }
+        { text: '◆ تکمیل / پیش‌فاکتور', callback_data: `lead:${leadId}:completed` },
+        { text: '▸ جزئیات پرونده', callback_data: `cmd:lead:${leadId}` }
       ]
     ]
   }
+}
+
+function stripHtmlForPlainMessenger(text: string): string {
+  return text
+    .replace(/<\/?(?:b|i|code|pre|u|s|a)(?:\s[^>]*)?>/gi, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
 }
 
 async function sendMessengerBotMessage(
@@ -394,12 +410,15 @@ async function sendMessengerBotMessage(
   replyMarkup?: any
 ) {
   if (!botToken || !chatId) return { ok: false, error: 'توکن یا Chat ID خالی است' }
+  const isTelegram = baseUrl.includes('api.telegram.org')
+  const payloadText = isTelegram ? text : stripHtmlForPlainMessenger(text)
   try {
     const res: any = await $fetch(`${baseUrl}/bot${botToken}/sendMessage`, {
       method: 'POST',
       body: {
         chat_id: chatId,
-        text,
+        text: payloadText,
+        ...(isTelegram ? { parse_mode: 'HTML' } : {}),
         ...(replyMarkup ? { reply_markup: replyMarkup } : {})
       },
       timeout: 6000
@@ -645,13 +664,16 @@ export async function sendMessengerReply(
   const token = platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken
   if (!token || !chatId) return { ok: false }
   if (editMessageId) {
+    const isTelegram = baseUrl.includes('api.telegram.org')
+    const payloadText = isTelegram ? text : stripHtmlForPlainMessenger(text)
     try {
       const editRes: any = await $fetch(`${baseUrl}/bot${token}/editMessageText`, {
         method: 'POST',
         body: {
           chat_id: String(chatId),
           message_id: editMessageId,
-          text,
+          text: payloadText,
+          ...(isTelegram ? { parse_mode: 'HTML' } : {}),
           ...(replyMarkup ? { reply_markup: replyMarkup } : {})
         },
         timeout: 6000

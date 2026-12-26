@@ -1,8 +1,8 @@
 <!-- pages/services/index.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen bg-najmback pb-24 text-gray-800">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] bg-najmback pb-24 text-gray-800">
     <!-- Hero Section -->
-    <section class="pt-12 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+    <section class="pt-6 sm:pt-12 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
       <div class="bg-white rounded-3xl p-5 sm:p-12 shadow-xs border border-najmborder/40 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8">
         <div class="space-y-3 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
           <span

@@ -48,7 +48,7 @@
       <div
         v-for="stage in stages"
         :key="stage.id"
-        class="rounded-3xl bg-white border transition-all flex flex-col min-h-[500px]"
+        class="rounded-3xl bg-white border transition-all flex flex-col min-h-[220px] md:min-h-[500px]"
         :class="dragOverStage === stage.id ? 'border-emerald-500 bg-emerald-50 shadow-sm' : 'border-slate-200'"
         @dragover.prevent="dragOverStage = stage.id"
         @dragleave="dragOverStage = null"
@@ -148,7 +148,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs font-sans"
       @click.self="modalOpen = false"
     >
-      <div class="w-full max-w-md rounded-3xl bg-white border border-slate-200 p-6 shadow-xl space-y-4 text-slate-900">
+      <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xl space-y-4 text-slate-900">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <h3 class="text-sm font-bold font-d4">ثبت سفارش در جریان تولید</h3>
           <button @click="modalOpen = false" class="text-slate-500 hover:text-slate-900 p-1 cursor-pointer">
@@ -163,7 +163,7 @@
               v-model="newJob.client"
               type="text"
               placeholder="مثال: زعفران مصطفوی"
-              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -173,7 +173,7 @@
               v-model="newJob.phone"
               type="text"
               placeholder="09123456789"
-              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
+              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
               dir="ltr"
             />
           </div>
@@ -184,18 +184,18 @@
               v-model="newJob.product"
               type="text"
               placeholder="مثال: هاردباکس کتابی مگنتی زعفران"
-              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
               <label class="font-bold text-slate-700 font-d4">تیراژ سفارش:</label>
               <input
                 v-model="newJob.qty"
                 type="text"
                 placeholder="۵,۰۰۰ عدد"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
               />
             </div>
             <div class="space-y-1">
@@ -204,17 +204,17 @@
                 v-model="newJob.due"
                 type="text"
                 placeholder="۱۴۰۳/۰۶/۱۰"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
               <label class="font-bold text-slate-700 font-d4">اولویت تولید:</label>
               <select
                 v-model="newJob.priority"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
               >
                 <option value="urgent">فوری و حساس 🔴</option>
                 <option value="normal">عادی 🟢</option>
@@ -225,7 +225,7 @@
               <label class="font-bold text-slate-700 font-d4">تخصیص ماشین:</label>
               <select
                 v-model="newJob.machine"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
               >
                 <option value="هایدلبرگ CD102 ۵ رنگ">هایدلبرگ CD102 ۵ رنگ</option>
                 <option value="دایکات اتوماتیک بابست">دایکات اتوماتیک بابست</option>

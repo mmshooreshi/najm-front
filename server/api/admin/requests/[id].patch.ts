@@ -84,17 +84,34 @@ export default defineEventHandler(async (event) => {
 
   if (ok && body?.forwardTo) {
     const toName = getStaffDisplayName(String(body.forwardTo))
-    const noteText = patch.notes ? `\nیادداشت: ${patch.notes}` : ''
-    await dispatchBotMessage(
-      'status_change',
-      `📤 ارجاع درخواست (${id}):\nاز: ${actorName}\nبه: ${toName}${noteText}`
-    ).catch(() => {})
+    const esc = (s: any) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const shortToken = id.replace(/^req[-_]?/i, '').replace(/[^a-zA-Z0-9]/g, '_')
+    const customer = `${current.name || 'مشتری'}${current.company ? ` (${current.company})` : ''}`
+    const msgLines = [
+      `\u200F▸ <b>ارجاع پرونده در CRM</b>`,
+      `\u200F──────────────────────`,
+      `\u200F┌ مشتری: <b>${esc(customer)}</b>`,
+      current.phone ? `\u200F│ تماس: \u2066<code>${esc(current.phone)}</code>\u2069` : '',
+      `\u200F│ از: ${esc(actorName)}  ←  به: <b>${esc(toName)}</b>`,
+      patch.notes ? `\u200F│ یادداشت: ${esc(patch.notes)}` : '',
+      `\u200F└ پرونده: \u2066/l_${shortToken}\u2069`
+    ].filter(Boolean)
+    await dispatchBotMessage('status_change', msgLines.join('\n')).catch(() => {})
   } else if (ok && body?.status) {
     const label = STATUS_PERSIAN[body.status] || body.status
-    await dispatchBotMessage(
-      'status_change',
-      `🔄 تغییر وضعیت درخواست (${id}):\nوضعیت جدید: ${label}${body.notes ? `\nیادداشت: ${body.notes}` : ''}`
-    ).catch(() => {})
+    const esc = (s: any) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const shortToken = id.replace(/^req[-_]?/i, '').replace(/[^a-zA-Z0-9]/g, '_')
+    const customer = `${current.name || 'مشتری'}${current.company ? ` (${current.company})` : ''}`
+    const msgLines = [
+      `\u200F▪ <b>تغییر وضعیت استعلام</b>`,
+      `\u200F──────────────────────`,
+      `\u200F┌ مشتری: <b>${esc(customer)}</b>`,
+      current.phone ? `\u200F│ تماس: \u2066<code>${esc(current.phone)}</code>\u2069` : '',
+      `\u200F│ وضعیت جدید: <b>${esc(label)}</b>  (توسط ${esc(actorName)})`,
+      body.notes ? `\u200F│ یادداشت: ${esc(body.notes)}` : '',
+      `\u200F└ پرونده: \u2066/l_${shortToken}\u2069`
+    ].filter(Boolean)
+    await dispatchBotMessage('status_change', msgLines.join('\n')).catch(() => {})
   }
 
   const updated = { ...current, ...patch, updatedAt: now.toISOString() }

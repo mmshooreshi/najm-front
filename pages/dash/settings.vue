@@ -47,7 +47,7 @@
               <input
                 v-model="settings.site_title"
                 type="text"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900"
               />
             </div>
             <div class="space-y-1">
@@ -55,7 +55,7 @@
               <input
                 v-model="settings.phone_number"
                 type="text"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono"
                 dir="ltr"
               />
             </div>
@@ -67,7 +67,7 @@
               <input
                 v-model="settings.contact_email"
                 type="email"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono"
                 dir="ltr"
               />
             </div>
@@ -76,7 +76,7 @@
               <input
                 v-model="settings.instagram"
                 type="text"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono"
                 dir="ltr"
               />
             </div>
@@ -87,7 +87,7 @@
             <textarea
               v-model="settings.site_description"
               rows="2"
-              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 leading-relaxed"
             ></textarea>
           </div>
 
@@ -96,7 +96,7 @@
             <textarea
               v-model="settings.address"
               rows="3"
-              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 leading-relaxed"
             ></textarea>
           </div>
         </div>

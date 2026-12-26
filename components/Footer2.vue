@@ -63,7 +63,7 @@
           <div
             v-for="(item, index) in contactItemsList"
             :key="index"
-            class="flex flex-col md:flex-row md:items-center justify-between py-2.5 gap-1 md:gap-2"
+            class="flex flex-col md:flex-row md:items-center justify-between py-2.5 gap-1 md:gap-2 min-w-0"
           >
             <span
               class="text-white/95 font-bold font-d4 shrink-0"
@@ -130,10 +130,13 @@
           </div>
         </div>
 
-        <!-- Interactive Map Component (Concentric container with uniform padding) -->
-        <div class="w-full p-2 md:p-2.5 rounded-3xl bg-white/5 border border-white/15 shadow-inner">
+        <!-- Interactive Map Component (Concentric container with uniform padding & reserved min-height to prevent iOS hydration jump) -->
+        <div class="w-full p-2 md:p-2.5 rounded-3xl bg-white/5 border border-white/15 shadow-inner min-h-[168px]">
           <ClientOnly>
             <Map />
+            <template #fallback>
+              <div class="w-full h-[148px] rounded-2xl bg-white/5 animate-pulse" />
+            </template>
           </ClientOnly>
         </div>
 

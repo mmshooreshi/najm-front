@@ -70,14 +70,14 @@
                 {{ u.persona.avatarChar }}
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-bold text-slate-900 truncate">{{ u.persona.label }}</span>
                   <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600">
                     {{ u.persona.device.label }} · {{ u.persona.browser.name }}
                   </span>
                 </div>
-                <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                  <span class="font-mono truncate max-w-[200px]" dir="ltr">{{ u.currentPage }}</span>
+                <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
+                  <span class="font-mono truncate max-w-full sm:max-w-[200px]" dir="ltr">{{ u.currentPage }}</span>
                   <span>·</span>
                   <span>{{ formatFaNumber(u.pageCount) }} صفحه</span>
                   <span v-if="u.sessionCount > 1" class="text-[11px] text-slate-400">({{ formatFaNumber(u.sessionCount) }} تب/نشست)</span>

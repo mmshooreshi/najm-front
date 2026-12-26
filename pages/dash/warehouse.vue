@@ -31,8 +31,8 @@
     </div>
 
     <!-- Compact Metrics -->
-    <div class="grid grid-cols-3 gap-3">
-      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 px-3.5 sm:px-4 py-3">
         <div class="text-[11px] text-slate-500 font-semibold">تعداد اقلام</div>
         <div class="text-xl font-bold text-slate-900 mt-0.5">{{ fa(items.length) }}</div>
       </div>
@@ -50,7 +50,7 @@
 
     <!-- Tabs & Filters -->
     <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-      <div class="inline-flex p-1 rounded-xl bg-slate-100/80 gap-1 self-start">
+      <div class="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-xl bg-slate-100/80 gap-1 self-start">
         <button
           type="button"
           @click="activeTab = 'inventory'"
@@ -75,12 +75,12 @@
             v-model="searchQuery"
             type="text"
             placeholder="جستجوی کد، نام کالا یا ابعاد..."
-            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
           />
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
         </div>
 
-        <div class="w-48 shrink-0">
+        <div class="w-full sm:w-48 shrink-0">
           <DashSelect
             v-model="categoryFilter"
             size="sm"
@@ -114,7 +114,7 @@
       </div>
 
       <div v-else class="overflow-x-auto">
-        <table class="w-full text-xs text-right">
+        <table class="w-full min-w-[720px] text-xs text-right">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
             <tr>
               <th class="py-3 px-4">کد</th>
@@ -197,7 +197,7 @@
         هنوز هیچ ورود یا خروجی ثبت نشده است.
       </div>
       <div v-else class="overflow-x-auto">
-        <table class="w-full text-xs text-right">
+        <table class="w-full min-w-[720px] text-xs text-right">
           <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
             <tr>
               <th class="py-3 px-4">زمان</th>
@@ -242,7 +242,7 @@
 
     <!-- Create / Edit Item Modal -->
     <div v-if="itemModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs" @click.self="itemModalOpen = false">
-      <div class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl text-xs">
+      <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl text-xs">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 class="text-sm font-bold text-slate-900">{{ editingItemId ? 'ویرایش مشخصات کالا' : 'ثبت کالای جدید در انبار' }}</h3>
           <button type="button" @click="itemModalOpen = false" class="text-slate-400 hover:text-slate-800 cursor-pointer">
@@ -273,7 +273,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div v-if="!editingItemId" class="space-y-1">
               <label class="font-bold text-slate-700">موجودی اولیه</label>
               <input v-model.number="itemForm.quantity" type="number" min="0" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-najmgreen focus:outline-none font-mono" />
@@ -311,7 +311,7 @@
 
     <!-- Stock Movement Modal -->
     <div v-if="moveModalOpen && activeMoveItem" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs" @click.self="moveModalOpen = false">
-      <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl text-xs">
+      <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl text-xs">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900">

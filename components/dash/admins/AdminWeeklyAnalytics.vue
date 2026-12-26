@@ -4,7 +4,7 @@
     <!-- Top Row: 7-day bar chart + Top Sections -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Weekday Activity Bar Chart (Lightweight CSS) -->
-      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-3.5 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-900">روند ورود و استفاده در روزهای هفته</h3>
@@ -22,7 +22,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-7 gap-2 sm:gap-3 pt-2 items-end h-48">
+        <div class="grid grid-cols-7 gap-1 sm:gap-3 pt-2 items-end h-48">
           <div
             v-for="day in weekdayTotals"
             :key="day.dayKey"

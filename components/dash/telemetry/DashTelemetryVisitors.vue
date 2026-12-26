@@ -4,20 +4,20 @@
     <!-- Top Search & Segment Bar -->
     <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <AdminIcon name="users" class="w-4 h-4 text-emerald-700" />
+        <div class="flex flex-wrap items-center gap-2">
+          <AdminIcon name="users" class="w-4 h-4 text-emerald-700 shrink-0" />
           <h3 class="text-sm font-bold text-slate-900">اشخاص و پروفایل بازدیدکنندگان (Persons & Profiles)</h3>
           <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
             {{ toFa(filteredVisitors.length) }} شخص
           </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <input
             v-model="search"
             type="text"
             placeholder="جستجو نام، شهر، IP، UTM یا صفحه..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-60"
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-full sm:w-60 flex-1 min-w-0"
           />
           <button
             type="button"
@@ -109,7 +109,7 @@
         </div>
 
         <!-- Metrics Strip -->
-        <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-100">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-100">
           <div>
             <div class="text-[10px] text-slate-400">بازدید</div>
             <div class="text-xs font-bold text-slate-800">{{ toFa(v.total_pageviews) }}</div>
@@ -154,8 +154,8 @@
         dir="rtl"
         @click.self="drawerOpen = false"
       >
-        <div class="w-full max-w-2xl bg-white h-full shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70">
+        <div class="w-full max-w-2xl bg-white h-[100dvh] shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
+          <div class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <h3 class="text-base font-bold text-slate-900 truncate">
@@ -188,7 +188,7 @@
             </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto p-6 space-y-6">
+          <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
             <div v-if="detailLoading" class="py-16 text-center text-xs text-slate-400">
               در حال دریافت تاریخچه کامل شخص...
             </div>
@@ -221,7 +221,7 @@
                   <div
                     v-for="p in selectedDetail.pages"
                     :key="p.url"
-                    class="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs"
+                    class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 text-xs"
                   >
                     <span class="font-mono text-slate-700 truncate" dir="ltr">{{ p.url }}</span>
                     <div class="flex items-center gap-3 shrink-0 text-[11px] text-slate-500">
@@ -242,11 +242,11 @@
                     :key="s.session_id"
                     type="button"
                     @click="$emit('open-session', s.session_id)"
-                    class="w-full p-3 rounded-xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-200 hover:border-najmgreen transition flex items-center justify-between text-xs text-right cursor-pointer"
+                    class="w-full p-3 rounded-xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-200 hover:border-najmgreen transition flex items-center justify-between gap-3 text-xs text-right cursor-pointer"
                   >
-                    <div>
+                    <div class="min-w-0">
                       <div class="font-bold text-slate-800">{{ formatDuration(s.duration_sec) }} · {{ toFa(s.page_count) }} صفحه</div>
-                      <div class="text-[11px] text-slate-400 font-mono mt-0.5" dir="ltr">{{ s.pages.slice(0, 3).join(' → ') }}</div>
+                      <div class="text-[11px] text-slate-400 font-mono mt-0.5 truncate" dir="ltr">{{ s.pages.slice(0, 3).join(' → ') }}</div>
                     </div>
                     <span class="text-emerald-700 font-bold shrink-0">مرور مسیر ←</span>
                   </button>

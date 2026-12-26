@@ -12,7 +12,7 @@
           <div
             v-if="visible"
             :dir="isRTL ? 'rtl' : 'ltr'"
-            class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-najmborder/40 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[85vh] transition-all duration-300 relative"
+            class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-najmborder/40 overflow-hidden flex flex-col max-h-[88dvh] sm:max-h-[85dvh] transition-all duration-300 relative"
           >
             <!-- 1. Dedicated Search Input Bar -->
             <div class="p-3.5 sm:p-4 border-b border-gray-100 bg-najmgrey/30 flex items-center gap-3">
@@ -29,7 +29,7 @@
                 @keydown.up.prevent="navigateUp"
                 @keydown.enter.prevent="selectCurrent"
                 @keydown.esc="handleClose"
-                class="flex-1 bg-transparent text-sm sm:text-base font-bold text-gray-900 placeholder:text-gray-400 focus:outline-none"
+                class="flex-1 min-w-0 bg-transparent text-base font-bold text-gray-900 placeholder:text-gray-400 focus:outline-none"
               />
 
               <button
@@ -191,7 +191,7 @@
 
             <!-- Footer Meta Bar -->
             <div class="px-4 sm:px-6 py-2.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
-              <div class="flex items-center gap-3">
+              <div class="hidden sm:flex items-center gap-3">
                 <span class="flex items-center gap-1">
                   <kbd class="px-1 bg-white border border-gray-200 rounded font-mono text-[9px]">↑</kbd>
                   <kbd class="px-1 bg-white border border-gray-200 rounded font-mono text-[9px]">↓</kbd>

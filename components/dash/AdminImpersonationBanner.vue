@@ -8,7 +8,7 @@
       <div class="w-7 h-7 rounded-lg bg-slate-950/15 flex items-center justify-center shrink-0">
         <AdminIcon name="eye" class="w-4 h-4 text-slate-950" />
       </div>
-      <div class="text-xs font-bold truncate font-d4">
+      <div class="text-xs font-bold leading-relaxed font-d4 min-w-0">
         <span>در حال مشاهده پنل از زاویه دید (POV):</span>
         <span class="mx-1 underline decoration-slate-950/40">{{ userProfile.name }}</span>
         <span class="px-1.5 py-0.5 rounded-md bg-slate-950/15 text-[11px] font-semibold">
@@ -21,7 +21,7 @@
       type="button"
       :disabled="exiting"
       @click="exitPov"
-      class="px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5 shrink-0 font-d4"
+      class="px-3.5 py-2 min-h-[36px] rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5 shrink-0 font-d4"
     >
       <AdminIcon :name="exiting ? 'loader-2' : 'arrow-back-up'" class="w-3.5 h-3.5" :class="{ 'animate-spin': exiting }" />
       <span>{{ exiting ? 'در حال بازگشت...' : 'بازگشت به حساب سوپر ادمین' }}</span>

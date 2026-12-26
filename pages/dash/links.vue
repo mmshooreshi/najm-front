@@ -4,7 +4,7 @@
     <!-- Top Header & Actions -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">پایش پیوندهای داخلی و خزش گوگل (Internal Links & Crawl Hub)</h2>
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
             SEO Command Center
@@ -113,45 +113,45 @@
     <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden shadow-xl">
       <!-- Tabs Navigation Bar -->
       <div class="border-b border-slate-200 bg-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 text-xs font-bold">
+        <div class="flex items-center max-w-full overflow-x-auto no-scrollbar gap-1.5 text-xs font-bold">
           <button
             type="button"
             @click="activeTab = 'audit'"
-            class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+            class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0"
             :class="activeTab === 'audit' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'"
           >
-            <AdminIcon name="list" class="w-3.5 h-3.5" />
+            <AdminIcon name="list" class="w-3.5 h-3.5 shrink-0" />
             <span>ماتریس پایش صفحات ({{ filteredPages.length }})</span>
           </button>
 
           <button
             type="button"
             @click="activeTab = 'silos'"
-            class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+            class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0"
             :class="activeTab === 'silos' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'"
           >
-            <AdminIcon name="layout" class="w-3.5 h-3.5" />
+            <AdminIcon name="layout" class="w-3.5 h-3.5 shrink-0" />
             <span>معماری سیلوها و دسته‌ها (۷ سیلو)</span>
           </button>
 
           <button
             type="button"
             @click="activeTab = 'inspector'"
-            class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+            class="px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0"
             :class="activeTab === 'inspector' ? 'bg-najmgreen text-white shadow-xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'"
           >
-            <AdminIcon name="eye" class="w-3.5 h-3.5" />
+            <AdminIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
             <span>شبیه‌ساز متن SSR ربات گوگل</span>
           </button>
         </div>
 
         <!-- Quick Search & Filter in Table -->
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <!-- Silo Filter Dropdown -->
           <select
             v-if="activeTab === 'audit'"
             v-model="selectedSiloFilter"
-            class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer"
+            class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-slate-700 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer w-full sm:w-auto"
           >
             <option value="all">همه سیلوهای موضوعی</option>
             <option value="packaging">بسته‌بندی و جعبه‌سازی</option>
@@ -165,12 +165,12 @@
           </select>
 
           <!-- Text Search -->
-          <div class="relative w-48 sm:w-60">
+          <div class="relative w-full sm:w-60">
             <input
               v-model="searchQuery"
               type="text"
               placeholder="جستجوی صفحه، آدرس یا کلمه..."
-              class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-emerald-500/50 pr-8"
+              class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-emerald-500/50 pr-8"
             />
             <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-2.5 pointer-events-none" />
           </div>
@@ -179,7 +179,7 @@
 
       <!-- TAB 1: AUDIT & LINK MATRIX (Focused, Clear Table) -->
       <div v-if="activeTab === 'audit'" class="p-0 overflow-x-auto custom-scrollbar">
-        <table class="w-full text-right text-xs">
+        <table class="w-full min-w-[760px] text-right text-xs">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-slate-500">
               <th class="py-3 px-4">صفحه و عنوان</th>
@@ -302,8 +302,8 @@
       </div>
 
       <!-- TAB 2: SILO ARCHITECTURE BREAKDOWN (Organized Grid) -->
-      <div v-else-if="activeTab === 'silos'" class="p-6 space-y-6">
-        <div class="p-4 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+      <div v-else-if="activeTab === 'silos'" class="p-4 sm:p-6 space-y-6">
+        <div class="p-4 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs text-slate-700">
             <span class="font-bold text-slate-900">معماری سیلو (Silo Architecture):</span>
             صفحات بر اساس حوزه موضوعی تفکیک شده‌اند تا پیج‌رنک و اعتبار محتوا به طور متمرکز به مقالات و محصولات کلیدی منتقل شود.
@@ -382,11 +382,11 @@
           </div>
 
           <!-- Page Selector Dropdown -->
-          <div class="flex items-center gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
             <span class="text-xs text-slate-500 whitespace-nowrap">انتخاب صفحه:</span>
             <select
               v-model="inspectedPath"
-              class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer max-w-[280px]"
+              class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-base sm:text-xs text-slate-900 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer w-full sm:max-w-[280px]"
             >
               <option v-for="p in masterPages" :key="p.path" :value="p.path">
                 {{ p.title }} ({{ p.path }})
@@ -466,7 +466,7 @@
         class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
         @click.self="modalPage = null"
       >
-        <div class="w-full max-w-xl bg-slate-50 border border-slate-200 rounded-2xl shadow-xl overflow-hidden p-6 space-y-5 animate-scale-in">
+        <div class="w-full max-w-xl max-h-[90dvh] overflow-y-auto bg-slate-50 border border-slate-200 rounded-2xl shadow-xl p-5 sm:p-6 space-y-5 animate-scale-in">
           <!-- Modal Header -->
           <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
             <div>
@@ -501,10 +501,10 @@
               <div
                 v-for="(inlink, i) in modalPage.inlinks"
                 :key="i"
-                class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between text-xs"
+                class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between gap-2 text-xs"
               >
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-slate-700" dir="ltr">{{ inlink.fromPath }}</span>
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono text-slate-700 truncate" dir="ltr">{{ inlink.fromPath }}</span>
                 </div>
                 <span class="text-[11px] text-slate-500 bg-slate-900/35 px-2 py-0.5 rounded">{{ inlink.anchor }}</span>
               </div>

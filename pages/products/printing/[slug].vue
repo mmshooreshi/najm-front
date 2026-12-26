@@ -1,6 +1,6 @@
 <!-- pages/products/printing/[slug].vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-12">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 flex-wrap" :class="isRTL ? 'text-right' : 'text-left'">
       <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
@@ -50,7 +50,7 @@
             {{ product.badge || tr('خدمات چاپ تجاری، اداری و کاتالوگ', 'Commercial, Office & Catalog Printing', 'خدمات الطباعة التجارية والإدارية والكتالوجات') }}
           </span>
           <h1
-            class="text-2xl sm:text-4xl font-extrabold text-gray-900 mb-3 text-d4 leading-tight break-words"
+            class="text-2xl sm:text-4xl font-extrabold text-gray-900 mb-3 text-d4 leading-[1.45] sm:leading-snug break-words"
             v-editable="'name'"
           >
             {{ product.name }}
@@ -64,7 +64,7 @@
         </div>
 
         <!-- Badges / Key Specs -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="p-3.5 rounded-2xl bg-najmgrey/50 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('تیراژ:', 'Run Size:', 'الكمية:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 break-words leading-snug" v-editable="'minOrder'">{{ tr('هر تعداد. در تیراژ بالاتر، قیمت هر عدد کمتر می‌شود.', 'Any quantity. Higher runs lower unit price.', 'أي كمية. الكميات الأعلى تقلل سعر الوحدة.') }}</span>
@@ -73,7 +73,7 @@
             <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('زمان تحویل:', 'Lead Time:', 'مدة التسليم:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 break-words" v-editable="'leadTime'">{{ product.leadTime }}</span>
           </div>
-          <div class="p-3.5 rounded-2xl bg-najmgrey/50 border border-najmborder/40 col-span-2 sm:col-span-1">
+          <div class="p-3.5 rounded-2xl bg-najmgrey/50 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('نوع چاپ:', 'Press / Method:', 'نوع الطباعة:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 break-words" v-editable="'printType'">{{ product.printType || tr('افست ۵ رنگ هایدلبرگ', 'Heidelberg 5-Color Offset', 'أوفست هايدلبرغ ۵ ألوان') }}</span>
           </div>

@@ -27,13 +27,13 @@
             v-model="searchQuery"
             type="text"
             placeholder="جستجو در نام محصول، مقوا، روکش..."
-            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
           />
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <div class="w-52">
+          <div class="w-full sm:w-52">
             <DashSelect
               v-model="activeDivision"
               size="sm"
@@ -42,7 +42,7 @@
             />
           </div>
 
-          <div class="w-56">
+          <div class="w-full sm:w-56">
             <DashSelect
               v-model="activeCategory"
               size="sm"
@@ -164,8 +164,8 @@
     <!-- MODE 2: DEDICATED FULL-PAGE PACKAGING & PRINTING STUDIO (NOT A MODAL!) -->
     <div v-else class="space-y-6">
       <!-- Studio Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white border border-slate-200">
-        <div class="flex items-center gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-3xl bg-white border border-slate-200">
+        <div class="flex flex-wrap items-center gap-3">
           <button
             type="button"
             @click="isEditingMode = false"
@@ -223,7 +223,7 @@
         <!-- Division Picker in Studio -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
           <label class="font-bold text-slate-800 font-d4 text-xs">حوزه تخصصی محصول (Division):</label>
-          <div class="grid grid-cols-2 gap-3 text-xs font-d4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-d4">
             <button
               type="button"
               @click="editingProduct.division = 'packaging'"
@@ -252,13 +252,13 @@
             <p class="text-xs text-slate-500">تنظیم نام محصول، خلاصه و کاربرد در شلف و صادرات به زبان‌های فارسی، انگلیسی و عربی</p>
           </div>
 
-          <div class="flex items-center p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono">
+          <div class="flex items-center max-w-full overflow-x-auto no-scrollbar p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono">
             <button
               v-for="lang in ['fa', 'en', 'ar']"
               :key="lang"
               type="button"
               @click="activeLocaleTab = lang as any"
-              class="px-3.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer uppercase flex items-center gap-1.5"
+              class="px-2.5 sm:px-3.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer uppercase flex items-center gap-1.5 whitespace-nowrap shrink-0"
               :class="activeLocaleTab === lang ? 'bg-najmgreen text-white font-bold' : 'text-slate-500 hover:text-slate-900'"
             >
               <span>{{ lang === 'fa' ? '🇮🇷 فارسی (FA)' : lang === 'en' ? '🇬🇧 English (EN)' : '🇸🇦 العربية (AR)' }}</span>
@@ -273,7 +273,7 @@
             <input
               v-model="editingProduct.locales[activeLocaleTab].title"
               type="text"
-              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
               :dir="activeLocaleTab === 'en' ? 'ltr' : 'rtl'"
             />
           </div>
@@ -284,7 +284,7 @@
             <input
               v-model="editingProduct.locales[activeLocaleTab].application"
               type="text"
-              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
               :dir="activeLocaleTab === 'en' ? 'ltr' : 'rtl'"
             />
           </div>
@@ -295,7 +295,7 @@
             <textarea
               v-model="editingProduct.locales[activeLocaleTab].description"
               rows="4"
-              class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed focus:border-emerald-500 focus:outline-none"
+              class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 leading-relaxed focus:border-emerald-500 focus:outline-none"
               :dir="activeLocaleTab === 'en' ? 'ltr' : 'rtl'"
             ></textarea>
           </div>
@@ -307,7 +307,7 @@
               <input
                 v-model="editingProduct.slug"
                 type="text"
-                class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
+                class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
                 dir="ltr"
               />
             </div>
@@ -685,12 +685,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="space-y-1.5">
             <label class="block text-sm font-bold text-slate-800">نامک مسیر (URL Slug)</label>
-            <input v-model="editingProduct.slug" type="text" dir="ltr" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+            <input v-model="editingProduct.slug" type="text" dir="ltr" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none" />
           </div>
 
           <div class="space-y-1.5">
             <label class="block text-sm font-bold text-slate-800">کلمه کلیدی کانونی (Focus Keyword)</label>
-            <input v-model="editingProduct.seo.focusKeyword" type="text" placeholder="مثلاً: هاردباکس مگنتی زعفران" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+            <input v-model="editingProduct.seo.focusKeyword" type="text" placeholder="مثلاً: هاردباکس مگنتی زعفران" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none" />
           </div>
 
           <div class="space-y-1.5 md:col-span-2">
@@ -700,7 +700,7 @@
                 {{ toFaDigits(metaTitleLen) }} / ۶۰ کاراکتر
               </span>
             </div>
-            <input v-model="editingProduct.seo.title" type="text" placeholder="عنوان بهینه برای نمایش در نتایج گوگل..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+            <input v-model="editingProduct.seo.title" type="text" placeholder="عنوان بهینه برای نمایش در نتایج گوگل..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none" />
           </div>
 
           <div class="space-y-1.5 md:col-span-2">
@@ -710,20 +710,20 @@
                 {{ toFaDigits(metaDescLen) }} / ۱۶۰ کاراکتر
               </span>
             </div>
-            <textarea v-model="editingProduct.seo.description" rows="3" placeholder="توضیحات جذاب و شامل کلمه کلیدی جهت افزایش نرخ کلیک..." class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed focus:border-najmgreen focus:outline-none" />
+            <textarea v-model="editingProduct.seo.description" rows="3" placeholder="توضیحات جذاب و شامل کلمه کلیدی جهت افزایش نرخ کلیک..." class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm leading-relaxed focus:border-najmgreen focus:outline-none" />
           </div>
 
           <div class="space-y-1.5 md:col-span-2">
             <label class="block text-sm font-bold text-slate-800">کلمات کلیدی فرعی (با ویرگول جدا کنید)</label>
-            <input v-model="editingProduct.seo.secondaryKeywords" type="text" placeholder="بسته‌بندی صادراتی، جعبه سخت، چاپ افست" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+            <input v-model="editingProduct.seo.secondaryKeywords" type="text" placeholder="بسته‌بندی صادراتی، جعبه سخت، چاپ افست" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none" />
           </div>
 
           <div class="space-y-1.5">
             <label class="block text-sm font-bold text-slate-800">نشانی کانونیکال (Canonical URL)</label>
-            <input v-model="editingProduct.seo.canonical" type="text" dir="ltr" :placeholder="`https://chapenajm.com/products/${editingProduct.slug || ''}`" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+            <input v-model="editingProduct.seo.canonical" type="text" dir="ltr" :placeholder="`https://chapenajm.com/products/${editingProduct.slug || ''}`" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none" />
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1.5">
               <label class="block text-sm font-bold text-slate-800">دستور ربات‌ها (Robots)</label>
               <DashSelect
@@ -744,12 +744,12 @@
 
           <div class="space-y-1.5">
             <label class="block text-sm font-bold text-slate-800">عنوان اشتراک‌گذاری (OG Title)</label>
-            <input v-model="editingProduct.seo.ogTitle" type="text" placeholder="در صورت خالی بودن از عنوان سئو استفاده می‌شود" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+            <input v-model="editingProduct.seo.ogTitle" type="text" placeholder="در صورت خالی بودن از عنوان سئو استفاده می‌شود" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none" />
           </div>
 
           <div class="space-y-1.5">
             <label class="block text-sm font-bold text-slate-800">تصویر اشتراک‌گذاری (OG Image)</label>
-            <input v-model="editingProduct.seo.ogImage" type="text" dir="ltr" :placeholder="editingProduct.image || '/images/...'" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+            <input v-model="editingProduct.seo.ogImage" type="text" dir="ltr" :placeholder="editingProduct.image || '/images/...'" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none" />
           </div>
         </div>
 

@@ -123,7 +123,7 @@ export function bootTelemetryRuntime(nuxtApp: any) {
       exoticStarted = true
       startExoticTelemetry()
     } else {
-      trackLightweightPageView()
+      startBasicEngagementTracker()
     }
 
     router.afterEach((to) => {
@@ -135,6 +135,7 @@ export function bootTelemetryRuntime(nuxtApp: any) {
           checkHorizontalOverflow()
         })
       } else if (basicEnabled) {
+        flushBasicEngagement()
         runIdle(() => trackLightweightPageView(to))
       }
     })
@@ -142,12 +143,14 @@ export function bootTelemetryRuntime(nuxtApp: any) {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         if (exoticStarted) flushScrollDwell()
+        else flushBasicEngagement()
         flushClientTelemetryQueue()
       }
     })
 
     window.addEventListener('pagehide', () => {
       if (exoticStarted) flushScrollDwell()
+      else flushBasicEngagement()
       flushClientTelemetryQueue()
     })
 
@@ -160,6 +163,103 @@ export function bootTelemetryRuntime(nuxtApp: any) {
       trackEvent('heartbeat', { active_sec: 45 })
     }, 45_000)
   })()
+
+  let basicStarted = false
+  let basicMaxScroll = 0
+  let basicLastScrollSent = 0
+  let basicPageEnterAt = Date.now()
+  let basicDocHeight = 2000
+  let basicViewHeight = 800
+  let basicLastDimAt = 0
+
+  function refreshBasicDimensions() {
+    if (typeof document === 'undefined') return
+    basicDocHeight = Math.max(
+      document.documentElement?.scrollHeight || 0,
+      document.body?.scrollHeight || 0,
+      1000
+    )
+    basicViewHeight = window.innerHeight || 800
+    basicLastDimAt = Date.now()
+  }
+
+  function flushBasicEngagement() {
+    if (!basicStarted || typeof window === 'undefined') return
+    const p = window.location.pathname || '/'
+    if (p.startsWith('/dash') || p.startsWith('/admin')) return
+    const dwellSec = Math.round((Date.now() - basicPageEnterAt) / 1000)
+    if (dwellSec >= 2 && dwellSec < 7200) {
+      trackEvent('page_dwell', { dwell_sec: dwellSec, path: p })
+    }
+    if (basicMaxScroll > basicLastScrollSent && basicMaxScroll >= 10) {
+      basicLastScrollSent = basicMaxScroll
+      trackEvent('scroll_depth', { scroll_pct: basicMaxScroll, path: p })
+    }
+    basicPageEnterAt = Date.now()
+    basicMaxScroll = 0
+    basicLastScrollSent = 0
+  }
+
+  function startBasicEngagementTracker() {
+    if (basicStarted || typeof window === 'undefined') return
+    basicStarted = true
+    basicPageEnterAt = Date.now()
+    trackLightweightPageView()
+    refreshBasicDimensions()
+
+    window.addEventListener('resize', () => {
+      refreshBasicDimensions()
+    }, { passive: true })
+
+    let scrollTick: any = null
+    window.addEventListener('scroll', () => {
+      recordActivity()
+      if (scrollTick) return
+      scrollTick = setTimeout(() => {
+        scrollTick = null
+        if (Date.now() - basicLastDimAt > 10_000) refreshBasicDimensions()
+        const maxScroll = Math.max(1, basicDocHeight - basicViewHeight)
+        const y = window.scrollY || window.pageYOffset || 0
+        const pct = Math.max(0, Math.min(100, Math.round((y / maxScroll) * 100)))
+        if (pct > basicMaxScroll) basicMaxScroll = pct
+        const milestone = [25, 50, 75, 90].find((m) => basicMaxScroll >= m && basicLastScrollSent < m)
+        if (milestone) {
+          basicLastScrollSent = basicMaxScroll
+          trackEvent('scroll_depth', {
+            scroll_pct: basicMaxScroll,
+            path: window.location.pathname || '/'
+          })
+        }
+      }, 250)
+    }, { passive: true })
+
+    document.addEventListener('click', (e) => {
+      recordActivity()
+      const target = e.target as HTMLElement | null
+      if (!target) return
+      queueMicrotask(() => {
+        try {
+          const el = target.closest('[data-track], [data-cta-primary], button, a[href]') as HTMLElement | null
+          if (!el) return
+          const id = el.getAttribute('data-track') || el.id || el.tagName.toLowerCase()
+          const label = (
+            el.getAttribute('data-telemetry-label') ||
+            el.getAttribute('aria-label') ||
+            el.innerText ||
+            id
+          ).trim().slice(0, 60)
+          trackEvent('tap_heat', {
+            target_id: id,
+            target_label: label,
+            rx: 0.5,
+            ry: 0.5,
+            page_x: 0,
+            page_y: 0
+          })
+        } catch {}
+      })
+    }, { passive: true, capture: true })
+  }
 
   let coreStarted = false
   function setupCoreVitalsAndErrors() {

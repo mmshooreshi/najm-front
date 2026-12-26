@@ -1,16 +1,16 @@
 <!-- pages/faq.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen bg-najmback pb-20 sm:pb-28 text-gray-800">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] bg-najmback pb-20 sm:pb-28 text-gray-800">
     <!-- Header -->
-    <header class="pt-20 sm:pt-24 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center space-y-3 sm:space-y-4">
+    <header class="pt-6 sm:pt-12 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center space-y-3 sm:space-y-4">
       <span class="inline-block px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 text-d4">
-        {{ ui?.stats || 'مرکز راهنما و پاسخ به سوالات متداول' }}
+        {{ ui?.stats || tr('مرکز راهنما و پاسخ به سوالات متداول', 'Help Center & FAQ', 'مركز المساعدة والأسئلة الشائعة') }}
       </span>
-      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight text-d4">
-        {{ ui?.title || 'پرسش‌های متداول (FAQ)' }}
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-[1.45] sm:leading-snug text-d4">
+        {{ ui?.title || tr('پرسش‌های متداول (FAQ)', 'Frequently Asked Questions (FAQ)', 'الأسئلة الشائعة (FAQ)') }}
       </h1>
       <p class="text-xs sm:text-sm text-gray-600 max-w-2xl mx-auto leading-relaxed">
-        {{ ui?.subtitle || 'پاسخ کامل به تمامی سوالات مرتبط با حداقل تیراژ، فرمت فایل‌های چاپی، زمان‌بندی تولید، نحوه ساخت ماکت اولیه و فرآیند ارسال سفارشات.' }}
+        {{ ui?.subtitle || tr('پاسخ کامل به تمامی سوالات مرتبط با حداقل تیراژ، فرمت فایل‌های چاپی، زمان‌بندی تولید، نحوه ساخت ماکت اولیه و فرآیند ارسال سفارشات.', 'Answers to common questions on minimum order quantity, artwork formats, production lead times, physical prototyping, and shipping.', 'إجابات شاملة حول الحد الأدنى للطلب، صيغ الملفات، مواعيد التسليم، النماذج الأولية والشحن.') }}
       </p>
 
       <!-- Category Filter Tabs (Swipeable on mobile) -->
@@ -45,11 +45,11 @@
         <!-- Accordion Header Button -->
         <button
           @click="toggleFaq(idx)"
-          class="w-full p-4 sm:p-6 text-right flex items-center justify-between gap-3 sm:gap-4 cursor-pointer select-none"
+          class="w-full p-4 sm:p-6 text-start flex items-center justify-between gap-3 sm:gap-4 cursor-pointer select-none"
         >
-          <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-najmgrey text-najmgreen font-bold text-xs flex items-center justify-center font-mono shrink-0">
-              ۰{{ idx + 1 }}
+              {{ String(idx + 1).padStart(2, '0') }}
             </span>
             <h2 class="text-xs sm:text-base font-bold text-gray-900 text-d4 leading-snug break-words" v-editable="`faqs.${idx}.question`">
               {{ item.question }}
@@ -64,7 +64,7 @@
         <!-- Accordion Answer Body -->
         <div
           v-if="openIndex === idx"
-          class="px-4 sm:px-6 pb-5 sm:pb-6 pt-0 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 mt-1 sm:mt-2 pt-3 sm:pt-4 text-right"
+          class="px-4 sm:px-6 pb-5 sm:pb-6 pt-0 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 mt-1 sm:mt-2 pt-3 sm:pt-4 text-start"
         >
           <p class="whitespace-pre-line break-words" v-editable="`faqs.${idx}.answer`">{{ item.answer }}</p>
         </div>

@@ -181,7 +181,7 @@
             v-model="folderSearchQuery"
             type="text"
             placeholder="جستجو در ساختار پوشه‌ها..."
-            class="w-full h-8 pr-7 pl-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono"
+            class="w-full h-9 sm:h-8 pr-7 pl-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-[11px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono"
             dir="ltr"
           />
           <AdminIcon name="search" class="w-3 h-3 text-slate-500 absolute right-2 top-2.5 pointer-events-none" />
@@ -298,13 +298,13 @@
         <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex flex-col gap-3 shrink-0">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <!-- Search Input -->
-            <div class="relative flex-1 min-w-[220px] max-w-md">
+            <div class="relative min-w-0 w-full sm:w-auto sm:flex-1 sm:max-w-md">
               <input
                 ref="searchInputRef"
                 v-model="searchQuery"
                 type="text"
                 placeholder="جستجو در نام، تگ، alt یا مسیر... ( / )"
-                class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
               />
               <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-3 pointer-events-none" />
             </div>
@@ -812,9 +812,9 @@
             :key="item.url"
             draggable="true"
             @dragstart="onDragStartFile($event, item)"
-            class="p-3.5 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+            class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 hover:bg-slate-50 transition-colors"
           >
-            <div class="flex items-center gap-3 truncate">
+            <div class="flex items-center gap-3 min-w-0 truncate">
               <input
                 type="checkbox"
                 :checked="selectedFileIds.includes(item.id)"
@@ -844,7 +844,7 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
               <span class="text-[11px] text-slate-500 font-mono">{{ item.size ? formatBytes(item.size) : 'سرور' }}</span>
               <span
                 class="px-2 py-0.5 rounded-md font-mono text-[10px] uppercase font-bold"
@@ -930,14 +930,14 @@
       class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
       @click.self="showDocPreviewModal = false"
     >
-      <div class="w-full max-w-4xl h-[88vh] bg-slate-50 rounded-3xl border border-slate-200 flex flex-col overflow-hidden text-xs shadow-xl">
+      <div class="w-full max-w-4xl h-[88dvh] bg-slate-50 rounded-3xl border border-slate-200 flex flex-col overflow-hidden text-xs shadow-xl">
         <!-- Preview Header -->
-        <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
-          <div class="flex items-center gap-2.5 truncate">
-            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold">
+        <div class="px-4 sm:px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0 truncate">
+            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">
               <AdminIcon name="file-text" class="w-4 h-4" />
             </div>
-            <div class="truncate">
+            <div class="truncate min-w-0">
               <h3 class="font-bold text-sm text-slate-900 font-mono truncate">{{ previewDocItem.filename }}</h3>
               <p class="text-[11px] text-slate-500 font-mono">{{ previewDocItem.format }} &middot; {{ previewDocItem.size ? formatBytes(previewDocItem.size) : 'فایل' }}</p>
             </div>
@@ -950,7 +950,7 @@
               class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-colors font-d4 cursor-pointer"
             >
               <AdminIcon name="link" class="w-3.5 h-3.5 text-cyan-700" />
-              <span>باز کردن در برگه جدید</span>
+              <span class="hidden sm:inline">باز کردن در برگه جدید</span>
             </a>
 
             <button
@@ -1006,7 +1006,7 @@
       class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
       @click.self="showRenameModal = false"
     >
-      <div class="w-full max-w-md bg-slate-50 rounded-3xl border border-slate-200 p-5 space-y-4 text-xs shadow-xl">
+      <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-slate-50 rounded-3xl border border-slate-200 p-5 space-y-4 text-xs shadow-xl">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <h3 class="font-bold text-sm text-slate-900 font-d4 flex items-center gap-2">
             <AdminIcon name="edit" class="w-4 h-4 text-indigo-700" />
@@ -1023,7 +1023,7 @@
             <input
               v-model="newNameInput"
               type="text"
-              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 font-mono focus:border-emerald-500 focus:outline-none text-xs"
+              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 font-mono focus:border-emerald-500 focus:outline-none text-base sm:text-xs"
               dir="ltr"
               @keydown.enter="confirmRenameFile"
             />
@@ -1034,7 +1034,7 @@
               v-model="editAltInput"
               type="text"
               placeholder="توضیح تصویر برای سئو و دسترسی‌پذیری..."
-              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 focus:border-emerald-500 focus:outline-none text-xs"
+              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 focus:border-emerald-500 focus:outline-none text-base sm:text-xs"
             />
           </div>
           <div class="space-y-1">
@@ -1043,7 +1043,7 @@
               v-model="editTagsInput"
               type="text"
               placeholder="مثال: هاردباکس, دارویی, هیرو, لوگو"
-              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 focus:border-emerald-500 focus:outline-none text-xs"
+              class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-slate-900 focus:border-emerald-500 focus:outline-none text-base sm:text-xs"
             />
           </div>
           <div class="text-[11px] text-slate-500 font-mono truncate">

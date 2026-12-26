@@ -1,6 +1,6 @@
 <!-- pages/products/packaging/[slug].vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 bg-najmback">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-12 bg-najmback">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 mb-6" :class="isRTL ? 'text-right' : 'text-left'">
       <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
@@ -44,7 +44,7 @@
       <div class="space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
         <div class="space-y-2">
           <span class="text-xs font-bold text-najmgreen tracking-wide text-d4" v-editable="'category'">{{ product.category }}</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 text-d4 leading-tight break-words" v-editable="'title'">{{ product.title }}</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 text-d4 leading-[1.45] sm:leading-snug break-words" v-editable="'title'">{{ product.title }}</h1>
           <p
             class="text-xs sm:text-sm text-gray-600 leading-relaxed break-words"
             v-editable="'description'"
@@ -54,7 +54,7 @@
         </div>
 
         <!-- Badges / Key Specs -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('تیراژ:', 'Run Size:', 'الكمية:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 break-words leading-snug" v-editable="'minOrder'">{{ tr('هر تعداد. در تیراژ بالاتر، قیمت هر عدد کمتر می‌شود.', 'Any quantity. Higher runs lower unit price.', 'أي كمية. الكميات الأعلى تقلل سعر الوحدة.') }}</span>
@@ -63,7 +63,7 @@
             <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('زمان تحویل:', 'Lead Time:', 'مدة التسليم:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 break-words" v-editable="'leadTime'">{{ product.leadTime }}</span>
           </div>
-          <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40 col-span-2 sm:col-span-1">
+          <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">{{ tr('نوع چاپ:', 'Press / Method:', 'نوع الطباعة:') }}</span>
             <span class="text-xs sm:text-sm font-bold text-najmgreen text-d4 break-words" v-editable="'printType'">{{ product.printType || tr('افست ۵ رنگ هایدلبرگ', 'Heidelberg 5-Color Offset', 'أوفست هايدلبرغ ۵ ألوان') }}</span>
           </div>

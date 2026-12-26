@@ -79,12 +79,12 @@
             v-model="searchQuery"
             type="text"
             placeholder="جستجوی نام، شماره، شرکت یا محصول..."
-            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
           />
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
         </div>
 
-        <div class="w-48 shrink-0">
+        <div class="w-full sm:w-48 shrink-0">
           <DashSelect
             v-model="dateFilter"
             size="sm"
@@ -169,7 +169,7 @@
                 <a :href="`tel:${req.phone}`" @click.stop class="font-mono font-bold text-najmgreen hover:underline" dir="ltr">
                   {{ req.phone }}
                 </a>
-                <span class="font-medium text-slate-800">{{ formatCategory(req.category) }}</span>
+                <span class="font-medium text-slate-800">{{ formatCategory(req.category, req) }}</span>
                 <span class="font-mono text-slate-500">{{ req.quantity || 'تیراژ نامشخص' }}</span>
                 <span v-if="req.timeSlot" class="text-slate-500">{{ req.timeSlot }}</span>
                 <span class="text-[11px] text-slate-400 font-mono">{{ req.created || formatDateTime(req.createdAt) }}</span>
@@ -202,7 +202,7 @@
 
             <a
               :href="`tel:${req.phone}`"
-              class="h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-800 hover:scale-[1.03] active:scale-[0.98] text-white text-[11px] font-bold flex items-center transition"
+              class="h-9 sm:h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-800 hover:scale-[1.03] active:scale-[0.98] text-white text-[11px] font-bold flex items-center transition"
             >
               تماس
             </a>
@@ -210,7 +210,7 @@
             <button
               type="button"
               @click="recordMissedCall(req)"
-              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:border-rose-200 text-slate-700 hover:text-rose-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
+              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:border-rose-200 text-slate-700 hover:text-rose-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
             >
               بی‌پاسخ
             </button>
@@ -218,7 +218,7 @@
             <button
               type="button"
               @click="openSmsModal(req)"
-              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
+              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
             >
               پیامک
             </button>
@@ -227,7 +227,7 @@
               :href="getWhatsAppUrl(req)"
               target="_blank"
               rel="noopener"
-              class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 border border-slate-200 text-[11px] font-bold flex items-center transition hover:scale-[1.03] active:scale-[0.98]"
+              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 border border-slate-200 text-[11px] font-bold flex items-center transition hover:scale-[1.03] active:scale-[0.98]"
             >
               واتساپ
             </a>
@@ -252,7 +252,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
               <div class="text-[11px] text-slate-400">محصول و تیراژ</div>
-              <div class="font-bold text-slate-900">{{ formatCategory(req.category) }}</div>
+              <div class="font-bold text-slate-900">{{ formatCategory(req.category, req) }}</div>
               <div class="text-slate-600 font-mono">{{ req.quantity || 'تیراژ نامشخص' }}</div>
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
@@ -278,7 +278,7 @@
               type="text"
               placeholder="یادداشت داخلی تیم فروش (مثلاً: پیش‌فاکتور ارسال شد)..."
               @keyup.enter="saveNotes(req)"
-              class="flex-1 h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-xs focus:border-najmgreen focus:outline-none"
+              class="flex-1 h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-base sm:text-xs focus:border-najmgreen focus:outline-none"
             />
             <button
               type="button"
@@ -331,7 +331,7 @@
                 type="text"
                 placeholder="یادداشت ارجاع (مثلاً: نیاز مشتری بررسی شد، ابعاد ۱۵×۱۰، لطفاً ماکت زده شود)..."
                 @keyup.enter="forwardLead(req, req._forwardTarget || req.assignedTo || 'vojdani')"
-                class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+                class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
               />
               <button
                 type="button"
@@ -370,7 +370,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
       @click.self="smsModalOpen = false"
     >
-      <div class="w-full max-w-lg rounded-3xl bg-white border border-slate-200 p-6 shadow-xl space-y-5 text-slate-900">
+      <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-white border border-slate-200 p-4 sm:p-6 shadow-xl space-y-5 text-slate-900">
         <!-- Header -->
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <div class="flex items-center gap-2.5">
@@ -419,7 +419,7 @@
             <textarea
               v-model="smsText"
               rows="5"
-              class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed focus:border-purple-500 focus:outline-none"
+              class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 leading-relaxed focus:border-purple-500 focus:outline-none"
             ></textarea>
           </div>
         </div>
@@ -634,14 +634,22 @@ const filteredRequests = computed(() => {
   })
 })
 
-function formatCategory(cat?: string): string {
+function formatCategory(cat?: string, req?: any): string {
+  if (req?.machineTitle) return `استعلام ظرفیت: ${req.machineTitle}`
+  if (typeof req?.productContext === 'string' && req.productContext.startsWith('capacity:')) {
+    return `استعلام ظرفیت: ${req.productContext.slice('capacity:'.length)}`
+  }
   if (!cat) return 'بسته‌بندی اختصاصی'
   const dict: Record<string, string> = {
     'folding-carton': 'جعبه مقوایی و ایندربرد',
+    'hardbox': 'هاردباکس و جعبه لوکس',
     'luxury-hardbox': 'هاردباکس لوکس (جعبه سخت)',
+    'commercial': 'کاتالوگ، ساک و ست اداری',
+    'label-special': 'لیبل و بسته‌بندی خاص',
     'corrugated': 'کارتن و لمینت ۳ و ۵ لایه',
     'shopping-bag': 'ساک دستی اختصاصی و کرافت',
-    'hangtag-labels': 'اتیکت و لیبل برجسته'
+    'hangtag-labels': 'اتیکت و لیبل برجسته',
+    'line-capacity': 'استعلام ظرفیت خط تولید'
   }
   return dict[cat] || cat
 }

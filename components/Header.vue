@@ -6,7 +6,7 @@
     :class="isHidden ? 'najm-header--hidden pointer-events-none' : 'najm-header--visible pointer-events-auto'"
   >
     <!-- Header Bar -->
-    <div class="w-full bg-white/[0.97] md:bg-white/95 md:backdrop-blur-md border-b border-gray-100 shadow-xs px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between transition-colors duration-200">
+    <div class="w-full bg-white md:bg-white/95 md:backdrop-blur-md border-b border-gray-100 shadow-xs px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 transition-colors duration-200">
 
       <!-- Start Side: Brand Logo -->
       <div class="flex items-center flex-shrink-0">
@@ -19,7 +19,7 @@
       </div>
 
       <!-- End Side: Action Cluster (Profile, Language, Search, Hamburger) -->
-      <div class="flex items-center justify-end gap-1.5 sm:gap-2.5 flex-shrink-0 min-w-[96px] sm:min-w-[200px] lg:min-w-[290px]">
+      <div class="flex items-center justify-end gap-1.5 sm:gap-2.5 flex-shrink-0">
         <!-- Profile CTA: visible on desktop, mobile uses drawer profile card -->
         <div
           v-if="!searchIsOpen"
@@ -28,11 +28,11 @@
           <ProfileButton :menuOpen="menuOpen" />
         </div>
 
-        <!-- Language Switcher (hidden on mobile, visible on sm+) -->
+        <!-- Language Switcher -->
         <LanguageSwitcher
           v-if="!searchIsOpen"
           v-model="language"
-          class="hidden sm:flex flex-shrink-0"
+          class="flex flex-shrink-0"
         />
 
         <!-- Search Box -->

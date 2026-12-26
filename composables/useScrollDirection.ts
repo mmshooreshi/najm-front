@@ -19,7 +19,7 @@ const TOGGLE_COOLDOWN_MS = 240
 const syncRootOverscrollColor = (currentY: number, maxScroll: number) => {
   if (typeof document === 'undefined') return
   // Keep light background near top so native pull-to-refresh looks clean;
-  // switch html background to Najm green near bottom so bottom bounce seamlessly blends with footer.
+  // switch html & body background to Najm green near bottom so iOS bottom bounce/toolbar gap seamlessly blends with footer.
   const target: '#f7fafa' | '#014439' =
     maxScroll > 300 && currentY > maxScroll - Math.max(window.innerHeight, 600)
       ? '#014439'
@@ -27,12 +27,15 @@ const syncRootOverscrollColor = (currentY: number, maxScroll: number) => {
   if (target !== lastRootBg) {
     lastRootBg = target
     document.documentElement.style.backgroundColor = target
+    if (document.body) {
+      document.body.style.backgroundColor = target
+    }
   }
 }
 
 const onViewportResize = () => {
-  // Ignore synthetic scrollY jumps caused by iOS Safari / Android Chrome URL & bottom bar show/hide
-  viewportResizeLockUntil = performance.now() + 280
+  // Ignore synthetic scrollY jumps caused by iOS Safari / Chrome bottom toolbar show/hide (~350-450ms animation)
+  viewportResizeLockUntil = performance.now() + 450
   maxScrollUpdatedAt = 0
   if (typeof window !== 'undefined') {
     lastY = Math.max(0, window.scrollY || window.pageYOffset || 0)
@@ -41,7 +44,7 @@ const onViewportResize = () => {
 }
 
 const getMaxScroll = (now: number) => {
-  if (now - maxScrollUpdatedAt > 1500) {
+  if (now - maxScrollUpdatedAt > 500) {
     const docEl = document.documentElement
     cachedMaxScroll = Math.max(0, (docEl?.scrollHeight || 0) - window.innerHeight)
     maxScrollUpdatedAt = now
@@ -137,6 +140,7 @@ export function useScrollDirection(_threshold = 18) {
         scrollDirection.value = 'up'
       }
       window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', onViewportResize, { passive: true })
       window.addEventListener('orientationchange', onViewportResize, { passive: true })
       window.visualViewport?.addEventListener('resize', onViewportResize, { passive: true })
     }
@@ -149,6 +153,7 @@ export function useScrollDirection(_threshold = 18) {
     if (subscriberCount <= 0) {
       subscriberCount = 0
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onViewportResize)
       window.removeEventListener('orientationchange', onViewportResize)
       window.visualViewport?.removeEventListener('resize', onViewportResize)
       ticking = false

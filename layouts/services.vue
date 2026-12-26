@@ -1,6 +1,6 @@
 <!-- layouts/services.vue -->
 <template>
-  <div class="min-h-screen w-full relative">
+  <div class="min-h-[100svh] w-full relative">
     <BackgroundGradient />
 
     <Header
@@ -9,9 +9,9 @@
       class="fixed top-0 left-0 w-full z-50"
     />
 
-    <div :dir="isRTL ? 'rtl' : 'ltr'" class="relative min-h-screen pt-16 bg-najmback flex flex-col justify-between overflow-x-clip">
+    <div :dir="isRTL ? 'rtl' : 'ltr'" class="relative min-h-[100svh] pt-16 sm:pt-20 bg-najmback flex flex-col justify-between overflow-x-clip">
       <!-- Main content -->
-      <div class="w-full px-4 md:px-8 mt-4 pb-4 flex-grow overflow-x-clip">
+      <div class="w-full px-4 md:px-8 mt-4 pb-4 flex-grow">
         <slot />
       </div>
 
@@ -19,7 +19,7 @@
       <Footer2 :extra-bottom-space="!!(primaryCtaLabel || secondaryCtaLabel)" />
 
       <!-- Bottom fixed CTA bar -->
-      <div v-if="primaryCtaLabel || secondaryCtaLabel" class="fixed inset-x-0 bottom-0 z-40 bg-white/80 backdrop-blur-md border-t border-gray-200/60 py-3 shadow-md">
+      <div v-if="primaryCtaLabel || secondaryCtaLabel" class="fixed inset-x-0 bottom-0 z-40 bg-white/90 backdrop-blur-md border-t border-gray-200/60 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-md">
         <div class="w-full px-4 md:px-8">
           <div class="flex flex-row gap-3 justify-center max-w-md mx-auto">
             <NuxtLink

@@ -2,17 +2,35 @@
 import { ref } from "vue"
 import { logger } from "~/utils/logger"
 
+export interface MachineContext {
+  id?: string
+  title: string
+  spec?: string
+  speed?: string
+}
+
 const isModalOpen = ref(false)
 const selectedCategory = ref("folding-carton")
 const selectedQuantity = ref("۱,۰۰۰ عدد")
 const selectedTimeSlot = ref("صبح (۹:۰۰ الی ۱۲:۰۰)")
+const selectedMachine = ref<MachineContext | null>(null)
 
 export function useConsultation() {
   function openModal(category?: string) {
+    selectedMachine.value = null
     if (category) selectedCategory.value = category
     isModalOpen.value = true
     if (process.dev) {
       logger.info("System:General", "Opened Consultation Flow Modal")
+    }
+  }
+
+  function openCapacityModal(machine: MachineContext) {
+    selectedMachine.value = machine
+    selectedCategory.value = "line-capacity"
+    isModalOpen.value = true
+    if (process.dev) {
+      logger.info("System:General", "Opened Machine Capacity Inquiry Modal", machine.title)
     }
   }
 
@@ -47,7 +65,9 @@ export function useConsultation() {
     selectedCategory,
     selectedQuantity,
     selectedTimeSlot,
+    selectedMachine,
     openModal,
+    openCapacityModal,
     closeModal,
     toggleModal,
     submitRequest

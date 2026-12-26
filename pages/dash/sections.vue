@@ -33,18 +33,18 @@
             <h4 class="text-xs sm:text-sm font-bold text-slate-900 font-d4">{{ faq.question }}</h4>
           </div>
 
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 shrink-0">
             <button
               type="button"
               @click="editFaq(faq)"
-              class="p-1 text-slate-500 hover:text-emerald-700 cursor-pointer"
+              class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-emerald-700 cursor-pointer"
             >
               <AdminIcon name="edit" class="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               @click="deleteFaq(faq.id)"
-              class="p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
+              class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-700 cursor-pointer"
             >
               <AdminIcon name="trash" class="w-3.5 h-3.5" />
             </button>
@@ -63,7 +63,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
       @click.self="modalOpen = false"
     >
-      <div class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-5 shadow-xl space-y-4 text-slate-900">
+      <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 shadow-xl space-y-4 text-slate-900">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <h3 class="text-sm font-bold font-d4">{{ editingId ? 'ویرایش پرسش' : 'افزودن پرسش جدید' }}</h3>
           <button @click="modalOpen = false" class="text-slate-500 hover:text-slate-900 p-1">
@@ -78,7 +78,7 @@
               v-model="form.question"
               type="text"
               placeholder="مثال: حداقل تیراژ برای سفارش جعبه مقوایی چقدر است؟"
-              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -88,7 +88,7 @@
               v-model="form.answer"
               rows="4"
               placeholder="توضیحات پاسخ..."
-              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed focus:border-emerald-500 focus:outline-none"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 leading-relaxed focus:border-emerald-500 focus:outline-none"
             ></textarea>
           </div>
         </div>

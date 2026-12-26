@@ -10,7 +10,7 @@
       @click="openSearch"
       :title="searchBtnTooltip"
       :aria-label="searchPromptText"
-      class="flex items-center gap-2 px-3 py-2 rounded-2xl bg-white hover:bg-najmgrey transition-all duration-200 border border-gray-100/60 shadow-2xs group cursor-pointer"
+      class="flex items-center justify-center gap-2 min-w-[40px] h-10 sm:h-11 px-2.5 sm:px-3 rounded-2xl bg-white hover:bg-najmgrey transition-all duration-200 border border-gray-200/80 shadow-2xs group cursor-pointer"
     >
       <Icon name="mdi:magnify" class="w-5 h-5 text-gray-700 group-hover:text-najmgreen transition-colors flex-shrink-0" />
       <span class="hidden xl:inline-block text-xs text-gray-600 font-medium whitespace-nowrap">

@@ -1,6 +1,6 @@
 <!-- pages/contact.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-20 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12">
     <!-- Hero Header -->
     <div class="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4">
       <span
@@ -10,7 +10,7 @@
         {{ uiContent.badge }}
       </span>
       <h1
-        class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight text-d4 leading-tight break-words"
+        class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight text-d4 leading-[1.45] sm:leading-snug break-words"
         v-editable="'title'"
       >
         {{ uiContent.title }}
@@ -182,7 +182,7 @@
                 type="text"
                 required
                 :placeholder="uiContent.form.namePlaceholder"
-                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
               />
             </div>
             <div>
@@ -204,7 +204,7 @@
                 v-model="form.company"
                 type="text"
                 :placeholder="uiContent.form.companyPlaceholder"
-                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
               />
             </div>
             <div>
@@ -215,7 +215,7 @@
                 v-model="form.category"
                 type="text"
                 :placeholder="uiContent.form.categoryPlaceholder"
-                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
+                class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition"
               />
             </div>
           </div>
@@ -229,7 +229,7 @@
               rows="4"
               required
               :placeholder="uiContent.form.messagePlaceholder"
-              class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition leading-relaxed resize-none"
+              class="w-full px-4 py-3 rounded-2xl bg-najmgrey/50 border border-najmborder/60 text-base sm:text-xs text-gray-900 focus:bg-white focus:border-najmgreen focus:outline-none transition leading-relaxed resize-none"
             ></textarea>
           </div>
 

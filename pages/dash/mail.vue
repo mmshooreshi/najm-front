@@ -152,11 +152,11 @@
           <div class="space-y-3">
             <div class="space-y-1">
               <label class="text-xs font-bold text-slate-700">JMAP API URL</label>
-              <input v-model="config.jmapUrl" type="text" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+              <input v-model="config.jmapUrl" type="text" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none" />
             </div>
             <div class="space-y-1">
               <label class="text-xs font-bold text-slate-700">Webmail URL</label>
-              <input v-model="config.webmailUrl" type="text" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+              <input v-model="config.webmailUrl" type="text" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none" />
             </div>
           </div>
         </div>
@@ -166,7 +166,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
               <label class="text-xs font-bold text-slate-700">ایمیل اصلی</label>
-              <input v-model="config.primaryEmail" type="email" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+              <input v-model="config.primaryEmail" type="email" dir="ltr" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none" />
             </div>
             <div class="space-y-1">
               <label class="text-xs font-bold text-slate-700">گذرواژه پیش‌فرض</label>
@@ -175,7 +175,7 @@
                 type="password"
                 dir="ltr"
                 :placeholder="config.hasPassword ? '•••••••• (ذخیره شده)' : 'گذرواژه را وارد کنید'"
-                class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none"
+                class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none"
               />
             </div>
           </div>
@@ -225,7 +225,7 @@
             v-model="mailSearch"
             type="text"
             placeholder="جستجوی سریع (کلید / )..."
-            class="h-9 pr-8 pl-7 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-najmgreen focus:outline-none w-full"
+            class="h-9 pr-8 pl-7 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none w-full"
           />
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
           <button
@@ -529,7 +529,7 @@
               <span>از: <strong class="text-slate-800 select-text" dir="ltr">{{ selectedMessage.fromEmail || selectedMessage.from }}</strong></span>
               <span dir="ltr" class="select-text">{{ formatMailDate(selectedMessage.receivedAt) }}</span>
             </div>
-            <div v-if="selectedMessage.to || selectedMessage.cc" class="text-xs text-slate-400 select-text" dir="ltr">
+            <div v-if="selectedMessage.to || selectedMessage.cc" class="text-xs text-slate-400 select-text break-all" dir="ltr">
               To: {{ selectedMessage.to }} <span v-if="selectedMessage.cc">· CC: {{ selectedMessage.cc }}</span>
             </div>
           </div>
@@ -580,7 +580,7 @@
       class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
       @click.self="mailboxModalOpen = false"
     >
-      <div class="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
+      <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-white border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">تنظیمات اختصاصی صندوق</h3>
@@ -592,15 +592,15 @@
         <div class="space-y-3">
           <div class="space-y-1">
             <label class="text-xs font-bold text-slate-700">نام نمایشی فرستنده (Display Name)</label>
-            <input v-model="mailboxDraft.displayName" type="text" placeholder="مثلاً: واحد فروش مجتمع چاپ نجم" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+            <input v-model="mailboxDraft.displayName" type="text" placeholder="مثلاً: واحد فروش مجتمع چاپ نجم" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none" />
           </div>
           <div class="space-y-1">
             <label class="text-xs font-bold text-slate-700">گذرواژه اختصاصی این صندوق</label>
-            <input v-model="mailboxDraft.password" type="password" dir="ltr" placeholder="در صورت خالی بودن از گذرواژه اصلی استفاده می‌شود" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none" />
+            <input v-model="mailboxDraft.password" type="password" dir="ltr" placeholder="در صورت خالی بودن از گذرواژه اصلی استفاده می‌شود" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none" />
           </div>
           <div class="space-y-1">
             <label class="text-xs font-bold text-slate-700">امضای خودکار ایمیل (Signature)</label>
-            <textarea v-model="mailboxDraft.signature" rows="3" placeholder="با احترام، مجتمع چاپ و بسته‌بندی نجم | ۰۲۱-۶۶۷۹۷۹۱۱" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed focus:border-najmgreen focus:outline-none" />
+            <textarea v-model="mailboxDraft.signature" rows="3" placeholder="با احترام، مجتمع چاپ و بسته‌بندی نجم | ۰۲۱-۶۶۷۹۷۹۱۱" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm leading-relaxed focus:border-najmgreen focus:outline-none" />
           </div>
         </div>
 
@@ -622,7 +622,7 @@
       class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
       @click.self="composeOpen = false"
     >
-      <div class="w-full max-w-4xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-4 max-h-[92vh] flex flex-col">
+      <div class="w-full max-w-4xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-7 space-y-4 max-h-[92dvh] flex flex-col">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 shrink-0">
           <div class="flex items-center gap-3">
             <h3 class="text-lg font-bold text-slate-900">نوشتن و ارسال ایمیل</h3>
@@ -654,7 +654,7 @@
                 placeholder="name@chapenajm.com"
                 @focus="activeSuggestField = 'to'"
                 @blur="closeSuggestDelayed"
-                class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none"
+                class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none"
               />
               <div
                 v-if="activeSuggestField === 'to' && contactSuggestions('to').length"
@@ -686,7 +686,7 @@
                 placeholder="a@domain.com, b@domain.com"
                 @focus="activeSuggestField = 'cc'"
                 @blur="closeSuggestDelayed"
-                class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none"
+                class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none"
               />
               <div
                 v-if="activeSuggestField === 'cc' && contactSuggestions('cc').length"
@@ -715,7 +715,7 @@
                 placeholder="c@domain.com"
                 @focus="activeSuggestField = 'bcc'"
                 @blur="closeSuggestDelayed"
-                class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:border-najmgreen focus:outline-none"
+                class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-mono focus:border-najmgreen focus:outline-none"
               />
               <div
                 v-if="activeSuggestField === 'bcc' && contactSuggestions('bcc').length"
@@ -738,7 +738,7 @@
 
           <div class="space-y-1">
             <label class="text-xs font-bold text-slate-700">موضوع ایمیل</label>
-            <input v-model="compose.subject" type="text" placeholder="موضوع پیام را بنویسید..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none" />
+            <input v-model="compose.subject" type="text" placeholder="موضوع پیام را بنویسید..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none" />
           </div>
 
           <!-- Writing Toolbar & Presets -->
@@ -784,7 +784,7 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 shrink-0">
           <span class="text-xs font-bold" :class="sendFeedback.includes('خطا') || sendFeedback.includes('ناموفق') ? 'text-rose-700' : 'text-emerald-700'">{{ sendFeedback }}</span>
           <div class="flex items-center gap-2">
             <button

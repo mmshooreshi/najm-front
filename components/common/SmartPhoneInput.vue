@@ -28,8 +28,8 @@
         inputmode="numeric"
         autocomplete="tel"
         :placeholder="placeholder || tr('۰۹۱۲۳۴۵۶۷۸۹', '+98 912 345 6789', '٠٩١٢٣٤٥٦٧٨٩')"
-        :dir="isRTL ? 'rtl' : 'ltr'"
-        class="w-full py-3 px-4 text-sm font-semibold text-gray-900 bg-transparent focus:outline-none placeholder:text-gray-400 placeholder:font-normal tracking-normal"
+        dir="ltr"
+        class="w-full py-3 px-4 text-base sm:text-sm font-semibold text-gray-900 bg-transparent focus:outline-none placeholder:text-gray-400 placeholder:font-normal tracking-normal"
         :class="isRTL ? 'text-right' : 'text-left'"
         :required="required"
       />

@@ -1,6 +1,6 @@
 <!-- pages/resources/index.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 select-none">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-12 select-none">
     <!-- Header -->
     <div class="text-center max-w-3xl mx-auto space-y-4">
       <span
@@ -9,7 +9,7 @@
       >
         {{ localizedHeader.badge }}
       </span>
-      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight font-d4 leading-tight break-words" v-editable="'title'">
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight font-d4 leading-[1.45] sm:leading-snug break-words" v-editable="'title'">
         {{ localizedHeader.title }}
       </h1>
       <p class="text-xs sm:text-base text-gray-600 leading-relaxed max-w-2xl mx-auto break-words" v-editable="'description'">
@@ -25,13 +25,14 @@
           v-model="searchQuery"
           type="text"
           :placeholder="isRTL ? 'جستجو در منابع و قالب‌ها...' : 'Search resources & dielines...'"
-          class="w-full h-10 pr-9 pl-4 rounded-2xl bg-white border border-gray-200 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-najmgreen shadow-xs"
+          class="w-full h-11 rounded-2xl bg-white border border-gray-200 text-base sm:text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-najmgreen shadow-xs"
+          :class="isRTL ? 'pr-9 pl-4' : 'pl-9 pr-4'"
         />
-        <Icon name="mdi:magnify" class="w-4 h-4 text-gray-400 absolute right-3 top-3" />
+        <Icon name="mdi:magnify" class="w-4 h-4 text-gray-400 absolute top-3.5" :class="isRTL ? 'right-3' : 'left-3'" />
       </div>
 
       <!-- Category Filter Tabs -->
-      <div class="flex overflow-x-auto gap-2 py-1 whitespace-nowrap custom-scrollbar w-full sm:w-auto">
+      <div class="flex flex-wrap sm:flex-nowrap overflow-x-auto gap-2 py-1 no-scrollbar w-full sm:w-auto justify-center sm:justify-end">
         <button
           v-for="cat in categories"
           :key="cat.key"

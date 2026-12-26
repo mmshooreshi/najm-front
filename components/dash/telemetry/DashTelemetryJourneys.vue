@@ -8,12 +8,12 @@
           <AdminIcon name="clock" class="w-4 h-4 text-amber-700" />
           <h3 class="text-sm font-bold text-slate-900">ردپای تعاملی و جریان سفر کاربران (DAG User Journeys)</h3>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
           <input
             v-model="searchQuery"
             type="text"
             placeholder="جستجوی کاربر، صفحه، IP یا UTM..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 w-64"
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 w-full sm:w-64 min-w-0"
           />
           <div class="text-xs text-slate-500 font-mono">
             {{ formatFaNumber(filteredSessions.length) }} نشست
@@ -154,7 +154,7 @@
             </div>
 
             <!-- Session Stats Metrics -->
-            <div class="flex items-center gap-3 text-slate-500 font-mono text-xs shrink-0">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-500 font-mono text-xs">
               <span class="text-emerald-700 font-bold">{{ formatDurationFa(s.duration_sec) }}</span>
               <span>•</span>
               <span>{{ formatFaNumber(s.page_count) }} صفحه</span>

@@ -1,6 +1,6 @@
 <!-- pages/products/packaging/index.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 select-none font-sans">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-12 select-none font-sans">
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 text-xs text-gray-500" :class="isRTL ? 'text-right' : 'text-left'">
       <NuxtLink :to="localePath('/')" class="hover:text-najmgreen transition">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
@@ -25,7 +25,7 @@
 
     <!-- Sub-Category Filter Bar -->
     <div class="flex items-center justify-between gap-4 flex-wrap">
-      <div class="flex overflow-x-auto gap-2 py-1 whitespace-nowrap custom-scrollbar w-full sm:w-auto">
+      <div class="flex flex-wrap gap-2 py-1 w-full sm:w-auto">
         <button
           v-for="cat in categories"
           :key="cat.key"

@@ -1,18 +1,18 @@
 <!-- components/dash/DashMobileNav.vue -->
 <template>
-  <div class="md:hidden fixed bottom-3 inset-x-3 z-40 select-none">
-    <nav class="flex items-center justify-around p-1.5 rounded-2xl bg-white/95 border border-slate-200 shadow-lg backdrop-blur-xl text-slate-700">
+  <div class="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-3 z-40 select-none">
+    <nav class="flex items-center justify-around gap-0.5 p-1.5 rounded-2xl bg-white/95 border border-slate-200 shadow-lg backdrop-blur-xl text-slate-700">
       <NuxtLink
         v-for="item in mobileItems"
         :key="item.to"
         :to="item.to"
-        class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-colors text-[10px] font-semibold"
+        class="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-1.5 px-1 min-h-[44px] rounded-xl transition-colors text-[10px] font-semibold"
         :class="route.path === item.to || (item.to !== '/dash' && route.path.startsWith(item.to))
           ? 'text-najmgreen font-bold bg-emerald-50'
           : 'text-slate-500 hover:text-slate-900'"
       >
-        <AdminIcon :name="item.icon" class="w-4 h-4" />
-        <span class="truncate">{{ item.label }}</span>
+        <AdminIcon :name="item.icon" class="w-4 h-4 shrink-0" />
+        <span class="truncate max-w-full">{{ item.label }}</span>
       </NuxtLink>
     </nav>
   </div>

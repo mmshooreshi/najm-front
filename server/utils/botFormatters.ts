@@ -1,10 +1,13 @@
 // server/utils/botFormatters.ts
+export const RLM = '\u200F'
+export const LRM = '\u200E'
+
 export const LEAD_STATUS_FA: Record<string, string> = {
-  new: '🆕 جدید',
-  called_no_answer: '📵 بی‌پاسخ',
-  contacted: '📞 در حال پیگیری',
-  completed: '✅ تکمیل / پیش‌فاکتور',
-  cancelled: '❌ انصراف'
+  new: '◆ جدید',
+  called_no_answer: '○ بی‌پاسخ',
+  contacted: '▸ در حال پیگیری',
+  completed: '✓ تکمیل / پیش‌فاکتور',
+  cancelled: '✕ انصراف'
 }
 
 export const LEAD_STATUS_SHORT: Record<string, string> = {
@@ -42,34 +45,64 @@ export const SOURCE_FA: Record<string, string> = {
 export const MAIN_MENU_KEYBOARD = {
   inline_keyboard: [
     [
-      { text: '🟢 کاربران آنلاین', callback_data: 'cmd:live' },
-      { text: '📥 استعلام‌های CRM', callback_data: 'cmd:leads:0:priority' }
+      { text: '● کاربران آنلاین', callback_data: 'cmd:live' },
+      { text: '◆ استعلام‌های CRM', callback_data: 'cmd:leads:0:priority' }
     ],
     [
-      { text: '📊 آمار ۲۴ ساعت', callback_data: 'cmd:stats' },
-      { text: '📅 ۷ روز اخیر', callback_data: 'cmd:7d' },
-      { text: '📈 کل تاریخچه', callback_data: 'cmd:all' }
+      { text: '▪ آمار ۲۴ ساعت', callback_data: 'cmd:stats' },
+      { text: '▪ ۷ روز اخیر', callback_data: 'cmd:7d' },
+      { text: '▪ کل تاریخچه', callback_data: 'cmd:all' }
     ],
     [
-      { text: '👥 بازدیدکنندگان یکتا', callback_data: 'cmd:users:real:all:0' },
-      { text: '🔥 صفحات پربازدید', callback_data: 'cmd:pages:all:all:0' }
+      { text: '▸ بازدیدکنندگان یکتا', callback_data: 'cmd:users:real:all:0' },
+      { text: '▸ صفحات پربازدید', callback_data: 'cmd:pages:all:all:0' }
     ],
     [
-      { text: '🎯 قیف تبدیل و سرعت', callback_data: 'cmd:funnel:all' },
-      { text: '🏠 آمار تیم خودمون', callback_data: 'cmd:users:self:all:0' }
+      { text: '▸ قیف تبدیل و سرعت', callback_data: 'cmd:funnel:all' },
+      { text: '▪ آمار تیم خودمون', callback_data: 'cmd:users:self:all:0' }
     ],
     [
-      { text: '🔄 بروزرسانی خانه', callback_data: 'cmd:home' }
+      { text: '↻ بروزرسانی داشبورد', callback_data: 'cmd:home' }
     ]
   ]
 }
+
+export const HR = '──────────────────────'
 
 export function toFa(val: number | string): string {
   return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
 }
 
-export function ltr(val: string): string {
-  return `\u2066${val}\u2069`
+export function escHtml(val: number | string): string {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+/** Isolate LTR tokens (URLs, metrics, IDs, commands) so BiDi never flips surrounding Persian */
+export function ltr(val: string | number): string {
+  return `\u2066${String(val)}\u2069`
+}
+
+/** Bold HTML helper (escaped) */
+export function b(val: string | number): string {
+  return `<b>${escHtml(val)}</b>`
+}
+
+/** Monospace HTML code pill inside LRI isolation */
+export function code(val: string | number): string {
+  return `\u2066<code>${escHtml(val)}</code>\u2069`
+}
+
+/** Anchor every non-empty line with RLM (\u200F) so Telegram always renders paragraphs RTL */
+export function rtlLine(line: string): string {
+  if (!line) return ''
+  return line.startsWith(RLM) ? line : `${RLM}${line}`
+}
+
+export function rtlDoc(lines: string[]): string {
+  return lines.map(rtlLine).join('\n')
 }
 
 export function formatDurationFa(sec = 0): string {
@@ -123,9 +156,9 @@ export function formatTehranDateTime(input?: string | number | null): string {
   }
 }
 
-export function makeBar(pct: number, width = 8): string {
+export function makeBar(pct: number, width = 10): string {
   const filled = Math.max(0, Math.min(width, Math.round((pct / 100) * width)))
-  return '█'.repeat(filled) + '░'.repeat(width - filled)
+  return `\u2066<code>${'▓'.repeat(filled)}${'░'.repeat(width - filled)}</code>\u2069`
 }
 
 export function leadCmdToken(id: string): string {
@@ -151,8 +184,10 @@ export function formatJourneyCompact(pages?: Array<{ url: string }> | string[]):
     if (urls[urls.length - 1] !== u) urls.push(u)
   }
   if (urls.length === 0) return ''
-  if (urls.length <= 3) return urls.map(ltr).join(' ➔ ')
-  return `${ltr(urls[0])} ➔ ${ltr(urls[1])} ➔ (+${toFa(urls.length - 3)}) ➔ ${ltr(urls[urls.length - 1])}`
+  if (urls.length <= 3) {
+    return `\u2066${urls.map((u) => `<code>${escHtml(u)}</code>`).join(' → ')}\u2069`
+  }
+  return `\u2066<code>${escHtml(urls[0])}</code> → <code>${escHtml(urls[1])}</code> → (+${toFa(urls.length - 3)}) → <code>${escHtml(urls[urls.length - 1])}</code>\u2069`
 }
 
 export function getUniqueOnlineCount(live: any): number {

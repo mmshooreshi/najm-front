@@ -27,7 +27,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="جستجو در عنوان، موضوع، متون..."
-            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
           />
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-3 pointer-events-none" />
         </div>
@@ -134,8 +134,8 @@
     <!-- MODE 2: DEDICATED FULL-PAGE ARTICLE STUDIO -->
     <div v-else class="space-y-6">
       <!-- Studio Topbar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white border border-slate-200">
-        <div class="flex items-center gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-3xl bg-white border border-slate-200">
+        <div class="flex flex-wrap items-center gap-3">
           <button
             type="button"
             @click="isEditingMode = false"
@@ -166,20 +166,20 @@
       </div>
 
       <!-- Studio Form Tabs & 3-Locale Switcher -->
-      <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-6">
+      <div class="rounded-3xl bg-white border border-slate-200 p-4 sm:p-6 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <h3 class="text-sm font-bold text-slate-900 font-d4 flex items-center gap-2">
             <AdminIcon name="edit" class="w-4 h-4 text-emerald-700" />
             <span>محتوای متنی مقاله به ۳ زبان:</span>
           </h3>
 
-          <div class="flex items-center p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono">
+          <div class="flex items-center max-w-full overflow-x-auto no-scrollbar p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono">
             <button
               v-for="lang in ['fa', 'en', 'ar']"
               :key="lang"
               type="button"
               @click="activeArticleLocale = lang as any"
-              class="px-3.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer uppercase flex items-center gap-1.5"
+              class="px-2.5 sm:px-3.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer uppercase flex items-center gap-1.5 whitespace-nowrap shrink-0"
               :class="activeArticleLocale === lang ? 'bg-najmgreen text-white font-bold shadow-xs' : 'text-slate-500 hover:text-slate-900'"
             >
               <span>{{ lang === 'fa' ? '🇮🇷 فارسی (FA)' : lang === 'en' ? '🇬🇧 English (EN)' : '🇸🇦 العربية (AR)' }}</span>
@@ -194,7 +194,7 @@
             <input
               v-model="editingArticle.locales[activeArticleLocale].title"
               type="text"
-              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
               :placeholder="activeArticleLocale === 'fa' ? 'مثال: راهنمای انتخاب مقوای بهداشتی ایندربرد' : 'Enter article title...'"
               :dir="activeArticleLocale === 'en' ? 'ltr' : 'rtl'"
             />
@@ -205,7 +205,7 @@
             <textarea
               v-model="editingArticle.locales[activeArticleLocale].excerpt"
               rows="2"
-              class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none leading-relaxed"
+              class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none leading-relaxed"
               :dir="activeArticleLocale === 'en' ? 'ltr' : 'rtl'"
             ></textarea>
           </div>
@@ -215,7 +215,7 @@
             <textarea
               v-model="editingArticle.locales[activeArticleLocale].content"
               rows="8"
-              class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none leading-relaxed"
+              class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none leading-relaxed"
               :placeholder="activeArticleLocale === 'fa' ? 'متن کامل مقاله، استانداردها و توضیحات فنی...' : 'Full article body...'"
               :dir="activeArticleLocale === 'en' ? 'ltr' : 'rtl'"
             ></textarea>
@@ -243,7 +243,7 @@
           <!-- Gallery Picker Tray -->
           <div class="md:col-span-8 space-y-3">
             <label class="font-bold text-slate-800 text-xs font-d4">انتخاب عکس از گالری سرور (۳۱۰+ فایل):</label>
-            <div class="h-44 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-2.5 grid grid-cols-4 sm:grid-cols-6 gap-2 custom-scrollbar">
+            <div class="h-44 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2 custom-scrollbar">
               <div
                 v-for="item in galleryAssets"
                 :key="item.url"
@@ -263,7 +263,7 @@
             <label class="font-bold text-slate-700 font-d4">دسته‌بندی موضوعی:</label>
             <select
               v-model="editingArticle.category"
-              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
             >
               <option value="technical">راهنمای فنی چاپ و قالب‌سازی</option>
               <option value="news">اخبار و رویدادهای کارخانه نجم</option>
@@ -277,7 +277,7 @@
             <input
               v-model="editingArticle.slug"
               type="text"
-              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono focus:border-emerald-500 focus:outline-none"
               dir="ltr"
             />
           </div>
@@ -286,7 +286,7 @@
             <label class="font-bold text-slate-700 font-d4">وضعیت انتشار:</label>
             <select
               v-model="editingArticle.published"
-              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
             >
               <option :value="true">منتشر شده در سایت (عمومی) ✔</option>
               <option :value="false">پیش‌نویس محرمانه ⏳</option>

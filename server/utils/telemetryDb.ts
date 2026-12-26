@@ -173,7 +173,7 @@ function rowToEvent(r: any): StoredAnalyticsEvent {
   }
 }
 
-const DATACENTER_BOT_CITIES = /\b(centreville|ashburn|boardman|council bluffs|maidstone|hillsboro|boydton|north charleston|falkenstein)\b/i
+const DATACENTER_BOT_CITIES = /\b(centreville|ashburn|boardman|council bluffs|maidstone|hillsboro|boydton|north charleston|falkenstein|nuremberg|frankfurt|helsinki|dublin|singapore|jakarta|new york|amsterdam)\b/i
 
 /**
  * Detect stealth rotating-proxy headless browser farms:
@@ -1658,6 +1658,7 @@ export function getTrafficStatsOverview(
 
   // PostHog-parity metrics: Retention (Unique vs Returning), Conversion Funnel, Web Vitals, Locale Breakdown
   const fpSessions = new Map<string, Set<string>>()
+  const sessionPages = new Map<string, Set<string>>()
   const productSessions = new Set<string>()
   const intentSessions = new Set<string>()
   const convertedSessions = new Set<string>()
@@ -1679,6 +1680,10 @@ export function getTrafficStatsOverview(
     fpSessions.get(fp)!.add(sid)
 
     const url = String(ev.url || '')
+    const cleanPath = url.split('?')[0] || '/'
+    if (!sessionPages.has(sid)) sessionPages.set(sid, new Set())
+    if (ev.event_name !== 'heartbeat') sessionPages.get(sid)!.add(cleanPath)
+
     if (/^\/(en|ar)(\/|$)/.test(url)) {
       const loc = url.startsWith('/en') ? 'EN' : 'AR'
       if (!localeSessions.has(loc)) localeSessions.set(loc, new Set())
@@ -1688,17 +1693,30 @@ export function getTrafficStatsOverview(
       localeSessions.get('FA')!.add(sid)
     }
 
-    if (url.includes('/products') || url.includes('/services') || url.includes('/facilities') || url.includes('/catalog')) {
+    if (
+      url.includes('/products') ||
+      url.includes('/services') ||
+      url.includes('/facilities') ||
+      url.includes('/catalog') ||
+      url.includes('/resources') ||
+      url.includes('/about') ||
+      url.includes('/consultation') ||
+      url.includes('/contact')
+    ) {
       productSessions.add(sid)
     }
-    const scrollVal = Number(ev.properties?.scroll_pct ?? ev.properties?.percent ?? ev.properties?.depth ?? 0)
+    const scrollVal = Number(ev.properties?.scroll_pct ?? ev.properties?.stopped_at_pct ?? ev.properties?.percent ?? ev.properties?.depth ?? 0)
+    const dwellVal = Number(ev.properties?.dwell_sec ?? ev.properties?.duration_sec ?? 0)
     if (
       ev.event_name === 'tap_heat' ||
       ev.event_name === 'tap' ||
       ev.event_name === 'click' ||
       ev.event_name === 'spec_configured' ||
       ev.event_name === 'dieline_download' ||
-      (ev.event_name === 'scroll_depth' && scrollVal >= 50)
+      url.includes('/consultation') ||
+      url.includes('/contact') ||
+      ((ev.event_name === 'scroll_depth' || ev.event_name === 'scroll_dwell') && scrollVal >= 25) ||
+      ((ev.event_name === 'page_dwell' || ev.event_name === 'scroll_dwell') && dwellVal >= 15)
     ) {
       intentSessions.add(sid)
     }
@@ -1707,8 +1725,7 @@ export function getTrafficStatsOverview(
       ev.event_name === 'volume_inquired' ||
       ev.event_name === 'consultation_submit' ||
       ev.event_name === 'lead_submitted' ||
-      url.includes('/consultation') ||
-      url.includes('/contact')
+      ev.event_name === 'dieline_download'
     ) {
       convertedSessions.add(sid)
     }
@@ -1742,6 +1759,10 @@ export function getTrafficStatsOverview(
         })
       }
     }
+  }
+
+  for (const [sid, pagesSet] of sessionPages.entries()) {
+    if (pagesSet.size >= 2) productSessions.add(sid)
   }
 
   const uniqueVisitors = fpSessions.size
@@ -2076,7 +2097,7 @@ function extractVisitorAggregates(
     const pAgg = b.pagesMap.get(pageUrl)!
 
     const props = ev.properties || {}
-    const scrollPct = Number(props.scroll_pct ?? props.percent ?? props.depth ?? 0)
+    const scrollPct = Number(props.scroll_pct ?? props.stopped_at_pct ?? props.percent ?? props.depth ?? 0)
     if (Number.isFinite(scrollPct) && scrollPct > 0 && scrollPct <= 100) {
       if (scrollPct > pAgg.max_scroll_pct) pAgg.max_scroll_pct = Math.round(scrollPct)
       if (scrollPct > b.max_scroll_pct) b.max_scroll_pct = Math.round(scrollPct)
@@ -2140,10 +2161,10 @@ function extractVisitorAggregates(
         url: pageUrl,
         label: convMap[ev.event_name] || String(props.target_label || ev.event_name)
       })
-    } else if (ev.event_name === 'scroll_depth' && scrollPct >= 50) {
+    } else if ((ev.event_name === 'scroll_depth' || ev.event_name === 'scroll_dwell') && scrollPct >= 25) {
       b.timeline.push({
         timestamp: ev.timestamp,
-        event_name: 'scroll_depth',
+        event_name: ev.event_name,
         url: pageUrl,
         scroll_pct: Math.round(scrollPct)
       })

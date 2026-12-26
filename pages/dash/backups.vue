@@ -164,7 +164,7 @@
                 type="text"
                 dir="ltr"
                 placeholder="0 3 * * *"
-                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono"
               />
             </div>
           </div>
@@ -177,7 +177,7 @@
               min="1"
               max="100"
               dir="ltr"
-              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono"
+              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 font-mono"
             />
             <p class="text-[11px] text-slate-500">
               نسخه‌های قدیمی‌تر پس از رسیدن به این سقف به‌صورت خودکار پاک می‌شوند.
@@ -228,7 +228,7 @@
               type="text"
               dir="ltr"
               placeholder="نام دلخواه (اختیاری)"
-              class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 w-40"
+              class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 w-full sm:w-40"
             />
             <button
               type="button"
@@ -254,7 +254,7 @@
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="w-full text-xs text-right">
+          <table class="w-full min-w-[560px] text-xs text-right">
             <thead>
               <tr class="text-slate-500 border-b border-slate-200">
                 <th class="py-2.5 px-3 font-semibold">نام فایل بکاپ</th>
@@ -317,13 +317,13 @@
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="relative w-full sm:w-auto">
             <input
               v-model="inspectorSearch"
               type="text"
               placeholder="جست‌وجو در رکوردها..."
-              class="h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 w-52"
+              class="h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 w-full sm:w-52"
             />
             <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-2.5" />
           </div>
@@ -434,7 +434,7 @@
       v-if="confirmRestoreKey"
       class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
     >
-      <div class="max-w-md w-full rounded-2xl bg-white border border-amber-200 p-5 space-y-4 shadow-xl">
+      <div class="max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-amber-200 p-5 space-y-4 shadow-xl">
         <div class="space-y-1.5">
           <h3 class="text-sm font-bold text-amber-700 font-d4">تأیید بازیابی کامل دیتابیس</h3>
           <p class="text-xs text-slate-700 leading-relaxed">

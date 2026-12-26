@@ -1,6 +1,6 @@
 <!-- pages/products/[slug].vue -->
 <template>
-  <div dir="rtl" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 bg-najmback">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-12 bg-najmback">
     <!-- Breadcrumb -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 font-medium">
       <NuxtLink :to="localePath('/')" class="hover:text-najmgreen">خانه</NuxtLink>
@@ -44,7 +44,7 @@
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 mb-2 text-d4">
             {{ currentProduct.categoryLabel || 'محصولات چاپ و بسته‌بندی' }}
           </span>
-          <h1 class="text-2xl sm:text-4xl font-extrabold text-gray-900 mb-3 text-d4 leading-tight">
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-gray-900 mb-3 text-d4 leading-[1.45] sm:leading-snug">
             {{ currentProduct.name }}
           </h1>
           <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -53,7 +53,7 @@
         </div>
 
         <!-- Badges / Key Specs -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-right">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-start">
           <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">تیراژ:</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4 leading-snug">هر تعداد. در تیراژ بالاتر، قیمت هر عدد کمتر می‌شود.</span>
@@ -62,7 +62,7 @@
             <span class="block text-[11px] text-gray-500 mb-0.5">زمان تحویل:</span>
             <span class="text-xs sm:text-sm font-bold text-gray-900 text-d4">{{ currentProduct.leadTime }}</span>
           </div>
-          <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40 col-span-2 sm:col-span-1">
+          <div class="p-3.5 rounded-2xl bg-najmgrey/60 border border-najmborder/40">
             <span class="block text-[11px] text-gray-500 mb-0.5">دستگاه چاپ:</span>
             <span class="text-xs sm:text-sm font-bold text-najmgreen text-d4">هایدلبرگ ۵ رنگ ورقی</span>
           </div>
@@ -122,7 +122,7 @@ import { useRoute } from 'vue-router'
 import { useAppSeo } from '~/composables/useAppSeo'
 import { useLocale } from '~/composables/useLocale'
 
-const { localePath } = useLocale()
+const { localePath, isRTL } = useLocale()
 
 definePageMeta({
   layout: 'default'

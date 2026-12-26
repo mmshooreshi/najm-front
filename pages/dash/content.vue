@@ -84,11 +84,11 @@
           </div>
 
           <!-- Studio Mode Tabs -->
-          <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs self-start">
+          <div class="flex items-center max-w-full overflow-x-auto no-scrollbar gap-1.5 p-1 rounded-xl bg-slate-50 border border-slate-200 text-xs self-start">
             <button
               type="button"
               @click="studioTab = 'seo'"
-              class="px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer"
+              class="px-3 sm:px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap shrink-0"
               :class="studioTab === 'seo' ? 'bg-najmgreen text-white' : 'text-slate-600 hover:text-slate-900'"
             >
               استودیوی کامل سئو (SERP و اسکیما)
@@ -96,7 +96,7 @@
             <button
               type="button"
               @click="studioTab = 'content'"
-              class="px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer"
+              class="px-3 sm:px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap shrink-0"
               :class="studioTab === 'content' ? 'bg-najmgreen text-white' : 'text-slate-600 hover:text-slate-900'"
             >
               متن‌های صفحه ({{ mergedFields.length }})
@@ -104,7 +104,7 @@
             <button
               type="button"
               @click="studioTab = 'analytics'"
-              class="px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer"
+              class="px-3 sm:px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap shrink-0"
               :class="studioTab === 'analytics' ? 'bg-najmgreen text-white' : 'text-slate-600 hover:text-slate-900'"
             >
               آمار بازدید صفحه
@@ -116,9 +116,9 @@
         <div v-if="studioTab === 'seo'" class="space-y-4 text-xs">
           <!-- Live Google SERP Preview -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-400">
               <span>پیش‌نمایش زنده در نتایج گوگل (SERP Preview)</span>
-              <span class="font-mono" dir="ltr">https://chapenajm.com{{ activeLang === 'fa' ? '' : `/${activeLang}` }}{{ activeSlug === 'home' ? '' : `/${activeSlug}` }}</span>
+              <span class="font-mono truncate max-w-full" dir="ltr">https://chapenajm.com{{ activeLang === 'fa' ? '' : `/${activeLang}` }}{{ activeSlug === 'home' ? '' : `/${activeSlug}` }}</span>
             </div>
             <div class="text-base font-bold text-[#1a0dab] leading-snug truncate" :dir="activeLang === 'en' ? 'ltr' : 'rtl'">
               {{ getField('seo.title') || activePage.title + ' | مجتمع چاپ و بسته‌بندی نجم' }}
@@ -143,7 +143,7 @@
                 type="text"
                 :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
                 placeholder="عنوان جذاب شامل کلمه کلیدی اصلی (۵۰ تا ۶۰ کاراکتر)"
-                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs"
+                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs"
               />
             </div>
 
@@ -160,7 +160,7 @@
                 rows="3"
                 :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
                 placeholder="توضیح متقاعدکننده برای افزایش نرخ کلیک (CTR) در گوگل — ۱۲۰ تا ۱۶۰ کاراکتر"
-                class="w-full p-3 rounded-lg bg-white border border-slate-200 text-xs leading-relaxed"
+                class="w-full p-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs leading-relaxed"
               />
             </div>
           </div>
@@ -175,7 +175,7 @@
                 type="text"
                 :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
                 placeholder="مثلاً: چاپ جعبه مقوایی / هاردباکس"
-                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs"
+                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs"
               />
             </div>
 
@@ -187,7 +187,7 @@
                 type="text"
                 :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
                 placeholder="جعبه دارویی، چاپ افست، هاردباکس مگنتی"
-                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs"
+                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs"
               />
             </div>
 
@@ -199,7 +199,7 @@
                 type="url"
                 dir="ltr"
                 placeholder="https://chapenajm.com/..."
-                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 font-mono text-xs"
+                class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 font-mono text-base sm:text-xs"
               />
             </div>
 
@@ -210,7 +210,7 @@
                   :value="getField('seo.robots') || 'index, follow'"
                   @change="setField('seo.robots', ($event.target as HTMLSelectElement).value)"
                   dir="ltr"
-                  class="h-9 px-2 rounded-lg bg-white border border-slate-200 font-mono text-[11px]"
+                  class="h-9 px-2 rounded-lg bg-white border border-slate-200 font-mono text-base sm:text-[11px]"
                 >
                   <option value="index, follow">index, follow</option>
                   <option value="noindex, follow">noindex, follow</option>
@@ -220,7 +220,7 @@
                   :value="getField('seo.schemaType') || 'WebPage'"
                   @change="setField('seo.schemaType', ($event.target as HTMLSelectElement).value)"
                   dir="ltr"
-                  class="h-9 px-2 rounded-lg bg-white border border-slate-200 font-mono text-[11px]"
+                  class="h-9 px-2 rounded-lg bg-white border border-slate-200 font-mono text-base sm:text-[11px]"
                 >
                   <option value="WebPage">WebPage</option>
                   <option value="Service">Service</option>
@@ -243,7 +243,7 @@
                 type="text"
                 :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
                 placeholder="عنوان اشتراک‌گذاری (og:title)"
-                class="h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs"
+                class="h-9 px-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs"
               />
               <input
                 :value="getField('seo.ogImage')"
@@ -251,7 +251,7 @@
                 type="text"
                 dir="ltr"
                 placeholder="آدرس تصویر کاور (/images/...)"
-                class="h-9 px-3 rounded-lg bg-white border border-slate-200 font-mono text-xs"
+                class="h-9 px-3 rounded-lg bg-white border border-slate-200 font-mono text-base sm:text-xs"
               />
             </div>
           </div>
@@ -276,7 +276,7 @@
               v-model="fieldSearch"
               type="text"
               placeholder="جستجو در متن، شماره تماس یا مسیر فیلد..."
-              class="flex-1 min-w-[200px] h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-najmgreen focus:outline-none"
+              class="min-w-0 w-full sm:w-auto sm:flex-1 h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none"
             />
             <button
               type="button"
@@ -313,7 +313,7 @@
                 :value="getField(field.key)"
                 @input="setField(field.key, ($event.target as HTMLTextAreaElement).value)"
                 rows="3"
-                class="w-full p-3 rounded-xl bg-white border border-slate-200 text-sm leading-relaxed focus:border-najmgreen focus:outline-none"
+                class="w-full p-3 rounded-xl bg-white border border-slate-200 text-base sm:text-sm leading-relaxed focus:border-najmgreen focus:outline-none"
                 :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
               />
               <input
@@ -321,7 +321,7 @@
                 :value="getField(field.key)"
                 @input="setField(field.key, ($event.target as HTMLInputElement).value)"
                 type="text"
-                class="w-full h-11 px-3.5 rounded-xl bg-white border border-slate-200 text-sm focus:border-najmgreen focus:outline-none"
+                class="w-full h-11 px-3.5 rounded-xl bg-white border border-slate-200 text-base sm:text-sm focus:border-najmgreen focus:outline-none"
                 :dir="activeLang === 'en' ? 'ltr' : 'rtl'"
               />
             </div>
@@ -349,7 +349,7 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span class="text-slate-600">برای تحلیل کامل مسیر کاربر، هیت‌مپ کلیک‌ها و کلمات جست‌وجو، بخش آمار کامل را ببینید:</span>
             <NuxtLink to="/dash/traffic" class="px-3 py-1.5 rounded-lg bg-najmgreen text-white font-bold shrink-0">
               آمار کامل سایت

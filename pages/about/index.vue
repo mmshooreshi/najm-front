@@ -1,6 +1,6 @@
 <!-- pages/about/index.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen bg-najmback text-gray-800 relative w-full overflow-x-clip">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] bg-najmback text-gray-800 relative w-full overflow-x-clip">
     <!-- Smart Full-Width Sub-Nav Bar -->
     <Teleport to="body" :disabled="!isMounted">
       <div
@@ -47,7 +47,7 @@
     </Teleport>
 
     <!-- Main Editorial Container -->
-    <main class="pt-20 sm:pt-24 pb-20 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16 sm:space-y-28">
+    <main class="pt-16 sm:pt-20 pb-20 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14 sm:space-y-28">
       <!-- Section 1: Hero & Vision (Scale & Staff) -->
       <section id="vision" class="scroll-mt-28 space-y-8 sm:space-y-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
@@ -60,7 +60,7 @@
               {{ ui?.badge || 'درباره مجتمع چاپ و بسته‌بندی نجم' }}
             </span>
             <h1
-              class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight text-d4 break-words"
+              class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-[1.45] sm:leading-snug text-d4 break-words"
               v-editable="'title'"
             >
               {{ ui?.title || 'نوآوری در چاپ افست، مهندسی در ساختار بسته‌بندی' }}
@@ -73,18 +73,18 @@
             </p>
             
             <!-- Typographic Key Metrics -->
-            <div class="grid grid-cols-3 gap-2 sm:gap-6 pt-4 sm:pt-6 border-t border-gray-200 text-center" :class="isRTL ? 'sm:text-right' : 'sm:text-left'">
-              <div class="space-y-1 p-2 sm:p-0 rounded-2xl bg-white/60 sm:bg-transparent border sm:border-0 border-gray-100">
-                <div class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.0.value'">{{ ui?.metrics?.[0]?.value || '+۲۵ سال' }}</div>
-                <div class="text-[10px] sm:text-xs text-gray-500 break-words" v-editable="'metrics.0.label'">{{ ui?.metrics?.[0]?.label || 'سابقه مستمر' }}</div>
+            <div class="grid grid-cols-1 xs:grid-cols-3 sm:grid-cols-3 gap-2.5 sm:gap-6 pt-4 sm:pt-6 border-t border-gray-200 text-center" :class="isRTL ? 'sm:text-right' : 'sm:text-left'">
+              <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
+                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.0.value'">{{ ui?.metrics?.[0]?.value || '+۲۵ سال' }}</div>
+                <div class="text-xs text-gray-500 break-words" v-editable="'metrics.0.label'">{{ ui?.metrics?.[0]?.label || 'سابقه مستمر' }}</div>
               </div>
-              <div class="space-y-1 p-2 sm:p-0 rounded-2xl bg-white/60 sm:bg-transparent border sm:border-0 border-gray-100">
-                <div class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.1.value'">{{ ui?.metrics?.[1]?.value || '+۱۵M' }}</div>
-                <div class="text-[10px] sm:text-xs text-gray-500 break-words" v-editable="'metrics.1.label'">{{ ui?.metrics?.[1]?.label || 'تیراژ سالانه' }}</div>
+              <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
+                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.1.value'">{{ ui?.metrics?.[1]?.value || '+۱۵M' }}</div>
+                <div class="text-xs text-gray-500 break-words" v-editable="'metrics.1.label'">{{ ui?.metrics?.[1]?.label || 'تیراژ سالانه' }}</div>
               </div>
-              <div class="space-y-1 p-2 sm:p-0 rounded-2xl bg-white/60 sm:bg-transparent border sm:border-0 border-gray-100">
-                <div class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.2.value'">{{ ui?.metrics?.[2]?.value || 'ISO 12647' }}</div>
-                <div class="text-[10px] sm:text-xs text-gray-500 break-words" v-editable="'metrics.2.label'">{{ ui?.metrics?.[2]?.label || 'انطباق رنگی' }}</div>
+              <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
+                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.2.value'">{{ ui?.metrics?.[2]?.value || 'ISO 12647' }}</div>
+                <div class="text-xs text-gray-500 break-words" v-editable="'metrics.2.label'">{{ ui?.metrics?.[2]?.label || 'انطباق رنگی' }}</div>
               </div>
             </div>
           </div>

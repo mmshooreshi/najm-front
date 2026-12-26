@@ -28,7 +28,7 @@
       class="z-100 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl active:bg-gray-200/80 bg-white 
              flex items-center justify-center text-gray-700 select-none
              hover:bg-gray-100 hover:text-gray-900 cursor-pointer border border-gray-200/80 shadow-2xs active:scale-95 transition-transform duration-100"
-      aria-label="Switch Language"
+      :aria-label="tr('تغییر زبان سایت', 'Switch Language', 'تغيير اللغة')"
     >
       <transition name="lang-flip" mode="out-in">
         <span :key="modelValue" class="inline-block origin-center text-base sm:text-lg">
@@ -59,7 +59,7 @@ const emit = defineEmits<{
 const route = useRoute()
 const currentPath = computed(() => route?.path || '/')
 
-const { nextLanguage: localNext, language, localePath } = useLocale()
+const { nextLanguage: localNext, language, localePath, tr } = useLocale()
 
 function nextLanguage() {
   localNext()

@@ -23,7 +23,7 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
         <NuxtLink
           v-if="canTraffic"
           to="/dash/traffic"
@@ -67,7 +67,7 @@
     <!-- Key Analytics Overview Panel (Traffic-permitted admins only) -->
     <div v-if="canTraffic" class="rounded-3xl bg-white border border-slate-200 p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
           <AdminIcon name="chart-pie" class="w-5 h-5 text-najmgreen" />
           <h3 class="text-base font-bold text-slate-900">خلاصه آمار بازدید و رفتار کاربران (۷ روز اخیر)</h3>
         </div>
@@ -147,7 +147,7 @@
     </div>
 
     <!-- System Health Strip (Filtered by admin permissions) -->
-    <div v-if="canBackups || canMail || canTraffic" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+    <div v-if="canBackups || canMail || canTraffic" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
       <NuxtLink v-if="canBackups" to="/dash/backups" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen transition-colors flex items-center justify-between">
         <div>
           <div class="text-slate-500">وضعیت دیتابیس</div>
@@ -185,7 +185,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left (2 Cols): Real Incoming Inquiries Feed -->
       <div v-if="canRequests" class="lg:col-span-2 rounded-3xl bg-white border border-slate-200 p-6 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
             <AdminIcon name="mail" class="w-4 h-4 text-emerald-700" />
             <span>آخرین درخواست‌های استعلام قیمت</span>
@@ -261,7 +261,7 @@
       class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
       @click.self="kpiPreviewKey = null"
     >
-      <div class="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
+      <div class="w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 class="text-base font-bold text-slate-900">{{ activeKpiMeta?.title }}</h3>
           <button type="button" @click="kpiPreviewKey = null" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">

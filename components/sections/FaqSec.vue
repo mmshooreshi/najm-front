@@ -26,8 +26,8 @@
       <ClientOnly>
         <div :key="renderKey">
 
-          <!-- FAQ List -->
-          <div class="divide-y-0.5  divide-najmborder    -mt-6 px-6 max-h-[50vh] overflow-auto">
+          <!-- FAQ List (Natural page scroll on mobile to prevent nested iOS scroll trap; bounded on desktop) -->
+          <div class="divide-y-0.5 divide-najmborder -mt-6 px-4 sm:px-6 md:max-h-[55svh] md:overflow-y-auto">
             <div v-for="(item, idx) in data.categories[activeTab]?.items || []" :key="item.key" :class="{ 'py-0': idx !== 0 }">
               <FaqItem
                 :index="idx"

@@ -1,8 +1,8 @@
 <!-- components/dash/DashHeader.vue -->
 <template>
-  <header class="h-16 shrink-0 bg-white/90 border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between backdrop-blur-md sticky top-0 z-20 text-slate-900">
+  <header class="h-16 shrink-0 bg-white/95 border-b border-slate-200 px-3.5 sm:px-6 flex items-center justify-between gap-2 backdrop-blur-md sticky top-0 z-20 text-slate-900">
     <!-- Title -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
       <button
         type="button"
         @click="$emit('openMobile')"
@@ -12,28 +12,28 @@
         <AdminIcon name="menu" class="w-4.5 h-4.5" />
       </button>
 
-      <h1 class="text-sm sm:text-base font-bold text-slate-900 font-d4">
+      <h1 class="text-sm sm:text-base font-bold text-slate-900 font-d4 truncate min-w-0">
         {{ currentTitle }}
       </h1>
     </div>
 
     <!-- Quick Actions -->
-    <div class="flex items-center gap-2.5">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       <NuxtLink
         v-if="canVisualEdit"
         to="/?edit=true"
         target="_blank"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer font-d4"
+        class="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[36px] rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer font-d4"
       >
-        <AdminIcon name="sparkles" class="w-3.5 h-3.5" />
-        <span class="hidden xs:inline">ویرایش بصری سایت</span>
+        <AdminIcon name="sparkles" class="w-3.5 h-3.5 shrink-0" />
+        <span class="hidden sm:inline">ویرایش بصری سایت</span>
       </NuxtLink>
 
       <div
-        class="px-2.5 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-1.5 text-xs font-bold text-emerald-700"
+        class="px-2.5 min-h-[36px] rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-1.5 text-xs font-bold text-emerald-700"
         :title="roleProfile.description"
       >
-        <span class="truncate max-w-[110px]">{{ userProfile.name }}</span>
+        <span class="truncate max-w-[76px] sm:max-w-[120px]">{{ userProfile.name }}</span>
         <span class="hidden sm:inline text-[10px] font-normal px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">{{ roleProfile.label }}</span>
       </div>
 
@@ -41,9 +41,9 @@
         type="button"
         @click="logout"
         title="خروج از پنل"
-        class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-xs transition-colors cursor-pointer"
+        class="flex items-center justify-center gap-1 px-2.5 min-h-[36px] rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-xs transition-colors cursor-pointer"
       >
-        <AdminIcon name="logout" class="w-3.5 h-3.5" />
+        <AdminIcon name="logout" class="w-3.5 h-3.5 shrink-0" />
         <span class="hidden sm:inline">خروج</span>
       </button>
     </div>

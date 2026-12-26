@@ -30,7 +30,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <!-- 1. Total Debounced Stops -->
       <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs text-slate-500">توقف‌های اسکرول و مطالعه</span>
           <AdminIcon name="adjustments" class="w-4 h-4 text-emerald-700" />
         </div>
@@ -45,7 +45,7 @@
 
       <!-- 2. Avg Dwell Before Stop -->
       <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs text-slate-500">میانگین زمان توقف و خواندن</span>
           <AdminIcon name="clock" class="w-4 h-4 text-teal-700" />
         </div>
@@ -60,7 +60,7 @@
 
       <!-- 3. Hesitations / Rage Taps -->
       <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs text-slate-500">تردیدها و تپ‌های مکرر (Hesitations)</span>
           <AdminIcon name="cursor-click" class="w-4 h-4 text-amber-700" />
         </div>
@@ -81,12 +81,12 @@
           <AdminIcon name="eye" class="w-4 h-4 text-emerald-700" />
           <h3 class="text-sm font-bold text-slate-900">ماتریس رفتار و هیت‌مپ صفحات (Page Heatmap Matrix)</h3>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <input
             v-model="pageSearchQuery"
             type="text"
             placeholder="فیلتر آدرس صفحه..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 w-52"
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 flex-1 min-w-0 sm:flex-none sm:w-52"
           />
           <span class="text-xs text-slate-500 font-mono">
             {{ formatFaNumber(filteredPages.length) }} صفحه
@@ -99,7 +99,7 @@
       </div>
 
       <div v-else class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-right text-xs">
+        <table class="w-full min-w-[640px] text-right text-xs">
           <thead>
             <tr class="border-b border-slate-200 text-slate-500">
               <th class="py-2.5 px-3 font-semibold">آدرس صفحه</th>
@@ -160,7 +160,7 @@
 
     <!-- Top Clicked Elements & CTAs -->
     <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <AdminIcon name="cursor-click" class="w-4 h-4 text-teal-700" />
           <h3 class="text-sm font-bold text-slate-900">محبوب‌ترین المان‌ها و دکمه‌های سایت (Top Clicked Targets)</h3>

@@ -2,7 +2,7 @@
 <template>
   <div
     :dir="isRTL ? 'rtl' : 'ltr'"
-    class="fixed inset-0 z-50 h-screen w-screen bg-[#F8FAFC] text-slate-900 select-none overflow-hidden font-sans text-xs flex flex-col"
+    class="fixed inset-0 z-50 h-[100dvh] w-screen bg-[#F8FAFC] text-slate-900 select-none overflow-hidden font-sans text-xs flex flex-col"
   >
     <!-- Ambient Atmospheric Glow -->
     <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -12,7 +12,7 @@
     </div>
 
     <!-- Top Clean HUD Toolbar -->
-    <header class="relative z-40 h-14 px-3 sm:px-5 flex items-center justify-between pointer-events-auto bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-2xs">
+    <header class="relative z-40 min-h-14 py-1.5 px-2.5 sm:px-5 flex items-center justify-between gap-1.5 pointer-events-auto bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-2xs">
       <!-- Left: Navigation, Node Count & Reset Center -->
       <div class="flex items-center gap-2">
         <NuxtLink
@@ -31,7 +31,7 @@
       </div>
 
       <!-- Center: 4 View Modes, Math Layout Re-Center, Cascading Toggles, Zoom & Spacing -->
-      <div class="flex items-center gap-1.5 sm:gap-2 py-1">
+      <div class="flex items-center gap-1.5 sm:gap-2 py-1 overflow-x-auto min-w-0 flex-1 no-scrollbar">
         <!-- 4 Layout Engines -->
         <div class="flex items-center bg-slate-200/70 p-0.5 rounded-xl text-[11px] font-bold">
           <button
@@ -115,7 +115,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="جستجو..."
-            class="w-full bg-white border border-slate-200 rounded-xl pr-7 pl-2 py-1 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-600 shadow-2xs text-xs"
+            class="w-full bg-white border border-slate-200 rounded-xl pr-7 pl-2 py-1 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-600 shadow-2xs text-base sm:text-xs"
           />
         </div>
 
@@ -396,7 +396,7 @@
     <transition name="fade">
       <div
         v-if="showTuningPanel"
-        class="fixed bottom-5 right-5 z-40 w-72 sm:w-80 p-4 bg-white/95 backdrop-blur-2xl rounded-3xl border border-slate-200/90 shadow-2xl space-y-3.5 text-slate-800 font-sans text-xs select-none"
+        class="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-4 sm:right-5 z-40 w-72 sm:w-80 max-w-[calc(100vw-2rem)] p-4 bg-white/95 backdrop-blur-2xl rounded-3xl border border-slate-200/90 shadow-2xl space-y-3.5 text-slate-800 font-sans text-xs select-none"
       >
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div class="flex items-center gap-2">
@@ -492,9 +492,9 @@
         v-if="showJsonStudio"
         class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-2 sm:p-5 select-text font-sans"
       >
-        <div class="bg-white text-slate-800 rounded-3xl border border-slate-200 shadow-2xl w-full max-w-5xl h-[92vh] sm:h-[88vh] flex flex-col overflow-hidden text-xs">
+        <div class="bg-white text-slate-800 rounded-3xl border border-slate-200 shadow-2xl w-full max-w-5xl h-[92dvh] sm:h-[88dvh] flex flex-col overflow-hidden text-xs">
           <!-- Studio Header Bar -->
-          <div class="h-12 px-3 sm:px-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0 select-none">
+          <div class="h-12 px-3 sm:px-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 select-none">
             <div class="flex items-center gap-2">
               <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200">
                 <Icon name="mdi:layers-outline" class="w-4 h-4" />

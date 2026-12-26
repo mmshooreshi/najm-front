@@ -8,7 +8,7 @@
         <p class="text-sm text-slate-500 mt-1">اتصال ربات بله و تلگرام، مدیریت گیرنده‌ها و ارسال سریع پیام</p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center p-1 rounded-xl bg-white border border-slate-200 text-xs">
           <button
             type="button"
@@ -62,13 +62,13 @@
 
           <div class="space-y-2">
             <label class="block font-bold text-slate-700 text-xs">توکن ربات (Bot Token)</label>
-            <div class="flex gap-2">
+            <div class="flex flex-col sm:flex-row gap-2">
               <input
                 v-model="botConfig.bale.botToken"
                 type="text"
                 dir="ltr"
                 placeholder="توکن ربات بله را وارد کنید..."
-                class="flex-1 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm focus:border-najmgreen focus:outline-none"
+                class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-base sm:text-sm focus:border-najmgreen focus:outline-none"
               />
               <button
                 type="button"
@@ -134,13 +134,13 @@
 
           <div class="space-y-2">
             <label class="block font-bold text-slate-700 text-xs">توکن ربات (Bot Token)</label>
-            <div class="flex gap-2">
+            <div class="flex flex-col sm:flex-row gap-2">
               <input
                 v-model="botConfig.telegram.botToken"
                 type="text"
                 dir="ltr"
                 placeholder="123456:ABC..."
-                class="flex-1 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm focus:border-najmgreen focus:outline-none"
+                class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-base sm:text-sm focus:border-najmgreen focus:outline-none"
               />
               <button
                 type="button"
@@ -253,7 +253,7 @@
               class="p-2 rounded-lg border text-[11px] flex flex-wrap items-center justify-between gap-2"
               :class="res.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'"
             >
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold">{{ res.ok ? '✓ ارسال موفق' : '✕ ناموفق' }}</span>
                 <span>{{ res.label || res.chatTitle || res.chatId }}</span>
                 <span class="font-mono text-[10px] opacity-75" dir="ltr">({{ res.platform }} · {{ res.chatId }})</span>
@@ -267,7 +267,7 @@
 
         <!-- Manual Quick Add Target -->
         <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100">
-          <div class="w-40 shrink-0">
+          <div class="w-full sm:w-40 shrink-0">
             <DashSelect
               v-model="newTarget.platform"
               :options="[
@@ -276,8 +276,8 @@
               ]"
             />
           </div>
-          <input v-model="newTarget.label" type="text" placeholder="عنوان (مثلاً: گروه فروش)" class="h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm flex-1 min-w-[160px] focus:border-najmgreen focus:outline-none" />
-          <input v-model="newTarget.chatId" type="text" dir="ltr" placeholder="Chat ID (مثلاً -100123456)" class="h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm flex-1 min-w-[180px] focus:border-najmgreen focus:outline-none" />
+          <input v-model="newTarget.label" type="text" placeholder="عنوان (مثلاً: گروه فروش)" class="h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm flex-1 min-w-[160px] focus:border-najmgreen focus:outline-none" />
+          <input v-model="newTarget.chatId" type="text" dir="ltr" placeholder="Chat ID (مثلاً -100123456)" class="h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-base sm:text-sm flex-1 min-w-[180px] focus:border-najmgreen focus:outline-none" />
           <button
             type="button"
             @click="addManualTarget"
@@ -339,7 +339,7 @@
                 <span class="text-[11px]">فعال</span>
               </label>
             </div>
-            <input v-model="botConfig.whatsapp.webhookUrl" type="url" dir="ltr" placeholder="https://..." class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs" />
+            <input v-model="botConfig.whatsapp.webhookUrl" type="url" dir="ltr" placeholder="https://..." class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-base sm:text-xs" />
           </div>
 
           <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
@@ -393,11 +393,11 @@
               : 'bg-slate-50 border-slate-200/80'"
           >
             <template v-if="editingPresetId === tpl.id">
-              <div class="grid grid-cols-2 gap-2">
-                <input v-model="tpl.title" type="text" placeholder="عنوان پریست" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-bold" />
-                <input v-model="tpl.tag" type="text" placeholder="برچسب (فروش، طراحی...)" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input v-model="tpl.title" type="text" placeholder="عنوان پریست" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-bold" />
+                <input v-model="tpl.tag" type="text" placeholder="برچسب (فروش، طراحی...)" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
               </div>
-              <textarea v-model="tpl.text" rows="3" class="w-full p-2 rounded-lg bg-white border border-slate-200 text-xs leading-relaxed" />
+              <textarea v-model="tpl.text" rows="3" class="w-full p-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs leading-relaxed" />
               <div class="flex justify-end gap-1.5">
                 <button
                   type="button"
@@ -480,24 +480,24 @@
         <div v-if="sendChannel === 'whatsapp'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
             <label class="font-bold text-slate-700">نام مشتری (جایگزین [نام]):</label>
-            <input v-model="customerName" type="text" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200" />
+            <input v-model="customerName" type="text" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs" />
           </div>
           <div class="space-y-1">
             <label class="font-bold text-slate-700">شماره موبایل:</label>
-            <input v-model="customerPhone" type="text" dir="ltr" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono" />
+            <input v-model="customerPhone" type="text" dir="ltr" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-base sm:text-xs" />
           </div>
         </div>
 
         <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
             <label class="font-bold text-slate-700">نام مخاطب (اختیاری برای [نام]):</label>
-            <input v-model="customerName" type="text" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200" />
+            <input v-model="customerName" type="text" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs" />
           </div>
           <div class="space-y-1">
             <label class="font-bold text-slate-700">گیرنده در {{ sendChannel === 'bale' ? 'بله' : 'تلگرام' }} (Chat ID):</label>
-            <div class="flex gap-2">
-              <input v-model="directChatId" type="text" dir="ltr" placeholder="مثلاً 333379709" class="flex-1 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm focus:border-najmgreen focus:outline-none" />
-              <div v-if="channelTargets.length > 0" class="w-44 shrink-0">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input v-model="directChatId" type="text" dir="ltr" placeholder="مثلاً 333379709" class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-base sm:text-sm focus:border-najmgreen focus:outline-none" />
+              <div v-if="channelTargets.length > 0" class="w-full sm:w-44 shrink-0">
                 <DashSelect
                   :model-value="directChatId"
                   :options="channelTargets.map(t => ({ value: t.chatId, label: t.label }))"
@@ -509,13 +509,13 @@
           </div>
         </div>
 
-        <textarea v-model="messageBody" rows="6" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 leading-relaxed"></textarea>
+        <textarea v-model="messageBody" rows="6" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 leading-relaxed text-base sm:text-xs"></textarea>
 
         <div v-if="directSendResult" class="p-2.5 rounded-xl border text-[11px] flex items-center justify-between" :class="directSendResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'">
           <span>{{ directSendResult.ok ? `✓ پیام ارسال شد (message_id: ${directSendResult.messageId || '-'})` : `✕ خطا: ${directSendResult.error}` }}</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button
             v-if="sendChannel === 'whatsapp'"
             type="button"
@@ -552,7 +552,7 @@
       class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
       @click.self="editingEventKey = null"
     >
-      <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-6 space-y-5 max-h-[90dvh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
           <div>
             <h3 class="text-base font-bold text-slate-900">
@@ -585,7 +585,7 @@
           <textarea
             v-model="getEventRule(editingEventKey).template"
             rows="6"
-            class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm leading-relaxed focus:border-najmgreen focus:outline-none"
+            class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm leading-relaxed focus:border-najmgreen focus:outline-none"
           />
         </div>
 

@@ -12,7 +12,7 @@
 
     <!-- Page Wrapper -->
     <div class="bg-najmback w-full overflow-x-clip min-h-[100svh] pt-16 sm:pt-20 flex flex-col justify-between">
-      <main class="w-full overflow-x-clip mx-auto flex-grow">
+      <main class="w-full mx-auto flex-grow">
         <slot />
       </main>
       <Footer2 />

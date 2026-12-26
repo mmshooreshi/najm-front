@@ -90,7 +90,7 @@ export function isBotUserAgent(ua?: string | null): boolean {
   if (!ua) return false
   const lower = ua.toLowerCase()
   return (
-    /bot\b|crawler|spider|slurp|mediapartners|adsbot|google-inspectiontool|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|ptst\/|gtmetrix|pingdom|uptimerobot|statuscake|datadog|curl\/|wget\/|python-requests|python-urllib|httpx|aiohttp|axios\/|node-fetch|undici|go-http-client|java\/|okhttp|facebookexternalhit|facebot|whatsapp|telegrambot|discordbot|twitterbot|linkedinbot|slackbot|applebot|yandex|bingpreview|bingbot|duckduckbot|baiduspider|semrush|ahrefs|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|perplexitybot|oai-searchbot/i.test(
+    /bot\b|crawler|spider|slurp|mediapartners|adsbot|google-inspectiontool|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|headless|puppeteer|playwright|selenium|scrapy|ptst\/|gtmetrix|pingdom|uptimerobot|statuscake|datadog|curl\/|wget\/|python-requests|python-urllib|httpx|aiohttp|axios\/|node-fetch|undici|go-http-client|java\/|okhttp|facebookexternalhit|facebot|whatsapp|telegrambot|discordbot|twitterbot|linkedinbot|slackbot|applebot|yandex|bingpreview|bingbot|duckduckbot|baiduspider|semrush|ahrefs|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|anthropic|chatgpt-user|perplexitybot|oai-searchbot/i.test(
       lower
     )
   )

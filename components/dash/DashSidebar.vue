@@ -55,7 +55,7 @@
         @click="onNavClick"
         class="flex items-center rounded-xl text-xs font-semibold transition-all duration-150 group cursor-pointer"
         :class="[
-          isCollapsed && !isMobile ? 'w-10 h-10 mx-auto justify-center px-0' : 'gap-3 px-3 py-2.5',
+          isCollapsed && !isMobile ? 'w-10 h-10 mx-auto justify-center px-0' : 'gap-3 px-3 py-2.5 min-h-[42px]',
           route.path === item.to || (item.to !== '/dash' && route.path.startsWith(item.to))
             ? 'bg-najmgreen text-white shadow-xs font-bold'
             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -74,7 +74,7 @@
     </nav>
 
     <!-- Bottom Actions -->
-    <div class="p-3 border-t border-slate-200 space-y-2 bg-slate-50/80">
+    <div class="p-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] border-t border-slate-200 space-y-2 bg-slate-50/80">
       <NuxtLink
         v-if="canVisualEdit"
         to="/?edit=true"

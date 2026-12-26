@@ -39,7 +39,7 @@
       <!-- Controls & Filter Toolbar -->
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <!-- Time Range Selector -->
-        <div class="flex items-center p-0.5 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs">
+        <div class="flex items-center max-w-full overflow-x-auto no-scrollbar p-0.5 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs">
           <button
             v-for="opt in timeRangeOptions"
             :key="opt.value"
@@ -677,9 +677,9 @@
       </div>
 
       <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <h3 class="text-sm font-bold text-slate-900">وضعیت سئو و ترجمه‌ی تک‌تک صفحات</h3>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <a
               href="/sitemap.xml"
               target="_blank"
@@ -702,7 +702,7 @@
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="w-full text-xs text-right">
+          <table class="w-full min-w-[680px] text-xs text-right">
             <thead>
               <tr class="text-slate-500 border-b border-slate-200">
                 <th class="py-2.5 px-3">صفحه</th>
@@ -953,7 +953,7 @@
       v-if="isAliasModalOpen"
       class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-[999999] flex items-center justify-center p-4"
     >
-      <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl">
+      <div class="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-xl">
         <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
           <AdminIcon name="pencil" class="w-4 h-4 text-emerald-700" />
           تغییر نام مستعار کاربر / دستگاه
@@ -962,7 +962,7 @@
           v-model="aliasInputText"
           type="text"
           placeholder="نام مستعار را وارد کنید..."
-          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
+          class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
           @keyup.enter="saveAlias"
         />
         <div class="flex items-center justify-end gap-2 pt-2">

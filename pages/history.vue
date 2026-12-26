@@ -1,8 +1,8 @@
 <!-- pages/history.vue -->
 <template>
-  <div dir="rtl" class="min-h-screen bg-najmback pb-20 sm:pb-28 text-gray-800">
+  <div dir="rtl" class="min-h-[100svh] bg-najmback pb-20 sm:pb-28 text-gray-800">
     <!-- Hero Header -->
-    <header class="pt-20 sm:pt-24 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center space-y-3 sm:space-y-4">
+    <header class="pt-6 sm:pt-12 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center space-y-3 sm:space-y-4">
       <span class="inline-block px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 text-d4">
         {{ ui?.stats || 'روایت ۲۵ سال تعالی صنعتی (۱۹۹۹ — ۲۰۲۶)' }}
       </span>

@@ -7,15 +7,15 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 font-d4"
       @click.self="close"
     >
-      <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+      <div class="bg-white w-full max-w-md max-h-[90dvh] flex flex-col rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
               <AdminIcon name="key" class="w-4 h-4" />
             </div>
-            <div>
+            <div class="min-w-0">
               <h3 class="text-sm font-bold text-slate-900">تغییر گذرواژه ادمین</h3>
-              <p class="text-[11px] text-slate-500">{{ admin.name }} ({{ admin.email }})</p>
+              <p class="text-[11px] text-slate-500 truncate">{{ admin.name }} ({{ admin.email }})</p>
             </div>
           </div>
           <button
@@ -27,7 +27,7 @@
           </button>
         </div>
 
-        <form @submit.prevent="submit" class="p-5 space-y-4">
+        <form @submit.prevent="submit" class="p-5 space-y-4 overflow-y-auto">
           <div v-if="errorMsg" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
             {{ errorMsg }}
           </div>
@@ -42,7 +42,7 @@
                 required
                 minlength="8"
                 placeholder="حداقل ۸ کاراکتر..."
-                class="flex-1 h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left font-mono"
+                class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left font-mono"
               />
               <button
                 type="button"

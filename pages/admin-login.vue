@@ -229,11 +229,15 @@ async function onSubmit() {
     const redirectTo = (route.query.redirect as string) || '/dash'
     window.location.href = redirectTo
   } catch (err: any) {
-    const msg = err?.data?.message || err?.statusMessage || err?.message || 'خطای ناشناخته'
-    errorMsg.value =
-      msg === 'Failed to authenticate.' || msg.includes('401')
-        ? 'ایمیل یا گذرواژه اشتباه است.'
-        : msg
+    const status = err?.statusCode || err?.response?.status
+    const msg = err?.data?.message || err?.statusMessage || err?.message || ''
+    if (status === 504 || status === 502 || status === 503 || msg.includes('504') || msg.includes('timeout')) {
+      errorMsg.value = 'پاسخی از سرور دریافت نشد (Timeout). لطفاً چند لحظه دیگر دوباره تلاش کنید.'
+    } else if (msg === 'Failed to authenticate.' || status === 401 || msg.includes('401')) {
+      errorMsg.value = 'ایمیل یا گذرواژه اشتباه است.'
+    } else {
+      errorMsg.value = 'خطا در برقراری ارتباط با سرور. لطفاً دوباره تلاش کنید.'
+    }
   } finally {
     isLoading.value = false
   }

@@ -14,12 +14,12 @@
         dir="rtl"
         @click.self="$emit('update:modelValue', false)"
       >
-        <div class="w-full max-w-xl bg-white h-full shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
+        <div class="w-full max-w-xl bg-white h-[100dvh] shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
           <!-- Drawer Header -->
-          <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between gap-4 bg-slate-50/70">
+          <div class="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-slate-100 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 bg-slate-50/70">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <h3 class="text-base font-bold text-slate-900">مرور گام‌به‌گام مسیر کاربر</h3>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">مرور گام‌به‌گام مسیر کاربر</h3>
                 <span v-if="detail?.summary" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                   {{ toFa(detail.events?.length || 0) }} رویداد
                 </span>
@@ -45,7 +45,7 @@
           </div>
 
           <!-- Body -->
-          <div class="flex-1 overflow-y-auto p-6 space-y-6">
+          <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-6">
             <div v-if="loading && !detail" class="py-16 text-center text-sm text-slate-400">
               در حال بارگذاری مسیر کاربر...
             </div>

@@ -7,7 +7,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-5 font-d4"
       @click.self="close"
     >
-      <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-white w-full max-w-4xl max-h-[92dvh] rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
         <!-- Modal Header -->
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 bg-slate-50/70">
           <div class="flex items-center gap-2.5">
@@ -49,7 +49,7 @@
                 type="text"
                 required
                 placeholder="مثلاً: سارا محمدی"
-                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen"
+                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:border-najmgreen"
               />
             </div>
 
@@ -61,7 +61,7 @@
                 dir="ltr"
                 required
                 placeholder="user@chapenajm.com"
-                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left"
+                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left"
               />
             </div>
 
@@ -71,7 +71,7 @@
                 v-model="form.title"
                 type="text"
                 placeholder="مثلاً: کارشناس فروش و استعلام"
-                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen"
+                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:border-najmgreen"
               />
             </div>
 
@@ -82,7 +82,7 @@
                 type="text"
                 dir="ltr"
                 placeholder="0912..."
-                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left"
+                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left"
               />
             </div>
 
@@ -101,7 +101,7 @@
                 v-model="form.roleLabel"
                 type="text"
                 :placeholder="defaultRoleLabel"
-                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen"
+                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:border-najmgreen"
               />
             </div>
 
@@ -115,7 +115,7 @@
                   required
                   minlength="8"
                   placeholder="••••••••"
-                  class="flex-1 h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left font-mono"
+                  class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:border-najmgreen text-left font-mono"
                 />
                 <button
                   type="button"
@@ -155,7 +155,7 @@
           <!-- Section 2: Corporate Email (@chapenajm.com) -->
           <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <AdminIcon name="mail" class="w-4 h-4 text-najmgreen" />
                 <h4 class="text-xs sm:text-sm font-bold text-slate-900">ایمیل سازمانی (@chapenajm.com)</h4>
               </div>
@@ -175,9 +175,9 @@
                     v-model="form.mailboxLocalPart"
                     type="text"
                     placeholder="name"
-                    class="flex-1 h-9 px-3 rounded-l-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-najmgreen font-mono"
+                    class="flex-1 min-w-0 h-9 px-3 rounded-l-xl border border-slate-200 bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:border-najmgreen font-mono"
                   />
-                  <span class="h-9 px-2.5 flex items-center bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl text-xs text-slate-600 font-mono">
+                  <span class="h-9 px-2.5 flex items-center bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl text-xs text-slate-600 font-mono shrink-0">
                     @chapenajm.com
                   </span>
                 </div>
@@ -188,7 +188,7 @@
                     dir="ltr"
                     list="existing-mailboxes"
                     placeholder="user@chapenajm.com"
-                    class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-najmgreen text-left font-mono"
+                    class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:border-najmgreen text-left font-mono"
                   />
                   <datalist id="existing-mailboxes">
                     <option v-for="mb in availableMailboxes" :key="mb" :value="mb" />
@@ -202,7 +202,7 @@
                   v-model="form.mailboxSignature"
                   type="text"
                   placeholder="چاپ و بسته‌بندی نجم"
-                  class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-najmgreen"
+                  class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:border-najmgreen"
                 />
               </div>
             </div>
@@ -217,7 +217,7 @@
                   مشخص کنید این ادمین دقیقاً کدام صفحات داشبورد و کدام عملیات را ببیند یا انجام دهد.
                 </p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   @click="applyRolePreset"
@@ -292,7 +292,7 @@
               v-model="form.notes"
               rows="2"
               placeholder="توضیحات درباره محدوده مسئولیت این کاربر..."
-              class="w-full p-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-najmgreen"
+              class="w-full p-3 rounded-xl border border-slate-200 bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:border-najmgreen"
             ></textarea>
           </div>
         </form>

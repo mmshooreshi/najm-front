@@ -1,16 +1,16 @@
 <!-- pages/blog/index.vue -->
 <template>
-  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-screen bg-najmback pb-20 sm:pb-28 text-gray-800">
+  <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] bg-najmback pb-20 sm:pb-28 text-gray-800">
     <!-- Header -->
-    <header class="pt-20 sm:pt-24 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center space-y-3 sm:space-y-4">
+    <header class="pt-6 sm:pt-12 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center space-y-3 sm:space-y-4">
       <span class="inline-block px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 text-d4">
-        دانشنامه و مقالات تخصصی چاپ و بسته‌بندی
+        {{ ui?.badge || tr('دانشنامه و مقالات تخصصی چاپ و بسته‌بندی', 'Printing & Packaging Knowledge Hub', 'موسوعة ومقالات الطباعة والتغليف التخصصية') }}
       </span>
-      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight text-d4">
-        وبلاگ تخصصی مجتمع چاپ نجم
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-[1.45] sm:leading-snug text-d4">
+        {{ ui?.title || tr('وبلاگ تخصصی مجتمع چاپ نجم', 'Najm Printing & Packaging Technical Blog', 'المدونة التخصصية لمجمع نجم للطباعة') }}
       </h1>
       <p class="text-xs sm:text-sm text-gray-600 max-w-2xl mx-auto leading-relaxed">
-        جدیدترین مقالات، راهنماهای انتخاب متریال مقوا، تکنیک‌های پیشرفته پس از چاپ، مقایسه‌های فنی و استانداردهای طراحی بسته‌بندی صادراتی.
+        {{ ui?.subtitle || tr('جدیدترین مقالات، راهنماهای انتخاب متریال مقوا، تکنیک‌های پیشرفته پس از چاپ، مقایسه‌های فنی و استانداردهای طراحی بسته‌بندی صادراتی.', 'Guides on paperboard selection, post-press finishing, technical comparisons, and export packaging engineering standards.', 'أحدث المقالات وأدلة اختيار الكرتون وتقنيات التشطيب بعد الطباعة ومعايير تصميم التغليف التصديري.') }}
       </p>
 
       <!-- Category Filter Pills (Swipeable on mobile) -->
@@ -100,7 +100,7 @@ import { useDynamicPosts } from '~/composables/useDynamicData'
 import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
 
-const { isRTL } = useLocale()
+const { isRTL, tr } = useLocale()
 
 definePageMeta({
   name: 'وبلاگ و مقالات آموزشی - چاپ نجم',
@@ -121,11 +121,11 @@ const selectedCategory = ref('all')
 const { posts: remotePosts } = useDynamicPosts(selectedCategory)
 
 const categories = computed(() => ui.value?.categories || [
-  { id: 'all', label: 'همه مقالات' },
-  { id: 'materials', label: 'متریال و انواع مقوا' },
-  { id: 'packaging', label: 'طراحی ساختار بسته‌بندی' },
-  { id: 'finishing', label: 'تکنیک‌های چاپ و پس از چاپ' },
-  { id: 'export', label: 'استانداردهای صادراتی' }
+  { id: 'all', label: tr('همه مقالات', 'All Articles', 'جميع المقالات') },
+  { id: 'materials', label: tr('متریال و انواع مقوا', 'Paperboard & Materials', 'الخامات وأنواع الكرتون') },
+  { id: 'packaging', label: tr('طراحی ساختار بسته‌بندی', 'Structural Packaging', 'التصميم الهيكلي للتغليف') },
+  { id: 'finishing', label: tr('تکنیک‌های چاپ و پس از چاپ', 'Print & Post-Press', 'تقنيات الطباعة والتشطيب') },
+  { id: 'export', label: tr('استانداردهای صادراتی', 'Export Standards', 'معايير التصدير') }
 ])
 
 const fallbackPosts = [

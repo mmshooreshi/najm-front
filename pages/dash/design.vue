@@ -49,7 +49,7 @@
             <input
               v-model="colors.najmGreen"
               type="text"
-              class="w-full h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-900"
+              class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono text-slate-900"
             />
           </div>
 
@@ -66,7 +66,7 @@
             <input
               v-model="colors.najmBack"
               type="text"
-              class="w-full h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-900"
+              class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono text-slate-900"
             />
           </div>
         </div>
@@ -95,7 +95,7 @@
             </p>
           </div>
 
-          <div class="flex items-center gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
               class="px-3.5 py-1.5 rounded-xl text-slate-900 text-xs font-bold shadow-xs transition-all font-d4 cursor-pointer"

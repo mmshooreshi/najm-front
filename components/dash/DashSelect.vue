@@ -34,7 +34,7 @@
         ref="menuRef"
         :dir="dir"
         :style="menuStyle"
-        class="fixed z-[9999] max-h-60 overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-lg p-1 space-y-0.5 font-d4"
+        class="fixed z-[9999] max-h-[min(15rem,45dvh)] overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-lg p-1 space-y-0.5 font-d4"
         @click.stop
       >
         <button
@@ -108,11 +108,13 @@ function updatePosition() {
   const menuHeight = Math.min(240, normalizedOptions.value.length * 36 + 10)
   const spaceBelow = window.innerHeight - rect.bottom
   const openUp = spaceBelow < menuHeight + 8 && rect.top > menuHeight
+  const width = Math.min(Math.max(rect.width, 150), window.innerWidth - 16)
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))
 
   menuStyle.value = {
-    left: `${rect.left}px`,
-    width: `${Math.max(rect.width, 150)}px`,
-    top: openUp ? `${rect.top - menuHeight - 4}px` : `${rect.bottom + 4}px`
+    left: `${left}px`,
+    width: `${width}px`,
+    top: openUp ? `${Math.max(8, rect.top - menuHeight - 4)}px` : `${rect.bottom + 4}px`
   }
 }
 
