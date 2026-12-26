@@ -1,6 +1,14 @@
 <!-- pages/dash/traffic.vue -->
 <template>
-  <div class="space-y-4 select-none font-d4 text-slate-900">
+  <div class="relative space-y-4 select-none font-d4 text-slate-900">
+    <!-- Sleek Live Progress Bar (shows non-blocking background fetches) -->
+    <div
+      class="sticky top-0 z-30 -mb-4 h-0.5 w-full overflow-hidden rounded-full transition-opacity duration-200 pointer-events-none"
+      :class="(loading || visitorsLoading || liveLoading) ? 'opacity-100' : 'opacity-0'"
+    >
+      <div class="h-full w-1/3 rounded-full bg-gradient-to-r from-emerald-400 via-najmgreen to-emerald-400 traffic-progress-bar"></div>
+    </div>
+
     <!-- Top Unified Command Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2.5">
       <!-- Live Status Cluster -->
@@ -41,22 +49,6 @@
 
       <!-- Primary Controls -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Time Range Selector -->
-        <div class="flex items-center max-w-full overflow-x-auto no-scrollbar p-0.5 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs">
-          <button
-            v-for="opt in timeRangeOptions"
-            :key="opt.value"
-            type="button"
-            @click="changeTimeRange(opt.value)"
-            class="px-2.5 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-            :class="selectedTimeRange === opt.value
-              ? 'bg-najmgreen text-white shadow-xs'
-              : 'text-slate-500 hover:text-slate-900'"
-          >
-            {{ opt.label }}
-          </button>
-        </div>
-
         <!-- Export CSV Button -->
         <button
           type="button"
@@ -85,13 +77,52 @@
         <!-- Refresh Button -->
         <button
           type="button"
-          @click="fetchData"
-          class="h-8 min-w-[92px] justify-center px-3 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs whitespace-nowrap"
-          :disabled="loading"
+          @click="forceRefreshAll"
+          class="h-8 min-w-[96px] justify-center px-3 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-xs whitespace-nowrap"
+          :disabled="loading && visitorsLoading"
         >
-          <AdminIcon name="refresh" class="w-3.5 h-3.5 shrink-0" :class="{ 'animate-spin': loading || (activeTab === 'visitors' && visitorsLoading) }" />
-          <span>{{ loading ? 'دریافت...' : 'بروزرسانی' }}</span>
+          <AdminIcon name="refresh" class="w-3.5 h-3.5 shrink-0" :class="{ 'animate-spin': loading || visitorsLoading }" />
+          <span>{{ (loading || visitorsLoading) ? 'بروزرسانی...' : 'بروزرسانی' }}</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Interactive Draggable Time Range Bar -->
+    <div class="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2.5">
+      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <button
+          v-for="opt in timeRangeOptions"
+          :key="opt.value"
+          type="button"
+          @click="changeTimeRange(opt.value)"
+          class="flex-1 min-w-[58px] py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap text-center active:scale-95"
+          :class="selectedTimeRange === opt.value
+            ? 'bg-najmgreen text-white shadow-xs'
+            : hasRangeCached(opt.value)
+              ? 'text-slate-700 bg-emerald-50/60 hover:bg-emerald-50'
+              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'"
+          :title="hasRangeCached(opt.value) ? `${opt.label} (در حافظه — نمایش آنی)` : opt.label"
+        >
+          <span>{{ opt.label }}</span>
+        </button>
+      </div>
+      <div class="relative flex items-center px-1.5">
+        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden pointer-events-none">
+          <div
+            class="h-full rounded-full bg-najmgreen transition-all duration-150"
+            :style="{ width: `${timeRangeProgressPct}%` }"
+          ></div>
+        </div>
+        <input
+          type="range"
+          min="0"
+          :max="timeRangeOptions.length - 1"
+          step="1"
+          :value="timeRangeIndex"
+          @input="onTimeRangeSliderInput"
+          aria-label="انتخاب بازه زمانی آمار بازدید"
+          class="traffic-range-slider absolute inset-0 w-full h-5 -top-1.5 cursor-pointer appearance-none bg-transparent"
+        />
       </div>
     </div>
 
@@ -840,7 +871,7 @@
     <template v-if="activeTab === 'visitors'">
       <DashTelemetryVisitors
         :visitors="visitorsList"
-        :loading="visitorsLoading || loading"
+        :loading="visitorsLoading && visitorsList.length === 0"
         :auth-headers="getAuthHeaders()"
         :show-excluded="showExcludedVisitors"
         :current-fingerprint="ownerStatus.fingerprint || ''"
@@ -1229,7 +1260,7 @@ const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitors'
 const visitorsList = ref<UniqueVisitorSummary[]>([])
 const visitorsLoading = ref(false)
 const syncHealth = ref<{ mode?: string; pendingRetryCount?: number; lastHydrateAt?: number; lastSyncAt?: number } | null>(null)
-const selectedTimeRange = ref<'1h' | '24h' | '7d' | '30d' | 'all'>('all')
+const selectedTimeRange = ref<'1h' | '2h' | '4h' | '24h' | '7d' | '30d' | 'all'>('all')
 const excludeAdmin = ref(true)
 const loading = ref(false)
 const liveLoading = ref(false)
@@ -1311,13 +1342,128 @@ const isAliasModalOpen = ref(false)
 const targetFpToAlias = ref('')
 const aliasInputText = ref('')
 
-const timeRangeOptions = [
-  { label: 'همه', value: 'all' },
-  { label: '۳۰ روز', value: '30d' },
-  { label: '۷ روز', value: '7d' },
+const timeRangeOptions: Array<{ label: string; value: '1h' | '2h' | '4h' | '24h' | '7d' | '30d' | 'all' }> = [
+  { label: '۱ ساعت', value: '1h' },
+  { label: '۲ ساعت', value: '2h' },
+  { label: '۴ ساعت', value: '4h' },
   { label: '۲۴ ساعت', value: '24h' },
-  { label: '۱ ساعت', value: '1h' }
+  { label: '۷ روز', value: '7d' },
+  { label: '۳۰ روز', value: '30d' },
+  { label: 'همه', value: 'all' }
 ]
+
+const timeRangeIndex = computed(() => {
+  const idx = timeRangeOptions.findIndex((o) => o.value === selectedTimeRange.value)
+  return idx >= 0 ? idx : timeRangeOptions.length - 1
+})
+
+const timeRangeProgressPct = computed(() => {
+  const max = Math.max(1, timeRangeOptions.length - 1)
+  return (timeRangeIndex.value / max) * 100
+})
+
+// Client-side stale-while-revalidate cache (memory + sessionStorage)
+const TRAFFIC_CACHE_TTL_MS = 3 * 60 * 1000
+const trafficMemCache = new Map<string, { stats: Partial<TrafficStatsOverview>; sessions: SessionSummary[]; syncHealth?: any; ts: number }>()
+const visitorsMemCache = new Map<string, { visitors: UniqueVisitorSummary[]; ts: number }>()
+const cachedRangeKeys = ref<Record<string, boolean>>({})
+let sliderDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
+function getTrafficCacheKey(range = selectedTimeRange.value): string {
+  return `${range}|${showExcludedVisitors.value ? 'inc' : 'exc'}|${excludeAdmin.value ? '1' : '0'}|${activeUtmFilter.value || ''}`
+}
+
+function getVisitorsCacheKey(range = selectedTimeRange.value): string {
+  return `${range}|${showExcludedVisitors.value ? 'inc' : 'exc'}|${excludeAdmin.value ? '1' : '0'}`
+}
+
+function readTrafficCache(key: string) {
+  const mem = trafficMemCache.get(key)
+  if (mem) return mem
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      const raw = sessionStorage.getItem(`najm_tc_${key}`)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed && parsed.stats) {
+          trafficMemCache.set(key, parsed)
+          return parsed
+        }
+      }
+    } catch {}
+  }
+  return null
+}
+
+function writeTrafficCache(key: string, data: { stats: Partial<TrafficStatsOverview>; sessions: SessionSummary[]; syncHealth?: any; ts: number }) {
+  trafficMemCache.set(key, data)
+  const rangePart = key.split('|')[0]
+  cachedRangeKeys.value = { ...cachedRangeKeys.value, [rangePart]: true }
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.setItem(`najm_tc_${key}`, JSON.stringify(data))
+    } catch {}
+  }
+}
+
+function readVisitorsCache(key: string) {
+  const mem = visitorsMemCache.get(key)
+  if (mem) return mem
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      const raw = sessionStorage.getItem(`najm_vc_${key}`)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed && Array.isArray(parsed.visitors)) {
+          visitorsMemCache.set(key, parsed)
+          return parsed
+        }
+      }
+    } catch {}
+  }
+  return null
+}
+
+function writeVisitorsCache(key: string, visitors: UniqueVisitorSummary[]) {
+  const entry = { visitors, ts: Date.now() }
+  visitorsMemCache.set(key, entry)
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.setItem(`najm_vc_${key}`, JSON.stringify(entry))
+    } catch {}
+  }
+}
+
+function hasRangeCached(range: string): boolean {
+  return Boolean(cachedRangeKeys.value[range])
+}
+
+function hydrateFromCacheForRange(range: string): boolean {
+  const tKey = getTrafficCacheKey(range)
+  const tc = readTrafficCache(tKey)
+  if (tc) {
+    stats.value = tc.stats
+    if (Array.isArray(tc.sessions)) sessions.value = tc.sessions
+    if (tc.syncHealth) syncHealth.value = tc.syncHealth
+    trafficHydrated.value = true
+    cachedRangeKeys.value = { ...cachedRangeKeys.value, [range]: true }
+  }
+  const vKey = getVisitorsCacheKey(range)
+  const vc = readVisitorsCache(vKey)
+  if (vc) {
+    visitorsList.value = vc.visitors
+  }
+  return Boolean(tc)
+}
+
+function forceRefreshAll() {
+  void fetchData(false)
+  if (activeTab.value === 'visitors') {
+    void fetchVisitors(true)
+  } else if (activeTab.value === 'live') {
+    void fetchLiveStats(false)
+  }
+}
 
 import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
 
@@ -1386,7 +1532,16 @@ function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitor
   }
 }
 
-async function fetchVisitors() {
+async function fetchVisitors(force = false) {
+  const cacheKey = getVisitorsCacheKey()
+  const cached = readVisitorsCache(cacheKey)
+  if (cached && cached.visitors.length > 0 && visitorsList.value.length === 0) {
+    visitorsList.value = cached.visitors
+  }
+  if (!force && cached && Date.now() - cached.ts < TRAFFIC_CACHE_TTL_MS) {
+    visitorsList.value = cached.visitors
+    return
+  }
   visitorsLoading.value = true
   try {
     const params = new URLSearchParams()
@@ -1404,7 +1559,10 @@ async function fetchVisitors() {
       credentials: 'include',
       headers: getAuthHeaders()
     })
-    if (res?.visitors) visitorsList.value = res.visitors
+    if (Array.isArray(res?.visitors)) {
+      visitorsList.value = res.visitors
+      writeVisitorsCache(cacheKey, res.visitors)
+    }
   } catch {
   } finally {
     visitorsLoading.value = false
@@ -1532,9 +1690,34 @@ async function fetchSeoAudit() {
   }
 }
 
-function changeTimeRange(val: any) {
+function changeTimeRange(val: '1h' | '2h' | '4h' | '24h' | '7d' | '30d' | 'all', debounceMs = 0) {
   selectedTimeRange.value = val
-  fetchData()
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('najm_traffic_range', val)
+  }
+  hydrateFromCacheForRange(val)
+
+  if (sliderDebounceTimer) {
+    clearTimeout(sliderDebounceTimer)
+    sliderDebounceTimer = null
+  }
+  const run = () => {
+    void fetchData(true)
+    if (activeTab.value === 'visitors') {
+      void fetchVisitors(true)
+    }
+  }
+  if (debounceMs > 0) {
+    sliderDebounceTimer = setTimeout(run, debounceMs)
+  } else {
+    run()
+  }
+}
+
+function onTimeRangeSliderInput(e: Event) {
+  const idx = Number((e.target as HTMLInputElement).value)
+  const opt = timeRangeOptions[idx]
+  if (opt) changeTimeRange(opt.value, 180)
 }
 
 function getAuthHeaders(): Record<string, string> {
@@ -1577,8 +1760,8 @@ function updateLastUpdatedLabel() {
 }
 
 async function fetchData(silent?: boolean | Event) {
-  const isSilent = silent === true
-  if (!isSilent) loading.value = true
+  const cacheKey = getTrafficCacheKey()
+  loading.value = true
   try {
     const headers = getAuthHeaders()
     const params = new URLSearchParams()
@@ -1613,16 +1796,19 @@ async function fetchData(silent?: boolean | Event) {
     if (sessionsRes?.sessions) {
       sessions.value = sessionsRes.sessions
     }
+    writeTrafficCache(cacheKey, {
+      stats: stats.value,
+      sessions: sessions.value,
+      syncHealth: syncHealth.value,
+      ts: Date.now()
+    })
     trafficHydrated.value = true
-    if (activeTab.value === 'visitors') {
-      void fetchVisitors()
-    }
     lastUpdatedAt.value = Date.now()
     updateLastUpdatedLabel()
   } catch (err) {
     console.error('Failed to fetch telemetry data:', err)
   } finally {
-    if (!isSilent) loading.value = false
+    loading.value = false
   }
 }
 
@@ -1839,24 +2025,72 @@ onMounted(() => {
     if (['overview', 'heatmaps', 'journeys', 'live', 'visitors', 'funnel', 'seo'].includes(savedTab)) {
       activeTab.value = savedTab
     }
+    const savedRange = localStorage.getItem('najm_traffic_range') as any
+    if (['1h', '2h', '4h', '24h', '7d', '30d', 'all'].includes(savedRange)) {
+      selectedTimeRange.value = savedRange
+    }
   }
 
-  fetchTelemetryConfig()
-  fetchOwnerStatus()
-  fetchData()
-  fetchLiveStats()
+  hydrateFromCacheForRange(selectedTimeRange.value)
+
+  void fetchTelemetryConfig()
+  void fetchOwnerStatus()
+  void fetchData(true)
+  void fetchLiveStats(true)
+  if (activeTab.value === 'visitors') {
+    void fetchVisitors(true)
+  }
   if (activeTab.value === 'seo') {
-    fetchSeoAudit()
+    void fetchSeoAudit()
   }
 
+  labelTicker = setInterval(updateLastUpdatedLabel, 5000)
   startLivePolling()
 })
 
 onBeforeUnmount(() => {
   stopLivePolling()
+  if (sliderDebounceTimer) {
+    clearTimeout(sliderDebounceTimer)
+    sliderDebounceTimer = null
+  }
   if (labelTicker) {
     clearInterval(labelTicker)
     labelTicker = null
   }
 })
 </script>
+
+<style scoped>
+@keyframes traffic-slide {
+  0% { transform: translateX(250%); }
+  100% { transform: translateX(-150%); }
+}
+.traffic-progress-bar {
+  animation: traffic-slide 1.15s ease-in-out infinite;
+}
+.traffic-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #0d5c45;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(13, 92, 69, 0.35);
+  transition: transform 0.12s ease;
+}
+.traffic-range-slider::-webkit-slider-thumb:hover,
+.traffic-range-slider::-webkit-slider-thumb:active {
+  transform: scale(1.25);
+}
+.traffic-range-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #0d5c45;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(13, 92, 69, 0.35);
+  transition: transform 0.12s ease;
+}
+</style>

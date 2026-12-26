@@ -620,7 +620,7 @@ export interface TelemetryQueryOptions {
   excludeFingerprints?: string[]
   excludePages?: string[]
   filterUtm?: string
-  timeRange?: '1h' | '24h' | '7d' | '30d' | '90d' | 'all'
+  timeRange?: '1h' | '2h' | '4h' | '24h' | '7d' | '30d' | '90d' | 'all'
   since?: string
   until?: string
 }
@@ -635,6 +635,10 @@ function getTimeRangeCutoff(timeRange?: string, since?: string): string | null {
   switch (timeRange) {
     case '1h':
       return new Date(now - 1 * 3600 * 1000).toISOString()
+    case '2h':
+      return new Date(now - 2 * 3600 * 1000).toISOString()
+    case '4h':
+      return new Date(now - 4 * 3600 * 1000).toISOString()
     case '24h':
       return new Date(now - 24 * 3600 * 1000).toISOString()
     case '7d':
@@ -1524,11 +1528,14 @@ export function getTrafficStatsOverview(
   const range = opts.timeRange || '24h'
   let hourlyTimeline: Array<{ hour: string; timestamp: string; pageviews: number; sessions: number }> = []
 
-  if (range === '1h') {
+  if (range === '1h' || range === '2h' || range === '4h') {
+    const bucketMin = range === '1h' ? 5 : range === '2h' ? 10 : 15
+    const bucketCount = range === '1h' ? 12 : range === '2h' ? 12 : 16
+    const stepMs = bucketMin * 60 * 1000
     const timelineMap = new Map<string, { pageviews: number; sessionIds: Set<string>; hourStr: string }>()
     const now = Date.now()
-    for (let m = 11; m >= 0; m--) {
-      const bucketMs = Math.floor((now - m * 5 * 60 * 1000) / (5 * 60 * 1000)) * (5 * 60 * 1000)
+    for (let m = bucketCount - 1; m >= 0; m--) {
+      const bucketMs = Math.floor((now - m * stepMs) / stepMs) * stepMs
       const d = new Date(bucketMs)
       const label = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Tehran',
@@ -1542,7 +1549,7 @@ export function getTrafficStatsOverview(
     for (const ev of events) {
       const tsMs = new Date(ev.timestamp).getTime()
       if (Number.isNaN(tsMs)) continue
-      const k = String(Math.floor(tsMs / (5 * 60 * 1000)) * (5 * 60 * 1000))
+      const k = String(Math.floor(tsMs / stepMs) * stepMs)
       if (timelineMap.has(k)) {
         const bucket = timelineMap.get(k)!
         if (ev.event_name === 'page_view') bucket.pageviews++
