@@ -147,6 +147,9 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                 </svg>
               </div>
+              <span v-if="person.role" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-najmgreen text-white text-[10px] font-bold text-d4 shadow-xs" v-editable="`team.${pIdx}.role`">
+                {{ person.role }}
+              </span>
             </div>
             <div class="space-y-1" :class="isRTL ? 'text-right' : 'text-left'">
               <h3 class="text-base font-bold text-gray-900 text-d4" v-editable="`team.${pIdx}.title`">{{ person.title }}</h3>
