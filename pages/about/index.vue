@@ -297,7 +297,11 @@ const sections = computed(() => ui.value?.nav || [
 
 function avifTeamImage(src?: string): string {
   if (!src) return ''
-  if (src === '/images/about/person-1.png' || src === '/images/about/person-2.png') {
+  if (
+    src === '/images/about/person-1.png' ||
+    src === '/images/about/person-2.png' ||
+    src === '/images/about/person-3.png'
+  ) {
     return src.replace(/\.png$/i, '.avif')
   }
   return ''
