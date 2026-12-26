@@ -1,6 +1,8 @@
 {
   "FA": {
     "badge": "درباره مجتمع چاپ و بسته‌بندی نجم",
+    "heroStaffTitle": "تیم متخصص مهندسی چاپ و تولید",
+    "heroStaffSub": "مجتمع تخصصی چاپ و بسته‌بندی نجم",
     "title": "نوآوری در چاپ افست، مهندسی در ساختار بسته‌بندی",
     "story": "مجتمع چاپ نجم با اتکا به بیش از دو دهه سابقه صنعتی، تجهیز خطوط پیشرفته هایدلبرگ و سیستم‌های تمام‌اتوماتیک پس از چاپ، به عنوان بازوی اجرایی معتبرترین برندهای دارویی، آرایشی، غذایی و صادراتی کشور فعالیت می‌کند.",
     "nav": [
@@ -81,6 +83,8 @@
   },
   "EN": {
     "badge": "About Najm Printing & Packaging Complex",
+    "heroStaffTitle": "Technical Printing & Production Engineering Team",
+    "heroStaffSub": "Najm Printing & Packaging Complex",
     "title": "Innovation in Offset Printing, Precision in Structural Packaging",
     "story": "Backed by over two decades of industrial expertise, cutting-edge Heidelberg multi-color presses, and automated post-press converting lines, Najm stands as the trusted production partner for leading pharmaceutical, cosmetic, food, and export brands.",
     "nav": [
@@ -161,6 +165,8 @@
   },
   "AR": {
     "badge": "حول مجمع مطبعة وتغليف نجم",
+    "heroStaffTitle": "فريق هندسة الطباعة والإنتاج المتخصص",
+    "heroStaffSub": "مجمع نجم المتخصص للطباعة والتغليف",
     "title": "ابتكار في طباعة الأوفست وهندسة دقيقة في هياكل التغليف",
     "story": "بفضل أكثر من عقدين من الخبرة الصناعية وامتلاك أحدث ماكينات هايدلبرغ وأنظمة ما بعد الطباعة المؤتمتة بالكامل، تعد مطبعة نجم الشريك المعتمد لأكبر العلامات التجارية في مجالات الأدوية والتجميل والأغذية والتصدير.",
     "nav": [

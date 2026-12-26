@@ -99,9 +99,9 @@
                 loading="lazy"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
-              <div class="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 text-white" :class="isRTL ? 'text-right' : 'text-left'">
-                <div class="text-xs font-bold text-d4" v-editable="'heroStaffTitle'">{{ ui?.heroStaffTitle || (isRTL ? 'تیم متخصص مهندسی چاپ و تولید' : 'Technical Printing & Production Engineering Team') }}</div>
-                <div class="text-[10px] text-white/80" v-editable="'heroStaffSub'">{{ ui?.heroStaffSub || (isRTL ? 'مجتمع تخصصی چاپ و بسته‌بندی نجم' : 'Najm Printing & Packaging Complex') }}</div>
+              <div class="absolute bottom-3 sm:bottom-4 start-3 sm:start-4 text-white" :class="isRTL ? 'text-right' : 'text-left'">
+                <div class="text-xs font-bold text-d4" v-editable="'heroStaffTitle'">{{ ui?.heroStaffTitle || tr('تیم متخصص مهندسی چاپ و تولید', 'Technical Printing & Production Engineering Team', 'فريق هندسة الطباعة والإنتاج المتخصص') }}</div>
+                <div class="text-[10px] text-white/80" v-editable="'heroStaffSub'">{{ ui?.heroStaffSub || tr('مجتمع تخصصی چاپ و بسته‌بندی نجم', 'Najm Printing & Packaging Complex', 'مجمع نجم المتخصص للطباعة والتغليف') }}</div>
               </div>
             </div>
           </div>
@@ -270,6 +270,8 @@ definePageMeta({
 
 const { language, localePath } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
+const tr = (fa: string, en: string, ar: string) =>
+  language.value === 'EN' ? en : language.value === 'AR' ? ar : fa
 
 const { ui, allUi } = usePageUI('about')
 useAdminEditable('about', allUi)
