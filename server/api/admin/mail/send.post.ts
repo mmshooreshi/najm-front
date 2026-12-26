@@ -1,6 +1,7 @@
 // server/api/admin/mail/send.post.ts
 import { defineEventHandler, readBody, getCookie, getHeader, createError } from 'h3'
 import { sendEmailViaJmap } from '~/server/utils/mailClient'
+import { getScopedMailContext } from '~/server/utils/mailAccess'
 
 export default defineEventHandler(async (event) => {
   const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
@@ -11,11 +12,19 @@ export default defineEventHandler(async (event) => {
   if (!body?.to || !body?.subject) {
     return { ok: false, error: 'گیرنده و موضوع ایمیل الزامی است.' }
   }
+
+  const { allowedMailboxes } = await getScopedMailContext(event)
+  const requestedFrom = body.from ? String(body.from).trim().toLowerCase() : undefined
+  if (requestedFrom && allowedMailboxes.length > 0 && !allowedMailboxes.includes(requestedFrom)) {
+    return { ok: false, error: 'ارسال ایمیل از این نشانی مجاز نیست.' }
+  }
+  const fromMailbox = requestedFrom || allowedMailboxes[0]
+
   return sendEmailViaJmap(
     String(body.to),
     String(body.subject),
     String(body.body || ''),
-    body.from ? String(body.from) : undefined,
+    fromMailbox,
     {
       cc: body.cc ? String(body.cc) : undefined,
       bcc: body.bcc ? String(body.bcc) : undefined,

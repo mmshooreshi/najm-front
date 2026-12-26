@@ -58,7 +58,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     description: 'آمار بازدید و ترافیک، مقالات وبلاگ، صفحات و لینک‌های سئو',
     defaultRoute: '/dash/traffic',
     canVisualEdit: true,
-    allowedRoutes: ['/dash', '/dash/traffic', '/dash/blog', '/dash/content', '/dash/links']
+    allowedRoutes: ['/dash', '/dash/mail', '/dash/traffic', '/dash/blog', '/dash/content', '/dash/links']
   },
   design: {
     id: 'design',
@@ -66,7 +66,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     description: 'بررسی سفارش‌های نیازمند فایل، قالب‌های تیغ و گالری رسانه',
     defaultRoute: '/dash/requests',
     canVisualEdit: false,
-    allowedRoutes: ['/dash', '/dash/requests', '/dash/media', '/dash/resources']
+    allowedRoutes: ['/dash', '/dash/requests', '/dash/mail', '/dash/media', '/dash/resources']
   },
   production: {
     id: 'production',
@@ -74,7 +74,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     description: 'نمای ساده و متمرکز برای پیگیری سفارش‌ها و ساخت ماکت',
     defaultRoute: '/dash/requests',
     canVisualEdit: false,
-    allowedRoutes: ['/dash', '/dash/requests']
+    allowedRoutes: ['/dash', '/dash/requests', '/dash/mail']
   },
   finance: {
     id: 'finance',
@@ -82,7 +82,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     description: 'پیگیری درخواست‌های تاییدشده و صدور پیش‌فاکتور',
     defaultRoute: '/dash/requests',
     canVisualEdit: false,
-    allowedRoutes: ['/dash', '/dash/requests']
+    allowedRoutes: ['/dash', '/dash/requests', '/dash/mail']
   }
 }
 

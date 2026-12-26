@@ -273,7 +273,7 @@ export function buildDefaultPermissionsForRole(role: DashRoleId = 'sales'): Dash
       } else if (!allowed) {
         perms[action.key] = false
       } else if (role === 'production' || role === 'finance') {
-        perms[action.key] = action.key === 'edit' && item.id === 'requests'
+        perms[action.key] = (action.key === 'edit' && item.id === 'requests') || item.id === 'mail'
       } else {
         perms[action.key] = action.key !== 'delete' && action.key !== 'restore'
       }
