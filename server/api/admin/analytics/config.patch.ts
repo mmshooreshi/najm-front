@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
       basicAnalytics: body?.basicAnalytics,
       exoticTelemetry: body?.exoticTelemetry
     },
-    ctx.token
+    ctx
   )
   return { ok: true, config }
 })

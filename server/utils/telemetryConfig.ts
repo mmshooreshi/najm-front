@@ -1,5 +1,5 @@
 // server/utils/telemetryConfig.ts
-import { DEFAULT_PB_URL, DEFAULT_PB_TOKEN } from '~/server/utils/backupClient'
+import { DEFAULT_PB_URL, DEFAULT_PB_TOKEN, pbAdminFetch, type BackupAuthContext } from '~/server/utils/backupClient'
 
 export interface TelemetryConfig {
   basicAnalytics: boolean
@@ -47,13 +47,18 @@ export async function getTelemetryConfig(): Promise<TelemetryConfig> {
   }
 }
 
-export async function setTelemetryConfig(next: Partial<TelemetryConfig>, adminToken: string): Promise<TelemetryConfig> {
-  const { pbUrl } = getPbCredentials()
-  const res: any = await $fetch(`${pbUrl}/api/collections/settings/records`, {
-    headers: { Authorization: adminToken },
-    query: { perPage: 1 },
-    timeout: 4000
-  })
+export async function setTelemetryConfig(
+  next: Partial<TelemetryConfig>,
+  ctxOrToken: BackupAuthContext | string
+): Promise<TelemetryConfig> {
+  const { pbUrl, token: fallbackToken } = getPbCredentials()
+  const adminToken = typeof ctxOrToken === 'string' ? ctxOrToken : ctxOrToken.token
+  const authCtx: BackupAuthContext =
+    typeof ctxOrToken === 'string'
+      ? { pbUrl, token: adminToken || fallbackToken, pb: null as any }
+      : ctxOrToken
+
+  const res: any = await pbAdminFetch(authCtx, '/api/collections/settings/records?perPage=1')
 
   const item = res?.items?.[0]
   const currentSocial = item?.social_links && typeof item.social_links === 'object' ? item.social_links : {}
@@ -70,16 +75,14 @@ export async function setTelemetryConfig(next: Partial<TelemetryConfig>, adminTo
   }
 
   if (item?.id) {
-    await $fetch(`${pbUrl}/api/collections/settings/records/${encodeURIComponent(item.id)}`, {
+    await pbAdminFetch(authCtx, `/api/collections/settings/records/${encodeURIComponent(item.id)}`, {
       method: 'PATCH',
-      headers: { Authorization: adminToken, 'Content-Type': 'application/json' },
-      body: { social_links: updatedSocial }
+      body: JSON.stringify({ social_links: updatedSocial })
     })
   } else {
-    await $fetch(`${pbUrl}/api/collections/settings/records`, {
+    await pbAdminFetch(authCtx, '/api/collections/settings/records', {
       method: 'POST',
-      headers: { Authorization: adminToken, 'Content-Type': 'application/json' },
-      body: { site_title: 'مجتمع چاپ و بسته‌بندی نجم', social_links: updatedSocial }
+      body: JSON.stringify({ site_title: 'مجتمع چاپ و بسته‌بندی نجم', social_links: updatedSocial })
     })
   }
 

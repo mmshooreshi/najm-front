@@ -65,6 +65,20 @@
           <span>حذف صفحات ادمین</span>
         </label>
 
+        <!-- Temporary Show Excluded / Own Traffic Toggle (All Tabs) -->
+        <button
+          type="button"
+          @click="toggleShowExcludedVisitors"
+          class="px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
+          :class="showExcludedVisitors
+            ? 'bg-amber-50 border-amber-300 text-amber-900'
+            : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'"
+          title="نمایش موقت ترافیک خودمان و دستگاه‌های مستثنی‌شده در کل داشبورد (بدون حذف از لیست استثنا)"
+        >
+          <AdminIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
+          <span>{{ showExcludedVisitors ? 'در حال نمایش مستثنی‌ها (موقت)' : 'نمایش موقت خودمان' }}</span>
+        </button>
+
         <!-- Export CSV Button -->
         <button
           type="button"
@@ -817,6 +831,8 @@
         :auth-headers="getAuthHeaders()"
         :show-excluded="showExcludedVisitors"
         :current-fingerprint="ownerStatus.fingerprint || ''"
+        :focus-key="visitorFocusKey"
+        :focus-trigger="visitorFocusTrigger"
         @refresh="fetchVisitors"
         @open-session="openSessionDrawer"
         @open-alias-modal="openAliasModal"
@@ -977,7 +993,7 @@
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button
-            v-for="preset in aliasPresets"
+            v-for="preset in dynamicAliasPresets"
             :key="preset"
             type="button"
             @click="aliasInputText = preset"
@@ -1080,6 +1096,14 @@
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
+                    @click="focusExcludedInVisitors(fp)"
+                    class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-emerald-800 cursor-pointer"
+                    title="مشاهده موقت این دستگاه در تب اشخاص بدون حذف استثنا"
+                  >
+                    👁 مشاهده
+                  </button>
+                  <button
+                    type="button"
                     @click="openAliasModal(fp)"
                     class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold text-slate-700 cursor-pointer"
                   >
@@ -1135,6 +1159,14 @@
                   <div class="text-[11px] font-mono text-slate-500 break-all" dir="ltr">ip_hash: {{ ipHash }}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    @click="focusExcludedInVisitors(ipHash)"
+                    class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-emerald-800 cursor-pointer"
+                    title="مشاهده موقت این شبکه در تب اشخاص بدون حذف استثنا"
+                  >
+                    👁 مشاهده
+                  </button>
                   <button
                     type="button"
                     @click="openAliasModal(ipHash)"
@@ -1217,7 +1249,20 @@ const ownerRegistry = ref<{
 })
 const showExcludedVisitors = ref(false)
 const excludedModalOpen = ref(false)
+const visitorFocusKey = ref('')
+const visitorFocusTrigger = ref(0)
 const aliasPresets = ['لپ‌تاپ خودم', 'گوشی خودم', 'آی‌پی دفتر', 'تیم فروش', 'تست ادمین']
+const dynamicAliasPresets = computed(() => {
+  const names = new Set<string>()
+  const key = targetFpToAlias.value
+  const visitorMatch = visitorsList.value.find((v) => v.fingerprint === key || v.visitor_id === key || v.ip_hash === key) as any
+  if (visitorMatch?.network_label) names.add(String(visitorMatch.network_label))
+  Object.values(ownerRegistry.value.ipMeta || {}).forEach((m: any) => {
+    if (m?.label && m.label !== 'شبکه ادمین (خودکار)') names.add(String(m.label))
+  })
+  aliasPresets.forEach((p) => names.add(p))
+  return Array.from(names).slice(0, 8)
+})
 
 const seoAudit = ref<{
   summary: {
@@ -1355,14 +1400,25 @@ async function fetchVisitors() {
 
 function toggleShowExcludedVisitors() {
   showExcludedVisitors.value = !showExcludedVisitors.value
+  if (!showExcludedVisitors.value) {
+    visitorFocusKey.value = ''
+  }
+  fetchData(true)
+  fetchVisitors()
+  fetchLiveStats(true)
+}
+
+function focusExcludedInVisitors(key?: string) {
+  excludedModalOpen.value = false
+  showExcludedVisitors.value = true
+  visitorFocusKey.value = key || ''
+  visitorFocusTrigger.value++
+  activeTab.value = 'visitors'
   fetchVisitors()
 }
 
 function openSelfInVisitors() {
-  excludedModalOpen.value = false
-  showExcludedVisitors.value = true
-  activeTab.value = 'visitors'
-  fetchVisitors()
+  focusExcludedInVisitors(ownerStatus.value.fingerprint || '')
 }
 
 function getAliasFor(key?: string): string {
@@ -1415,6 +1471,7 @@ async function saveTelemetryConfig() {
     if (res?.config) telemetryCfg.value = res.config
     window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'تنظیمات رصد و سرعت ذخیره شد.' } }))
   } catch (err: any) {
+    await fetchTelemetryConfig()
     window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: err?.data?.statusMessage || 'ذخیره تنظیمات ناموفق بود.' } }))
   } finally {
     savingTelemetryCfg.value = false
@@ -1512,9 +1569,14 @@ async function fetchData(silent?: boolean | Event) {
   try {
     const headers = getAuthHeaders()
     const params = new URLSearchParams()
-    params.set('exclude_admin', excludeAdmin.value ? 'true' : 'false')
+    if (showExcludedVisitors.value) {
+      params.set('include_excluded', 'true')
+      params.set('exclude_admin', 'false')
+    } else {
+      params.set('exclude_admin', excludeAdmin.value ? 'true' : 'false')
+      if (excludedFpsList.value.length > 0) params.set('exclude_fps', excludedFpsList.value.join(','))
+    }
     params.set('time_range', selectedTimeRange.value)
-    if (excludedFpsList.value.length > 0) params.set('exclude_fps', excludedFpsList.value.join(','))
     if (excludedPagesList.value.length > 0) params.set('exclude_pages', excludedPagesList.value.join(','))
     if (activeUtmFilter.value) params.set('filter_utm', activeUtmFilter.value)
 
@@ -1555,7 +1617,15 @@ async function fetchLiveStats(silent = false) {
   if (!silent) liveLoading.value = true
   try {
     const headers = getAuthHeaders()
-    const res = await $fetch<{ live: LiveRealTimeStats }>(`/api/analytics/live?minutes=5&exclude_admin=${excludeAdmin.value}`, {
+    const liveParams = new URLSearchParams()
+    liveParams.set('minutes', '5')
+    if (showExcludedVisitors.value) {
+      liveParams.set('include_excluded', 'true')
+      liveParams.set('exclude_admin', 'false')
+    } else {
+      liveParams.set('exclude_admin', excludeAdmin.value ? 'true' : 'false')
+    }
+    const res = await $fetch<{ live: LiveRealTimeStats }>(`/api/analytics/live?${liveParams.toString()}`, {
       credentials: 'include',
       headers
     })

@@ -12,6 +12,22 @@
           </span>
         </div>
 
+        <div
+          v-if="search && (focusKey && search === focusKey)"
+          class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900"
+        >
+          <span class="font-bold">
+            فیلتر تمرکز فعال روی: <span class="font-mono" dir="ltr">{{ focusKey }}</span>
+          </span>
+          <button
+            type="button"
+            @click="clearFocusFilter"
+            class="px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold hover:bg-emerald-100 cursor-pointer"
+          >
+            نمایش همه مستثنی‌ها
+          </button>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <button
             type="button"
@@ -61,137 +77,146 @@
       </div>
     </div>
 
-    <!-- Empty / Loading State -->
-    <div v-if="loading && visitors.length === 0" class="p-12 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400">
-      در حال بارگذاری پروفایل اشخاص...
+    <!-- Slim Refresh Progress Bar when reloading existing list -->
+    <div v-if="loading && visitors.length > 0" class="h-1 w-full rounded-full bg-emerald-100 overflow-hidden">
+      <div class="h-full w-1/3 bg-emerald-600 rounded-full animate-pulse" />
     </div>
 
-    <div v-else-if="filteredVisitors.length === 0" class="p-12 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
+    <!-- Skeleton Loading Grid -->
+    <div v-if="loading && visitors.length === 0" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div
+        v-for="n in 6"
+        :key="n"
+        class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2.5 animate-pulse"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-1">
+            <div class="w-8 h-8 rounded-lg bg-slate-200 shrink-0" />
+            <div class="space-y-1.5 flex-1">
+              <div class="h-3.5 w-32 rounded bg-slate-200" />
+              <div class="h-2.5 w-48 rounded bg-slate-100" />
+            </div>
+          </div>
+          <div class="h-2.5 w-14 rounded bg-slate-100" />
+        </div>
+        <div class="h-6 rounded-lg bg-slate-50 border border-slate-100" />
+        <div class="flex items-center justify-between pt-1">
+          <div class="h-2.5 w-28 rounded bg-slate-100" />
+          <div class="flex gap-1.5">
+            <div class="h-6 w-14 rounded-lg bg-slate-100" />
+            <div class="h-6 w-16 rounded-lg bg-slate-100" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div v-else-if="filteredVisitors.length === 0" class="p-10 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
       شخصی با فیلترهای انتخاب‌شده یافت نشد.
     </div>
 
-    <!-- Persons Grid -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Clean Compact Persons Grid -->
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <div
         v-for="v in filteredVisitors.slice(0, 60)"
         :key="v.actor_key"
         @click="openVisitor(v)"
-        class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-najmgreen hover:shadow-sm transition cursor-pointer space-y-3"
+        class="p-3.5 rounded-2xl bg-white border transition cursor-pointer flex flex-col gap-2.5"
+        :class="isHighlightedVisitor(v)
+          ? 'border-emerald-500 ring-2 ring-emerald-400/70 bg-emerald-50/30 shadow-md'
+          : 'border-slate-200 hover:border-najmgreen hover:shadow-xs'"
       >
-        <div class="flex items-start justify-between gap-3">
+        <!-- Row 1: Avatar + Name + Essential Status + Time -->
+        <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div
-              class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 border"
+              class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 border"
               :class="[personaFor(v).palette.bg, personaFor(v).palette.text, personaFor(v).palette.border]"
             >
               {{ personaFor(v).avatarChar }}
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-sm font-bold text-slate-900 truncate">{{ v.alias || personaFor(v).label }}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[13px] font-black text-slate-900 truncate">{{ v.alias || personaFor(v).label }}</span>
                 <span
                   v-if="currentFingerprint && v.fingerprint && v.fingerprint === currentFingerprint"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                  class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold shrink-0"
                 >
-                  خودم (این دستگاه)
+                  خودم
                 </span>
                 <span
-                  v-if="v.is_excluded || v.is_admin"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200"
+                  v-else-if="v.is_excluded || v.is_admin"
+                  class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0"
                 >
-                  {{ v.is_admin && !v.is_excluded ? 'ادمین' : 'مستثنی‌شده' }}
+                  {{ v.is_admin && !v.is_excluded ? 'ادمین' : 'مستثنی' }}
                 </span>
                 <span
                   v-if="v.is_online"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
-                >
-                  آنلاین
-                </span>
-                <span
-                  v-if="v.session_count > 1"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200"
-                >
-                  بازگشتی ({{ toFa(v.session_count) }} نشست)
-                </span>
-                <span
-                  v-if="v.conversions?.length"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200"
-                >
-                  تبدیل‌شده
-                </span>
+                  class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"
+                  title="آنلاین"
+                />
               </div>
-              <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span>{{ v.device?.name || personaFor(v).device.label }}</span>
-                <span>·</span>
-                <span>{{ v.browser?.name || personaFor(v).browser.name }}</span>
-                <span v-if="v.region">· {{ v.region }}</span>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">
+                {{ v.device?.name || personaFor(v).device.label }} · {{ v.browser?.name || personaFor(v).browser.name }}<span v-if="v.region"> · {{ v.region }}</span> · {{ sourceLabel(v.source_type) }}
               </div>
             </div>
           </div>
 
-          <span class="text-[11px] text-slate-400 shrink-0">{{ formatTimeAgo(v.last_seen) }}</span>
+          <span class="text-[10px] text-slate-400 shrink-0 pt-0.5">{{ formatTimeAgo(v.last_seen) }}</span>
         </div>
 
-        <!-- Metrics Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-100">
-          <div>
-            <div class="text-[10px] text-slate-400">بازدید</div>
-            <div class="text-xs font-bold text-slate-800">{{ toFa(v.total_pageviews) }}</div>
+        <!-- Row 2: Compact Inline Stats + Optional Admin/Network Identity -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span><strong class="text-slate-900">{{ toFa(v.total_pageviews) }}</strong> بازدید</span>
+            <span class="text-slate-300">•</span>
+            <span><strong class="text-slate-900">{{ formatDurationShort(v.total_dwell_sec) }}</strong> حضور</span>
+            <span class="text-slate-300">•</span>
+            <span><strong class="text-slate-900">{{ toFa(v.session_count) }}</strong> نشست</span>
+            <span v-if="v.max_scroll_pct > 0" class="text-slate-300">•</span>
+            <span v-if="v.max_scroll_pct > 0" class="text-emerald-700 font-bold">{{ toFa(v.max_scroll_pct) }}٪ اسکرول</span>
+            <span v-if="v.total_taps > 0" class="text-slate-300">•</span>
+            <span v-if="v.total_taps > 0"><strong class="text-slate-900">{{ toFa(v.total_taps) }}</strong> کلیک</span>
           </div>
-          <div>
-            <div class="text-[10px] text-slate-400">ماندگاری</div>
-            <div class="text-xs font-bold text-slate-800">{{ formatDuration(v.total_dwell_sec) }}</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400">حداکثر اسکرول</div>
-            <div class="text-xs font-bold text-emerald-700">{{ toFa(v.max_scroll_pct) }}٪</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400">کلیک‌ها</div>
-            <div class="text-xs font-bold text-slate-800">{{ toFa(v.total_taps) }}</div>
-          </div>
-        </div>
-
-        <!-- Source & Top Pages -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">
-              {{ sourceLabel(v.source_type) }}
-            </span>
-            <span v-if="v.utm_campaign" class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-mono" dir="ltr">
-              {{ v.utm_campaign }}
-            </span>
-            <span v-if="v.search_query" class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 truncate max-w-[160px]">
-              «{{ v.search_query }}»
-            </span>
-          </div>
-          <span class="text-emerald-700 font-bold">پروفایل کامل ←</span>
-        </div>
-
-        <!-- Quick Actions: Rename/Label & Exclude/Include -->
-        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]" @click.stop>
-          <span class="font-mono text-[10px] text-slate-400 truncate" dir="ltr">
-            {{ v.fingerprint || v.short_id }}<span v-if="v.ip_hash"> · ip:{{ v.ip_hash.slice(0, 8) }}</span>
+          <span
+            v-if="(v as any).network_label && (v as any).network_label !== v.alias"
+            class="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[10px] font-bold truncate max-w-[170px]"
+            :title="`نام شبکه ثبت‌شده هنگام لاگین: ${(v as any).network_label}`"
+          >
+            {{ (v as any).network_label }}
           </span>
-          <div class="flex items-center gap-1.5 shrink-0">
+        </div>
+
+        <!-- Row 3: Slim Footer (fp + concise actions) -->
+        <div class="flex items-center justify-between gap-2 text-[11px]" @click.stop>
+          <span class="font-mono text-[10px] text-slate-400 truncate" dir="ltr">
+            {{ v.fingerprint || v.short_id }}<span v-if="v.ip_hash"> · {{ v.ip_hash.slice(0, 8) }}</span>
+          </span>
+          <div class="flex items-center gap-1 shrink-0">
             <button
               v-if="v.fingerprint || v.visitor_id"
               type="button"
               @click="$emit('open-alias-modal', v.fingerprint || v.visitor_id || '')"
-              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-200 font-bold cursor-pointer transition"
+              class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 font-bold text-[10px] cursor-pointer transition"
             >
-              ✏️ نام / لیبل
+              نامگذاری
             </button>
             <button
               v-if="v.fingerprint || v.visitor_id"
               type="button"
               @click="$emit('toggle-exclude', { fingerprint: v.fingerprint, visitor_id: v.visitor_id, ip_hash: v.ip_hash, action: v.is_excluded ? 'include' : 'exclude' })"
-              class="px-2.5 py-1 rounded-lg font-bold border cursor-pointer transition"
+              class="px-2 py-1 rounded-lg font-bold text-[10px] border cursor-pointer transition"
               :class="v.is_excluded
                 ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
-                : 'bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border-slate-200 hover:border-rose-200'"
+                : 'bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border-slate-200'"
             >
-              {{ v.is_excluded ? 'بازگردانی به آمار' : 'مستثنی کردن' }}
+              {{ v.is_excluded ? 'بازگردانی' : 'مستثنی' }}
+            </button>
+            <button
+              type="button"
+              @click="openVisitor(v)"
+              class="px-2 py-1 rounded-lg bg-white hover:bg-slate-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] cursor-pointer transition"
+            >
+              پروفایل ←
             </button>
           </div>
         </div>
@@ -400,7 +425,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import type { UniqueVisitorSummary, UniqueVisitorDetail, UniqueVisitorTimelineItem } from '~/types/telemetry'
 import { formatFriendlyFingerprint } from '~/composables/useFriendlyFingerprint'
@@ -411,6 +436,8 @@ const props = defineProps<{
   authHeaders?: Record<string, string>
   showExcluded?: boolean
   currentFingerprint?: string
+  focusKey?: string
+  focusTrigger?: number
 }>()
 
 const emit = defineEmits<{
@@ -524,6 +551,32 @@ function selectSegment(key: 'all' | 'returning' | 'converted' | 'online' | 'excl
   }
 }
 
+function isHighlightedVisitor(v: UniqueVisitorSummary): boolean {
+  if (props.focusKey) {
+    return v.fingerprint === props.focusKey || v.ip_hash === props.focusKey || v.visitor_id === props.focusKey
+  }
+  return Boolean(props.currentFingerprint && v.fingerprint === props.currentFingerprint && segment.value === 'excluded')
+}
+
+function clearFocusFilter() {
+  search.value = ''
+  segment.value = 'excluded'
+}
+
+watch(
+  () => props.focusTrigger,
+  () => {
+    if (props.focusKey) {
+      segment.value = 'excluded'
+      search.value = props.focusKey
+    } else if (props.showExcluded) {
+      segment.value = 'excluded'
+      search.value = ''
+    }
+  },
+  { immediate: true }
+)
+
 const filteredVisitors = computed(() => {
   const q = search.value.trim().toLowerCase()
   return props.visitors.filter((v) => {
@@ -536,6 +589,8 @@ const filteredVisitors = computed(() => {
       v.alias,
       personaFor(v).label,
       v.short_id,
+      v.fingerprint,
+      v.ip_hash,
       v.region,
       v.ip,
       v.utm_campaign,

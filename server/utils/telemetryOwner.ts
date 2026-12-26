@@ -223,6 +223,18 @@ export async function detectOwnerRequest(
   return { hasAdminCookie, isOwner, visitorId, fingerprint, ip, ipHash }
 }
 
+function extractAdminLabelFromCookie(event: H3Event): string | null {
+  try {
+    const raw = getCookie(event, 'pb_dash_profile')
+    if (!raw) return null
+    const parsed = JSON.parse(decodeURIComponent(raw))
+    const name = String(parsed?.name || parsed?.fullName || parsed?.username || parsed?.email || '').trim()
+    return name ? `ادمین (${name})` : null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Stamp the owner cookie and persistently register this admin's visitorId, fingerprint, and ipHash
  * in PocketBase so they are automatically recognized across all tabs, incognito, and devices.
@@ -235,6 +247,7 @@ export async function registerOwnerSignal(
   const ipHash = hashIp(ip)
   const visitorId = opts?.visitorId || getCookie(event, 'najm_vid') || null
   const fingerprint = opts?.fingerprint || getCookie(event, 'najm_fp') || null
+  const resolvedLabel = (opts?.label || extractAdminLabelFromCookie(event) || '').trim() || null
 
   // Stamp long-lived owner recognition cookie on browser
   try {
@@ -258,15 +271,33 @@ export async function registerOwnerSignal(
     reg.fingerprints.push(fingerprint)
     dirty = true
   }
-  const isLoopback = ip === '127.0.0.1' || ip === '::1'
-  if (!opts?.skipIp && !isLoopback && ipHash && !reg.ipHashes.includes(ipHash)) {
-    reg.ipHashes.push(ipHash)
-    reg.ipMeta[ipHash] = {
-      label: opts?.label || 'شبکه ادمین (خودکار)',
-      updatedAt: new Date().toISOString(),
-      auto: true
-    }
+  // Auto-label unlabeled admin fingerprint with logged-in admin name (never overwrite custom labels)
+  if (fingerprint && resolvedLabel && !reg.aliases[fingerprint]) {
+    reg.aliases[fingerprint] = resolvedLabel
     dirty = true
+  }
+  const isLoopback = ip === '127.0.0.1' || ip === '::1'
+  if (!opts?.skipIp && !isLoopback && ipHash) {
+    if (!reg.ipHashes.includes(ipHash)) {
+      reg.ipHashes.push(ipHash)
+      reg.ipMeta[ipHash] = {
+        label: resolvedLabel || 'شبکه ادمین (خودکار)',
+        updatedAt: new Date().toISOString(),
+        auto: true
+      }
+      dirty = true
+    } else if (
+      resolvedLabel &&
+      reg.ipMeta[ipHash]?.auto &&
+      (!reg.ipMeta[ipHash]?.label || reg.ipMeta[ipHash]?.label === 'شبکه ادمین (خودکار)')
+    ) {
+      reg.ipMeta[ipHash] = {
+        ...reg.ipMeta[ipHash],
+        label: resolvedLabel,
+        updatedAt: new Date().toISOString()
+      }
+      dirty = true
+    }
   }
 
   if (dirty) {

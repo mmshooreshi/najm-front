@@ -56,7 +56,8 @@ export default defineEventHandler(async (event): Promise<{
     return { detail }
   }
 
-  const visitors = getUniqueUsersList({
+  const reg = await getOwnerRegistry()
+  const rawVisitors = getUniqueUsersList({
     limit,
     includeExcluded,
     excludeAdmin,
@@ -66,6 +67,19 @@ export default defineEventHandler(async (event): Promise<{
     timeRange,
     since,
     until
+  })
+
+  const visitors = rawVisitors.map((v) => {
+    const serverAlias =
+      v.alias ||
+      (v.fingerprint ? reg.aliases?.[v.fingerprint] : undefined) ||
+      (v.visitor_id ? reg.aliases?.[v.visitor_id] : undefined)
+    const networkLabel = v.ip_hash ? reg.ipMeta?.[v.ip_hash]?.label || null : null
+    return {
+      ...v,
+      alias: serverAlias || undefined,
+      network_label: networkLabel
+    }
   })
 
   return {
