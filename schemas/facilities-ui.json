@@ -70,8 +70,8 @@
   },
   "EN": {
     "badge": "Najm Printing Production Equipment",
-    "title": "Actual Printing & Packaging Machinery at Najm",
-    "description": "Verified inventory of active offset printing presses, Computer-to-Plate (CtP) lithography, and thermal lamination equipment at Najm Printing.",
+    "title": "Printing & Packaging Machinery at Najm",
+    "description": "Active offset printing presses, Computer-to-Plate (CtP) lithography, and thermal lamination equipment at Najm Printing.",
     "stats": [],
     "categories": [
       { "key": "all", "label": "All Machines" },
@@ -139,8 +139,8 @@
   },
   "AR": {
     "badge": "معدات وخطوط إنتاج مطبعة نجم",
-    "title": "الماكينات والمعدات الفعلية للطباعة والتغليف في نجم",
-    "description": "القائمة الفعلية للماكينات العاملة في طباعة الأوفست، والليثوغرافيا (CtP)، والسلفنة الحرارية في مصنع نجم للطباعة والتغليف.",
+    "title": "ماكينات ومعدات الطباعة والتغليف في نجم",
+    "description": "قائمة ماكينات طباعة الأوفست النشطة، والليثوغرافيا (CtP)، والسلفنة الحرارية في مصنع نجم للطباعة والتغليف.",
     "stats": [],
     "categories": [
       { "key": "all", "label": "جميع الماكينات" },

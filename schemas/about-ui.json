@@ -15,50 +15,56 @@
       { "value": "+۱۵M", "label": "تیراژ سالانه" },
       { "value": "کنترل رنگ", "label": "نظارت مستمر بر کیفیت" }
     ],
-    "teamBadge": "سرمایه انسانی و تخصص فنی",
-    "teamTitle": "تیم متخصص؛ هدایت‌گران کیفیت در چاپ نجم",
-    "teamDescription": "از لیتوگرافی و تفکیک دقیق ترام‌های رنگی تا تنظیم دانسیته مرکب روی خطوط ۵ رنگ هایدلبرگ و نظارت بر تیغ‌زنی میکرونی دایکات.",
+    "teamBadge": "هیئت مدیره",
+    "teamTitle": "هیئت مدیره مجتمع چاپ و بسته‌بندی نجم",
+    "teamDescription": "اعضای هیئت مدیره و مدیران ارشد مجتمع چاپ و بسته‌بندی نجم.",
     "team": [
       {
-        "role": "پیش از چاپ",
-        "title": "واحد لیتوگرافی و تفکیک رنگ CTP",
-        "desc": "کنترل تفکیک رنگ‌های پنتون، تهیه زینک‌های حرارتی با ترام میکرونی و کالیبراسیون پروفایل چاپی.",
+        "role": "مدیریت چاپخانه",
+        "title": "مسعود درویش‌توانگر",
+        "desc": "",
         "image": "/images/about/person-1.png"
       },
       {
-        "role": "خطوط چاپ",
-        "title": "اپراتوری خطوط افست ۵ رنگ",
-        "desc": "پایش دانسیته مرکب، تنظیم تعادل آب و الکل و تثبیت کیفیت چاپ در تیراژهای میلیونی تجاری.",
+        "role": "عضو هیئت مدیره و مدیر تولید",
+        "title": "سعید درویش‌توانگر",
+        "desc": "",
         "image": "/images/about/person-2.png"
       },
       {
-        "role": "پس از چاپ",
-        "title": "تست مقاومت و خطوط تکمیلی",
-        "desc": "نظارت بر تیغ‌زنی بدون پلیسه، سلفون‌کشی حرارتی و چسب لاک‌باتم اتوماتیک با تست‌های آزمایشگاهی.",
+        "role": "عضو هیئت مدیره",
+        "title": "مسعود غفاری",
+        "desc": "",
         "image": "/images/about/person-3.png"
+      },
+      {
+        "role": "عضو هیئت مدیره",
+        "title": "به زودی",
+        "desc": "",
+        "image": ""
       }
     ],
     "facilityBadge": "ناوگان ماشین‌آلات صنعتی",
-    "facilityTitle": "تجهیزات مدرن چاپ افست و خطوط تکمیلی",
-    "facilityDescription": "سرمایه‌گذاری پیوسته در تکنولوژی‌های روز چاپ و پس از چاپ ضامن دقت بالا و سرعت صنعتی در تحویل سفارشات است.",
+    "facilityTitle": "تجهیزات چاپ افست، لیتوگرافی و تکمیلی",
+    "facilityDescription": "ماشین‌آلات فعال چاپ افست، لیتوگرافی کامپیوتر به زینک (CtP) و سلفون حرارتی در کارخانه چاپ و بسته‌بندی نجم.",
     "machines": [
       {
         "brand": "HEIDELBERG SPEEDMASTER",
-        "title": "چاپ افست ۵ رنگ ورقی",
-        "desc": "کنترل رنگ آنلاین Prinect و قابلیت چاپ همزمان رنگ‌های پنتون و ورنی.",
-        "image": "/images/about/machines-1.png"
+        "title": "ماشین چاپ افست دو ورقی هایدلبرگ اسپیدمستر، پنج رنگ",
+        "desc": "دو ورقی، ۵ رنگ (رنگ پنجم برای رنگ اختصاصی برند). مناسب چاپ جعبه، کاتالوگ، بروشور و لیبل.",
+        "image": "/images/sections/facilities/do-varaghi-1.webp"
       },
       {
-        "brand": "AUTO DIE-CUTTING",
-        "title": "دایکات و پوشال‌برداری اتوماتیک",
-        "desc": "تیغ‌زنی، خط‌تا و برجسته‌سازی انواع مقوای ایندربرد و فلوت‌دار با دقت بالا.",
-        "image": "/images/about/machines-2.png"
+        "brand": "MAN ROLAND 700",
+        "title": "ماشین چاپ افست چهار و نیم ورقی رولند ۷۰۰، چهار رنگ",
+        "desc": "ساخت آلمان، سال ۲۰۰۶؛ حداکثر ابعاد ورق ۷۴ در ۱۰۴ سانتی‌متر، مناسب جعبه، کاتالوگ و تیراژهای بالا.",
+        "image": "/images/sections/facilities/roland-700.webp"
       },
       {
-        "brand": "HEIDELBERG SUPRASETTER",
-        "title": "خروجی مستقیم زینک حرارتی (CTP)",
-        "desc": "تولید زینک‌های بدون شیمیایی با تفکیک ترام ۱ الی ۹۹ درصد با رزولوشن ۲۵۴۰DPI.",
-        "image": "/images/about/machines-3.png"
+        "brand": "HEIDELBERG TRENDSETTER 3244",
+        "title": "دستگاه لیتوگرافی (کامپیوتر به زینک) هایدلبرگ ترندستر ۳۲۴۴",
+        "desc": "طرح تأییدشده را بدون فیلم و با لیزر حرارتی مستقیم روی زینک می‌زند و همان‌جا آماده چاپ می‌شود.",
+        "image": "/images/sections/facilities/litografi.webp"
       }
     ],
     "timelineTitle": "مسیر تکامل و پیشرفت تکنولوژی نجم",
@@ -89,50 +95,56 @@
       { "value": "+15M", "label": "Annual Run Volume" },
       { "value": "Color QC", "label": "Inline Color Monitoring" }
     ],
-    "teamBadge": "Human Capital & Engineering",
-    "teamTitle": "Expert Team; Driving Quality Across Every Run",
-    "teamDescription": "From laser CTP lithography to in-line spectrophotometry density control on Heidelberg 5-color presses and precision die-cutting.",
+    "teamBadge": "Board of Directors",
+    "teamTitle": "Board of Directors",
+    "teamDescription": "Board members and executive leadership of Najm Printing & Packaging Complex.",
     "team": [
       {
-        "role": "Pre-Press",
-        "title": "CTP Lithography & Color Separation",
-        "desc": "Pantone spot-color control, thermal plate imaging with micro halftones, and ISO color profile calibration.",
+        "role": "Managing Director",
+        "title": "Masoud Darvish-Tavangar",
+        "desc": "",
         "image": "/images/about/person-1.png"
       },
       {
-        "role": "Press Hall",
-        "title": "5-Color Offset Press Operations",
-        "desc": "Continuous ink density monitoring, fountain solution balancing, and consistent color stability across high-volume runs.",
+        "role": "Board Member & Production Director",
+        "title": "Saeed Darvish-Tavangar",
+        "desc": "",
         "image": "/images/about/person-2.png"
       },
       {
-        "role": "Post-Press",
-        "title": "Converting & Finishing Inspection",
-        "desc": "Supervising burr-free die-cutting, thermal velvet lamination, and automated crash-lock folder-gluers.",
+        "role": "Board Member",
+        "title": "Masoud Ghaffari",
+        "desc": "",
         "image": "/images/about/person-3.png"
+      },
+      {
+        "role": "Board Member",
+        "title": "Coming Soon",
+        "desc": "",
+        "image": ""
       }
     ],
     "facilityBadge": "Industrial Machinery Fleet",
-    "facilityTitle": "Advanced Offset Printing & Finishing Equipment",
-    "facilityDescription": "Continuous investment in modern printing and converting technologies guarantees high accuracy and industrial throughput.",
+    "facilityTitle": "Offset Printing, CtP & Finishing Equipment",
+    "facilityDescription": "Active offset printing presses, Computer-to-Plate (CtP) lithography, and thermal lamination equipment at Najm Printing.",
     "machines": [
       {
         "brand": "HEIDELBERG SPEEDMASTER",
-        "title": "5-Color Sheetfed Offset Press",
-        "desc": "Prinect in-line color spectrophotometry with simultaneous Pantone and varnish coating.",
-        "image": "/images/about/machines-1.png"
+        "title": "Heidelberg Speedmaster B2 Offset Press, 5-Color",
+        "desc": "B2 format, 5 colors (5th unit for spot brand colors). Suitable for boxes, catalogs, brochures, and labels.",
+        "image": "/images/sections/facilities/do-varaghi-1.webp"
       },
       {
-        "brand": "AUTO DIE-CUTTING",
-        "title": "Automatic Die-Cutting & Stripping",
-        "desc": "High-precision cutting, creasing, and embossing for SBS, greyback, and micro-flute board.",
-        "image": "/images/about/machines-2.png"
+        "brand": "MAN ROLAND 700",
+        "title": "MAN Roland 700 B1 Offset Press, 4-Color",
+        "desc": "Made in Germany (2006); max sheet size 74 × 104 cm, suited for packaging cartons, catalogs, and long runs.",
+        "image": "/images/sections/facilities/roland-700.webp"
       },
       {
-        "brand": "HEIDELBERG SUPRASETTER",
-        "title": "Direct Thermal CTP Platesetter",
-        "desc": "Chemistry-free thermal plate imaging with 1–99% halftone reproduction at 2540 DPI.",
-        "image": "/images/about/machines-3.png"
+        "brand": "HEIDELBERG TRENDSETTER 3244",
+        "title": "Heidelberg Trendsetter 3244 CtP System",
+        "desc": "Images approved print artwork directly onto printing plates using a thermal laser without film.",
+        "image": "/images/sections/facilities/litografi.webp"
       }
     ],
     "timelineTitle": "Najm Technological Evolution",
@@ -163,50 +175,56 @@
       { "value": "+15M", "label": "إنتاج سنوي" },
       { "value": "ضبط الألوان", "label": "مراقبة جودة مستمرة" }
     ],
-    "teamBadge": "الكوادر البشرية والخبرة الهندسية",
-    "teamTitle": "فريق متخصص؛ رواد الجودة في مطبعة نجم",
-    "teamDescription": "من الليثوغرافيا الدقيقة وفصل ألوان البانتون إلى مراقبة كثافة الحبر على ماكينات هايدلبرغ وضبط قوالب السكاكين بدقة ميكرونية.",
+    "teamBadge": "مجلس الإدارة",
+    "teamTitle": "مجلس إدارة مجمع نجم للطباعة والتغليف",
+    "teamDescription": "أعضاء مجلس الإدارة والقيادة التنفيذية في مجمع نجم للطباعة والتغليف.",
     "team": [
       {
-        "role": "ما قبل الطباعة",
-        "title": "وحدة الليثوغرافيا وفصل الألوان CTP",
-        "desc": "مراقبة ألوان البانتون وتجهيز صفائح الزنك الحرارية ومعايرة ملفات الألوان المعتمدة.",
+        "role": "إدارة المطبعة",
+        "title": "مسعود درويش توانغر",
+        "desc": "",
         "image": "/images/about/person-1.png"
       },
       {
-        "role": "خطوط الطباعة",
-        "title": "تشغيل خطوط الأوفست 5 ألوان",
-        "desc": "متابعة كثافة الحبر وثبات التوازن اللوني أثناء سحب الكميات التجارية الكبيرة.",
+        "role": "عضو مجلس الإدارة ومدير الإنتاج",
+        "title": "سعيد درويش توانغر",
+        "desc": "",
         "image": "/images/about/person-2.png"
       },
       {
-        "role": "ما بعد الطباعة",
-        "title": "فحص المتانة وخطوط التشطيب",
-        "desc": "الإشراف على قص القوالب بدون زوائد والسلفنة المخملية ولصق العلب آلياً مع الفحص المخبري.",
+        "role": "عضو مجلس الإدارة",
+        "title": "مسعود غفاري",
+        "desc": "",
         "image": "/images/about/person-3.png"
+      },
+      {
+        "role": "عضو مجلس الإدارة",
+        "title": "قريباً",
+        "desc": "",
+        "image": ""
       }
     ],
     "facilityBadge": "أسطول الماكينات الصناعية",
-    "facilityTitle": "تجهيزات حديثة لطباعة الأوفست والتشطيب",
-    "facilityDescription": "الاستثمار المستمر في أحدث تقنيات الطباعة والتغليف يضمن دقة عالية وسرعة صناعية في تسليم الطلبات.",
+    "facilityTitle": "تجهيزات طباعة الأوفست والليثوغرافيا والتشطيب",
+    "facilityDescription": "ماكينات طباعة الأوفست النشطة، والليثوغرافيا (CtP)، والسلفنة الحرارية في مصنع نجم للطباعة والتغليف.",
     "machines": [
       {
         "brand": "HEIDELBERG SPEEDMASTER",
-        "title": "طباعة أوفست 5 ألوان ورقية",
-        "desc": "نظام تحكم لوني Prinect مع إمكانية طباعة ألوان بانتون والورنيش في مسار واحد.",
-        "image": "/images/about/machines-1.png"
+        "title": "ماكينة طباعة أوفست هايدلبرغ سبيدماستر، خمسة ألوان",
+        "desc": "٥ ألوان (اللون الخامس للألوان الخاصة بالعلامة التجارية)، مناسبة للعلب والكتالوجات والبروشورات والملصقات.",
+        "image": "/images/sections/facilities/do-varaghi-1.webp"
       },
       {
-        "brand": "AUTO DIE-CUTTING",
-        "title": "قص وتفريغ آلي بالقوالب",
-        "desc": "قص وتكسير وبروز عالي الدقة لجميع أنواع كرتون الإنفربورد والمايكروفلوت.",
-        "image": "/images/about/machines-2.png"
+        "brand": "MAN ROLAND 700",
+        "title": "ماكينة طباعة أوفست رولند ٧٠٠، أربعة ألوان",
+        "desc": "صنع ألمانيا، سنة ٢٠٠٦؛ أبعاد الورق القصوى ٧٤ × ١٠٤ سم، مناسبة للعلب والكتالوجات والكميات الكبيرة.",
+        "image": "/images/sections/facilities/roland-700.webp"
       },
       {
-        "brand": "HEIDELBERG SUPRASETTER",
-        "title": "تجهيز صفائح الزنك الحرارية CTP",
-        "desc": "إنتاج صفائح حرارية خالية من المواد الكيميائية بدقة 2540 DPI وتفريق ترام فائق.",
-        "image": "/images/about/machines-3.png"
+        "brand": "HEIDELBERG TRENDSETTER 3244",
+        "title": "جهاز ليثوغرافيا (كمبيوتر إلى زنك) هایدلبرغ ترندستر ٣٢٤٤",
+        "desc": "ينقل التصميم المعتمد بدون فيلم وبواسطة ليزر حراري مباشرة إلى الزنك ويجهزه للطباعة.",
+        "image": "/images/sections/facilities/litografi.webp"
       }
     ],
     "timelineTitle": "مسيرة تطور ونمو تكنولوجيا نجم",

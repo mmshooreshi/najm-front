@@ -122,14 +122,14 @@
           </p>
         </div>
 
-        <!-- 3-Column Frameless Portrait Showcase -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div v-for="(person, pIdx) in (ui?.team || defaultTeam)" :key="pIdx" class="relative space-y-4 group">
+        <!-- 4-Column Board of Directors Showcase -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div v-for="(person, pIdx) in (ui?.team || defaultTeam)" :key="pIdx" class="relative space-y-3 group">
             <!-- Team Member Action [+] / [-] -->
             <AdminArrayItemActions path="team" :index="pIdx" />
 
-            <div class="aspect-square rounded-3xl overflow-hidden shadow-sm bg-white relative">
-              <picture class="w-full h-full block">
+            <div class="aspect-square rounded-3xl overflow-hidden shadow-sm bg-white relative border border-slate-200/70">
+              <picture v-if="person.image" class="w-full h-full block">
                 <source
                   v-if="avifTeamImage(person.image)"
                   :srcset="avifTeamImage(person.image)"
@@ -142,17 +142,22 @@
                   loading="lazy"
                 />
               </picture>
+              <div v-else class="w-full h-full flex flex-col items-center justify-center bg-slate-50 text-slate-400 gap-2">
+                <svg class="w-12 h-12 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                </svg>
+              </div>
               <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-najmgreen text-white text-[10px] font-bold text-d4 shadow-xs" v-editable="`team.${pIdx}.role`">
                 {{ person.role }}
               </span>
             </div>
             <div class="space-y-1" :class="isRTL ? 'text-right' : 'text-left'">
               <h3 class="text-base font-bold text-gray-900 text-d4" v-editable="`team.${pIdx}.title`">{{ person.title }}</h3>
-              <p class="text-xs text-gray-500 leading-relaxed" v-editable="`team.${pIdx}.desc`">{{ person.desc }}</p>
+              <p v-if="person.desc" class="text-xs text-gray-500 leading-relaxed" v-editable="`team.${pIdx}.desc`">{{ person.desc }}</p>
             </div>
           </div>
 
-          <AdminAddCardPlaceholder path="team" label="افزودن عضو جدید به تیم" />
+          <AdminAddCardPlaceholder path="team" label="افزودن عضو جدید به هیئت مدیره" />
         </div>
       </section>
 
@@ -309,43 +314,49 @@ function avifTeamImage(src?: string): string {
 
 const defaultTeam = [
   {
-    role: 'پیش از چاپ',
-    title: 'واحد لیتوگرافی و تفکیک رنگ CTP',
-    desc: 'کنترل تفکیک رنگ‌های پنتون، تهیه زینک‌های حرارتی با ترام میکرونی و کالیبراسیون پروفایل چاپی.',
+    role: 'مدیریت چاپخانه',
+    title: 'مسعود درویش‌توانگر',
+    desc: '',
     image: '/images/about/person-1.png'
   },
   {
-    role: 'خطوط چاپ',
-    title: 'اپراتوری خطوط افست ۵ رنگ',
-    desc: 'پایش دانسیته مرکب، تنظیم تعادل آب و الکل و تثبیت کیفیت چاپ در تیراژهای میلیونی تجاری.',
+    role: 'عضو هیئت مدیره و مدیر تولید',
+    title: 'سعید درویش‌توانگر',
+    desc: '',
     image: '/images/about/person-2.png'
   },
   {
-    role: 'پس از چاپ',
-    title: 'تست مقاومت و خطوط تکمیلی',
-    desc: 'نظارت بر تیغ‌زنی بدون پلیسه، سلفون‌کشی حرارتی و چسب لاک‌باتم اتوماتیک با تست‌های آزمایشگاهی.',
+    role: 'عضو هیئت مدیره',
+    title: 'مسعود غفاری',
+    desc: '',
     image: '/images/about/person-3.png'
+  },
+  {
+    role: 'عضو هیئت مدیره',
+    title: 'به زودی',
+    desc: '',
+    image: ''
   }
 ]
 
 const defaultMachines = [
   {
     brand: 'HEIDELBERG SPEEDMASTER',
-    title: 'چاپ افست ۵ رنگ ورقی',
-    desc: 'کنترل رنگ آنلاین Prinect و قابلیت چاپ همزمان رنگ‌های پنتون و ورنی.',
-    image: '/images/about/machines-1.png'
+    title: 'ماشین چاپ افست دو ورقی هایدلبرگ اسپیدمستر، پنج رنگ',
+    desc: 'دو ورقی، ۵ رنگ (رنگ پنجم برای رنگ اختصاصی برند). مناسب چاپ جعبه، کاتالوگ، بروشور و لیبل.',
+    image: '/images/sections/facilities/do-varaghi-1.webp'
   },
   {
-    brand: 'AUTO DIE-CUTTING',
-    title: 'دایکات و پوشال‌برداری اتوماتیک',
-    desc: 'تیغ‌زنی، خط‌تا و برجسته‌سازی انواع مقوای ایندربرد و فلوت‌دار با دقت بالا.',
-    image: '/images/about/machines-2.png'
+    brand: 'MAN ROLAND 700',
+    title: 'ماشین چاپ افست چهار و نیم ورقی رولند ۷۰۰، چهار رنگ',
+    desc: 'ساخت آلمان، سال ۲۰۰۶؛ حداکثر ابعاد ورق ۷۴ در ۱۰۴ سانتی‌متر، مناسب جعبه، کاتالوگ و تیراژهای بالا.',
+    image: '/images/sections/facilities/roland-700.webp'
   },
   {
-    brand: 'HEIDELBERG SUPRASETTER',
-    title: 'خروجی مستقیم زینک حرارتی (CTP)',
-    desc: 'تولید زینک‌های بدون شیمیایی با تفکیک ترام ۱ الی ۹۹ درصد با رزولوشن ۲۵۴۰DPI.',
-    image: '/images/about/machines-3.png'
+    brand: 'HEIDELBERG TRENDSETTER 3244',
+    title: 'دستگاه لیتوگرافی (کامپیوتر به زینک) هایدلبرگ ترندستر ۳۲۴۴',
+    desc: 'طرح تأییدشده را بدون فیلم و با لیزر حرارتی مستقیم روی زینک می‌زند و همان‌جا آماده چاپ می‌شود.',
+    image: '/images/sections/facilities/litografi.webp'
   }
 ]
 
