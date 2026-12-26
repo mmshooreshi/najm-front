@@ -147,9 +147,9 @@ async function fetchSidebarBadges() {
 
   if (isSuperAdmin.value || isRouteAllowed('/dash/requests')) {
     tasks.push(
-      $fetch<{ requests?: any[] }>('/api/admin/requests', { credentials: 'include' })
+      $fetch<{ items?: any[]; requests?: any[] }>('/api/admin/requests', { credentials: 'include' })
         .then((res) => {
-          const list = Array.isArray(res?.requests) ? res.requests : []
+          const list = Array.isArray(res?.items) ? res.items : (Array.isArray(res?.requests) ? res.requests : [])
           unreadRequestsCount.value = list.filter((r) => !r.archived && r.status === 'new').length
         })
         .catch(() => {})
@@ -174,9 +174,22 @@ async function fetchSidebarBadges() {
   await Promise.all(tasks)
 }
 
+function onMailUnreadEvent(e: Event) {
+  const count = (e as CustomEvent<{ unread?: number }>).detail?.unread
+  if (typeof count === 'number' && count >= 0) {
+    unreadMailCount.value = count
+  }
+}
+
+function onBadgesRefreshEvent() {
+  void fetchSidebarBadges()
+}
+
 onMounted(() => {
   void fetchSidebarBadges()
   badgeTimer = setInterval(fetchSidebarBadges, 60000)
+  window.addEventListener('dash-mail-unread', onMailUnreadEvent)
+  window.addEventListener('dash-badges-refresh', onBadgesRefreshEvent)
 })
 
 onBeforeUnmount(() => {
@@ -184,6 +197,8 @@ onBeforeUnmount(() => {
     clearInterval(badgeTimer)
     badgeTimer = null
   }
+  window.removeEventListener('dash-mail-unread', onMailUnreadEvent)
+  window.removeEventListener('dash-badges-refresh', onBadgesRefreshEvent)
 })
 
 watch(() => route.path, () => {

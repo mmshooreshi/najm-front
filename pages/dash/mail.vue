@@ -1230,6 +1230,21 @@ async function saveConfig() {
   }
 }
 
+function syncSidebarUnread() {
+  if (typeof window === 'undefined') return
+  const inbox = folders.value.find((f) => f.role === 'inbox')
+  if (inbox && typeof inbox.unread === 'number') {
+    window.dispatchEvent(new CustomEvent('dash-mail-unread', { detail: { unread: Math.max(0, inbox.unread) } }))
+  }
+}
+
+watch(
+  () => folders.value.find((f) => f.role === 'inbox')?.unread,
+  () => {
+    syncSidebarUnread()
+  }
+)
+
 async function loadInbox(silent = false) {
   if (silent && (loadingInbox.value || silentRefreshing.value || composeOpen.value)) return
   if (silent) silentRefreshing.value = true
