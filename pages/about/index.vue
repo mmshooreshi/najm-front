@@ -108,22 +108,22 @@
         </div>
       </section>
 
-      <!-- Section 2: Team & Engineering Leads -->
+      <!-- Section 2: Board of Directors -->
       <section id="story" class="scroll-mt-28 space-y-10">
         <div class="space-y-3 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-najmgrey text-gray-800 text-d4" v-editable="'teamBadge'">
-            {{ ui?.teamBadge || 'سرمایه انسانی و تخصص فنی' }}
+            {{ ui?.teamBadge || tr('هیئت مدیره', 'Board of Directors', 'مجلس الإدارة') }}
           </span>
           <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 text-d4" v-editable="'teamTitle'">
-            {{ ui?.teamTitle || 'تیم متخصص؛ هدایت‌گران کیفیت در چاپ نجم' }}
+            {{ ui?.teamTitle || tr('هیئت مدیره مجتمع چاپ و بسته‌بندی نجم', 'Board of Directors', 'مجلس إدارة مجمع نجم للطباعة والتغليف') }}
           </h2>
           <p class="text-xs sm:text-sm text-gray-600 leading-relaxed" v-editable="'teamDescription'">
-            {{ ui?.teamDescription || 'از لیتوگرافی و تفکیک دقیق ترام‌های رنگی تا تنظیم دانسیته مرکب روی خطوط ۵ رنگ هایدلبرگ و نظارت بر تیغ‌زنی میکرونی دایکات.' }}
+            {{ ui?.teamDescription || tr('اعضای هیئت مدیره و مدیران ارشد مجتمع چاپ و بسته‌بندی نجم.', 'Board members and executive leadership of Najm Printing & Packaging Complex.', 'أعضاء مجلس الإدارة والقيادة التنفيذية في مجمع نجم للطباعة والتغليف.') }}
           </p>
         </div>
 
-        <!-- 4-Column Board of Directors Showcase -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Board of Directors Showcase -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <div v-for="(person, pIdx) in (ui?.team || defaultTeam)" :key="pIdx" class="relative space-y-3 group">
             <!-- Team Member Action [+] / [-] -->
             <AdminArrayItemActions path="team" :index="pIdx" />
@@ -147,13 +147,9 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                 </svg>
               </div>
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-najmgreen text-white text-[10px] font-bold text-d4 shadow-xs" v-editable="`team.${pIdx}.role`">
-                {{ person.role }}
-              </span>
             </div>
             <div class="space-y-1" :class="isRTL ? 'text-right' : 'text-left'">
               <h3 class="text-base font-bold text-gray-900 text-d4" v-editable="`team.${pIdx}.title`">{{ person.title }}</h3>
-              <p v-if="person.desc" class="text-xs text-gray-500 leading-relaxed" v-editable="`team.${pIdx}.desc`">{{ person.desc }}</p>
             </div>
           </div>
 
