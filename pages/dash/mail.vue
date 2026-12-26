@@ -350,11 +350,13 @@
             <button
               v-if="(activeFolder === 'trash' || activeFolder === 'junk') && filteredMessages.length > 0"
               type="button"
+              :disabled="emptyingFolder"
               @click="emptyCurrentFolder"
-              class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer transition"
+              class="px-2.5 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer transition inline-flex items-center gap-1 disabled:opacity-60 disabled:cursor-wait active:scale-95"
               title="حذف دائم همه ایمیل‌های این پوشه"
             >
-              {{ activeFolder === 'trash' ? 'خالی کردن زباله‌دان' : 'پاک‌سازی اسپم' }}
+              <span v-if="emptyingFolder" class="w-3 h-3 rounded-full border-2 border-rose-600 border-t-transparent animate-spin" />
+              <span>{{ emptyingFolder ? 'در حال پاک‌سازی...' : (activeFolder === 'trash' ? 'خالی کردن زباله‌دان' : 'پاک‌سازی اسپم') }}</span>
             </button>
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600" title="تعداد کل ایمیل‌های نمایش‌داده‌شده">
               {{ formatFaCount(filteredMessages.length) }}
@@ -370,14 +372,19 @@
           <button type="button" @click="actionError = ''" class="text-rose-500 hover:text-rose-800 cursor-pointer">✕</button>
         </div>
 
+        <!-- Slim Top Loading Bar for background/manual refresh -->
+        <div v-if="loadingInbox || silentRefreshing" class="h-0.5 w-full bg-emerald-100 overflow-hidden shrink-0">
+          <div class="h-full w-1/3 bg-najmgreen rounded-full mail-progress-bar" />
+        </div>
+
         <div v-if="loadingInbox && !messages.length" class="p-4 space-y-3 flex-1">
-          <div v-for="n in 5" :key="n" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 animate-pulse space-y-2">
+          <div v-for="n in 6" :key="n" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 animate-pulse space-y-2.5">
             <div class="flex justify-between gap-4">
-              <div class="h-3.5 bg-slate-200 rounded w-1/3" />
-              <div class="h-3 bg-slate-200 rounded w-16" />
+              <div class="h-3.5 bg-slate-200/80 rounded-md w-2/5" />
+              <div class="h-3 bg-slate-200/70 rounded-md w-16" />
             </div>
-            <div class="h-3.5 bg-slate-200 rounded w-3/4" />
-            <div class="h-3 bg-slate-100 rounded w-full" />
+            <div class="h-3.5 bg-slate-200/80 rounded-md w-4/5" />
+            <div class="h-3 bg-slate-100 rounded-md w-full" />
           </div>
         </div>
 
@@ -396,18 +403,24 @@
           پیامی در «{{ activeFolderLabel }}» یافت نشد.
         </div>
 
-        <div v-else class="divide-y divide-slate-100 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+        <TransitionGroup
+          v-else
+          tag="div"
+          name="mail-row"
+          class="divide-y divide-slate-100 overflow-y-auto overflow-x-hidden custom-scrollbar flex-1 min-h-0"
+        >
           <div
             v-for="msg in filteredMessages"
             :key="msg.id"
             @click="selectMessage(msg)"
-            class="w-full text-right p-4 hover:bg-slate-50 transition-colors space-y-1.5 cursor-pointer relative"
+            class="w-full text-right p-4 hover:bg-slate-50 transition-all duration-150 space-y-1.5 cursor-pointer relative active:scale-[0.995]"
             :class="[
               selectedMessage?.id === msg.id
                 ? 'bg-emerald-50/80'
                 : msg.unread && activeFolder !== 'drafts'
                   ? 'bg-emerald-50/30'
-                  : ''
+                  : '',
+              busyIds.has(msg.id) ? 'opacity-50 pointer-events-none' : ''
             ]"
           >
             <div class="flex items-center justify-between gap-2">
@@ -433,11 +446,13 @@
                 <span class="text-[11px]" :class="msg.unread && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'text-slate-400'" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
                 <button
                   type="button"
+                  :disabled="busyIds.has(msg.id)"
                   @click.stop="runMailAction(msg, 'delete')"
-                  class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:cursor-wait active:scale-90"
                   title="حذف دائم"
                 >
-                  <AdminIcon name="trash" class="w-3.5 h-3.5" />
+                  <span v-if="isActionBusy(msg.id, 'delete')" class="w-3 h-3 rounded-full border-2 border-rose-500 border-t-transparent animate-spin" />
+                  <AdminIcon v-else name="trash" class="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -486,7 +501,7 @@
               </div>
             </div>
           </div>
-        </div>
+        </TransitionGroup>
       </div>
 
       <!-- Reader Pane -->
@@ -529,50 +544,62 @@
                 <button
                   v-if="activeFolder !== 'drafts'"
                   type="button"
+                  :disabled="isActionBusy(selectedMessage.id, 'read') || isActionBusy(selectedMessage.id, 'unread')"
                   @click="runMailAction(selectedMessage, selectedMessage.unread ? 'read' : 'unread')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600 text-xs font-bold cursor-pointer transition"
+                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
                 >
-                  {{ selectedMessage.unread ? 'خوانده شد' : 'خوانده‌نشده' }}
+                  <span v-if="isActionBusy(selectedMessage.id, 'read') || isActionBusy(selectedMessage.id, 'unread')" class="w-3 h-3 rounded-full border-2 border-slate-500 border-t-transparent animate-spin" />
+                  <span>{{ selectedMessage.unread ? 'خوانده شد' : 'خوانده‌نشده' }}</span>
                 </button>
                 <button
                   v-if="activeFolder === 'inbox' || activeFolder === 'sent'"
                   type="button"
+                  :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'archive')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-sky-50 border-slate-200 hover:border-sky-200 text-slate-600 hover:text-sky-800 text-xs font-bold cursor-pointer transition"
+                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-sky-50 border-slate-200 hover:border-sky-200 text-slate-600 hover:text-sky-800 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
                 >
-                  آرشیو
+                  <span v-if="isActionBusy(selectedMessage.id, 'archive')" class="w-3 h-3 rounded-full border-2 border-sky-600 border-t-transparent animate-spin" />
+                  <span>آرشیو</span>
                 </button>
                 <button
                   v-if="activeFolder === 'inbox'"
                   type="button"
+                  :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'spam')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-amber-50 border-slate-200 hover:border-amber-200 text-slate-600 hover:text-amber-800 text-xs font-bold cursor-pointer transition"
+                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-amber-50 border-slate-200 hover:border-amber-200 text-slate-600 hover:text-amber-800 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
                 >
-                  اسپم
+                  <span v-if="isActionBusy(selectedMessage.id, 'spam')" class="w-3 h-3 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" />
+                  <span>اسپم</span>
                 </button>
                 <button
                   v-if="activeFolder === 'trash' || activeFolder === 'junk' || activeFolder === 'archive'"
                   type="button"
+                  :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'restore')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer transition"
+                  class="px-2.5 py-1.5 rounded-xl border bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
                 >
-                  بازگردانی
+                  <span v-if="isActionBusy(selectedMessage.id, 'restore')" class="w-3 h-3 rounded-full border-2 border-emerald-700 border-t-transparent animate-spin" />
+                  <span>بازگردانی</span>
                 </button>
                 <button
                   type="button"
+                  :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'delete' : 'trash')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-white hover:bg-rose-50 border-slate-200 hover:border-rose-200 text-rose-600 text-xs font-bold cursor-pointer transition"
+                  class="px-2.5 py-1.5 rounded-xl border bg-white hover:bg-rose-50 border-slate-200 hover:border-rose-200 text-rose-600 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
                 >
-                  {{ activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'حذف دائم' : 'انتقال به زباله‌دان' }}
+                  <span v-if="isActionBusy(selectedMessage.id, 'trash') || isActionBusy(selectedMessage.id, 'delete')" class="w-3 h-3 rounded-full border-2 border-rose-600 border-t-transparent animate-spin" />
+                  <span>{{ activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'حذف دائم' : 'انتقال به زباله‌دان' }}</span>
                 </button>
                 <button
                   v-if="activeFolder !== 'trash' && activeFolder !== 'drafts' && activeFolder !== 'junk'"
                   type="button"
+                  :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'delete')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700 text-xs font-bold cursor-pointer transition"
+                  class="px-2.5 py-1.5 rounded-xl border bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
                   title="حذف همیشگی برای آزادسازی فضا"
                 >
-                  حذف دائم
+                  <span v-if="isActionBusy(selectedMessage.id, 'delete')" class="w-3 h-3 rounded-full border-2 border-rose-700 border-t-transparent animate-spin" />
+                  <span>حذف دائم</span>
                 </button>
                 <button
                   type="button"
@@ -1285,26 +1312,74 @@ async function toggleLabel(msg: any, labelId: string) {
 }
 
 const actionError = ref('')
+const emptyingFolder = ref(false)
+const busyMap = ref<Record<string, string>>({})
+const busyIds = computed(() => new Set(Object.keys(busyMap.value)))
+
+function isActionBusy(id?: string, action?: string): boolean {
+  if (!id) return false
+  if (!action) return Boolean(busyMap.value[id])
+  return busyMap.value[id] === action
+}
+
+function setMsgBusy(id: string, action: string | null) {
+  const next = { ...busyMap.value }
+  if (action) next[id] = action
+  else delete next[id]
+  busyMap.value = next
+}
+
+function emitMailToast(type: 'success' | 'error' | 'info', text: string) {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new CustomEvent('toast', { detail: { type, text } }))
+}
+
+function guessRestoreRole(msg: any): FolderRole {
+  if (msg?.isDraft) return 'drafts'
+  const fromEmail = String(msg?.fromEmail || msg?.from || '').trim().toLowerCase()
+  if (fromEmail && fromEmail === activeMailbox.value.toLowerCase()) return 'sent'
+  return 'inbox'
+}
 
 async function emptyCurrentFolder() {
   const role = activeFolder.value === 'junk' ? 'junk' : 'trash'
   const label = role === 'junk' ? 'اسپم' : 'زباله‌دان'
   if (typeof window !== 'undefined' && !window.confirm(`همه ایمیل‌های «${label}» برای همیشه حذف شوند؟`)) return
   actionError.value = ''
+  emptyingFolder.value = true
+  const prevMessages = [...messages.value]
+  const prevSelected = selectedMessage.value
+  const prevFolders = folders.value.map((f) => ({ ...f }))
+  const folderEntry = folders.value.find((f) => f.role === activeFolder.value)
+  messages.value = []
+  selectedMessage.value = null
+  if (folderEntry) {
+    folderEntry.total = 0
+    folderEntry.unread = 0
+  }
   try {
     const res: any = await $fetch('/api/admin/mail/action', {
       method: 'POST',
       body: { mailbox: activeMailbox.value, id: role, action: 'empty_trash' }
     })
     if (res?.ok) {
-      messages.value = []
-      selectedMessage.value = null
+      emitMailToast('success', `پوشه «${label}» خالی شد.`)
       loadInbox(true)
     } else {
+      messages.value = prevMessages
+      selectedMessage.value = prevSelected
+      folders.value = prevFolders
       actionError.value = res?.error || 'پاک‌سازی پوشه ناموفق بود.'
+      emitMailToast('error', actionError.value)
     }
   } catch (err: any) {
+    messages.value = prevMessages
+    selectedMessage.value = prevSelected
+    folders.value = prevFolders
     actionError.value = err?.data?.message || err?.message || 'خطا در پاک‌سازی پوشه.'
+    emitMailToast('error', actionError.value)
+  } finally {
+    emptyingFolder.value = false
   }
 }
 
@@ -1312,40 +1387,103 @@ async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unf
   if (!msg?.id) return
   if (action === 'delete' && typeof window !== 'undefined' && !window.confirm('این ایمیل برای همیشه حذف شود؟')) return
   actionError.value = ''
+
+  const prevMessages = [...messages.value]
+  const prevSelected = selectedMessage.value
+  const prevFolders = folders.value.map((f) => ({ ...f }))
+  const prevUnread = msg.unread
+  const folderEntry = folders.value.find((f) => f.role === activeFolder.value)
+  const isMoveOrDelete = action !== 'read' && action !== 'unread' && action !== 'flag' && action !== 'unflag'
+
+  if (!silent) setMsgBusy(msg.id, action)
+
+  // Optimistic instant feedback
+  if (action === 'read') {
+    if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
+    msg.unread = false
+  } else if (action === 'unread') {
+    if (!msg.unread && folderEntry) folderEntry.unread = (folderEntry.unread || 0) + 1
+    msg.unread = true
+  } else if (isMoveOrDelete) {
+    if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
+    if (folderEntry) folderEntry.total = Math.max(0, (folderEntry.total || 0) - 1)
+    if (action !== 'delete') {
+      const targetRole: FolderRole = action === 'restore'
+        ? guessRestoreRole(msg)
+        : action === 'spam'
+          ? 'junk'
+          : action === 'trash'
+            ? 'trash'
+            : 'archive'
+      const targetEntry = folders.value.find((f) => f.role === targetRole)
+      if (targetEntry) {
+        targetEntry.total = (targetEntry.total || 0) + 1
+        if (msg.unread) targetEntry.unread = (targetEntry.unread || 0) + 1
+      }
+    }
+    messages.value = messages.value.filter((m) => m.id !== msg.id)
+    if (selectedMessage.value?.id === msg.id) selectedMessage.value = messages.value[0] || null
+  }
+
   try {
     const res: any = await $fetch('/api/admin/mail/action', {
       method: 'POST',
       body: { mailbox: activeMailbox.value, id: msg.id, action }
     })
     if (res?.ok) {
-      const folderEntry = folders.value.find((f) => f.role === activeFolder.value)
-      if (action === 'read') {
-        if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
-        msg.unread = false
-      } else if (action === 'unread') {
-        if (!msg.unread && folderEntry) folderEntry.unread = (folderEntry.unread || 0) + 1
-        msg.unread = true
-      } else {
-        if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
-        if (folderEntry) folderEntry.total = Math.max(0, (folderEntry.total || 0) - 1)
-        messages.value = messages.value.filter((m) => m.id !== msg.id)
-        if (selectedMessage.value?.id === msg.id) selectedMessage.value = messages.value[0] || null
+      if (!silent && isMoveOrDelete) {
+        const destLabel = action === 'restore'
+          ? (guessRestoreRole(msg) === 'sent' ? 'ارسال‌شده' : guessRestoreRole(msg) === 'drafts' ? 'پیش‌نویس‌ها' : 'صندوق ورودی')
+          : ''
+        const okText: Record<string, string> = {
+          archive: 'ایمیل به آرشیو منتقل شد.',
+          trash: 'ایمیل به زباله‌دان منتقل شد.',
+          delete: 'ایمیل برای همیشه حذف شد.',
+          spam: 'ایمیل به اسپم منتقل شد.',
+          restore: `ایمیل به «${destLabel}» بازگردانده شد.`
+        }
+        emitMailToast('success', okText[action] || 'انجام شد.')
       }
       if (!silent) loadInbox(true)
-    } else if (!silent) {
-      actionError.value = res?.error || 'انجام عملیات روی ایمیل ناموفق بود.'
+    } else {
+      // Rollback optimistic update on failure
+      if (isMoveOrDelete) {
+        messages.value = prevMessages
+        selectedMessage.value = prevSelected
+        folders.value = prevFolders
+      } else if (action === 'read' || action === 'unread') {
+        msg.unread = prevUnread
+        folders.value = prevFolders
+      }
+      if (!silent) {
+        actionError.value = res?.error || 'انجام عملیات روی ایمیل ناموفق بود.'
+        emitMailToast('error', actionError.value)
+      }
     }
   } catch (err: any) {
+    if (isMoveOrDelete) {
+      messages.value = prevMessages
+      selectedMessage.value = prevSelected
+      folders.value = prevFolders
+    } else if (action === 'read' || action === 'unread') {
+      msg.unread = prevUnread
+      folders.value = prevFolders
+    }
     if (!silent) {
       actionError.value = err?.data?.message || err?.message || 'خطا در ارتباط با سرور ایمیل.'
+      emitMailToast('error', actionError.value)
     }
+  } finally {
+    if (!silent) setMsgBusy(msg.id, null)
   }
 }
 
 function selectMailbox(mb: string) {
+  if (activeMailbox.value === mb && messages.value.length > 0) return
   activeMailbox.value = mb
   selectedMessage.value = null
-  loadInbox()
+  messages.value = []
+  loadInbox(false)
 }
 
 function openCompose(to = '', subject = '', initialBody = '', cc = '', draftId = '') {
@@ -1509,3 +1647,33 @@ onBeforeUnmount(() => {
   if (switchTimer) clearTimeout(switchTimer)
 })
 </script>
+
+<style scoped>
+.mail-row-enter-active,
+.mail-row-leave-active {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.mail-row-enter-from {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.mail-row-leave-to {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+.mail-row-move {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mailProgressSlide {
+  0% {
+    transform: translateX(150%);
+  }
+  100% {
+    transform: translateX(-300%);
+  }
+}
+.mail-progress-bar {
+  animation: mailProgressSlide 1.1s ease-in-out infinite;
+}
+</style>
