@@ -51,7 +51,20 @@
           <span class="text-xs font-bold text-slate-500">{{ formatFaNumber(uniqueActiveUsers.length) }} کاربر یکتا</span>
         </div>
 
-        <div v-if="uniqueActiveUsers.length === 0" class="py-12 text-center text-sm text-slate-400">
+        <div v-if="loading" class="space-y-2.5">
+          <div v-for="n in 3" :key="n" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 animate-pulse">
+            <div class="flex items-center gap-3 flex-1">
+              <div class="w-9 h-9 rounded-xl bg-slate-200 shrink-0" />
+              <div class="space-y-2 flex-1">
+                <div class="h-3.5 w-36 rounded bg-slate-200" />
+                <div class="h-2.5 w-48 rounded bg-slate-100" />
+              </div>
+            </div>
+            <div class="h-7 w-20 rounded-lg bg-slate-200 shrink-0" />
+          </div>
+        </div>
+
+        <div v-else-if="uniqueActiveUsers.length === 0" class="py-12 text-center text-sm text-slate-400">
           در ۵ دقیقه اخیر بازدیدکننده‌ای ثبت نشده است.
         </div>
 

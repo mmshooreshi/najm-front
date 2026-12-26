@@ -17,5 +17,5 @@ export default defineEventHandler(async (event) => {
   const mailbox = requested || allowedMailboxes[0]
   const rawFolder = String(query.folder || 'inbox').toLowerCase()
   const folder = (['inbox', 'sent', 'drafts', 'archive', 'junk', 'trash'].includes(rawFolder) ? rawFolder : 'inbox') as any
-  return fetchInboxViaJmap(mailbox, 40, folder)
+  return fetchInboxViaJmap(mailbox, 100, folder)
 })

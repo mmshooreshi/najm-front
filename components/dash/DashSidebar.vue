@@ -53,7 +53,7 @@
         :key="item.to"
         :to="item.to"
         @click="onNavClick"
-        class="flex items-center rounded-xl text-xs font-semibold transition-all duration-150 group cursor-pointer"
+        class="relative flex items-center rounded-xl text-xs font-semibold transition-all duration-150 group cursor-pointer"
         :class="[
           isCollapsed && !isMobile ? 'w-10 h-10 mx-auto justify-center px-0' : 'gap-3 px-3 py-2.5 min-h-[42px]',
           route.path === item.to || (item.to !== '/dash' && route.path.startsWith(item.to))
@@ -66,10 +66,17 @@
         <span v-if="!isCollapsed || isMobile" class="truncate font-d4">{{ item.label }}</span>
         <span
           v-if="(!isCollapsed || isMobile) && item.badge"
-          class="mr-auto px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-200/80 text-slate-700"
+          class="mr-auto px-1.5 py-0.5 rounded-full text-[10px] font-mono font-black tabular-nums transition-colors"
+          :class="route.path === item.to || (item.to !== '/dash' && route.path.startsWith(item.to))
+            ? 'bg-white/25 text-white'
+            : 'bg-rose-500 text-white shadow-2xs'"
         >
           {{ item.badge }}
         </span>
+        <span
+          v-else-if="isCollapsed && !isMobile && item.badge"
+          class="absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"
+        />
       </NuxtLink>
     </nav>
 
@@ -101,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import NajmEmblem from '~/assets/icons/najm-emblem.svg'
@@ -126,6 +133,63 @@ const route = useRoute()
 const isCollapsed = ref(false)
 const { canVisualEdit, isRouteAllowed, isSuperAdmin } = useDashRole()
 
+const unreadRequestsCount = ref(0)
+const unreadMailCount = ref(0)
+let badgeTimer: ReturnType<typeof setInterval> | null = null
+
+function toFaDigits(n: number): string {
+  return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+}
+
+async function fetchSidebarBadges() {
+  if (typeof window === 'undefined') return
+  const tasks: Promise<void>[] = []
+
+  if (isSuperAdmin.value || isRouteAllowed('/dash/requests')) {
+    tasks.push(
+      $fetch<{ requests?: any[] }>('/api/admin/requests', { credentials: 'include' })
+        .then((res) => {
+          const list = Array.isArray(res?.requests) ? res.requests : []
+          unreadRequestsCount.value = list.filter((r) => !r.archived && r.status === 'new').length
+        })
+        .catch(() => {})
+    )
+  }
+
+  if (isSuperAdmin.value || isRouteAllowed('/dash/mail')) {
+    tasks.push(
+      $fetch<{ ok?: boolean; folders?: Array<{ role: string; unread?: number }> }>('/api/admin/mail/inbox?folder=inbox', {
+        credentials: 'include'
+      })
+        .then((res) => {
+          const inbox = Array.isArray(res?.folders) ? res.folders.find((f) => f.role === 'inbox') : null
+          if (inbox && typeof inbox.unread === 'number') {
+            unreadMailCount.value = inbox.unread
+          }
+        })
+        .catch(() => {})
+    )
+  }
+
+  await Promise.all(tasks)
+}
+
+onMounted(() => {
+  void fetchSidebarBadges()
+  badgeTimer = setInterval(fetchSidebarBadges, 60000)
+})
+
+onBeforeUnmount(() => {
+  if (badgeTimer) {
+    clearInterval(badgeTimer)
+    badgeTimer = null
+  }
+})
+
+watch(() => route.path, () => {
+  void fetchSidebarBadges()
+})
+
 const allNavItems = [
   { to: '/dash', icon: 'dashboard', label: 'پیشخوان' },
   { to: '/dash/requests', icon: 'mail', label: 'درخواست‌ها و استعلام' },
@@ -144,6 +208,16 @@ const allNavItems = [
 ]
 
 const navItems = computed(() =>
-  allNavItems.filter((item: any) => (item.superOnly ? isSuperAdmin.value : isRouteAllowed(item.to)))
+  allNavItems
+    .filter((item: any) => (item.superOnly ? isSuperAdmin.value : isRouteAllowed(item.to)))
+    .map((item) => {
+      if (item.to === '/dash/requests' && unreadRequestsCount.value > 0) {
+        return { ...item, badge: toFaDigits(unreadRequestsCount.value) }
+      }
+      if (item.to === '/dash/mail' && unreadMailCount.value > 0) {
+        return { ...item, badge: toFaDigits(unreadMailCount.value) }
+      }
+      return item
+    })
 )
 </script>

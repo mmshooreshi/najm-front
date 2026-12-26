@@ -239,7 +239,7 @@ export async function createLead(lead: any): Promise<any> {
   const initialAssignee = lead.assignedTo || (mockup ? 'vojdani' : 'rahmanpour')
   const initialAssigneeName = getStaffDisplayName(initialAssignee)
   const timeLabel = getTehranTimeLabel(now)
-  const initialHistory = mockup
+  const defaultHistory = mockup
     ? [
         {
           id: `ho-${ts}`,
@@ -253,6 +253,20 @@ export async function createLead(lead: any): Promise<any> {
         }
       ]
     : []
+  const initialHistory = Array.isArray(lead.handoffHistory) && lead.handoffHistory.length > 0
+    ? lead.handoffHistory
+    : defaultHistory
+  const defaultStage = initialAssignee === 'berahmandpour'
+    ? 'mockup'
+    : initialAssignee === 'keleidary'
+      ? 'design'
+      : initialAssignee === 'hasanpour'
+        ? 'finance'
+        : initialAssignee === 'saeed-dt' || initialAssignee === 'rahmani'
+          ? 'production'
+          : mockup
+            ? 'triage'
+            : 'sales'
 
   const newLead = {
     id: `req-${ts}-${Math.random().toString(36).slice(2, 6)}`,
@@ -270,9 +284,9 @@ export async function createLead(lead: any): Promise<any> {
     lastSmsAt: null,
     assignedTo: initialAssignee,
     assignedToName: initialAssigneeName,
-    stage: lead.stage || (mockup ? 'triage' : 'sales'),
+    stage: lead.stage || defaultStage,
     handoffHistory: initialHistory,
-    reviewedBy: []
+    reviewedBy: Array.isArray(lead.reviewedBy) ? lead.reviewedBy : []
   }
 
   // Prepend to top

@@ -257,8 +257,8 @@ const searchDocuments: SearchDoc[] = [
     categoryLabelFa: 'صفحات وبسایت',
     categoryLabelEn: 'Site Pages',
     categoryLabelAr: 'صفحات الموقع',
-    descFa: 'معرفی خطوط ۵ رنگ هایدلبرگ، دایکات اتوماتیک، خطوط هاردباکس و کنترل کیفیت',
-    descEn: 'Tour Heidelberg 5-color presses, automatic die-cutters, rigid box lines & QC laboratory',
+    descFa: 'معرفی خطوط ۵ رنگ هایدلبرگ، لترپرس، خطوط هاردباکس و کنترل کیفیت',
+    descEn: 'Tour Heidelberg 5-color presses, letterpress converting, rigid box lines & QC laboratory',
     descAr: 'جولة تعريفية بماكينات هايدلبرغ وخطوط القص والصناديق الصلبة ومختبر الجودة',
     url: '/facilities',
     keywords: ['کارخانه', 'تجهیزات', 'ماشین آلات', 'امکانات', 'دایکات', 'هایدلبرگ', 'facilities', 'factory', 'machines', 'equipment', 'المصنع', 'الآلات']

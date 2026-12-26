@@ -120,7 +120,7 @@ const headerContent = computed(() => {
   return {
     badge: 'خدمات صنعتی و مهندسی چاپ',
     title: 'خدمات تخصصی چاپ افست و جعبه‌سازی صنعتی',
-    description: 'زنجیره کامل تولید از طراحی ساختاری و لیتوگرافی CTP حرارتی تا چاپ ورقی ۵ رنگ هایدلبرگ، سلفون حرارتی و دایکات اتوماتیک زیر یک سقف.'
+    description: 'زنجیره کامل تولید از طراحی ساختاری و لیتوگرافی CTP حرارتی تا چاپ ورقی ۵ رنگ هایدلبرگ، سلفون حرارتی و لترپرس زیر یک سقف.'
   }
 })
 
@@ -165,7 +165,7 @@ const servicesList = computed(() => {
         icon: 'mdi:gold',
         step: 'Stage 04 • Post-Press',
         title: 'Lamination, Hot Foil & Die-Cutting',
-        desc: 'Automated thermal lamination (matte/gloss/soft-touch), hot foil stamping, embossing, and high-speed automatic die-cutting.',
+        desc: 'Automated thermal lamination (matte/gloss/soft-touch), hot foil stamping, embossing, and precision letterpress converting.',
         features: ['Thermal Soft-Touch Lamination', 'Automated High-Speed Die-Cut', 'Spot & Sand UV Varnishing']
       },
       {
@@ -217,8 +217,8 @@ const servicesList = computed(() => {
         icon: 'mdi:gold',
         step: 'المرحلة ٠٤ • ما بعد الطباعة',
         title: 'خدمات التشطيب، السلفان والتذهيب والدايكات',
-        desc: 'سلفان حراري مخملي ومات، بصمة حرارية ذهبية، يو في موضعي، وتكسير آلي دقيق.',
-        features: ['سلفان حراري مخملي مات وبراق', 'تكسير آلي دقيق', 'طلاكوب وبصمة حرارية']
+        desc: 'سلفان حراري مخملي ومات، بصمة حرارية ذهبية، يو في موضعي، وليتربرس دقيق.',
+        features: ['سلفان حراري مخملي مات وبراق', 'ليتربرس وتشكيل دقيق', 'طلاكوب وبصمة حرارية']
       },
       {
         slug: 'storage-and-warehousing',

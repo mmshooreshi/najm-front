@@ -39,7 +39,7 @@
         "id": 5,
         "category": "production",
         "question": "زمان‌بندی معمول برای تولید و تحویل سفارشات چقدر است؟",
-        "answer": "سفارشات جعبه‌های مقوایی معمولاً بین ۵ الی ۷ روز کاری و سفارشات هاردباکس و ساختارهای خاص بین ۱۰ الی ۱۴ روز کاری پس از تایید نهایی طرح و ماکت تحویل داده می‌شوند. در صورت نیاز به تولید فوری، امکان هماهنگی شیفت ویژه وجود دارد."
+        "answer": "زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود. در صورت نیاز به تولید فوری، امکان هماهنگی شیفت ویژه وجود دارد."
       },
       {
         "id": 6,
@@ -89,7 +89,7 @@
         "id": 5,
         "category": "production",
         "question": "What are typical production lead times?",
-        "answer": "Folding carton orders typically complete within 5–7 business days, while rigid boxes require 10–14 business days following final artwork and mockup approval. Rush shifts can be scheduled for urgent launches."
+        "answer": "Delivery time varies depending on run volume and box type, and your order is delivered as quickly as possible. Special rush shifts can be arranged for urgent production."
       },
       {
         "id": 6,
@@ -139,7 +139,7 @@
         "id": 5,
         "category": "production",
         "question": "ما هي المواعيد المعتادة لتسليم الطلبات؟",
-        "answer": "تستغرق علب الكرتون ما بين 5 إلى 7 أيام عمل، بينما تتطلب الصناديق الصلبة من 10 إلى 14 يوم عمل بعد الاعتماد النهائي للتصميم والماكت."
+        "answer": "تختلف مدة التسليم حسب الكمية ونوع العلبة، ويتم تسليم طلبك في أسرع وقت ممكن. وفي حال الحاجة إلى إنتاج عاجل، يمكن تنسيق وردية عمل خاصة."
       },
       {
         "id": 6,

@@ -360,8 +360,12 @@ function buildLeadMessage(lead: any, rule?: BotEventRule): string {
   const code = (s: any) => `\u2066<code>${esc(s)}</code>\u2069`
   const nameLabel = `${lead?.name || 'کاربر سایت'}${lead?.company ? ` (${lead.company})` : ''}`
 
+  const headerTitle = lead?.source === 'in_person'
+    ? '◆ <b>پروژه حضوری جدید در چاپ نجم</b>'
+    : '◆ <b>درخواست استعلام جدید در چاپ نجم</b>'
+
   const lines = [
-    `\u200F◆ <b>درخواست استعلام جدید در چاپ نجم</b>`,
+    `\u200F${headerTitle}`,
     `\u200F──────────────────────`,
     fields.includes('name') ? `\u200F┌ نام مشتری: <b>${esc(nameLabel)}</b>` : '',
     fields.includes('phone') ? `\u200F│ تماس: ${code(lead?.phone || '---')}` : '',

@@ -734,9 +734,16 @@ export async function syncAdminsToContactPage(admins: AdminAccount[]): Promise<b
     const contactFile = path.join(DATA_DIR, 'content', 'contact.json')
     const remote = await fetchPbPageDoc<Record<string, any>>('contact')
     const current = remote || readLocalJson<Record<string, any>>(contactFile) || {}
+    const schemaFallback = readLocalJson<Record<string, any>>(join(process.cwd(), 'schemas', 'contact-ui.json')) || {}
 
-    const prevEn: any[] = Array.isArray(current?.EN?.departmentDirectory) ? current.EN.departmentDirectory : []
-    const prevAr: any[] = Array.isArray(current?.AR?.departmentDirectory) ? current.AR.departmentDirectory : []
+    const prevEn: any[] =
+      Array.isArray(current?.EN?.departmentDirectory) && current.EN.departmentDirectory.length > 0
+        ? current.EN.departmentDirectory
+        : (Array.isArray(schemaFallback?.EN?.departmentDirectory) ? schemaFallback.EN.departmentDirectory : [])
+    const prevAr: any[] =
+      Array.isArray(current?.AR?.departmentDirectory) && current.AR.departmentDirectory.length > 0
+        ? current.AR.departmentDirectory
+        : (Array.isArray(schemaFallback?.AR?.departmentDirectory) ? schemaFallback.AR.departmentDirectory : [])
 
     const findMatch = (list: any[], email: string, name: string) =>
       list.find((x) => (x.email || '').toLowerCase() === email.toLowerCase()) ||

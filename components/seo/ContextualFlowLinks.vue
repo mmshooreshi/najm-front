@@ -291,7 +291,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
       ]
     }
     return [
-      { stepLabel: 'تجهیزات تولید', title: 'خط چاپ ۵ رنگ هایدلبرگ و دایکات اتوماتیک', desc: 'مشاهده ماشین‌آلات تولید و ظرفیت روزانه کارخانه', href: '/facilities', icon: 'mdi:factory' },
+      { stepLabel: 'تجهیزات تولید', title: 'خط چاپ ۵ رنگ هایدلبرگ و لترپرس', desc: 'مشاهده ماشین‌آلات تولید و ظرفیت روزانه کارخانه', href: '/facilities', icon: 'mdi:factory' },
       { stepLabel: 'خدمات تکمیلی', title: 'سلفون مات، براق، طلاکوب و یووی برجسته', desc: 'جلوه‌های بصری و پوشش‌های بهداشتی فودگرید', href: '/services/finishing-services', icon: 'mdi:gold' },
       { stepLabel: 'نمونه‌سازی', title: 'ساخت ماکت سفید جعبه پیش از چاپ', desc: 'تست اندازه و ساختار جعبه پیش از تولید انبوه', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
     ]

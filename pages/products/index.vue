@@ -401,7 +401,7 @@ const productList: ProductItem[] = [
     material: 'ایندربرد ۳۰۰ تا ۴۰۰ گرم',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
-    leadTime: '۵ الی ۷ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 7,
     image: '/videos/09.webp',
     badge: 'پرفروش‌ترین',
@@ -416,7 +416,7 @@ const productList: ProductItem[] = [
     material: 'مقوای سخت ۲ میلی‌متر',
     minQty: '۵۰۰ عدد',
     minQtyNum: 500,
-    leadTime: '۱۰ الی ۱۴ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 14,
     image: '/videos/01.webp',
     badge: 'کیفیت صادراتی',
@@ -431,7 +431,7 @@ const productList: ProductItem[] = [
     material: 'گلاسه ۲۰۰ گرم / کرافت',
     minQty: '۵۰۰ عدد',
     minQtyNum: 500,
-    leadTime: '۷ الی ۱۰ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع کار متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 10,
     image: '/videos/16.webp',
     to: '/products/packaging/shopping-bags'
@@ -445,7 +445,7 @@ const productList: ProductItem[] = [
     material: 'ایندربرد فودگرید مجاز',
     minQty: '۲,۰۰۰ عدد',
     minQtyNum: 2000,
-    leadTime: '۶ الی ۸ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 8,
     image: '/videos/22.webp',
     to: '/products/packaging/boxes'
@@ -459,7 +459,7 @@ const productList: ProductItem[] = [
     material: 'ایفلوت کرافت سه لایه',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
-    leadTime: '۵ الی ۷ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 7,
     image: '/videos/14.webp',
     to: '/products/packaging/boxes'
@@ -473,7 +473,7 @@ const productList: ProductItem[] = [
     material: 'گلاسه ۲۰۰ + جلد سخت',
     minQty: '۳۰۰ جلد',
     minQtyNum: 300,
-    leadTime: '۸ الی ۱۰ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع کار متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 10,
     image: '/videos/07.webp',
     badge: 'صحافی PUR',
@@ -488,7 +488,7 @@ const productList: ProductItem[] = [
     material: 'کاغذ تحریر ۱۰۰g و کتان',
     minQty: '۱,۰۰۰ برگ',
     minQtyNum: 1000,
-    leadTime: '۴ الی ۶ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع کار متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 6,
     image: '/images/sections/printing/Scene_Creator_Business_Stationery.jpg',
     to: '/products/printing/letterhead'
@@ -502,7 +502,7 @@ const productList: ProductItem[] = [
     material: 'فیلم PP / گلاسه پشت‌چسب‌دار',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
-    leadTime: '۵ الی ۷ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 7,
     image: '/videos/03.webp',
     to: '/products/packaging/labels'
@@ -516,7 +516,7 @@ const productList: ProductItem[] = [
     material: 'ایندربرد ۳۵۰ گرم دوبلکس',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
-    leadTime: '۶ الی ۸ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 8,
     image: '/videos/15.webp',
     to: '/products/packaging/boxes'
@@ -530,7 +530,7 @@ const productList: ProductItem[] = [
     material: 'مقوای کرجی ۲ میل + مخمل',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
-    leadTime: '۷ الی ۹ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 9,
     image: '/videos/02.webp',
     to: '/products/packaging/hard-box'
@@ -544,7 +544,7 @@ const productList: ProductItem[] = [
     material: 'کرافت و ایندربرد ۳۰۰ گرم',
     minQty: '۱,۰۰۰ عدد',
     minQtyNum: 1000,
-    leadTime: '۵ الی ۷ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 7,
     image: '/videos/27.webp',
     to: '/products/packaging/shopping-bags'
@@ -558,7 +558,7 @@ const productList: ProductItem[] = [
     material: 'گلاسه ۳۰۰ گرم + سلفون مات',
     minQty: '۵۰۰ عدد',
     minQtyNum: 500,
-    leadTime: '۵ الی ۷ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع جعبه متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     leadTimeDays: 7,
     image: '/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg',
     to: '/products/printing/folders'

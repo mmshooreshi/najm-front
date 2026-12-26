@@ -324,7 +324,7 @@ const printingTitlesByLang: Record<string, Record<string, { name: string; badge:
 const fallbackPrintingByLang: Record<string, Omit<PrintingPreset, 'name' | 'badge' | 'description'>> = {
   FA: {
     minOrder: '۱,۰۰۰ عدد / برگ',
-    leadTime: '۳ الی ۶ روز کاری',
+    leadTime: 'زمان تحویل با توجه به تیراژ و نوع کار متغیر است، ولی سفارش شما در اسرع وقت تحویل می‌شود.',
     printType: 'افست ۵ رنگ هایدلبرگ',
     papersTitle: 'انواع کاغذ و گرماژ قابل سفارش:',
     papers: ['تحریر ۸۰ و ۱۰۰ گرم اندونزی', 'گلاسه ۱۳۵ تا ۳۰۰ گرم براق و مات', 'کاغذ کتان آلمانی ۱۲۰ تا ۲۵۰ گرم', 'مقوای ایندربرد ۳۰۰ تا ۳۵۰ گرم'],
@@ -335,7 +335,7 @@ const fallbackPrintingByLang: Record<string, Omit<PrintingPreset, 'name' | 'badg
   },
   EN: {
     minOrder: '1,000+ pcs',
-    leadTime: '3–6 business days',
+    leadTime: 'Delivery time varies depending on run volume and job type, and your order is delivered as quickly as possible.',
     printType: '5-Color Heidelberg Offset',
     papersTitle: 'Paper Grades & Weights:',
     papers: ['80–120gsm Uncoated Woodfree', '135–300gsm Matte/Gloss Art Paper', '120–250gsm Cotton & Textured Stock', '300–350gsm SBS Paperboard'],
@@ -346,7 +346,7 @@ const fallbackPrintingByLang: Record<string, Omit<PrintingPreset, 'name' | 'badg
   },
   AR: {
     minOrder: '١,٠٠٠+ نسخة',
-    leadTime: '٣ إلى ٦ أيام عمل',
+    leadTime: 'تختلف مدة التسليم حسب الكمية ونوع العمل، ويتم تسليم طلبك في أسرع وقت ممكن.',
     printType: 'أوفست هايدلبرغ ٥ ألوان',
     papersTitle: 'أنواع الورق والأوزان المتوفرة:',
     papers: ['ورق تحرير ٨٠–١٢٠ جم', 'ورق كوشيه ١٣٥–٣٠٠ جم', 'ورق قطني فاخر ١٢٠–٢٥٠ جم', 'كرتون إندربرد ٣٠٠–٣٥٠ جم'],

@@ -38,9 +38,9 @@
           </button>
         </div>
 
-        <span v-if="focusActorKey" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold flex items-center gap-1.5">
-          <span>فوکوس: {{ focusActorLabel }}</span>
-          <button type="button" @click="$emit('clear-focus')" class="hover:text-rose-600 cursor-pointer">×</button>
+        <span v-if="effectiveFocusKey" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold flex items-center gap-1.5">
+          <span>ایزوله: {{ focusActorLabel }}</span>
+          <button type="button" @click="clearIsolation" class="hover:text-rose-600 cursor-pointer">×</button>
         </span>
       </div>
 
@@ -91,7 +91,25 @@
       class="relative w-full rounded-2xl border border-slate-200 bg-[#f8faf9] overflow-hidden select-none"
       :style="{ height: `${stageHeight}px`, backgroundImage: 'radial-gradient(#cbd5e1 0.8px, transparent 0.8px)', backgroundSize: '18px 18px' }"
     >
-      <div v-if="visibleVisitors.length === 0" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500">
+      <div v-if="loading" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 h-full">
+        <div
+          v-for="n in 6"
+          :key="n"
+          class="rounded-xl bg-white/80 border border-slate-200/80 p-3 flex flex-col justify-between animate-pulse"
+        >
+          <div class="flex items-center justify-between">
+            <div class="h-3 w-24 rounded bg-slate-200" />
+            <div class="h-4 w-6 rounded-full bg-slate-100" />
+          </div>
+          <div class="flex items-center gap-2.5 pt-2">
+            <div class="w-9 h-9 rounded-full bg-slate-200" />
+            <div class="w-9 h-9 rounded-full bg-slate-200/80" />
+            <div class="w-9 h-9 rounded-full bg-slate-100" />
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="visibleVisitors.length === 0" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500">
         کاربری در این فیلتر حضور ندارد.
       </div>
 
@@ -143,77 +161,163 @@
           </g>
         </svg>
 
-        <!-- Tiny Abstract User Avatars -->
-        <button
+        <!-- Clean Circular User Avatars with Timestamp, Hover Actions, Excluded Slash & Lang Effect -->
+        <div
           v-for="item in positionedAvatars"
           :key="item.v.actor_key"
-          type="button"
-          @click="$emit('select-visitor', item.v)"
           @mouseenter="onHoverStart(item.v, $event)"
-          @mousemove="onHoverMove($event)"
-          @mouseleave="hoveredVisitor = null"
-          class="group absolute top-0 left-0 flex items-center justify-center cursor-pointer focus:outline-none avatar-mover"
+          @mouseleave="onHoverEnd(item.v)"
+          class="group absolute top-0 left-0 flex flex-col items-center cursor-pointer avatar-mover"
           :class="{
-            'opacity-25': focusActorKey && focusActorKey !== item.v.actor_key,
+            'opacity-20 scale-90': effectiveFocusKey && effectiveFocusKey !== item.v.actor_key,
             'z-30': hoveredVisitor?.actor_key === item.v.actor_key || activeActorKey === item.v.actor_key,
             'z-10': hoveredVisitor?.actor_key !== item.v.actor_key && activeActorKey !== item.v.actor_key
           }"
           :style="{
-            width: `${AVATAR_SIZE}px`,
-            height: `${AVATAR_SIZE}px`,
+            width: `${SLOT_W}px`,
+            height: `${SLOT_H}px`,
             transform: `translate3d(${item.x}px, ${item.y}px, 0)`,
             transitionDuration: `${moveDurationMs}ms`
           }"
         >
-          <!-- Online Soft Pulse Ring -->
-          <span
-            v-if="item.v.is_online"
-            class="absolute inset-0 rounded-full bg-emerald-400/25 animate-ping"
-            style="animation-duration: 2.6s"
-          />
-
-          <!-- Active Move Ring during Replay -->
-          <span
-            v-if="activeActorKey === item.v.actor_key"
-            class="absolute -inset-1 rounded-full ring-2 ring-emerald-500/80"
-          />
-
-          <!-- Subtle Idle Floating Wrapper -->
-          <span
-            class="relative w-full h-full flex items-center justify-center transition-transform duration-150 group-hover:scale-125 avatar-float"
-            :style="{ animationDelay: `${item.floatDelay}s`, animationDuration: `${item.floatDur}s` }"
+          <!-- Hover Floating Action Pill (Isolate & Replay) -->
+          <div
+            v-if="hoveredVisitor?.actor_key === item.v.actor_key"
+            class="absolute -top-7 left-1/2 -translate-x-1/2 z-40 flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-slate-900 text-white shadow-lg border border-slate-700/80"
+            @click.stop
           >
-            <!-- Returning Halo -->
+            <button
+              type="button"
+              @click="toggleIsolate(item.v)"
+              class="w-5 h-5 rounded-full flex items-center justify-center transition cursor-pointer"
+              :class="effectiveFocusKey === item.v.actor_key ? 'bg-indigo-500 text-white' : 'hover:bg-slate-700 text-slate-200'"
+              :title="effectiveFocusKey === item.v.actor_key ? 'لغو ایزوله' : 'ایزوله کردن این شخص'"
+            >
+              <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M3 12h3m12 0h3M12 3v3m0 12v3" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              @click="replaySingleVisitor(item.v)"
+              class="w-5 h-5 rounded-full flex items-center justify-center hover:bg-emerald-600 text-emerald-300 hover:text-white transition cursor-pointer"
+              title="بازپخش مسیر این شخص"
+            >
+              <svg viewBox="0 0 24 24" class="w-3 h-3" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Always-Visible Relative Time Above Avatar -->
+          <span
+            class="text-[9px] leading-none font-bold tabular-nums mb-0.5 whitespace-nowrap px-1 rounded"
+            :class="item.v.is_online ? 'text-emerald-700 bg-emerald-50/90' : 'text-slate-400'"
+          >
+            {{ item.v.is_online ? 'آنلاین' : formatCompactTimeAgo(item.v.last_seen) }}
+          </span>
+
+          <!-- Language Switch Ripple Effect -->
+          <span
+            v-if="langSwitchEffects[item.v.actor_key]"
+            class="absolute top-2.5 left-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[8px] font-black shadow-md animate-bounce pointer-events-none z-40"
+          >
+            ⇄ {{ langSwitchEffects[item.v.actor_key] }}
+          </span>
+
+          <!-- Circular Avatar Body (No Dashed Ring, No Boxy Background) -->
+          <button
+            type="button"
+            @click="$emit('select-visitor', item.v)"
+            class="relative flex items-center justify-center rounded-full focus:outline-none transition-transform duration-150 group-hover:scale-110 avatar-float cursor-pointer ring-2 ring-white shadow-sm"
+            :class="[
+              item.v.is_excluded ? 'opacity-75 saturate-75' : '',
+              activeActorKey === item.v.actor_key ? 'ring-emerald-500 ring-offset-2' : '',
+              item.v.session_count > 1 && !item.v.is_excluded ? 'outline outline-1 outline-offset-1 outline-slate-300' : ''
+            ]"
+            :style="{
+              width: `${AVATAR_SIZE}px`,
+              height: `${AVATAR_SIZE}px`,
+              background: `linear-gradient(135deg, ${item.fill}, #ffffff)`,
+              border: `1.5px solid ${item.stroke}`,
+              animationDelay: `${item.floatDelay}s`,
+              animationDuration: `${item.floatDur}s`
+            }"
+          >
+            <!-- Online Soft Pulse Ring -->
             <span
-              v-if="item.v.session_count > 1"
-              class="absolute inset-0 rounded-full border border-dashed"
-              :style="{ borderColor: item.stroke }"
+              v-if="item.v.is_online"
+              class="absolute -inset-1 rounded-full bg-emerald-400/25 animate-ping pointer-events-none"
+              style="animation-duration: 2.6s"
             />
 
-            <!-- Ultra-Minimal Abstract Pawn / Head+Shoulders SVG -->
-            <svg viewBox="0 0 24 24" class="w-[20px] h-[20px] drop-shadow-[0_1px_1px_rgba(15,23,42,0.12)]">
-              <circle cx="12" cy="7.5" r="4.2" :fill="item.fill" :stroke="item.stroke" stroke-width="1.3" />
-              <path
-                d="M5.2 20.2c0-3.9 3-6.4 6.8-6.4s6.8 2.5 6.8 6.4"
-                :fill="item.fill"
-                :stroke="item.stroke"
-                stroke-width="1.3"
-                stroke-linecap="round"
-              />
+            <!-- Clear Device / User Icon -->
+            <svg
+              v-if="deviceKind(item.v) === 'mobile'"
+              viewBox="0 0 24 24"
+              class="w-4 h-4"
+              :style="{ color: item.stroke }"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="7" y="2.5" width="10" height="19" rx="2.2" />
+              <line x1="11" y1="18" x2="13" y2="18" stroke-linecap="round" />
             </svg>
+            <svg
+              v-else-if="deviceKind(item.v) === 'tablet'"
+              viewBox="0 0 24 24"
+              class="w-4 h-4"
+              :style="{ color: item.stroke }"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="4" y="3.5" width="16" height="17" rx="2" />
+              <circle cx="12" cy="17.5" r="0.8" fill="currentColor" />
+            </svg>
+            <svg
+              v-else
+              viewBox="0 0 24 24"
+              class="w-4 h-4"
+              :style="{ color: item.stroke }"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4.5" width="18" height="12" rx="2" />
+              <path d="M2 19.5h20" stroke-linecap="round" />
+            </svg>
+
+            <!-- Subtle Translucent Red Diagonal Slash for Excluded Visitors -->
+            <span
+              v-if="item.v.is_excluded"
+              class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden rounded-full"
+            >
+              <span class="w-[130%] h-[2px] bg-rose-500/55 rotate-45 rounded-full" />
+            </span>
+
+            <!-- Language Indicator Badge (EN / AR) -->
+            <span
+              v-if="item.lang !== 'FA'"
+              class="absolute -bottom-1 -left-1 px-1 rounded-full bg-indigo-600 text-white text-[7px] font-black leading-[11px] ring-1 ring-white"
+            >
+              {{ item.lang }}
+            </span>
 
             <!-- Converted Tiny Dot -->
             <span
               v-if="item.v.conversions && item.v.conversions.length > 0"
-              class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-white"
+              class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-1.5 ring-white"
             />
             <!-- Online Tiny Dot -->
             <span
               v-else-if="item.v.is_online"
-              class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-white"
+              class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-1.5 ring-white"
             />
-          </span>
-        </button>
+          </button>
+        </div>
       </template>
     </div>
 
@@ -284,13 +388,16 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import type { UniqueVisitorSummary } from '~/types/telemetry'
 import { formatFriendlyFingerprint } from '~/composables/useFriendlyFingerprint'
 
-const AVATAR_SIZE = 24
+const AVATAR_SIZE = 34
+const SLOT_W = 46
+const SLOT_H = 50
 const PAD_X = 8
 const HEADER_H = 26
 const GAP = 4
 
 const props = defineProps<{
   visitors: UniqueVisitorSummary[]
+  loading?: boolean
   focusActorKey?: string | null
   autoPlayToken?: number
 }>()
@@ -299,6 +406,11 @@ const emit = defineEmits<{
   (e: 'select-visitor', v: UniqueVisitorSummary): void
   (e: 'clear-focus'): void
 }>()
+
+const localFocusKey = ref<string | null>(null)
+const effectiveFocusKey = computed(() => props.focusActorKey || localFocusKey.value)
+const langSwitchEffects = ref<Record<string, string>>({})
+let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null
 
 const stageRef = ref<HTMLElement | null>(null)
 const stageWidth = ref(920)
@@ -359,6 +471,38 @@ function formatTimeAgo(iso: string): string {
   return `${toFa(Math.floor(diff / 86400))} روز پیش`
 }
 
+function formatCompactTimeAgo(iso: string): string {
+  if (!iso) return ''
+  const diff = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000))
+  if (diff < 60) return `${toFa(diff)} ث`
+  if (diff < 3600) return `${toFa(Math.floor(diff / 60))} د`
+  if (diff < 86400) return `${toFa(Math.floor(diff / 3600))} س`
+  return `${toFa(Math.floor(diff / 86400))} ر`
+}
+
+function normalizeZoneUrl(url: string): string {
+  if (!url) return '/'
+  let clean = url.split('?')[0].split('#')[0].trim() || '/'
+  if (clean === '/en' || clean === '/ar') return '/'
+  clean = clean.replace(/^\/(?:en|ar)(?=\/)/, '')
+  if (clean.length > 1 && clean.endsWith('/')) clean = clean.slice(0, -1)
+  return clean || '/'
+}
+
+function detectLangFromUrl(url: string): 'FA' | 'EN' | 'AR' {
+  const clean = (url || '').trim().toLowerCase()
+  if (clean === '/en' || clean.startsWith('/en/')) return 'EN'
+  if (clean === '/ar' || clean.startsWith('/ar/')) return 'AR'
+  return 'FA'
+}
+
+function deviceKind(v: UniqueVisitorSummary): 'mobile' | 'tablet' | 'desktop' {
+  const d = (v.device?.type || v.device?.name || v.device_meta?.model || v.user_agent || '').toLowerCase()
+  if (d.includes('ipad') || d.includes('tablet')) return 'tablet'
+  if (d.includes('mobile') || d.includes('iphone') || d.includes('android') || d.includes('phone')) return 'mobile'
+  return 'desktop'
+}
+
 function shortZoneLabel(url: string): string {
   if (!url || url === '/') return '/ (خانه)'
   if (url.length <= 22) return url
@@ -382,25 +526,48 @@ function browserDisplay(v: UniqueVisitorSummary): string {
 const visibleVisitors = computed(() => props.visitors)
 
 const focusActorLabel = computed(() => {
-  if (!props.focusActorKey) return ''
-  const found = props.visitors.find((v) => v.actor_key === props.focusActorKey)
+  if (!effectiveFocusKey.value) return ''
+  const found = props.visitors.find((v) => v.actor_key === effectiveFocusKey.value)
   return found ? (found.alias || personaFor(found).label) : ''
 })
 
-function currentActorPage(v: UniqueVisitorSummary): string {
+function toggleIsolate(v: UniqueVisitorSummary) {
+  if (localFocusKey.value === v.actor_key) {
+    localFocusKey.value = null
+  } else {
+    localFocusKey.value = v.actor_key
+  }
+}
+
+function clearIsolation() {
+  localFocusKey.value = null
+  emit('clear-focus')
+}
+
+function replaySingleVisitor(v: UniqueVisitorSummary) {
+  localFocusKey.value = v.actor_key
+  stopReplay()
+  startReplay()
+}
+
+function currentActorRawPage(v: UniqueVisitorSummary): string {
   if (replayActive.value && replayActorPage.value[v.actor_key]) {
     return replayActorPage.value[v.actor_key]
   }
   return v.current_page || v.pages?.[0]?.url || '/'
 }
 
+function currentActorPage(v: UniqueVisitorSummary): string {
+  return normalizeZoneUrl(currentActorRawPage(v))
+}
+
 // Chronological list of all page transitions for replay
 const replayEvents = computed(() => {
-  const pool = props.focusActorKey
-    ? visibleVisitors.value.filter((v) => v.actor_key === props.focusActorKey)
+  const pool = effectiveFocusKey.value
+    ? visibleVisitors.value.filter((v) => v.actor_key === effectiveFocusKey.value)
     : visibleVisitors.value
 
-  const evs: Array<{ actor_key: string; label: string; url: string; timestamp: string }> = []
+  const evs: Array<{ actor_key: string; label: string; url: string; rawUrl: string; lang: 'FA' | 'EN' | 'AR'; timestamp: string }> = []
   for (const v of pool) {
     const label = v.alias || personaFor(v).label
     const trail = v.page_trail && v.page_trail.length > 0
@@ -408,7 +575,14 @@ const replayEvents = computed(() => {
       : (v.pages || []).map((p) => ({ url: p.url, timestamp: v.first_seen }))
     for (const pt of trail) {
       if (pt.url) {
-        evs.push({ actor_key: v.actor_key, label, url: pt.url, timestamp: pt.timestamp })
+        evs.push({
+          actor_key: v.actor_key,
+          label,
+          url: normalizeZoneUrl(pt.url),
+          rawUrl: pt.url,
+          lang: detectLangFromUrl(pt.url),
+          timestamp: pt.timestamp
+        })
       }
     }
   }
@@ -425,15 +599,16 @@ const moveDurationMs = computed(() => {
   return Math.max(160, Math.round(520 / replaySpeed.value))
 })
 
-// Determine all unique page zones (current pages + replay trail pages so nothing jumps out of bounds)
+// Determine all unique normalized page zones (EN/AR variants merge into the same room)
 const zoneUrls = computed(() => {
   const counts = new Map<string, number>()
   for (const v of visibleVisitors.value) {
-    const cur = v.current_page || v.pages?.[0]?.url || '/'
+    const cur = normalizeZoneUrl(v.current_page || v.pages?.[0]?.url || '/')
     counts.set(cur, (counts.get(cur) || 0) + 1)
     if (replayActive.value && v.page_trail) {
       for (const pt of v.page_trail) {
-        if (!counts.has(pt.url)) counts.set(pt.url, 0)
+        const norm = normalizeZoneUrl(pt.url)
+        if (!counts.has(norm)) counts.set(norm, 0)
       }
     }
   }
@@ -516,6 +691,7 @@ const positionedAvatars = computed(() => {
     y: number
     fill: string
     stroke: string
+    lang: 'FA' | 'EN' | 'AR'
     floatDelay: number
     floatDur: number
   }> = []
@@ -523,8 +699,8 @@ const positionedAvatars = computed(() => {
   for (const [url, list] of grouped.entries()) {
     const z = zoneRectMap.value.get(url)
     if (!z) continue
-    const innerW = Math.max(AVATAR_SIZE, z.w - PAD_X * 2)
-    const cols = Math.max(1, Math.floor((innerW + GAP) / (AVATAR_SIZE + GAP)))
+    const innerW = Math.max(SLOT_W, z.w - PAD_X * 2)
+    const cols = Math.max(1, Math.floor((innerW + GAP) / (SLOT_W + GAP)))
     const sorted = list.slice().sort((a, b) => a.actor_key.localeCompare(b.actor_key))
 
     sorted.forEach((v, idx) => {
@@ -532,16 +708,15 @@ const positionedAvatars = computed(() => {
       const row = Math.floor(idx / cols)
       const h = hashStr(v.actor_key)
       const color = ABSTRACTS_COLORS[h % ABSTRACTS_COLORS.length]
-      const jitterX = ((h % 7) - 3) * 0.6
-      const jitterY = (((h >> 3) % 7) - 3) * 0.6
-      const x = Math.min(z.x + z.w - AVATAR_SIZE - 4, z.x + PAD_X + col * (AVATAR_SIZE + GAP) + jitterX)
-      const y = Math.min(z.y + z.h - AVATAR_SIZE - 4, z.y + HEADER_H + 6 + row * (AVATAR_SIZE + GAP) + jitterY)
+      const x = Math.min(z.x + z.w - SLOT_W - 4, z.x + PAD_X + col * (SLOT_W + GAP))
+      const y = Math.min(z.y + z.h - SLOT_H - 4, z.y + HEADER_H + 8 + row * (SLOT_H + GAP))
       out.push({
         v,
         x: Math.round(x),
         y: Math.round(y),
         fill: color.fill,
         stroke: color.stroke,
+        lang: detectLangFromUrl(currentActorRawPage(v)),
         floatDelay: Number(((h % 30) * 0.1).toFixed(1)),
         floatDur: Number((3.2 + (h % 16) * 0.12).toFixed(1))
       })
@@ -553,7 +728,7 @@ const positionedAvatars = computed(() => {
 function findAvatarCenter(actorKey: string): { x: number; y: number; color: string } | null {
   const item = positionedAvatars.value.find((a) => a.v.actor_key === actorKey)
   if (!item) return null
-  return { x: item.x + AVATAR_SIZE / 2, y: item.y + AVATAR_SIZE / 2, color: item.stroke }
+  return { x: item.x + SLOT_W / 2, y: item.y + SLOT_H / 2, color: item.stroke }
 }
 
 function addTrail(x1: number, y1: number, x2: number, y2: number, color: string) {
@@ -587,14 +762,29 @@ function stepReplay() {
   }
 
   const ev = list[replayIndex.value]
+  const prevRaw = replayActorPage.value[ev.actor_key] || ''
+  const prevNorm = normalizeZoneUrl(prevRaw)
+  const prevLang = detectLangFromUrl(prevRaw)
   const prev = findAvatarCenter(ev.actor_key)
+
   replayActorPage.value = {
     ...replayActorPage.value,
-    [ev.actor_key]: ev.url
+    [ev.actor_key]: ev.rawUrl
   }
   activeActorKey.value = ev.actor_key
   activeZoneUrl.value = ev.url
-  lastMoveLabel.value = `${ev.label} → ${shortZoneLabel(ev.url)}`
+
+  if (prevRaw && prevNorm === ev.url && prevLang !== ev.lang) {
+    lastMoveLabel.value = `${ev.label}: تغییر زبان ← ${ev.lang}`
+    langSwitchEffects.value = { ...langSwitchEffects.value, [ev.actor_key]: ev.lang }
+    setTimeout(() => {
+      const next = { ...langSwitchEffects.value }
+      delete next[ev.actor_key]
+      langSwitchEffects.value = next
+    }, 1500)
+  } else {
+    lastMoveLabel.value = `${ev.label} → ${shortZoneLabel(ev.url)}`
+  }
   replayIndex.value += 1
 
   // Compute destination center on next frame to draw trajectory line
@@ -661,12 +851,20 @@ watch(
 )
 
 function onHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
+  if (hoverCloseTimer) {
+    clearTimeout(hoverCloseTimer)
+    hoverCloseTimer = null
+  }
   hoveredVisitor.value = v
   hoverPos.value = { x: e.clientX, y: e.clientY }
 }
 
-function onHoverMove(e: MouseEvent) {
-  hoverPos.value = { x: e.clientX, y: e.clientY }
+function onHoverEnd(v: UniqueVisitorSummary) {
+  hoverCloseTimer = setTimeout(() => {
+    if (hoveredVisitor.value?.actor_key === v.actor_key) {
+      hoveredVisitor.value = null
+    }
+  }, 120)
 }
 
 const tooltipStyle = computed(() => {

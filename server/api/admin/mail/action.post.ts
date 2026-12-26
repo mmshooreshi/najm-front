@@ -22,9 +22,10 @@ export default defineEventHandler(async (event) => {
     | 'delete'
     | 'restore'
     | 'spam'
+    | 'empty_trash'
   const label = body?.label ? String(body.label).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') : undefined
-  const allowed = ['read', 'unread', 'flag', 'unflag', 'label_add', 'label_remove', 'archive', 'trash', 'delete', 'restore', 'spam']
-  if (!id || !allowed.includes(action)) {
+  const allowed = ['read', 'unread', 'flag', 'unflag', 'label_add', 'label_remove', 'archive', 'trash', 'delete', 'restore', 'spam', 'empty_trash']
+  if ((!id && action !== 'empty_trash') || !allowed.includes(action)) {
     return { ok: false, error: 'درخواست نامعتبر است.' }
   }
 
@@ -34,5 +35,5 @@ export default defineEventHandler(async (event) => {
     return { ok: false, error: 'دسترسی به این صندوق مجاز نیست.' }
   }
   const mailbox = requested || allowedMailboxes[0]
-  return updateEmailActionViaJmap(mailbox, id, action, label)
+  return updateEmailActionViaJmap(mailbox, id || 'trash', action, label)
 })

@@ -2,7 +2,7 @@
 <template>
   <div class="space-y-4 font-d4">
     <!-- Compact Segment & Search Bar (global refresh & excluded toggle live in top dashboard bar) -->
-    <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
+    <div class="relative overflow-hidden p-3 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <!-- Cohort / Segment Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
@@ -74,15 +74,17 @@
           نمایش همه مستثنی‌ها
         </button>
       </div>
-    </div>
-
-    <!-- Slim Refresh Progress Bar when reloading existing list -->
-    <div v-if="loading && visitors.length > 0" class="h-1 w-full rounded-full bg-emerald-100 overflow-hidden">
-      <div class="h-full w-1/3 bg-emerald-600 rounded-full animate-pulse" />
+      <!-- Zero-shift bottom progress indicator -->
+      <div
+        v-if="loading && visitors.length > 0"
+        class="pointer-events-none absolute bottom-0 inset-x-0 h-[2.5px] bg-emerald-100/80 overflow-hidden"
+      >
+        <div class="h-full w-1/3 bg-najmgreen rounded-full animate-[shimmer_1.1s_infinite_ease-in-out]" />
+      </div>
     </div>
 
     <!-- Skeleton Loading Grid -->
-    <div v-if="loading && visitors.length === 0" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div v-if="loading && viewMode === 'cards'" class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <div
         v-for="n in 6"
         :key="n"
@@ -117,6 +119,7 @@
     <DashTelemetryCrowd
       v-else-if="viewMode === 'crowd'"
       :visitors="filteredVisitors"
+      :loading="loading"
       :focus-actor-key="crowdFocusActorKey"
       :auto-play-token="crowdAutoPlayToken"
       @select-visitor="openVisitor"

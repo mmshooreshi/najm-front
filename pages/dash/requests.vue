@@ -8,15 +8,26 @@
         <p class="text-xs text-slate-500 mt-0.5">پیگیری سریع تماس‌ها، ثبت تماس بی‌پاسخ، پیامک و یادداشت تیم فروش</p>
       </div>
 
-      <button
-        type="button"
-        @click="loadRequests"
-        :disabled="loading"
-        class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer self-start"
-      >
-        <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" />
-        <span>بروزرسانی</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2 self-start">
+        <button
+          type="button"
+          @click="openCreateProjectModal"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+        >
+          <AdminIcon name="plus" class="w-3.5 h-3.5" />
+          <span>تشکیل پروژه حضوری</span>
+        </button>
+
+        <button
+          type="button"
+          @click="loadRequests"
+          :disabled="loading"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer"
+        >
+          <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" />
+          <span>بروزرسانی</span>
+        </button>
+      </div>
     </div>
 
     <!-- Unified Filter & Search Bar -->
@@ -132,6 +143,9 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-sm font-bold text-slate-900 group-hover:text-najmgreen transition-colors">{{ req.name || 'کاربر سایت' }}</span>
                 <span v-if="req.company" class="text-xs text-slate-500">({{ req.company }})</span>
+                <span v-if="req.source === 'in_person' || req.referer === 'مراجعه حضوری'" class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[10px] font-bold">
+                  حضوری
+                </span>
                 <span v-if="req.mockupRequested" class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/70 text-[10px] font-bold">
                   درخواست ماکت
                 </span>
@@ -254,11 +268,13 @@
               <div class="text-[11px] text-slate-400">محصول و تیراژ</div>
               <div class="font-bold text-slate-900">{{ formatCategory(req.category, req) }}</div>
               <div class="text-slate-600 font-mono">{{ req.quantity || 'تیراژ نامشخص' }}</div>
+              <div v-if="req.dimensions" class="text-[11px] text-slate-500">ابعاد: {{ req.dimensions }}</div>
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
               <div class="text-[11px] text-slate-400">زمان مناسب و ماکت</div>
               <div class="font-bold text-slate-900">{{ req.timeSlot || 'تعیین نشده' }}</div>
               <div class="text-slate-600">ماکت سه‌بعدی: <strong>{{ req.mockupRequested ? 'بله' : 'خیر' }}</strong></div>
+              <div v-if="req.deadline" class="text-[11px] text-slate-500">تحویل مدنظر: {{ req.deadline }}</div>
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
               <div class="text-[11px] text-slate-400">منبع ورود و مسیر کاربر</div>
@@ -361,6 +377,179 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Create In-Person Project Modal -->
+    <div
+      v-if="createProjectModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+      @click.self="createProjectModalOpen = false"
+    >
+      <div class="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-white border border-slate-200 p-4 sm:p-6 shadow-xl space-y-4 text-slate-900 font-d4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-najmgreen flex items-center justify-center">
+              <AdminIcon name="plus" class="w-4 h-4" />
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">تشکیل پروژه برای مشتری حضوری</h3>
+              <p class="text-[11px] text-slate-500">ثبت پرونده در CRM و شروع پیگیری یا ارجاع مستقیم به واحدهای ماکت، طراحی و تولید</p>
+            </div>
+          </div>
+          <button type="button" @click="createProjectModalOpen = false" class="text-slate-500 hover:text-slate-900 p-1 cursor-pointer">
+            <AdminIcon name="x" class="w-4 h-4" />
+          </button>
+        </div>
+
+        <form @submit.prevent="submitInPersonProject" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">نام مشتری / نماینده <span class="text-rose-500">*</span></label>
+              <input
+                v-model="newProject.name"
+                type="text"
+                required
+                placeholder="مثلاً: علی محمدی"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">شماره تماس <span class="text-rose-500">*</span></label>
+              <input
+                v-model="newProject.phone"
+                type="tel"
+                dir="ltr"
+                required
+                placeholder="09123456789"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs font-mono text-left focus:bg-white focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">نام برند / شرکت</label>
+              <input
+                v-model="newProject.company"
+                type="text"
+                placeholder="مثلاً: شیرینی سرای نجم"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">نوع محصول / خدمات</label>
+              <DashSelect
+                v-model="newProject.category"
+                size="sm"
+                :options="projectCategoryOptions"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">تیراژ سفارش</label>
+              <input
+                v-model="newProject.quantity"
+                type="text"
+                placeholder="مثلاً: ۱۰۰۰ عدد"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">ابعاد و مشخصات فنی</label>
+              <input
+                v-model="newProject.dimensions"
+                type="text"
+                placeholder="مثلاً: ۲۰×۱۵×۸ سانتی‌متر، مقوای ایندربرد ۳۵۰ گرم"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">موعد تحویل مدنظر</label>
+              <input
+                v-model="newProject.deadline"
+                type="text"
+                placeholder="مثلاً: ۲ هفته آینده"
+                class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-purple-50/70 border border-purple-200/80 cursor-pointer select-none">
+            <input
+              v-model="newProject.mockupRequested"
+              type="checkbox"
+              class="w-4 h-4 accent-purple-600 rounded cursor-pointer"
+            />
+            <span class="font-bold text-purple-900">نیاز به ساخت ماکت سه‌بعدی / نمونه اولیه دارد</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">مسئول پیگیری / ارجاع اولیه</label>
+              <DashSelect
+                v-model="newProject.assignedTo"
+                size="sm"
+                :options="handoffTargetOptions"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="font-bold text-slate-700 block">وضعیت اولیه پرونده</label>
+              <DashSelect
+                v-model="newProject.status"
+                size="sm"
+                :options="[
+                  { value: 'contacted', label: 'در حال پیگیری (صحبت حضوری انجام شده)' },
+                  { value: 'new', label: 'جدید' },
+                  { value: 'completed', label: 'تکمیل / پیش‌فاکتور' }
+                ]"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700 block">توضیحات پروژه و خواسته‌های مشتری</label>
+            <textarea
+              v-model="newProject.description"
+              rows="2"
+              placeholder="خلاصه جلسه حضوری، جزئیات چاپ، روکش، طلاکوب، نوع جعبه..."
+              class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700 block">یادداشت داخلی / دستور کار</label>
+            <input
+              v-model="newProject.notes"
+              type="text"
+              placeholder="مثلاً: مشتری نمونه را آورد، ابعاد چک شود و پیش‌فاکتور ارسال گردد..."
+              class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+            <button
+              type="button"
+              @click="createProjectModalOpen = false"
+              class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition"
+            >
+              انصراف
+            </button>
+            <button
+              type="submit"
+              :disabled="creatingProject"
+              class="h-10 px-5 rounded-xl bg-najmgreen hover:bg-emerald-800 disabled:opacity-60 text-white font-bold text-xs shadow-sm cursor-pointer transition flex items-center gap-1.5"
+            >
+              <AdminIcon v-if="creatingProject" name="refresh" class="w-3.5 h-3.5 animate-spin" />
+              <span>{{ creatingProject ? 'در حال ثبت...' : 'ثبت پروژه و شروع پیگیری' }}</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -487,6 +676,93 @@ const expandedId = ref<string | null>(null)
 const dateFilter = useDashboardState<string>('dash-requests-date', () => 'all')
 const requests = useDashboardState<any[]>('dash-requests-list', () => [])
 const deleteConfirmId = ref<string | null>(null)
+
+// Create In-Person Project Modal States
+const createProjectModalOpen = ref(false)
+const creatingProject = ref(false)
+const projectCategoryOptions = [
+  { value: 'luxury-hardbox', label: 'هاردباکس لوکس (جعبه سخت)' },
+  { value: 'folding-carton', label: 'جعبه مقوایی و ایندربرد' },
+  { value: 'corrugated', label: 'کارتن و لمینت ۳ و ۵ لایه' },
+  { value: 'shopping-bag', label: 'ساک دستی اختصاصی و کرافت' },
+  { value: 'commercial', label: 'کاتالوگ، ساک و ست اداری' },
+  { value: 'label-special', label: 'لیبل و بسته‌بندی خاص' },
+  { value: 'hangtag-labels', label: 'اتیکت و لیبل برجسته' },
+  { value: 'بسته‌بندی اختصاصی', label: 'بسته‌بندی اختصاصی / سایر' }
+]
+const newProject = ref({
+  name: '',
+  phone: '',
+  company: '',
+  category: 'luxury-hardbox',
+  quantity: '',
+  dimensions: '',
+  deadline: '',
+  mockupRequested: false,
+  assignedTo: 'vojdani',
+  status: 'contacted',
+  description: '',
+  notes: ''
+})
+
+function openCreateProjectModal() {
+  newProject.value = {
+    name: '',
+    phone: '',
+    company: '',
+    category: 'luxury-hardbox',
+    quantity: '',
+    dimensions: '',
+    deadline: '',
+    mockupRequested: false,
+    assignedTo: 'vojdani',
+    status: 'contacted',
+    description: '',
+    notes: ''
+  }
+  createProjectModalOpen.value = true
+}
+
+async function submitInPersonProject() {
+  if (!newProject.value.name.trim() || !newProject.value.phone.trim()) {
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'error', text: 'نام مشتری و شماره تماس الزامی است.' }
+    }))
+    return
+  }
+
+  creatingProject.value = true
+  try {
+    const res = await $fetch<any>('/api/admin/requests', {
+      method: 'POST',
+      body: { ...newProject.value }
+    })
+    if (!res?.success || !res?.lead) {
+      throw new Error(res?.error || 'خطا در ثبت پروژه')
+    }
+    const createdLead = {
+      ...res.lead,
+      _draftNotes: res.lead.notes || '',
+      _savingNotes: false,
+      _forwardTarget: res.lead.assignedTo || 'vojdani'
+    }
+    requests.value.unshift(createdLead)
+    if (activeTab.value === 'archived' || activeTab.value === 'called_no_answer') {
+      activeTab.value = 'all'
+    }
+    expandedId.value = createdLead.id
+    createProjectModalOpen.value = false
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'success', text: 'پروژه حضوری ثبت شد؛ می‌توانید از همین‌جا پیگیری یا ارجاع دهید.' }
+    }))
+  } catch (err: any) {
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'error', text: err?.data?.error || err?.message || 'خطا در ثبت پروژه حضوری' }
+    }))
+  } finally {
+    creatingProject.value = false
+  }
+}
 
 // SMS Modal States
 const smsModalOpen = ref(false)

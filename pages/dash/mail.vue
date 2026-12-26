@@ -347,10 +347,27 @@
             >
               ۰ نخوانده
             </span>
+            <button
+              v-if="(activeFolder === 'trash' || activeFolder === 'junk') && filteredMessages.length > 0"
+              type="button"
+              @click="emptyCurrentFolder"
+              class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer transition"
+              title="حذف دائم همه ایمیل‌های این پوشه"
+            >
+              {{ activeFolder === 'trash' ? 'خالی کردن زباله‌دان' : 'پاک‌سازی اسپم' }}
+            </button>
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600" title="تعداد کل ایمیل‌های نمایش‌داده‌شده">
               {{ formatFaCount(filteredMessages.length) }}
             </span>
           </div>
+        </div>
+
+        <div
+          v-if="actionError"
+          class="mx-4 mt-3 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-between gap-2"
+        >
+          <span>{{ actionError }}</span>
+          <button type="button" @click="actionError = ''" class="text-rose-500 hover:text-rose-800 cursor-pointer">✕</button>
         </div>
 
         <div v-if="loadingInbox && !messages.length" class="p-4 space-y-3 flex-1">
@@ -412,7 +429,17 @@
                   {{ activeFolder === 'sent' || activeFolder === 'drafts' ? `به: ${msg.to || '(بدون گیرنده)'}` : msg.from }}
                 </span>
               </div>
-              <span class="text-[11px] shrink-0" :class="msg.unread && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'text-slate-400'" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px]" :class="msg.unread && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'text-slate-400'" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
+                <button
+                  type="button"
+                  @click.stop="runMailAction(msg, 'delete')"
+                  class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="حذف دائم"
+                >
+                  <AdminIcon name="trash" class="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
             <div class="flex items-center gap-2">
               <span
@@ -1257,9 +1284,34 @@ async function toggleLabel(msg: any, labelId: string) {
   }).catch(() => { msg.labels = cur })
 }
 
+const actionError = ref('')
+
+async function emptyCurrentFolder() {
+  const role = activeFolder.value === 'junk' ? 'junk' : 'trash'
+  const label = role === 'junk' ? 'اسپم' : 'زباله‌دان'
+  if (typeof window !== 'undefined' && !window.confirm(`همه ایمیل‌های «${label}» برای همیشه حذف شوند؟`)) return
+  actionError.value = ''
+  try {
+    const res: any = await $fetch('/api/admin/mail/action', {
+      method: 'POST',
+      body: { mailbox: activeMailbox.value, id: role, action: 'empty_trash' }
+    })
+    if (res?.ok) {
+      messages.value = []
+      selectedMessage.value = null
+      loadInbox(true)
+    } else {
+      actionError.value = res?.error || 'پاک‌سازی پوشه ناموفق بود.'
+    }
+  } catch (err: any) {
+    actionError.value = err?.data?.message || err?.message || 'خطا در پاک‌سازی پوشه.'
+  }
+}
+
 async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unflag' | 'archive' | 'trash' | 'delete' | 'restore' | 'spam', silent = false) {
   if (!msg?.id) return
   if (action === 'delete' && typeof window !== 'undefined' && !window.confirm('این ایمیل برای همیشه حذف شود؟')) return
+  actionError.value = ''
   try {
     const res: any = await $fetch('/api/admin/mail/action', {
       method: 'POST',
@@ -1280,12 +1332,12 @@ async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unf
         if (selectedMessage.value?.id === msg.id) selectedMessage.value = messages.value[0] || null
       }
       if (!silent) loadInbox(true)
-    } else if (!silent && typeof window !== 'undefined') {
-      window.alert(res?.error || 'انجام عملیات روی ایمیل ناموفق بود.')
+    } else if (!silent) {
+      actionError.value = res?.error || 'انجام عملیات روی ایمیل ناموفق بود.'
     }
   } catch (err: any) {
-    if (!silent && typeof window !== 'undefined') {
-      window.alert(err?.data?.message || err?.message || 'خطا در ارتباط با سرور ایمیل.')
+    if (!silent) {
+      actionError.value = err?.data?.message || err?.message || 'خطا در ارتباط با سرور ایمیل.'
     }
   }
 }

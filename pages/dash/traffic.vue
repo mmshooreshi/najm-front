@@ -840,7 +840,7 @@
     <template v-if="activeTab === 'visitors'">
       <DashTelemetryVisitors
         :visitors="visitorsList"
-        :loading="visitorsLoading"
+        :loading="visitorsLoading || loading"
         :auth-headers="getAuthHeaders()"
         :show-excluded="showExcludedVisitors"
         :current-fingerprint="ownerStatus.fingerprint || ''"
@@ -1577,7 +1577,7 @@ function updateLastUpdatedLabel() {
 }
 
 async function fetchData(silent?: boolean | Event) {
-  const isSilent = silent === true || trafficHydrated.value
+  const isSilent = silent === true
   if (!isSilent) loading.value = true
   try {
     const headers = getAuthHeaders()

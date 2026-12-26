@@ -157,7 +157,7 @@ function getMailboxPassword(cfg: MailSystemConfig, email: string): string {
 
 export type MailFolderRole = 'inbox' | 'sent' | 'drafts' | 'archive' | 'junk' | 'trash'
 
-export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 40, folder: MailFolderRole = 'inbox') {
+export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, folder: MailFolderRole = 'inbox') {
   const cfg = await readMailConfigAsync()
   const user = mailboxEmail || cfg.primaryEmail
   const pass = getMailboxPassword(cfg, user)
@@ -446,7 +446,7 @@ export async function saveDraftViaJmap(input: {
 export async function updateEmailActionViaJmap(
   mailboxEmail: string,
   emailId: string,
-  action: 'read' | 'unread' | 'flag' | 'unflag' | 'label_add' | 'label_remove' | 'archive' | 'trash' | 'delete' | 'restore' | 'spam',
+  action: 'read' | 'unread' | 'flag' | 'unflag' | 'label_add' | 'label_remove' | 'archive' | 'trash' | 'delete' | 'restore' | 'spam' | 'empty_trash',
   label?: string
 ) {
   const cfg = await readMailConfigAsync()
@@ -464,6 +464,45 @@ export async function updateEmailActionViaJmap(
     const accountId = session?.primaryAccounts?.['urn:ietf:params:jmap:mail']
     const apiUrl = session?.apiUrl || cfg.jmapUrl
     if (!accountId) return { ok: false, error: 'اکانت JMAP یافت نشد.' }
+
+    if (action === 'empty_trash') {
+      const folderRole = emailId === 'junk' ? 'junk' : 'trash'
+      const mbRes: any = await $fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        timeout: 6000,
+        body: {
+          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+          methodCalls: [['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'mb0']]
+        }
+      })
+      const targetMbId = (mbRes?.methodResponses?.[0]?.[1]?.list || []).find((m: any) => m.role === folderRole)?.id
+      if (!targetMbId) return { ok: true, destroyed: 0 }
+
+      const qRes: any = await $fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        timeout: 6000,
+        body: {
+          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+          methodCalls: [['Email/query', { accountId, filter: { inMailbox: targetMbId }, limit: 500 }, 'eq0']]
+        }
+      })
+      const ids: string[] = qRes?.methodResponses?.[0]?.[1]?.ids || []
+      if (ids.length === 0) return { ok: true, destroyed: 0 }
+
+      const dRes: any = await $fetch(apiUrl, {
+        method: 'POST',
+        headers,
+        timeout: 10000,
+        body: {
+          using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+          methodCalls: [['Email/set', { accountId, destroy: ids }, 'delAll']]
+        }
+      })
+      const destroyedCount = (dRes?.methodResponses?.[0]?.[1]?.destroyed || []).length
+      return { ok: true, destroyed: destroyedCount }
+    }
 
     if (action === 'delete') {
       const delRes: any = await $fetch(apiUrl, {
@@ -528,7 +567,26 @@ export async function updateEmailActionViaJmap(
       }
     })
     const mbs: any[] = mbRes?.methodResponses?.[0]?.[1]?.list || []
-    const roleMap: Record<string, string> = { archive: 'archive', trash: 'trash', spam: 'junk', restore: 'inbox' }
+    let restoreRole = 'inbox'
+    if (action === 'restore') {
+      try {
+        const metaRes: any = await $fetch(apiUrl, {
+          method: 'POST',
+          headers,
+          timeout: 6000,
+          body: {
+            using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'],
+            methodCalls: [['Email/get', { accountId, ids: [emailId], properties: ['keywords', 'from'] }, 'eg1']]
+          }
+        })
+        const info = metaRes?.methodResponses?.[0]?.[1]?.list?.[0]
+        const kws = info?.keywords || {}
+        const fromAddr = String(info?.from?.[0]?.email || '').trim().toLowerCase()
+        if (kws['$draft']) restoreRole = 'drafts'
+        else if (kws['$sent'] || (fromAddr && fromAddr === user.toLowerCase())) restoreRole = 'sent'
+      } catch {}
+    }
+    const roleMap: Record<string, string> = { archive: 'archive', trash: 'trash', spam: 'junk', restore: restoreRole }
     let targetId = mbs.find((m) => m.role === roleMap[action])?.id
 
     // Auto-create Archive / Trash / Junk mailbox if it doesn't exist yet on this account

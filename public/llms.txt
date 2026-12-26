@@ -1,6 +1,6 @@
 # Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم)
 
-> Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم) is a premier industrial printing and packaging manufacturer based in Tehran, Iran, founded in 1999 (1378). The facility operates high-speed multi-color Heidelberg Speedmaster offset presses, chemical-free thermal CTP laser platesetters, automated die-cutters, and automatic rigid box (hardbox) lines, delivering certified packaging for pharmaceutical, cosmetic, food, and export industries.
+> Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم) is a premier industrial printing and packaging manufacturer based in Tehran, Iran, founded in 1999 (1378). The facility operates high-speed multi-color Heidelberg Speedmaster offset presses, chemical-free thermal CTP laser platesetters, precision letterpress converting, and automatic rigid box (hardbox) lines, delivering certified packaging for pharmaceutical, cosmetic, food, and export industries.
 
 ## Company & Facility Profile
 
@@ -88,9 +88,7 @@
   - Paper Shopping Bags: 500 units
   - Commercial Catalogs & Books: 300 units
 - **Production Lead Times**:
-  - Folding Cartons: 5 – 7 business days from proof approval
-  - Rigid Luxury Hardboxes: 10 – 14 business days
-  - Standard Commercial Stationery: 4 – 6 business days
+  - Delivery time varies depending on run volume and box/job type, and your order is delivered as quickly as possible. Special rush shifts can be arranged for urgent production.
 - **Artwork Submission Guidelines**:
   - Formats: Print-ready PDF/X-1a or vector Adobe Illustrator (.AI)
   - Color Mode: CMYK + designated Pantone spot color channels

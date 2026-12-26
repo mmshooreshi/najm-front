@@ -209,7 +209,7 @@ export function useAppSeo(options: SeoOptions = {}) {
         },
         {
           question: 'What is the turnaround time for sample prototyping and delivery?',
-          answer: 'Complimentary structural dummy prototypes are ready within 48 hours. Full production runs are completed and delivered within 5 to 7 business days following artwork approval.'
+          answer: 'Complimentary structural dummy prototypes are ready the same day for standard boxes and 2–3 days for complex boxes. Delivery time varies depending on run volume and box type, and your order is delivered as quickly as possible.'
         },
         {
           question: 'Do you manufacture certified sanitary and pharmaceutical packaging?',
@@ -229,7 +229,7 @@ export function useAppSeo(options: SeoOptions = {}) {
         },
         {
           question: 'كم يستغرق تجهيز النموذج الأولي وتسليم الطلب النهائي؟',
-          answer: 'يتم تجهيز النموذج الأولي (الماكيت) مجاناً خلال ۴۸ ساعة، والإنتاج الصناعي ينجز خلال ۵ إلى ۷ أيام عمل بعد الموافقة النهائية.'
+          answer: 'يتم تجهيز النموذج الأولي (الماكيت) للعلب العادية في نفس اليوم وللعلب الخاصة خلال يومين إلى ٣ أيام. تختلف مدة التسليم حسب الكمية ونوع العلبة، ويتم تسليم طلبك في أسرع وقت ممكن.'
         },
         {
           question: 'هل تصنعون عبوات صحية معتمدة للأدوية والمواد الغذائية؟',
@@ -439,7 +439,7 @@ export function useAppSeo(options: SeoOptions = {}) {
               'Automatic Thermal Lamination (Auto Band)',
               'Pharmaceutical & Cosmetic Carton Packaging',
               'Luxury Rigid Boxes & Custom Magnetic Boxes',
-              'Automated Die-Cutting, Creasing & Embossing',
+              'Precision Letterpress, Creasing & Embossing',
               'Hot Foil Stamping & Cylinder Spot UV Varnishing',
               'Muller Martini Saddle Stitching & Stahl Folding',
               'Polar 115 Computerized High-Precision Guillotine'
@@ -454,7 +454,7 @@ export function useAppSeo(options: SeoOptions = {}) {
               'تغليف عبوات الأدوية ومستحضرات التجميل المعتمدة',
               'علب المنتجات الغذائية الصحية المقاومة للرطوبة',
               'بصمة حرارية ذهبية وفضية ويو في موضعي',
-              'قص وتكسير آلي دقيق وتصنيع العلب',
+              'ليتربرس وتشكيل وتغليف دقيق للعلب',
               'خطوط لصق وتجميع العلب الأوتوماتيكية'
             ]
           }
