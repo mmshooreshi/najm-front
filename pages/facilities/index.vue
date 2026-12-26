@@ -22,7 +22,7 @@
           class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-3xl mx-auto"
           v-editable="'description'"
         >
-          {{ ui.description || tr('فهرست واقعی ماشین‌آلات فعال چاپ افست، لیتوگرافی کامپیوتر به زینک (CtP) و سلفون حرارتی در کارخانه چاپ و بسته‌بندی نجم.', 'Active sheetfed offset presses, thermal CtP platesetters, and automated thermal lamination lines at Najm Printing & Packaging plant.', 'قائمة ماكينات طباعة الأوفست النشطة، وأجهزة الليثوغرافيا الحرارية (CtP)، وخطوط السلفنة الحرارية في مصنع نجم.') }}
+          {{ ui.description || tr('فهرست ماشین‌آلات فعال چاپ افست، لیتوگرافی کامپیوتر به زینک (CtP) و سلفون حرارتی در کارخانه چاپ و بسته‌بندی نجم.', 'Active sheetfed offset presses, thermal CtP platesetters, and automated thermal lamination lines at Najm Printing & Packaging plant.', 'قائمة ماكينات طباعة الأوفست النشطة، وأجهزة الليثوغرافيا الحرارية (CtP)، وخطوط السلفنة الحرارية في مصنع نجم.') }}
         </p>
 
         <!-- Stats Bar (hidden when empty until client approval) -->

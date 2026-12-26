@@ -87,8 +87,12 @@ export default defineEventHandler(async (event) => {
     const esc = (s: any) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     const shortToken = id.replace(/^req[-_]?/i, '').replace(/[^a-zA-Z0-9]/g, '_')
     const customer = `${current.name || 'مشتری'}${current.company ? ` (${current.company})` : ''}`
+    const isMockupReturn = String(body.forwardTo) === 'vojdani' && current.assignedTo === 'berahmandpour'
+    const headerTitle = isMockupReturn
+      ? '✅ <b>تکمیل ماکت و بازگشت به آقای وجدانی</b>'
+      : '▸ <b>ارجاع پرونده در CRM</b>'
     const msgLines = [
-      `\u200F▸ <b>ارجاع پرونده در CRM</b>`,
+      `\u200F${headerTitle}`,
       `\u200F──────────────────────`,
       `\u200F┌ مشتری: <b>${esc(customer)}</b>`,
       current.phone ? `\u200F│ تماس: \u2066<code>${esc(current.phone)}</code>\u2069` : '',

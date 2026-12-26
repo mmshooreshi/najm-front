@@ -331,6 +331,14 @@
               >
                 بررسی شد ← ارجاع به آقای برهمندپور (ماکت)
               </button>
+              <button
+                v-else-if="req.assignedTo === 'berahmandpour'"
+                type="button"
+                @click="forwardLead(req, 'vojdani', 'ماکت آماده شد — ارجاع به آقای وجدانی برای پیگیری مشتری')"
+                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer transition self-start"
+              >
+                ماکت آماده شد ← بازگشت به آقای وجدانی
+              </button>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2">
@@ -820,8 +828,8 @@ function getLastHandoffBadge(req: any): { label: string; note: string } | null {
   }
 }
 
-async function forwardLead(req: any, targetId: string) {
-  const note = String(req._handoffNote || req.notes || '').trim()
+async function forwardLead(req: any, targetId: string, presetNote?: string) {
+  const note = String(presetNote || req._handoffNote || req.notes || '').trim()
   try {
     const res = await $fetch<any>(`/api/admin/requests/${req.id}`, {
       method: 'PATCH',

@@ -89,7 +89,7 @@
             <div
               v-else-if="item?.slug?.startsWith('tel:') || isPhoneName(item?.name)"
               class="flex flex-wrap items-center gap-1.5"
-              dir="ltr"
+              :dir="isRTL && /الی|إلى/.test(item?.value || '') ? 'rtl' : 'ltr'"
             >
               <a
                 :href="cleanPhoneUrl(item?.value || item?.slug || '')"
@@ -233,7 +233,7 @@ const fallbackHero = [
 const fallbackContact = [
   { name: 'تلفن مستقیم', value: '۰۲۱-۶۶۷۹۷۹۱۱ الی ۱۳', slug: 'tel:+982166797911' },
   { name: 'مدیریت چاپخانه', value: '۰۹۱۲۶۱۳۹۳۷۴', slug: 'tel:09126139374' },
-  { name: 'همراه و مشاوره', value: '۰۹۳۳۳۲۰۴۲۰۳', slug: 'tel:09333204203' },
+  { name: 'همراه و مشاوره', value: '۰۹۱۲۵۳۰۸۷۶۹', slug: 'tel:09125308769' },
   { name: 'نشانی کارخانه', value: 'بزرگراه فتح، نبش کوچه تلفن‌خانه، پلاک ۱۶۶', slug: 'https://maps.app.goo.gl/z4fFFJ4UwzQSuiEDA' },
   { name: 'پست الکترونیک', value: 'info@chapenajm.com', slug: 'mailto:info@chapenajm.com' }
 ]

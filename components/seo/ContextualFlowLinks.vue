@@ -278,7 +278,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
   if (props.type === 'product-packaging' || props.type === 'product-printing' || props.type === 'product-industry') {
     if (lang === 'EN') {
       return [
-        { stepLabel: 'Production Line', title: 'Heidelberg 5-Color & Automatic Die-Cutting', desc: 'Inspect our factory machinery and daily output capacity', href: '/facilities', icon: 'mdi:factory' },
+        { stepLabel: 'Production Line', title: 'Heidelberg 5-Color & Letterpress', desc: 'Inspect our factory machinery and daily output capacity', href: '/facilities', icon: 'mdi:factory' },
         { stepLabel: 'Finishing', title: 'Matte/Gloss Lamination, Foil & Spot UV', desc: 'Tactile finishes and food-grade protective coatings', href: '/services/finishing-services', icon: 'mdi:gold' },
         { stepLabel: 'Prototyping', title: 'White Box Mockup Before Print', desc: 'Verify structural fit and dimensions prior to mass production', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
       ]
