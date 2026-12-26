@@ -326,9 +326,9 @@
     </div>
 
     <!-- Inbox + Reader Split (Viewport-contained independent scroll on desktop) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-19rem)] lg:min-h-[460px]">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-[calc(100vh-15rem)] lg:min-h-[540px]">
       <!-- Message List -->
-      <div class="lg:col-span-5 rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col min-h-[380px] lg:min-h-0 lg:h-full">
+      <div class="lg:col-span-4 rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col min-h-[380px] lg:min-h-0 lg:h-full">
         <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-sm font-bold text-slate-900 truncate">{{ activeFolderLabel }}</span>
@@ -500,7 +500,20 @@
             </div>
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs text-slate-500 line-clamp-1 flex-1">{{ msg.preview }}</p>
-              <div v-if="msg.labels?.length" class="flex items-center gap-1 shrink-0">
+              <div v-if="msg.hasAttachment || msg.labels?.length" class="flex items-center gap-1.5 shrink-0">
+                <svg
+                  v-if="msg.hasAttachment"
+                  viewBox="0 0 24 24"
+                  class="w-3.5 h-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  :title="msg.attachments?.length ? `${formatFaCount(msg.attachments.length)} فایل پیوست` : 'دارای پیوست'"
+                >
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
                 <span
                   v-for="lid in msg.labels"
                   :key="lid"
@@ -514,8 +527,19 @@
         </TransitionGroup>
       </div>
 
-      <!-- Reader Pane -->
-      <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 min-h-[420px] lg:min-h-0 lg:h-full flex flex-col overflow-hidden select-text relative">
+      <!-- Reader Pane (expands smoothly to fullscreen overlay) -->
+      <div
+        :class="readerFullscreen
+          ? 'fixed inset-0 z-[90] bg-slate-950/35 backdrop-blur-xs p-0 sm:p-5 flex items-center justify-center'
+          : 'lg:col-span-8 min-h-[460px] lg:min-h-0 lg:h-full flex flex-col'"
+        @click.self="readerFullscreen = false"
+      >
+      <div
+        class="reader-card bg-white border border-slate-200 flex flex-col overflow-hidden select-text relative w-full h-full"
+        :class="readerFullscreen
+          ? 'max-w-5xl sm:rounded-3xl shadow-2xl p-5 sm:p-7 reader-card--fs'
+          : 'rounded-3xl p-4 sm:p-5'"
+      >
         <div v-if="loadingInbox && !messages.length" class="space-y-4 animate-pulse py-2">
           <div class="h-6 bg-slate-200 rounded-lg w-2/3" />
           <div class="h-4 bg-slate-100 rounded w-1/2" />
@@ -526,157 +550,280 @@
             <div class="h-4 bg-slate-100 rounded w-2/3" />
           </div>
         </div>
-        <div v-else-if="selectedMessage" :key="selectedMessage.id" class="flex flex-col flex-1 min-h-0 transition-opacity duration-150">
-          <div class="border-b border-slate-100 pb-4 space-y-2.5 select-text">
-            <div class="flex items-start justify-between gap-3">
-              <div class="space-y-1 min-w-0">
-                <h2 class="text-lg font-bold text-slate-900 select-text break-words">{{ selectedMessage.subject }}</h2>
-                <div v-if="selectedMessage.deliveryStatus === 'bounced'" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1">
-                  <div class="font-bold">این ایمیل به مقصد نرسید (برگشت‌خورده)</div>
-                  <div v-if="selectedMessage.bounceReason" class="text-[11px] font-mono text-rose-700 line-clamp-3" dir="ltr">{{ selectedMessage.bounceReason }}</div>
-                </div>
-                <div v-else-if="selectedMessage.deliveryStatus === 'delivered' && activeFolder === 'sent'" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
-                  <AdminIcon name="check" class="w-3.5 h-3.5" />
-                  <span>با موفقیت ارسال شد (بدون خطای برگشتی)</span>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0 select-none">
+        <div v-else-if="selectedMessage" :key="selectedMessage.id" class="flex flex-col flex-1 min-h-0">
+          <!-- Clean 3-row Header: Toolbar -> Full-Width Subject -> Compact Meta -->
+          <div class="border-b border-slate-100 pb-3 space-y-2.5 shrink-0">
+            <!-- Row 1: Single-line icon-only toolbar -->
+            <div class="flex items-center justify-between gap-2 select-none">
+              <div class="flex items-center gap-1 flex-wrap">
+                <!-- Star -->
                 <button
                   type="button"
                   @click="toggleFlag(selectedMessage)"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition"
-                  :class="selectedMessage.flagged ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-500'"
+                  class="mail-icon-btn"
+                  :class="selectedMessage.flagged ? 'bg-amber-50 border-amber-300 text-amber-500 scale-105' : 'bg-slate-50/80 hover:bg-amber-50 border-slate-200/80 text-slate-500 hover:text-amber-500'"
                   :title="selectedMessage.flagged ? 'برداشتن نشان' : 'نشان‌دار کردن'"
+                  aria-label="نشان"
                 >
-                  {{ selectedMessage.flagged ? '★' : '☆' }}
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 transition-transform duration-150" :fill="selectedMessage.flagged ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                    <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3z" />
+                  </svg>
                 </button>
+
+                <!-- Mark Read / Unread -->
                 <button
                   v-if="activeFolder !== 'drafts'"
                   type="button"
                   :disabled="isActionBusy(selectedMessage.id, 'read') || isActionBusy(selectedMessage.id, 'unread')"
                   @click="runMailAction(selectedMessage, selectedMessage.unread ? 'read' : 'unread')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+                  class="mail-icon-btn bg-slate-50/80 hover:bg-slate-100 border-slate-200/80 text-slate-600"
+                  :title="selectedMessage.unread ? 'علامت‌گذاری به‌عنوان خوانده‌شده' : 'علامت‌گذاری به‌عنوان خوانده‌نشده'"
+                  :aria-label="selectedMessage.unread ? 'خوانده شد' : 'خوانده‌نشده'"
                 >
-                  <span v-if="isActionBusy(selectedMessage.id, 'read') || isActionBusy(selectedMessage.id, 'unread')" class="w-3 h-3 rounded-full border-2 border-slate-500 border-t-transparent animate-spin" />
-                  <span>{{ selectedMessage.unread ? 'خوانده شد' : 'خوانده‌نشده' }}</span>
+                  <span v-if="isActionBusy(selectedMessage.id, 'read') || isActionBusy(selectedMessage.id, 'unread')" class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 border-t-transparent animate-spin" />
+                  <AdminIcon v-else :name="selectedMessage.unread ? 'mail' : 'eye'" class="w-4 h-4" />
                 </button>
+
+                <!-- Archive -->
                 <button
                   v-if="activeFolder === 'inbox' || activeFolder === 'sent'"
                   type="button"
                   :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'archive')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-sky-50 border-slate-200 hover:border-sky-200 text-slate-600 hover:text-sky-800 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+                  class="mail-icon-btn bg-slate-50/80 hover:bg-sky-50 border-slate-200/80 hover:border-sky-200 text-slate-600 hover:text-sky-700"
+                  title="آرشیو"
+                  aria-label="آرشیو"
                 >
-                  <span v-if="isActionBusy(selectedMessage.id, 'archive')" class="w-3 h-3 rounded-full border-2 border-sky-600 border-t-transparent animate-spin" />
-                  <span>آرشیو</span>
+                  <span v-if="isActionBusy(selectedMessage.id, 'archive')" class="w-3.5 h-3.5 rounded-full border-2 border-sky-600 border-t-transparent animate-spin" />
+                  <svg v-else viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="4" rx="1" />
+                    <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
+                    <line x1="10" y1="12" x2="14" y2="12" />
+                  </svg>
                 </button>
+
+                <!-- Spam -->
                 <button
                   v-if="activeFolder === 'inbox'"
                   type="button"
                   :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'spam')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-slate-50 hover:bg-amber-50 border-slate-200 hover:border-amber-200 text-slate-600 hover:text-amber-800 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+                  class="mail-icon-btn bg-slate-50/80 hover:bg-amber-50 border-slate-200/80 hover:border-amber-200 text-slate-600 hover:text-amber-700"
+                  title="گزارش اسپم"
+                  aria-label="اسپم"
                 >
-                  <span v-if="isActionBusy(selectedMessage.id, 'spam')" class="w-3 h-3 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" />
-                  <span>اسپم</span>
+                  <span v-if="isActionBusy(selectedMessage.id, 'spam')" class="w-3.5 h-3.5 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" />
+                  <svg v-else viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86L7.86 2z" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <circle cx="12" cy="16" r="0.6" fill="currentColor" />
+                  </svg>
                 </button>
+
+                <!-- Restore -->
                 <button
                   v-if="activeFolder === 'trash' || activeFolder === 'junk' || activeFolder === 'archive'"
                   type="button"
                   :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'restore')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+                  class="mail-icon-btn bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700"
+                  title="بازگردانی به صندوق ورودی"
+                  aria-label="بازگردانی"
                 >
-                  <span v-if="isActionBusy(selectedMessage.id, 'restore')" class="w-3 h-3 rounded-full border-2 border-emerald-700 border-t-transparent animate-spin" />
-                  <span>بازگردانی</span>
+                  <span v-if="isActionBusy(selectedMessage.id, 'restore')" class="w-3.5 h-3.5 rounded-full border-2 border-emerald-700 border-t-transparent animate-spin" />
+                  <AdminIcon v-else name="undo" class="w-4 h-4" />
                 </button>
+
+                <span class="w-px h-4 bg-slate-200 mx-0.5" aria-hidden="true" />
+
+                <!-- Trash -->
                 <button
                   type="button"
                   :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'delete' : 'trash')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-white hover:bg-rose-50 border-slate-200 hover:border-rose-200 text-rose-600 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+                  class="mail-icon-btn bg-slate-50/80 hover:bg-rose-50 border-slate-200/80 hover:border-rose-200 text-slate-600 hover:text-rose-600"
+                  :title="activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'حذف دائم' : 'انتقال به زباله‌دان'"
+                  aria-label="حذف"
                 >
-                  <span v-if="isActionBusy(selectedMessage.id, 'trash') || isActionBusy(selectedMessage.id, 'delete')" class="w-3 h-3 rounded-full border-2 border-rose-600 border-t-transparent animate-spin" />
-                  <span>{{ activeFolder === 'trash' || activeFolder === 'drafts' || activeFolder === 'junk' ? 'حذف دائم' : 'انتقال به زباله‌دان' }}</span>
+                  <span v-if="isActionBusy(selectedMessage.id, 'trash') || isActionBusy(selectedMessage.id, 'delete')" class="w-3.5 h-3.5 rounded-full border-2 border-rose-600 border-t-transparent animate-spin" />
+                  <AdminIcon v-else name="trash" class="w-4 h-4" />
                 </button>
+
+                <!-- Permanent Delete (distinct rose button when not already in trash/drafts/junk) -->
                 <button
                   v-if="activeFolder !== 'trash' && activeFolder !== 'drafts' && activeFolder !== 'junk'"
                   type="button"
                   :disabled="busyIds.has(selectedMessage.id)"
                   @click="runMailAction(selectedMessage, 'delete')"
-                  class="px-2.5 py-1.5 rounded-xl border bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-60"
+                  class="h-8 px-2 rounded-xl border bg-rose-50/80 hover:bg-rose-100 border-rose-200/90 text-rose-700 text-[11px] font-bold cursor-pointer transition inline-flex items-center gap-1 active:scale-95 disabled:opacity-60 whitespace-nowrap"
                   title="حذف همیشگی برای آزادسازی فضا"
                 >
                   <span v-if="isActionBusy(selectedMessage.id, 'delete')" class="w-3 h-3 rounded-full border-2 border-rose-700 border-t-transparent animate-spin" />
                   <span>حذف دائم</span>
                 </button>
+
+                <!-- Icon-only Copy with animated Check feedback -->
                 <button
                   type="button"
                   @click="copySelectedMessage"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer"
+                  class="mail-icon-btn relative overflow-hidden"
                   :class="copiedMessage
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                    : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'"
-                  title="کپی کل متن ایمیل"
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700 scale-105'
+                    : 'bg-slate-50/80 hover:bg-slate-100 border-slate-200/80 text-slate-600'"
+                  :title="copiedMessage ? 'متن ایمیل کپی شد' : 'کپی کل متن ایمیل'"
+                  aria-label="کپی متن ایمیل"
                 >
-                  <AdminIcon :name="copiedMessage ? 'check' : 'copy'" class="w-3.5 h-3.5" />
-                  <span>{{ copiedMessage ? 'کپی شد' : 'کپی' }}</span>
+                  <Transition name="icon-swap" mode="out-in">
+                    <AdminIcon v-if="copiedMessage" key="ok" name="check" class="w-4 h-4" />
+                    <AdminIcon v-else key="cp" name="copy" class="w-4 h-4" />
+                  </Transition>
                 </button>
+              </div>
+
+              <!-- Fullscreen / Expand Reader Button -->
+              <button
+                type="button"
+                @click="readerFullscreen = !readerFullscreen"
+                class="mail-icon-btn shrink-0"
+                :class="readerFullscreen
+                  ? 'bg-najmgreen border-najmgreen text-white hover:bg-emerald-900'
+                  : 'bg-slate-50/80 hover:bg-emerald-50 border-slate-200/80 hover:border-emerald-200 text-slate-600 hover:text-najmgreen'"
+                :title="readerFullscreen ? 'خروج از تمام‌صفحه (Esc)' : 'خواندن در حالت تمام‌صفحه'"
+                :aria-label="readerFullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'"
+              >
+                <Transition name="icon-swap" mode="out-in">
+                  <AdminIcon v-if="readerFullscreen" key="min" name="minimize" class="w-4 h-4" />
+                  <AdminIcon v-else key="max" name="maximize" class="w-4 h-4" />
+                </Transition>
+              </button>
+            </div>
+
+            <!-- Row 2: Full-width Subject (double-click to toggle fullscreen) -->
+            <div class="space-y-1.5">
+              <h2
+                @dblclick="readerFullscreen = !readerFullscreen"
+                class="text-base sm:text-lg font-extrabold text-slate-900 select-text break-words leading-snug"
+                title="دوبار کلیک برای حالت تمام‌صفحه"
+              >
+                {{ selectedMessage.subject }}
+              </h2>
+              <div v-if="selectedMessage.deliveryStatus === 'bounced'" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1">
+                <div class="font-bold">این ایمیل به مقصد نرسید (برگشت‌خورده)</div>
+                <div v-if="selectedMessage.bounceReason" class="text-[11px] font-mono text-rose-700 line-clamp-3" dir="ltr">{{ selectedMessage.bounceReason }}</div>
+              </div>
+              <div v-else-if="selectedMessage.deliveryStatus === 'delivered' && activeFolder === 'sent'" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
+                <AdminIcon name="check" class="w-3.5 h-3.5" />
+                <span>با موفقیت ارسال شد (بدون خطای برگشتی)</span>
               </div>
             </div>
 
-            <!-- Interactive Color Labels Bar -->
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 select-none">
-              <span class="text-[11px] text-slate-400 font-semibold ml-1">برچسب:</span>
+            <!-- Row 3: Compact Sender / Date / To + Inline Labels -->
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-500">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                <span>از: <strong class="text-slate-800 select-text" dir="ltr">{{ selectedMessage.fromEmail || selectedMessage.from }}</strong></span>
+                <span v-if="selectedMessage.to || selectedMessage.cc" class="text-slate-400 select-text break-all" dir="ltr">
+                  → {{ selectedMessage.to }}<span v-if="selectedMessage.cc"> · CC: {{ selectedMessage.cc }}</span>
+                </span>
+              </div>
+              <span dir="ltr" class="text-[11px] text-slate-400 select-text shrink-0">{{ formatMailDate(selectedMessage.receivedAt) }}</span>
+            </div>
+
+            <!-- Compact Labels -->
+            <div class="flex flex-wrap items-center gap-1 select-none">
               <button
                 v-for="lbl in mailLabelCatalog"
                 :key="lbl.id"
                 type="button"
                 @click="toggleLabel(selectedMessage, lbl.id)"
-                class="px-2 py-0.5 rounded-full text-[11px] font-bold border transition inline-flex items-center gap-1 cursor-pointer"
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition inline-flex items-center gap-1 cursor-pointer"
                 :class="selectedMessage.labels?.includes(lbl.id) ? lbl.activeClass : 'bg-white text-slate-400 border-slate-200 hover:text-slate-700'"
               >
                 <span class="w-1.5 h-1.5 rounded-full" :class="lbl.dotClass" />
                 <span>{{ lbl.label }}</span>
               </button>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 select-text">
-              <span>از: <strong class="text-slate-800 select-text" dir="ltr">{{ selectedMessage.fromEmail || selectedMessage.from }}</strong></span>
-              <span dir="ltr" class="select-text">{{ formatMailDate(selectedMessage.receivedAt) }}</span>
-            </div>
-            <div v-if="selectedMessage.to || selectedMessage.cc" class="text-xs text-slate-400 select-text break-all" dir="ltr">
-              To: {{ selectedMessage.to }} <span v-if="selectedMessage.cc">· CC: {{ selectedMessage.cc }}</span>
-            </div>
           </div>
-          <div class="py-5 text-base text-slate-700 leading-relaxed whitespace-pre-wrap flex-1 overflow-y-auto select-text cursor-text">
+
+          <!-- Scrollable Email Body (much taller & cleaner) -->
+          <div class="py-4 text-[15px] text-slate-800 leading-7 whitespace-pre-wrap flex-1 min-h-0 overflow-y-auto custom-scrollbar select-text cursor-text">
             {{ selectedMessage.body || selectedMessage.preview }}
+
+            <!-- Attachments Section -->
+            <div
+              v-if="selectedMessage.attachments?.length"
+              class="mt-6 pt-4 border-t border-slate-100 space-y-2 select-none"
+            >
+              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-najmgreen" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+                <span>فایل‌های پیوست ({{ formatFaCount(selectedMessage.attachments.length) }})</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div
+                  v-for="att in selectedMessage.attachments"
+                  :key="att.blobId"
+                  class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-najmgreen/40 transition"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-najmgreen shrink-0">
+                      <AdminIcon name="file-text" class="w-4 h-4" />
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-800 truncate" dir="ltr">{{ att.name }}</div>
+                      <div class="text-[10px] text-slate-400" dir="ltr">{{ formatAttachmentSize(att.size) }}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <a
+                      v-if="isPreviewableAttachment(att.type)"
+                      :href="attachmentUrl(att, true)"
+                      target="_blank"
+                      rel="noopener"
+                      class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:text-sky-700 text-slate-500 flex items-center justify-center transition"
+                      title="پیش‌نمایش"
+                    >
+                      <AdminIcon name="eye" class="w-3.5 h-3.5" />
+                    </a>
+                    <a
+                      :href="attachmentUrl(att, false)"
+                      :download="att.name"
+                      class="w-7 h-7 rounded-lg bg-najmgreen hover:bg-emerald-900 text-white flex items-center justify-center transition"
+                      title="دانلود"
+                    >
+                      <AdminIcon name="download" class="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2 shrink-0">
             <button
               v-if="selectedMessage.isDraft"
               @click="openDraftForEdit(selectedMessage)"
-              class="px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold transition-colors cursor-pointer"
+              class="px-5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
             >
               ادامه ویرایش پیش‌نویس
             </button>
             <template v-else>
               <button
                 @click="openCompose('', `Fwd: ${selectedMessage.subject}`, `\n\n--- پیام فورواردشده ---\nاز: ${selectedMessage.fromEmail || selectedMessage.from}\n\n${selectedMessage.body || selectedMessage.preview}`)"
-                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors cursor-pointer"
+                class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
               >
                 فوروارد
               </button>
               <button
                 v-if="selectedMessage.cc || (selectedMessage.to && selectedMessage.to.includes(','))"
                 @click="openCompose(selectedMessage.fromEmail, `Re: ${selectedMessage.subject}`, '', selectedMessage.cc)"
-                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors cursor-pointer"
+                class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
               >
                 پاسخ به همه
               </button>
               <button
                 @click="openCompose(activeFolder === 'sent' ? selectedMessage.to : selectedMessage.fromEmail, `Re: ${selectedMessage.subject}`)"
-                class="px-5 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold transition-colors cursor-pointer"
+                class="px-5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 پاسخ به این ایمیل
               </button>
@@ -687,6 +834,7 @@
           <AdminIcon name="mail" class="w-10 h-10 mx-auto opacity-30" />
           <p class="text-sm">یک ایمیل را از فهرست انتخاب کنید</p>
         </div>
+      </div>
       </div>
     </div>
 
@@ -957,7 +1105,31 @@ const config = reactive<any>({
 const activeMailbox = useDashboardState<string>('dash-mail-active-mb', () => 'info@chapenajm.com')
 const mailboxes = computed(() => config.mailboxes)
 const copiedMessage = ref(false)
+const readerFullscreen = ref(false)
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null
+
+function attachmentUrl(att: { blobId: string; name?: string; type?: string }, preview = false): string {
+  const params = new URLSearchParams({
+    mailbox: activeMailbox.value || '',
+    blobId: att.blobId,
+    name: att.name || 'attachment',
+    type: att.type || 'application/octet-stream'
+  })
+  if (preview) params.set('preview', '1')
+  return `/api/admin/mail/attachment?${params.toString()}`
+}
+
+function isPreviewableAttachment(mime?: string): boolean {
+  return /^(application\/pdf|image\/(png|jpe?g|webp|gif)|text\/plain)/i.test(String(mime || ''))
+}
+
+function formatAttachmentSize(bytes?: number): string {
+  const b = Number(bytes || 0)
+  if (b <= 0) return ''
+  if (b < 1024) return `${b} B`
+  if (b < 1024 * 1024) return `${Math.round(b / 1024)} KB`
+  return `${(b / (1024 * 1024)).toFixed(1)} MB`
+}
 
 async function copySelectedMessage() {
   if (!selectedMessage.value || typeof window === 'undefined') return
@@ -1686,6 +1858,7 @@ function onKeyDownEsc(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     if (mailboxModalOpen.value) mailboxModalOpen.value = false
     else if (composeOpen.value) composeOpen.value = false
+    else if (readerFullscreen.value) readerFullscreen.value = false
   } else if (e.key === '/' && !composeOpen.value && !mailboxModalOpen.value) {
     const tag = (e.target as HTMLElement)?.tagName
     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !(e.target as HTMLElement)?.isContentEditable) {
@@ -1754,5 +1927,57 @@ onBeforeUnmount(() => {
 }
 .mail-progress-bar {
   animation: mailProgressSlide 1.1s ease-in-out infinite;
+}
+
+.mail-icon-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mail-icon-btn:active {
+  transform: scale(0.92);
+}
+.mail-icon-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.icon-swap-enter-active,
+.icon-swap-leave-active {
+  transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.icon-swap-enter-from {
+  opacity: 0;
+  transform: scale(0.65) rotate(-12deg);
+}
+.icon-swap-leave-to {
+  opacity: 0;
+  transform: scale(0.65) rotate(12deg);
+}
+
+.reader-card--fs {
+  animation: mailFsIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mailFsIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mail-icon-btn,
+  .icon-swap-enter-active,
+  .icon-swap-leave-active { transition: none; }
+  .reader-card--fs { animation: none; }
 }
 </style>

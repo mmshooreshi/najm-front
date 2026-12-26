@@ -258,7 +258,7 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
         {
           accountId,
           '#ids': { resultOf: 'q1', name: 'Email/query', path: '/ids' },
-          properties: ['id', 'subject', 'from', 'to', 'cc', 'bcc', 'receivedAt', 'preview', 'keywords', 'mailboxIds', 'textBody', 'bodyValues'],
+          properties: ['id', 'subject', 'from', 'to', 'cc', 'bcc', 'receivedAt', 'preview', 'keywords', 'mailboxIds', 'textBody', 'bodyValues', 'hasAttachment', 'attachments'],
           fetchTextBodyValues: true
         },
         'g1'
@@ -353,6 +353,17 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
         .filter((k) => k.startsWith('najm:') && kw[k])
         .map((k) => k.slice(5))
 
+      const rawAttachments: any[] = Array.isArray(m.attachments) ? m.attachments : []
+      const attachments = rawAttachments
+        .filter((a: any) => a && a.blobId)
+        .map((a: any) => ({
+          blobId: String(a.blobId),
+          name: String(a.name || a.partId || 'attachment'),
+          type: String(a.type || 'application/octet-stream'),
+          size: Number(a.size || 0),
+          disposition: String(a.disposition || 'attachment')
+        }))
+
       return {
         id: m.id,
         subject: m.subject || '(بدون موضوع)',
@@ -367,6 +378,8 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
         unread: !kw['$seen'],
         flagged: Boolean(kw['$flagged']),
         labels,
+        hasAttachment: Boolean(m.hasAttachment || attachments.length > 0),
+        attachments,
         isDraft: folder === 'drafts' || Boolean(kw['$draft']),
         isBounceNotice,
         deliveryStatus,
@@ -385,6 +398,54 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
       folders: [],
       contacts: []
     }
+  }
+}
+
+export async function downloadAttachmentViaJmap(input: {
+  mailboxEmail: string
+  blobId: string
+  name?: string
+  type?: string
+}): Promise<{ ok: boolean; data?: ArrayBuffer; contentType?: string; filename?: string; error?: string }> {
+  const cfg = await readMailConfigAsync()
+  const user = input.mailboxEmail || cfg.primaryEmail
+  const pass = getMailboxPassword(cfg, user)
+  if (!cfg.jmapUrl || !user || !pass) {
+    return { ok: false, error: 'گذرواژه صندوق تنظیم نشده است.' }
+  }
+  const headers = { Authorization: buildAuthHeader(user, pass) }
+  try {
+    const sessionUrl = cfg.jmapUrl.replace(/\/+$/, '') + '/session'
+    const session: any = await $fetch(sessionUrl, { headers, timeout: 6000 })
+    const accountId = session?.primaryAccounts?.['urn:ietf:params:jmap:mail']
+    const template: string | undefined = session?.downloadUrl
+    if (!accountId || !template) {
+      return { ok: false, error: 'آدرس دانلود JMAP یافت نشد.' }
+    }
+    const safeName = (input.name || 'attachment').replace(/[\r\n"\\\/]/g, '_')
+    const mimeType = input.type || 'application/octet-stream'
+    const downloadUrl = template
+      .replace('{accountId}', encodeURIComponent(accountId))
+      .replace('{blobId}', encodeURIComponent(input.blobId))
+      .replace('{type}', encodeURIComponent(mimeType))
+      .replace('{name}', encodeURIComponent(safeName))
+
+    const res = await fetch(downloadUrl, {
+      headers,
+      signal: AbortSignal.timeout(20_000)
+    })
+    if (!res.ok) {
+      return { ok: false, error: `خطا در دانلود پیوست (${res.status})` }
+    }
+    const data = await res.arrayBuffer()
+    return {
+      ok: true,
+      data,
+      contentType: res.headers.get('content-type') || mimeType,
+      filename: safeName
+    }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'خطا در ارتباط با سرور ایمیل' }
   }
 }
 
