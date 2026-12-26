@@ -10,16 +10,17 @@ export default defineEventHandler(async (event) => {
     return { ok: lastHealthCheck.ok, latency: lastHealthCheck.latency, cached: true }
   }
 
-  const pbUrl = useRuntimeConfig().public.pbUrl || process.env.PB_URL || 'http://127.0.0.1:8090'
-  const pb = new PocketBase(pbUrl)
+  const pbUrl = (useRuntimeConfig().public.pbUrl || process.env.PB_URL || 'http://188.212.98.234:8090').replace(/\/+$/, '')
 
   const start = Date.now()
   try {
-    const health = await pb.health.check().catch(() => ({ code: 200 }))
+    const res = await fetch(`${pbUrl}/api/health`, {
+      signal: AbortSignal.timeout(3000)
+    })
     const duration = Date.now() - start
-    lastHealthCheck = { ok: true, time: now, latency: duration }
-    return { ok: true, latency: duration, cached: false }
-  } catch (err) {
+    lastHealthCheck = { ok: res.ok, time: now, latency: duration }
+    return { ok: res.ok, latency: duration, cached: false }
+  } catch {
     const duration = Date.now() - start
     lastHealthCheck = { ok: false, time: now, latency: duration }
     return { ok: false, latency: duration, cached: false }

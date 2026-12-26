@@ -31,7 +31,17 @@ export default defineEventHandler(async (event) => {
 
   const normalizedEmail = String(email).trim().toLowerCase()
   const pbUrl = useRuntimeConfig().public.pbUrl || process.env.PB_URL || 'http://188.212.98.234:8090'
-  const pb = new PocketBase(pbUrl)
+
+  const isNetworkOrTimeoutError = (err: any) => {
+    const msg = String(err?.message || err?.originalError?.message || '')
+    const name = String(err?.name || err?.originalError?.name || '')
+    return (
+      err?.status === 0 ||
+      name === 'AbortError' ||
+      name === 'TimeoutError' ||
+      /timeout|aborted|fetch failed|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|network/i.test(msg)
+    )
+  }
 
   let token = ''
   let role: DashRoleId = 'owner'
@@ -43,12 +53,34 @@ export default defineEventHandler(async (event) => {
   const withTimeout = <T>(p: Promise<T>, ms: number, fallback: T): Promise<T> =>
     Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
 
-  // Check admin directory first (bounded timeout so login never hangs)
-  const dir = await withTimeout(
-    readAdminDirectory().catch(() => ({ updatedAt: '', admins: [] })),
-    3000,
-    { updatedAt: '', admins: [] }
-  )
+  // Run admin directory lookup and PocketBase auth in parallel to eliminate sequential RTT waterfalls
+  const pbSuper = new PocketBase(pbUrl)
+  pbSuper.beforeSend = (_url, options) => ({
+    ...options,
+    signal: options.signal || AbortSignal.timeout(3000)
+  })
+  const pbUsers = new PocketBase(pbUrl)
+  pbUsers.beforeSend = (_url, options) => ({
+    ...options,
+    signal: options.signal || AbortSignal.timeout(3000)
+  })
+
+  const [dir, superRes, usersRes] = await Promise.all([
+    withTimeout(
+      readAdminDirectory().catch(() => ({ updatedAt: '', admins: [] })),
+      3000,
+      { updatedAt: '', admins: [] }
+    ),
+    pbSuper.collection('_superusers').authWithPassword(email, password).then(
+      (res) => ({ ok: true as const, res }),
+      (err) => ({ ok: false as const, err })
+    ),
+    pbUsers.collection('users').authWithPassword(email, password).then(
+      (res) => ({ ok: true as const, res }),
+      (err) => ({ ok: false as const, err })
+    )
+  ])
+
   const dirEntry = dir.admins.find((a) => a.email.trim().toLowerCase() === normalizedEmail)
 
   if (dirEntry && !dirEntry.active) {
@@ -58,76 +90,59 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  try {
-    // 1) Try PocketBase v0.23+ _superusers collection
-    const res = await pb.collection('_superusers').authWithPassword(email, password)
-    token = res.token
+  if (superRes.ok) {
+    token = superRes.res.token
     isSuperAdmin = true
     role = 'owner'
     displayName = dirEntry?.name || 'مدیر کل'
     adminId = dirEntry?.id || 'masoud'
     permissions = buildDefaultPermissionsForRole('owner')
-  } catch (err1: any) {
-    try {
-      // 2) Fallback to legacy PocketBase admins API
-      const res = await pb.admins.authWithPassword(email, password)
-      token = res.token
-      isSuperAdmin = true
-      role = 'owner'
-      displayName = dirEntry?.name || 'مدیر کل'
-      adminId = dirEntry?.id || 'masoud'
-      permissions = buildDefaultPermissionsForRole('owner')
-    } catch (err2: any) {
-      try {
-        // 3) Staff account in PocketBase users collection (supports role/dashRole field)
-        const res = await pb.collection('users').authWithPassword(email, password)
-        const record: any = res.record || {}
-        const candidateRole = dirEntry?.role || record.dashRole || record.role || ''
-        if (!candidateRole && !record.isStaff && !dirEntry) {
-          throw new Error('حساب کاربری مجوز دسترسی به داشبورد را ندارد.')
-        }
-        token = res.token
-        role = (candidateRole as DashRoleId) || 'sales'
-        displayName = dirEntry?.name || record.name || record.username || normalizedEmail.split('@')[0]
-        adminId = dirEntry?.id || record.id
-        isSuperAdmin = Boolean(dirEntry?.isSuperAdmin) || role === 'owner'
-        permissions = dirEntry
-          ? normalizePermissions(dirEntry.permissions, role)
-          : buildDefaultPermissionsForRole(role)
-      } catch (err3: any) {
-        // 4) Fallback: verify password hash stored inside admin-directory (if created/changed in panel while PB user sync was unavailable)
-        if (dirEntry && dirEntry.active && verifyPasswordLocal(String(password), dirEntry.passwordHash)) {
-          token = `local_${Buffer.from(`${dirEntry.id}:${Date.now()}`).toString('base64url')}`
-          role = dirEntry.role
-          displayName = dirEntry.name
-          adminId = dirEntry.id
-          isSuperAdmin = Boolean(dirEntry.isSuperAdmin) || role === 'owner'
-          permissions = normalizePermissions(dirEntry.permissions, role)
-        } else {
-          console.error('[Admin Login Failed]', {
-            pbUrl,
-            email: normalizedEmail,
-            superusersError: err1?.message || err1,
-            adminsError: err2?.message || err2,
-            usersError: err3?.message || err3
-          })
-
-          const status = err1?.status || err2?.status || 401
-          const msg =
-            err1?.data?.message ||
-            err2?.data?.message ||
-            err1?.message ||
-            err2?.message ||
-            'ایمیل یا گذرواژه اشتباه است یا به دیتابیس متصل نشد.'
-
-          throw createError({
-            statusCode: status,
-            statusMessage: msg,
-            data: { message: msg }
-          })
-        }
-      }
+  } else if (usersRes.ok) {
+    const record: any = usersRes.res.record || {}
+    const candidateRole = dirEntry?.role || record.dashRole || record.role || ''
+    if (!candidateRole && !record.isStaff && !dirEntry) {
+      throw createError({
+        statusCode: 403,
+        statusMessage: 'حساب کاربری مجوز دسترسی به داشبورد را ندارد.'
+      })
     }
+    token = usersRes.res.token
+    role = (candidateRole as DashRoleId) || 'sales'
+    displayName = dirEntry?.name || record.name || record.username || normalizedEmail.split('@')[0]
+    adminId = dirEntry?.id || record.id
+    isSuperAdmin = Boolean(dirEntry?.isSuperAdmin) || role === 'owner'
+    permissions = dirEntry
+      ? normalizePermissions(dirEntry.permissions, role)
+      : buildDefaultPermissionsForRole(role)
+  } else if (dirEntry && dirEntry.active && verifyPasswordLocal(String(password), dirEntry.passwordHash)) {
+    // Fallback: verify password hash stored inside admin-directory (if PB is unreachable or user sync pending)
+    token = `local_${Buffer.from(`${dirEntry.id}:${Date.now()}`).toString('base64url')}`
+    role = dirEntry.role
+    displayName = dirEntry.name
+    adminId = dirEntry.id
+    isSuperAdmin = Boolean(dirEntry.isSuperAdmin) || role === 'owner'
+    permissions = normalizePermissions(dirEntry.permissions, role)
+  } else {
+    const err1 = !superRes.ok ? superRes.err : null
+    const err2 = !usersRes.ok ? usersRes.err : null
+    console.error('[Admin Login Failed]', {
+      pbUrl,
+      email: normalizedEmail,
+      superusersError: err1?.message || err1,
+      usersError: err2?.message || err2
+    })
+
+    const pbTimedOut = isNetworkOrTimeoutError(err1) && isNetworkOrTimeoutError(err2)
+    const status = pbTimedOut ? 503 : (err1?.status || err2?.status || 401)
+    const msg = pbTimedOut
+      ? 'ارتباط با سرور احراز هویت برقرار نشد؛ لطفاً لحظاتی دیگر دوباره تلاش کنید.'
+      : (err1?.data?.message || err2?.data?.message || err1?.message || 'ایمیل یا گذرواژه اشتباه است.')
+
+    throw createError({
+      statusCode: status,
+      statusMessage: msg,
+      data: { message: msg }
+    })
   }
 
   const profile = getRoleProfile(role)
@@ -198,7 +213,7 @@ export default defineEventHandler(async (event) => {
     registerOwnerSignal(event, { label: `ادمین (${displayName})` }).catch(() => {})
   )
 
-  await withTimeout(Promise.allSettled(postLoginTasks), 2500, [])
+  await withTimeout(Promise.allSettled(postLoginTasks), 1500, [])
 
   return { ok: true, role: profile.id, isSuperAdmin, defaultRoute }
 })

@@ -1,7 +1,13 @@
 // server/api/settings/index.get.ts
 import { defineEventHandler } from "h3"
 
+let settingsCache: { data: any; expiresAt: number } | null = null
+const SETTINGS_CACHE_TTL_MS = 30_000
+
 export default defineEventHandler(async (event) => {
+  if (settingsCache && Date.now() < settingsCache.expiresAt) {
+    return settingsCache.data
+  }
   const runtimeConfig = useRuntimeConfig()
   const pbUrl = runtimeConfig.public?.pbUrl || process.env.PB_URL || "http://188.212.98.234:8090"
   const token = process.env.PB_SUPERUSER_TOKEN || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0"
@@ -10,12 +16,12 @@ export default defineEventHandler(async (event) => {
     const res: any = await $fetch(`${pbUrl}/api/collections/settings/records`, {
       headers: { Authorization: token },
       query: { perPage: 1 },
-      timeout: 4000
+      timeout: 2500
     }).catch(() => null)
 
     const item = res?.items?.[0]
     if (item) {
-      return {
+      const result = {
         ok: true,
         settings: {
           siteTitle: item.site_title || "مجتمع تخصصی چاپ و بسته‌بندی نجم",
@@ -28,6 +34,8 @@ export default defineEventHandler(async (event) => {
           footerContent: item.footer_content || {}
         }
       }
+      settingsCache = { data: result, expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS }
+      return result
     }
   } catch (err) {}
 

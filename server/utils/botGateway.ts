@@ -174,9 +174,29 @@ const DEFAULT_CONFIG: BotGatewayConfig = {
 }
 
 function mergeConfig(raw: any): BotGatewayConfig {
+  const envTgToken = process.env.TELEGRAM_BOT_TOKEN || ''
+  const envTgChatId = process.env.TELEGRAM_CHAT_ID || ''
+  const envBaleToken = process.env.BALE_BOT_TOKEN || ''
+  const envBaleChatId = process.env.BALE_CHAT_ID || ''
+
+  const tgToken = raw?.telegram?.botToken || envTgToken
+  const baleToken = raw?.bale?.botToken || envBaleToken
+
   return {
-    bale: { ...DEFAULT_CONFIG.bale, ...(raw?.bale || {}) },
-    telegram: { ...DEFAULT_CONFIG.telegram, ...(raw?.telegram || {}) },
+    bale: {
+      ...DEFAULT_CONFIG.bale,
+      ...(raw?.bale || {}),
+      enabled: raw?.bale?.enabled ?? Boolean(baleToken),
+      botToken: baleToken,
+      chatId: raw?.bale?.chatId || envBaleChatId
+    },
+    telegram: {
+      ...DEFAULT_CONFIG.telegram,
+      ...(raw?.telegram || {}),
+      enabled: raw?.telegram?.enabled ?? Boolean(tgToken),
+      botToken: tgToken,
+      chatId: raw?.telegram?.chatId || envTgChatId
+    },
     whatsapp: { ...DEFAULT_CONFIG.whatsapp, ...(raw?.whatsapp || {}) },
     targets: Array.isArray(raw?.targets) ? raw.targets : [],
     events: { ...DEFAULT_EVENTS, ...(raw?.events || {}) },
@@ -194,7 +214,7 @@ export function readBotConfig(): BotGatewayConfig {
 }
 
 let botConfigCache: { value: BotGatewayConfig; expiresAt: number } | null = null
-const BOT_CONFIG_CACHE_TTL_MS = 30_000
+const BOT_CONFIG_CACHE_TTL_MS = 60_000
 
 export async function readBotConfigAsync(): Promise<BotGatewayConfig> {
   if (botConfigCache && Date.now() < botConfigCache.expiresAt) {
@@ -204,7 +224,7 @@ export async function readBotConfigAsync(): Promise<BotGatewayConfig> {
     const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
       headers: { Authorization: PB_SUPERUSER_TOKEN },
       query: { filter: `slug="${PB_CONFIG_SLUG}"` },
-      timeout: 2500
+      timeout: 2000
     }).catch(() => null)
     const item = res?.items?.[0]
     if (item?.uiData) {

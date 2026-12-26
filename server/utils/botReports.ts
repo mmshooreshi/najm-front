@@ -35,24 +35,26 @@ export type LeadsFilter = 'priority' | 'all' | 'contacted' | 'completed'
 
 export async function ensureTelemetryHydrated(force = false) {
   try {
-    await flushBuffer()
-    await Promise.allSettled([
-      Promise.race([
-        hydrateEventsFromPocketBase(force, 2),
-        new Promise<void>((resolve) => setTimeout(resolve, 3000))
-      ]),
-      getOwnerRegistry(true)
+    await Promise.race([
+      (async () => {
+        await flushBuffer()
+        await Promise.allSettled([
+          hydrateEventsFromPocketBase(force, 2),
+          getOwnerRegistry(false)
+        ])
+      })(),
+      new Promise<void>((resolve) => setTimeout(resolve, 2500))
     ])
   } catch {}
 }
 
 export async function buildHomeWelcome() {
-  await ensureTelemetryHydrated(false)
-  const [live, stats24, leads] = await Promise.all([
-    Promise.resolve(getLiveRealTimeStats(15, true)),
-    Promise.resolve(getTrafficStatsOverview({ timeRange: '24h', excludeAdmin: true })),
+  const [, leads] = await Promise.all([
+    ensureTelemetryHydrated(false),
     getAllLeads().catch(() => [])
   ])
+  const live = getLiveRealTimeStats(15, true)
+  const stats24 = getTrafficStatsOverview({ timeRange: '24h', excludeAdmin: true })
 
   const onlineCount = getUniqueOnlineCount(live)
   const openLeads = leads.filter(l => !l.archived && (l.status === 'new' || l.status === 'called_no_answer')).length

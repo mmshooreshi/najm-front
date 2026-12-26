@@ -110,23 +110,23 @@ function writeLocalJson(filePath: string, data: any) {
   } catch {}
 }
 
-async function fetchPbPageDoc<T>(slug: string): Promise<T | null> {
+async function fetchPbPageDoc<T>(slug: string): Promise<{ data: T | null; reachable: boolean }> {
   try {
     const filter = encodeURIComponent(`slug="${slug}"`)
     const res = await fetch(
       `${PB_SERVER_URL}/api/collections/pages/records?filter=${filter}&perPage=5`,
       {
         headers: { Authorization: PB_SUPERUSER_TOKEN },
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(2500)
       }
     )
-    if (!res.ok) return null
+    if (!res.ok) return { data: null, reachable: res.status < 500 }
     const json = await res.json()
     const item = json?.items?.[0]
-    if (!item?.uiData) return null
-    return item.uiData as T
+    if (!item?.uiData) return { data: null, reachable: true }
+    return { data: item.uiData as T, reachable: true }
   } catch {
-    return null
+    return { data: null, reachable: false }
   }
 }
 
@@ -324,17 +324,25 @@ export function sanitizeAdmin(admin: AdminAccount): PublicAdminAccount {
   }
 }
 
+let adminDirectoryCache: { doc: AdminDirectoryDoc; expiresAt: number } | null = null
+const ADMIN_DIR_CACHE_TTL_MS = 30_000
+
 export async function readAdminDirectory(): Promise<AdminDirectoryDoc> {
-  const remote = await fetchPbPageDoc<AdminDirectoryDoc>(DIRECTORY_SLUG)
+  if (adminDirectoryCache && Date.now() < adminDirectoryCache.expiresAt) {
+    return adminDirectoryCache.doc
+  }
+
+  const { data: remote, reachable } = await fetchPbPageDoc<AdminDirectoryDoc>(DIRECTORY_SLUG)
   if (remote && Array.isArray(remote.admins) && remote.admins.length > 0) {
     const { list, changed } = reconcileStaffEmails(remote.admins)
     const normalized: AdminDirectoryDoc = {
       updatedAt: changed ? new Date().toISOString() : (remote.updatedAt || new Date().toISOString()),
       admins: list
     }
+    adminDirectoryCache = { doc: normalized, expiresAt: Date.now() + ADMIN_DIR_CACHE_TTL_MS }
     writeLocalJson(DIRECTORY_FILE, normalized)
     if (changed) {
-      await savePbPageDoc(DIRECTORY_SLUG, normalized)
+      void savePbPageDoc(DIRECTORY_SLUG, normalized).catch(() => {})
     }
     return normalized
   }
@@ -346,9 +354,10 @@ export async function readAdminDirectory(): Promise<AdminDirectoryDoc> {
       updatedAt: changed ? new Date().toISOString() : (local.updatedAt || new Date().toISOString()),
       admins: list
     }
+    adminDirectoryCache = { doc: normalized, expiresAt: Date.now() + (reachable ? ADMIN_DIR_CACHE_TTL_MS : 5_000) }
     if (changed) {
       writeLocalJson(DIRECTORY_FILE, normalized)
-      await savePbPageDoc(DIRECTORY_SLUG, normalized)
+      if (reachable) void savePbPageDoc(DIRECTORY_SLUG, normalized).catch(() => {})
     }
     return normalized
   }
@@ -357,13 +366,17 @@ export async function readAdminDirectory(): Promise<AdminDirectoryDoc> {
     updatedAt: new Date().toISOString(),
     admins: buildSeedAdmins()
   }
+  adminDirectoryCache = { doc: seeded, expiresAt: Date.now() + 5_000 }
   writeLocalJson(DIRECTORY_FILE, seeded)
-  await savePbPageDoc(DIRECTORY_SLUG, seeded)
+  if (reachable) {
+    void savePbPageDoc(DIRECTORY_SLUG, seeded).catch(() => {})
+  }
   return seeded
 }
 
 export async function saveAdminDirectory(doc: AdminDirectoryDoc): Promise<void> {
   doc.updatedAt = new Date().toISOString()
+  adminDirectoryCache = { doc, expiresAt: Date.now() + ADMIN_DIR_CACHE_TTL_MS }
   writeLocalJson(DIRECTORY_FILE, doc)
   await savePbPageDoc(DIRECTORY_SLUG, doc)
 }
@@ -380,7 +393,7 @@ export async function findAdminById(id: string): Promise<AdminAccount | null> {
 }
 
 export async function readAdminActivity(): Promise<AdminActivityDoc> {
-  const remote = await fetchPbPageDoc<AdminActivityDoc>(ACTIVITY_SLUG)
+  const { data: remote } = await fetchPbPageDoc<AdminActivityDoc>(ACTIVITY_SLUG)
   if (remote && Array.isArray(remote.events)) {
     writeLocalJson(ACTIVITY_FILE, remote)
     return remote

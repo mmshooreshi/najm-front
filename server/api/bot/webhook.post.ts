@@ -179,57 +179,53 @@ export default defineEventHandler(async (event) => {
 
     if (dataStr.startsWith('cmd:') && chatId) {
       const cmd = dataStr.slice(4)
-      await answerCb('در حال دریافت...')
 
-      if (cmd === 'stats' || cmd === '7d' || cmd === 'all') {
-        const range: TimeRange = cmd === 'stats' ? '24h' : cmd
-        const { text, replyMarkup } = await buildStatsReport(range)
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd === 'live') {
-        const { text, replyMarkup } = await buildLiveReport()
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd === 'funnel' || cmd.startsWith('funnel:')) {
-        const range = (cmd.split(':')[1] || 'all') as TimeRange
-        const { text, replyMarkup } = await buildFunnelReport(range)
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd === 'pages' || cmd.startsWith('pages:')) {
-        const [, range = 'all', filter = 'all', pageStr = '0'] = cmd.split(':')
-        const { text, replyMarkup } = await buildPagesReport(
-          range as TimeRange,
-          filter as PagesFilter,
-          Number(pageStr) || 0
-        )
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd.startsWith('users:')) {
-        const parts = cmd.split(':')
-        // Supports both legacy cmd:users:<page> and new cmd:users:<mode>:<range>:<page>
-        const isLegacy = parts.length === 2
-        const mode = (isLegacy ? 'real' : parts[1] || 'real') as UsersMode
-        const range = (isLegacy ? 'all' : parts[2] || 'all') as TimeRange
-        const page = Number(isLegacy ? parts[1] : parts[3]) || 0
-        const { text, replyMarkup } = await buildUsersListReport(mode, range, page)
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd.startsWith('user:')) {
-        const shortId = cmd.slice(5)
-        const { text, replyMarkup } = await buildUserDossierReport(shortId)
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd.startsWith('excl:')) {
-        const shortId = cmd.slice(5)
-        await toggleUserSelfExclusion(shortId)
-        const { text, replyMarkup } = await buildUserDossierReport(shortId)
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd === 'leads' || cmd.startsWith('leads:')) {
-        const [, pageStr = '0', filter = 'priority'] = cmd.split(':')
-        const { text, replyMarkup } = await buildLeadsReport(Number(pageStr) || 0, filter as LeadsFilter)
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else if (cmd.startsWith('lead:')) {
-        const leadId = cmd.slice(5)
-        const { text, replyMarkup } = await buildLeadDossierReport(leadId)
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
-      } else {
-        const { text, replyMarkup } = await buildHomeWelcome()
-        await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
+      const buildReport = async () => {
+        if (cmd === 'stats' || cmd === '7d' || cmd === 'all') {
+          const range: TimeRange = cmd === 'stats' ? '24h' : cmd
+          return buildStatsReport(range)
+        }
+        if (cmd === 'live') return buildLiveReport()
+        if (cmd === 'funnel' || cmd.startsWith('funnel:')) {
+          const range = (cmd.split(':')[1] || 'all') as TimeRange
+          return buildFunnelReport(range)
+        }
+        if (cmd === 'pages' || cmd.startsWith('pages:')) {
+          const [, range = 'all', filter = 'all', pageStr = '0'] = cmd.split(':')
+          return buildPagesReport(range as TimeRange, filter as PagesFilter, Number(pageStr) || 0)
+        }
+        if (cmd.startsWith('users:')) {
+          const parts = cmd.split(':')
+          // Supports both legacy cmd:users:<page> and new cmd:users:<mode>:<range>:<page>
+          const isLegacy = parts.length === 2
+          const mode = (isLegacy ? 'real' : parts[1] || 'real') as UsersMode
+          const range = (isLegacy ? 'all' : parts[2] || 'all') as TimeRange
+          const page = Number(isLegacy ? parts[1] : parts[3]) || 0
+          return buildUsersListReport(mode, range, page)
+        }
+        if (cmd.startsWith('user:')) {
+          return buildUserDossierReport(cmd.slice(5))
+        }
+        if (cmd.startsWith('excl:')) {
+          const shortId = cmd.slice(5)
+          await toggleUserSelfExclusion(shortId)
+          return buildUserDossierReport(shortId)
+        }
+        if (cmd === 'leads' || cmd.startsWith('leads:')) {
+          const [, pageStr = '0', filter = 'priority'] = cmd.split(':')
+          return buildLeadsReport(Number(pageStr) || 0, filter as LeadsFilter)
+        }
+        if (cmd.startsWith('lead:')) {
+          return buildLeadDossierReport(cmd.slice(5))
+        }
+        return buildHomeWelcome()
       }
+
+      const [, report] = await Promise.all([
+        answerCb('در حال دریافت...'),
+        buildReport()
+      ])
+      await sendMessengerReply(platform, chatId, report.text, report.replyMarkup, msgId, cfg)
 
       return { ok: true, command: cmd }
     }
@@ -262,10 +258,14 @@ export default defineEventHandler(async (event) => {
       ? STATUS_LABELS[nextStatus] || 'وضعیت در داشبورد به‌روزرسانی شد'
       : 'درخواست یافت نشد'
 
-    await answerCb(answerText)
     if (chatId && updated) {
-      const { text, replyMarkup } = await buildLeadDossierReport(leadId)
-      await sendMessengerReply(platform, chatId, text, replyMarkup, msgId, cfg)
+      const [, dossier] = await Promise.all([
+        answerCb(answerText),
+        buildLeadDossierReport(leadId)
+      ])
+      await sendMessengerReply(platform, chatId, dossier.text, dossier.replyMarkup, msgId, cfg)
+    } else {
+      await answerCb(answerText)
     }
 
     return { ok: Boolean(updated), leadId, status: nextStatus, ref: ltr(leadId) }

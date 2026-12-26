@@ -9,8 +9,11 @@ const PB_SUPERUSER_TOKEN =
 const LEADS_PAGE_ID = 'z2962w7ya816ei0'
 const LEADS_FILE_PATH = path.resolve(process.cwd(), '.data', 'leads.json')
 
-// In-memory fallback for serverless environments (Vercel, AWS Lambda)
+// In-memory fallback + short-lived cache for serverless environments (Vercel, AWS Lambda)
 let inMemoryLeads: any[] = []
+let leadsCacheExpiresAt = 0
+let inflightLeadsPromise: Promise<any[]> | null = null
+const LEADS_CACHE_TTL_MS = 5_000
 
 function ensureStorageDir() {
   try {
@@ -143,37 +146,55 @@ export function writeLocalLeads(leads: any[]) {
   } catch (err) {}
 }
 
-/** Fetch all leads from remote PocketBase with local fallback */
-export async function getAllLeads(): Promise<any[]> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
-        headers: { Authorization: PB_SUPERUSER_TOKEN },
-        timeout: 10000
-      })
-
-      if (res && res.uiData) {
-        let parsed: any = res.uiData
-        if (typeof parsed === 'string') {
-          try {
-            parsed = JSON.parse(parsed)
-          } catch {
-            parsed = []
-          }
-        }
-        if (Array.isArray(parsed)) {
-          inMemoryLeads = normalizeLeads(parsed)
-          writeLocalLeads(inMemoryLeads)
-          return inMemoryLeads
-        }
-      }
-      break
-    } catch (err) {
-      if (attempt === 1) console.error('[leadsStore] PB fetch failed:', (err as any)?.message || err)
-    }
+/** Fetch all leads from remote PocketBase with local fallback and bounded timeout */
+export async function getAllLeads(force = false): Promise<any[]> {
+  if (!force && inMemoryLeads.length > 0 && Date.now() < leadsCacheExpiresAt) {
+    return inMemoryLeads
+  }
+  if (inflightLeadsPromise) {
+    return inflightLeadsPromise
   }
 
-  return normalizeLeads(readLocalLeads())
+  inflightLeadsPromise = (async () => {
+    const timeouts = [3500, 2500]
+    for (let attempt = 0; attempt < timeouts.length; attempt++) {
+      try {
+        const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
+          headers: { Authorization: PB_SUPERUSER_TOKEN },
+          timeout: timeouts[attempt]
+        })
+
+        if (res && res.uiData) {
+          let parsed: any = res.uiData
+          if (typeof parsed === 'string') {
+            try {
+              parsed = JSON.parse(parsed)
+            } catch {
+              parsed = []
+            }
+          }
+          if (Array.isArray(parsed)) {
+            inMemoryLeads = normalizeLeads(parsed)
+            leadsCacheExpiresAt = Date.now() + LEADS_CACHE_TTL_MS
+            writeLocalLeads(inMemoryLeads)
+            return inMemoryLeads
+          }
+        }
+        break
+      } catch (err) {
+        if (attempt === timeouts.length - 1) {
+          console.error('[leadsStore] PB fetch failed:', (err as any)?.message || err)
+        }
+      }
+    }
+
+    if (inMemoryLeads.length > 0) return inMemoryLeads
+    return normalizeLeads(readLocalLeads())
+  })().finally(() => {
+    inflightLeadsPromise = null
+  })
+
+  return inflightLeadsPromise
 }
 
 /** Save full leads array to remote PocketBase */
@@ -188,7 +209,7 @@ async function syncLeadsToPB(leads: any[]): Promise<boolean> {
       body: {
         uiData: leads
       },
-      timeout: 10000
+      timeout: 4500
     })
     return true
   } catch (err) {
@@ -256,6 +277,7 @@ export async function createLead(lead: any): Promise<any> {
 
   // Prepend to top
   leads.unshift(newLead)
+  leadsCacheExpiresAt = Date.now() + LEADS_CACHE_TTL_MS
   writeLocalLeads(leads)
 
   // Save to PocketBase
@@ -265,7 +287,7 @@ export async function createLead(lead: any): Promise<any> {
 }
 
 export async function updateLead(id: string, patch: any): Promise<boolean> {
-  const leads = await getAllLeads()
+  const leads = await getAllLeads(true)
   const idx = leads.findIndex(l => l.id === id)
   if (idx !== -1) {
     leads[idx] = {
@@ -273,6 +295,7 @@ export async function updateLead(id: string, patch: any): Promise<boolean> {
       ...patch,
       updatedAt: new Date().toISOString()
     }
+    leadsCacheExpiresAt = Date.now() + LEADS_CACHE_TTL_MS
     writeLocalLeads(leads)
     await syncLeadsToPB(leads)
     return true
@@ -283,8 +306,9 @@ export async function updateLead(id: string, patch: any): Promise<boolean> {
 export const updateLeadStatus = updateLead
 
 export async function removeLead(id: string): Promise<boolean> {
-  const leads = await getAllLeads()
+  const leads = await getAllLeads(true)
   const updated = leads.filter(l => l.id !== id)
+  leadsCacheExpiresAt = Date.now() + LEADS_CACHE_TTL_MS
   writeLocalLeads(updated)
   await syncLeadsToPB(updated)
   return true
