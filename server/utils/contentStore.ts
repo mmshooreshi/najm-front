@@ -1,6 +1,7 @@
 // server/utils/contentStore.ts
 import fs from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { recordVersion } from '~/server/utils/versionStore'
 
 export function getLocalFallbackSchema(slug: string): Record<string, any> {
@@ -19,6 +20,107 @@ const PB_SUPERUSER_TOKEN =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
 
 const STORAGE_DIR = path.resolve(process.cwd(), '.data', 'content')
+
+// ---------------------------------------------------------------------------
+// Remote content micro-cache (per warm lambda instance)
+// PocketBase lives in Iran and answers in ~1-2s, so every public page render was
+// paying that round-trip. We keep a short fresh window and serve stale-while-
+// revalidate (background refresh via event.waitUntil) so visitors never wait.
+// ---------------------------------------------------------------------------
+interface RemoteContentEntry {
+  data: Record<string, any> | null
+  id: string
+  updated: string
+  ts: number
+}
+
+const REMOTE_FRESH_MS = 5_000
+const REMOTE_MAX_STALE_MS = 10 * 60_000
+const remoteContentCache = new Map<string, RemoteContentEntry>()
+const remoteContentInflight = new Map<string, Promise<RemoteContentEntry | null>>()
+const lastWrittenUpdated = new Map<string, string>()
+
+export function setRemoteContentCache(slug: string, data: Record<string, any> | null, id = '', updated = ''): void {
+  const prev = remoteContentCache.get(slug)
+  remoteContentCache.set(slug, {
+    data,
+    id: id || prev?.id || '',
+    updated: updated || new Date().toISOString(),
+    ts: Date.now()
+  })
+}
+
+export function invalidateRemoteContentCache(slug?: string): void {
+  if (slug) remoteContentCache.delete(slug)
+  else remoteContentCache.clear()
+}
+
+async function fetchRemoteContentFromPb(slug: string): Promise<RemoteContentEntry | null> {
+  const existing = remoteContentInflight.get(slug)
+  if (existing) return existing
+  const p = (async () => {
+    try {
+      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+        headers: { Authorization: PB_SUPERUSER_TOKEN },
+        query: { filter: `slug="${slug.replace(/"/g, '')}"`, perPage: 1 },
+        timeout: 3500
+      })
+      const item = res?.items?.[0]
+      let data: any = item?.uiData ?? null
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data) } catch { data = null }
+      }
+      const entry: RemoteContentEntry = {
+        data: data && typeof data === 'object' ? data : null,
+        id: item?.id || '',
+        updated: item?.updated || '',
+        ts: Date.now()
+      }
+      remoteContentCache.set(slug, entry)
+      // Persist to lambda disk only when the record actually changed (avoid sync fs churn per request)
+      if (entry.data && Object.keys(entry.data).length > 0) {
+        const sig = createHash('md5').update(JSON.stringify(entry.data)).digest('base64')
+        if (lastWrittenUpdated.get(slug) !== sig) {
+          lastWrittenUpdated.set(slug, sig)
+          writeLocalContent(slug, entry.data)
+        }
+      }
+      return entry
+    } catch {
+      return null
+    } finally {
+      remoteContentInflight.delete(slug)
+    }
+  })()
+  remoteContentInflight.set(slug, p)
+  return p
+}
+
+/**
+ * Stale-while-revalidate read of a page record from PocketBase.
+ * - fresh (< 5s): served from memory
+ * - stale (< 10min): served from memory instantly, refreshed in background
+ * - missing/expired or force: awaited (deduplicated across concurrent requests)
+ */
+export async function getRemoteContent(
+  slug: string,
+  opts: { force?: boolean; waitUntil?: (p: Promise<any>) => void } = {}
+): Promise<RemoteContentEntry | null> {
+  const cached = remoteContentCache.get(slug)
+  const age = cached ? Date.now() - cached.ts : Infinity
+  if (!opts.force && cached) {
+    if (age < REMOTE_FRESH_MS) return cached
+    if (age < REMOTE_MAX_STALE_MS) {
+      const refresh = fetchRemoteContentFromPb(slug)
+      if (opts.waitUntil) {
+        try { opts.waitUntil(refresh) } catch {}
+      }
+      return cached
+    }
+  }
+  const fresh = await fetchRemoteContentFromPb(slug)
+  return fresh || cached || null
+}
 
 function ensureDir() {
   try {
@@ -393,27 +495,34 @@ export async function syncContentToPocketBase(slug: string, uiData: Record<strin
       headers: { Authorization: PB_SUPERUSER_TOKEN },
       query: { filter: `slug="${slug}"` },
       timeout: 6000
-    }).catch(() => null)
+    })
 
     const items = listRes?.items || []
+    let saved: any = null
     if (items.length > 0) {
-      await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${items[0].id}`, {
+      saved = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${items[0].id}`, {
         method: 'PATCH',
         headers: {
           Authorization: PB_SUPERUSER_TOKEN,
           'Content-Type': 'application/json'
         },
-        body: { uiData }
+        body: { uiData },
+        timeout: 8000
       })
-      // Clean up any stray duplicate records
-      for (let i = 1; i < items.length; i++) {
-        await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${items[i].id}`, {
-          method: 'DELETE',
-          headers: { Authorization: PB_SUPERUSER_TOKEN }
-        }).catch(() => {})
+      // Clean up any stray duplicate records (in parallel, bounded)
+      if (items.length > 1) {
+        await Promise.allSettled(
+          items.slice(1).map((it: any) =>
+            $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${it.id}`, {
+              method: 'DELETE',
+              headers: { Authorization: PB_SUPERUSER_TOKEN },
+              timeout: 4000
+            })
+          )
+        )
       }
     } else {
-      await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+      saved = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
         method: 'POST',
         headers: {
           Authorization: PB_SUPERUSER_TOKEN,
@@ -424,9 +533,13 @@ export async function syncContentToPocketBase(slug: string, uiData: Record<strin
           title: slug,
           layoutType: 'custom',
           uiData
-        }
+        },
+        timeout: 8000
       })
     }
+    // Make the published content instantly visible on this warm instance
+    setRemoteContentCache(slug, uiData, saved?.id || items[0]?.id || '', saved?.updated || '')
+    lastWrittenUpdated.delete(slug)
     return true
   } catch (err: any) {
     console.error(`[ContentStore] PocketBase sync failed for "${slug}":`, err?.message || err)

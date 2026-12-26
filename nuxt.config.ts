@@ -108,6 +108,15 @@ export default defineNuxtConfig({
 
   nitro: {
     // preset: process.env.VERCEL ? 'vercel' : undefined,
+    // Run serverless functions in Frankfurt (closest Vercel region to both the Iranian
+    // PocketBase VPS and most visitors) instead of the default iad1 (US East), and give
+    // slow PocketBase/JMAP round-trips headroom before Vercel returns 504.
+    vercel: {
+      functions: {
+        regions: ['fra1'],
+        maxDuration: 30
+      }
+    },
     compressPublicAssets: true,
     virtual: {
       '#internal/inline-client-css': () => {

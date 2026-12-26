@@ -6,6 +6,7 @@ import { registerOwnerSignal } from '~/server/utils/telemetryOwner'
 import {
   setSuperOriginCookie,
   setDashProfileCookie,
+  setAdminSessionCookie,
   clearImpersonateCookie,
   verifyPasswordLocal
 } from '~/server/utils/adminAuth'
@@ -162,6 +163,14 @@ export default defineEventHandler(async (event) => {
     path: '/',
     maxAge: sessionMaxAge
   })
+
+  // Signed HttpOnly session bound to this token (validated by server/middleware/admin-guard.ts)
+  setAdminSessionCookie(event, {
+    id: adminId || normalizedEmail,
+    email: normalizedEmail,
+    role: profile.id,
+    isSuperAdmin
+  }, token, sessionMaxAge)
 
   if (isSuperAdmin) {
     setSuperOriginCookie(event, {

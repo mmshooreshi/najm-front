@@ -18,14 +18,16 @@ export default defineEventHandler(async (event) => {
       const res = await $fetch(`${PB_SERVER_URL}/api/collections/blog/records/${id}`, {
         method: 'PATCH',
         headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
-        body: { status: 'archived' }
+        body: { status: 'archived' },
+        timeout: 6000
       })
       return { success: true, action: 'archived', item: res }
     } else {
       // Hard delete
       await $fetch(`${PB_SERVER_URL}/api/collections/blog/records/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: PB_SUPERUSER_TOKEN }
+        headers: { Authorization: PB_SUPERUSER_TOKEN },
+        timeout: 6000
       })
       return { success: true, action: 'deleted', id }
     }

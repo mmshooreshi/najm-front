@@ -37,7 +37,8 @@ export default defineEventHandler(async (event) => {
     const res = await $fetch(`${pbUrl}/api/collections/blog/records/${encodeURIComponent(body.id)}`, {
       method: 'PATCH',
       headers: { Authorization: token, 'Content-Type': 'application/json' },
-      body: pbPayload
+      body: pbPayload,
+      timeout: 8000
     })
     return { success: true, item: res }
   }
@@ -45,7 +46,8 @@ export default defineEventHandler(async (event) => {
   const res = await $fetch(`${pbUrl}/api/collections/blog/records`, {
     method: 'POST',
     headers: { Authorization: token, 'Content-Type': 'application/json' },
-    body: pbPayload
+    body: pbPayload,
+    timeout: 8000
   })
   return { success: true, item: res }
 })

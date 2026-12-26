@@ -12,24 +12,25 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'items array is required with [{id, sortOrder}]' })
   }
 
-  const results: any[] = []
-
-  for (const item of items) {
-    if (!item.id || item.sortOrder === undefined) continue
-
-    try {
-      if (!item.id.startsWith('mock-')) {
-        await $fetch(`${PB_SERVER_URL}/api/collections/blog/records/${item.id}`, {
-          method: 'PATCH',
-          headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
-          body: { sortOrder: item.sortOrder }
-        })
+  // Parallel PATCHes (previously a sequential waterfall: N × ~1.5s PocketBase RTT → 504 on Vercel)
+  const valid = items.filter((item: any) => item?.id && item.sortOrder !== undefined)
+  const results: any[] = await Promise.all(
+    valid.map(async (item: any) => {
+      try {
+        if (!String(item.id).startsWith('mock-')) {
+          await $fetch(`${PB_SERVER_URL}/api/collections/blog/records/${item.id}`, {
+            method: 'PATCH',
+            headers: { Authorization: PB_SUPERUSER_TOKEN, 'Content-Type': 'application/json' },
+            body: { sortOrder: item.sortOrder },
+            timeout: 6000
+          })
+        }
+        return { id: item.id, sortOrder: item.sortOrder, ok: true }
+      } catch (err: any) {
+        return { id: item.id, sortOrder: item.sortOrder, ok: false, error: err?.message }
       }
-      results.push({ id: item.id, sortOrder: item.sortOrder, ok: true })
-    } catch (err: any) {
-      results.push({ id: item.id, sortOrder: item.sortOrder, ok: false, error: err?.message })
-    }
-  }
+    })
+  )
 
   return { success: true, results }
 })

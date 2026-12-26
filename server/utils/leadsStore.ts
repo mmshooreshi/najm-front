@@ -197,29 +197,58 @@ export async function getAllLeads(force = false): Promise<any[]> {
   return inflightLeadsPromise
 }
 
-/** Save full leads array to remote PocketBase */
+/** Save full leads array to remote PocketBase (one retry on transient failure) */
 async function syncLeadsToPB(leads: any[]): Promise<boolean> {
-  try {
-    await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: PB_SUPERUSER_TOKEN,
-        'Content-Type': 'application/json'
-      },
-      body: {
-        uiData: leads
-      },
-      timeout: 4500
-    })
-    return true
-  } catch (err) {
-    return false
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: PB_SUPERUSER_TOKEN,
+          'Content-Type': 'application/json'
+        },
+        body: {
+          uiData: leads
+        },
+        timeout: attempt === 0 ? 6000 : 8000
+      })
+      return true
+    } catch (err) {
+      if (attempt === 1) console.error('[leadsStore] PB sync failed:', (err as any)?.message || err)
+    }
   }
+  return false
+}
+
+/**
+ * Authoritative read for read-modify-write mutations.
+ * Returns null when PocketBase could not be read, so callers NEVER overwrite the remote
+ * leads array with a stale per-instance cache or an empty cold-lambda file (which would
+ * silently wipe or drop leads created on other instances).
+ */
+async function fetchLeadsForMutation(): Promise<any[] | null> {
+  const timeouts = [5000, 7000]
+  for (let attempt = 0; attempt < timeouts.length; attempt++) {
+    try {
+      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${LEADS_PAGE_ID}`, {
+        headers: { Authorization: PB_SUPERUSER_TOKEN },
+        timeout: timeouts[attempt]
+      })
+      let parsed: any = res?.uiData
+      if (typeof parsed === 'string') {
+        try { parsed = JSON.parse(parsed) } catch { parsed = null }
+      }
+      if (Array.isArray(parsed)) return normalizeLeads(parsed)
+      if (parsed == null || (typeof parsed === 'object' && Object.keys(parsed).length === 0)) return []
+      return null
+    } catch {}
+  }
+  return null
 }
 
 export async function createLead(lead: any): Promise<any> {
-  let leads = await getAllLeads()
-  if (!Array.isArray(leads)) leads = []
+  const remoteLeads = await fetchLeadsForMutation()
+  let leads: any[] = remoteLeads ? [...remoteLeads] : [...(await getAllLeads())]
 
   const now = new Date()
   const ts = Date.now()
@@ -294,14 +323,29 @@ export async function createLead(lead: any): Promise<any> {
   leadsCacheExpiresAt = Date.now() + LEADS_CACHE_TTL_MS
   writeLocalLeads(leads)
 
-  // Save to PocketBase
-  await syncLeadsToPB(leads)
+  // Save to PocketBase only when we hold the authoritative list; otherwise a partial
+  // array would overwrite (and erase) leads stored remotely.
+  if (remoteLeads) {
+    const ok = await syncLeadsToPB(leads)
+    if (!ok) console.error('[leadsStore] New lead kept locally only (PB write failed):', newLead.id)
+  } else {
+    // Last-chance merge: re-read remote and append, never replace blindly
+    const retry = await fetchLeadsForMutation()
+    if (retry) {
+      const merged = [newLead, ...retry.filter((l) => l.id !== newLead.id)]
+      writeLocalLeads(merged)
+      await syncLeadsToPB(merged)
+    } else {
+      console.error('[leadsStore] PB unreachable; lead stored locally only:', newLead.id)
+    }
+  }
 
   return newLead
 }
 
 export async function updateLead(id: string, patch: any): Promise<boolean> {
-  const leads = await getAllLeads(true)
+  const leads = await fetchLeadsForMutation()
+  if (!leads) return false
   const idx = leads.findIndex(l => l.id === id)
   if (idx !== -1) {
     leads[idx] = {
@@ -311,8 +355,7 @@ export async function updateLead(id: string, patch: any): Promise<boolean> {
     }
     leadsCacheExpiresAt = Date.now() + LEADS_CACHE_TTL_MS
     writeLocalLeads(leads)
-    await syncLeadsToPB(leads)
-    return true
+    return await syncLeadsToPB(leads)
   }
   return false
 }
@@ -320,11 +363,11 @@ export async function updateLead(id: string, patch: any): Promise<boolean> {
 export const updateLeadStatus = updateLead
 
 export async function removeLead(id: string): Promise<boolean> {
-  const leads = await getAllLeads(true)
+  const leads = await fetchLeadsForMutation()
+  if (!leads) return false
   const updated = leads.filter(l => l.id !== id)
   leadsCacheExpiresAt = Date.now() + LEADS_CACHE_TTL_MS
   writeLocalLeads(updated)
-  await syncLeadsToPB(updated)
-  return true
+  return await syncLeadsToPB(updated)
 }
 

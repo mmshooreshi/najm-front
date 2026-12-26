@@ -1,10 +1,10 @@
-import { defineEventHandler, getRouterParam, getCookie, setHeader } from 'h3'
+import { defineEventHandler, getRouterParam, getCookie, getQuery, setHeader } from 'h3'
 import {
   readLocalContent,
-  writeLocalContent,
   normalizeLanguageRoots,
   getLocalFallbackSchema,
-  hasNonEmptyUiData
+  hasNonEmptyUiData,
+  getRemoteContent
 } from '~/server/utils/contentStore'
 
 export default defineEventHandler(async (event) => {
@@ -13,37 +13,15 @@ export default defineEventHandler(async (event) => {
     return { ok: false, error: 'Slug is required', uiData: {} }
   }
 
-  // 1. Check local persistent storage first
-  const localUi = readLocalContent(slug)
+  // Admins (visual editor / dash) always read straight from PocketBase so edits are never masked.
+  // Visitors get stale-while-revalidate from the warm-instance cache (refreshed in background).
+  const query = getQuery(event)
+  const force = Boolean(getCookie(event, 'pb_admin')) || query.fresh === '1'
 
-  const runtimeConfig = useRuntimeConfig()
-  const pbUrl = runtimeConfig.public?.pbUrl || process.env.PB_URL || 'http://188.212.98.234:8090'
-  const PB_SUPERUSER_TOKEN =
-    process.env.PB_SUPERUSER_TOKEN ||
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
-
-  let remoteUi: Record<string, any> | null = null
-  let itemId = ''
-  let updated = ''
-
-  try {
-    const res: any = await $fetch(`${pbUrl}/api/collections/pages/records`, {
-      headers: { Authorization: PB_SUPERUSER_TOKEN },
-      query: { filter: `slug="${slug}"` },
-      timeout: 3000
-    }).catch(() => null)
-
-    const item = res?.items?.[0]
-    if (item) {
-      itemId = item.id
-      updated = item.updated
-      let data = item.uiData
-      if (typeof data === 'string') {
-        try { data = JSON.parse(data) } catch {}
-      }
-      remoteUi = data
-    }
-  } catch {}
+  const remote = await getRemoteContent(slug, {
+    force,
+    waitUntil: (p) => (event as any).waitUntil?.(p)
+  })
 
   // Dynamic content must never be trapped in 1-hour proxy or browser disk cache
   setHeader(event, 'Cache-Control', 'no-cache, no-store, must-revalidate')
@@ -52,26 +30,28 @@ export default defineEventHandler(async (event) => {
 
   // Authoritative source of truth: Remote PocketBase overrides stale local lambda files cleanly.
   let combinedUi: Record<string, any> = {}
+  const remoteUi = remote?.data
   if (remoteUi && typeof remoteUi === 'object' && Object.keys(remoteUi).length > 0) {
     combinedUi = remoteUi
-    writeLocalContent(slug, combinedUi)
-  } else if (localUi && typeof localUi === 'object' && Object.keys(localUi).length > 0) {
-    combinedUi = { ...localUi }
   } else {
-    combinedUi = getLocalFallbackSchema(slug)
+    const localUi = readLocalContent(slug)
+    if (localUi && typeof localUi === 'object' && Object.keys(localUi).length > 0) {
+      combinedUi = { ...localUi }
+    } else {
+      combinedUi = getLocalFallbackSchema(slug)
+    }
   }
 
   // Normalize uppercase/lowercase keys (FA/fa, EN/en, AR/ar) and heal any corrupted stringified arrays
   const normalized = normalizeLanguageRoots(combinedUi, slug)
-
   const hasData = hasNonEmptyUiData(normalized)
 
   return {
     ok: hasData,
-    id: itemId,
+    id: remote?.id || '',
     slug,
     title: slug,
     uiData: hasData ? normalized : {},
-    updated
+    updated: remote?.updated || ''
   }
 })

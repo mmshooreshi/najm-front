@@ -201,6 +201,115 @@ export function clearAllAdminCookies(event: H3Event) {
   deleteCookie(event, PROFILE_COOKIE, { path: '/' })
   deleteCookie(event, SUPER_ORIGIN_COOKIE, { path: '/' })
   deleteCookie(event, IMPERSONATE_COOKIE, { path: '/' })
+  deleteCookie(event, SESSION_COOKIE, { path: '/' })
+}
+
+// ---------------------------------------------------------------------------
+// Signed server session (HttpOnly). The legacy `pb_admin` cookie is readable by JS
+// and was only ever checked for *presence*, so any forged value unlocked admin APIs.
+// `najm_sess` is HMAC-signed and bound to the issued pb_admin token.
+// ---------------------------------------------------------------------------
+const SESSION_COOKIE = 'najm_sess'
+
+interface AdminSessionPayload {
+  id: string
+  email: string
+  role: string
+  isSuperAdmin: boolean
+  th: string
+  exp: number
+}
+
+function tokenFingerprint(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('base64url').slice(0, 22)
+}
+
+export function setAdminSessionCookie(
+  event: H3Event,
+  input: { id: string; email: string; role: string; isSuperAdmin: boolean },
+  token: string,
+  maxAgeSeconds = 60 * 60 * 48
+) {
+  const payload: AdminSessionPayload = {
+    id: input.id,
+    email: input.email,
+    role: input.role,
+    isSuperAdmin: Boolean(input.isSuperAdmin),
+    th: tokenFingerprint(token),
+    exp: Date.now() + 1000 * maxAgeSeconds
+  }
+  setCookie(event, SESSION_COOKIE, encodeSignedToken(payload), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: maxAgeSeconds
+  })
+}
+
+function extractRequestToken(event: H3Event): string {
+  const cookieToken = getCookie(event, TOKEN_COOKIE)
+  if (cookieToken) return cookieToken
+  const auth = String(event.node.req.headers.authorization || '')
+  return auth.replace(/^Bearer\s+/i, '').trim()
+}
+
+// Legacy sessions (issued before najm_sess existed): validate the PocketBase JWT once
+// against PocketBase itself, cache the verdict per warm instance, then upgrade to najm_sess.
+const legacyTokenVerdicts = new Map<string, { ok: boolean; until: number }>()
+
+async function validateLegacyPbToken(token: string): Promise<boolean> {
+  if (!token || token.startsWith('local_')) return false
+  const cached = legacyTokenVerdicts.get(token)
+  if (cached && cached.until > Date.now()) return cached.ok
+  let ok = false
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) return false
+    const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf-8'))
+    if (!claims?.collectionId || (claims.exp && claims.exp * 1000 < Date.now())) return false
+    const pbUrl = process.env.PB_URL || 'http://188.212.98.234:8090'
+    const res = await fetch(`${pbUrl}/api/collections/${encodeURIComponent(claims.collectionId)}/auth-refresh`, {
+      method: 'POST',
+      headers: { Authorization: token },
+      signal: AbortSignal.timeout(4000)
+    })
+    ok = res.ok
+  } catch {
+    ok = false
+  }
+  legacyTokenVerdicts.set(token, { ok, until: Date.now() + (ok ? 10 * 60_000 : 60_000) })
+  return ok
+}
+
+/**
+ * Returns true only for a genuinely authenticated admin request.
+ * Order: signed najm_sess (0ms) → signed super-origin (0ms) → legacy PB token check (cached).
+ */
+export async function isAuthenticatedAdminRequest(event: H3Event): Promise<boolean> {
+  const token = extractRequestToken(event)
+  if (!token) return false
+
+  const sess = decodeSignedToken<AdminSessionPayload>(getCookie(event, SESSION_COOKIE))
+  if (sess && sess.th === tokenFingerprint(token)) return true
+
+  if (getSuperOrigin(event)) return true
+
+  if (await validateLegacyPbToken(token)) {
+    const profile = readProfileCookie(event)
+    setAdminSessionCookie(
+      event,
+      {
+        id: String(profile?.id || ''),
+        email: String(profile?.email || ''),
+        role: String(profile?.role || 'sales'),
+        isSuperAdmin: Boolean(profile?.isSuperAdmin)
+      },
+      token
+    )
+    return true
+  }
+  return false
 }
 
 export function readProfileCookie(event: H3Event): any | null {
