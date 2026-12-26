@@ -247,6 +247,8 @@ function dotColor(name: string) {
   if (name === 'field_perf') return 'bg-violet-400'
   if (name === 'heartbeat') return 'bg-slate-300'
   if (name === 'ui_error' || name === 'hesitation_trigger') return 'bg-rose-500'
+  if (name === 'text_copy') return 'bg-amber-600'
+  if (name === 'tab_return') return 'bg-slate-300'
   return 'bg-slate-400'
 }
 
@@ -267,7 +269,9 @@ function translateEvent(ev: any) {
     ui_error: 'خطای رابط کاربری',
     mobile_issue: 'مشکل نمایش موبایل',
     heartbeat: 'پینگ حضور (زنده)',
-    field_perf: 'سنجش سرعت صفحه'
+    field_perf: 'سنجش سرعت صفحه',
+    tab_return: 'برگشت به تب سایت',
+    text_copy: 'کپی متن'
   }
   return map[ev.event_name] || ev.event_name || 'رویداد'
 }
@@ -284,6 +288,21 @@ function eventMetaTags(ev: any): Array<{ text: string; cls: string }> {
       const formattedVal = val != null ? (metric === 'CLS' ? val.toFixed(3) : `${Math.round(val)}ms`) : ''
       tags.push({ text: `${metric}: ${formattedVal}${rating ? ` (${rating})` : ''}`, cls: ratingCls })
     }
+    return tags
+  }
+  if (ev.event_name === 'page_dwell' && props.active_sec != null) {
+    tags.push({ text: `دیده‌شده ${toFa(Math.round(Number(props.dwell_sec || 0)))} ث`, cls: 'bg-sky-50 text-sky-700' })
+    tags.push({ text: `فعال ${toFa(Math.round(Number(props.active_sec || 0)))} ث`, cls: 'bg-emerald-50 text-emerald-700' })
+    if (Number(props.idle_sec) > 0) tags.push({ text: `بیکار ${toFa(Math.round(Number(props.idle_sec)))} ث`, cls: 'bg-amber-50 text-amber-800' })
+    if (Number(props.away_sec) > 0) tags.push({ text: `تب دیگر ${toFa(Math.round(Number(props.away_sec)))} ث`, cls: 'bg-slate-100 text-slate-600' })
+    return tags
+  }
+  if (ev.event_name === 'tab_return') {
+    tags.push({ text: `غیبت ${toFa(Math.round(Number(props.away_sec || 0)))} ث`, cls: 'bg-slate-100 text-slate-600' })
+    return tags
+  }
+  if (ev.event_name === 'text_copy') {
+    tags.push({ text: `«${String(props.text || '').slice(0, 60)}»`, cls: 'bg-amber-50 text-amber-800' })
     return tags
   }
   if (props.title && ev.event_name === 'page_view') {

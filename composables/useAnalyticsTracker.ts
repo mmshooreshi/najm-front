@@ -88,6 +88,19 @@ export function useAnalyticsTracker() {
     const elapsedSeconds = Math.max(5, Math.round((Date.now() - startTime.value) / 1000))
     const timeFormatted = elapsedSeconds < 60 ? `${elapsedSeconds} ثانیه` : `${Math.round(elapsedSeconds / 60)} دقیقه`
 
+    // Link the lead to its telemetry person/session + first-touch campaign (utm / gclid / fbclid ...)
+    let firstTouch: Record<string, any> | null = null
+    let telemetrySessionId: string | null = null
+    let visitorId: string | null = null
+    let fingerprint: string | null = null
+    try {
+      const ft = sessionStorage.getItem('najm_ft')
+      if (ft) firstTouch = JSON.parse(ft)
+      telemetrySessionId = sessionStorage.getItem('najm_telemetry_sid')
+      visitorId = localStorage.getItem('najm_telemetry_vid')
+      fingerprint = localStorage.getItem('najm_telemetry_fp')
+    } catch {}
+
     return {
       path,
       referer: ref || 'ورود مستقیم',
@@ -98,7 +111,11 @@ export function useAnalyticsTracker() {
       device,
       journey: journey.value.length > 0 ? journey.value : [path],
       timeOnSite: timeFormatted,
-      productContext: currentProductContext.value
+      productContext: currentProductContext.value,
+      firstTouch,
+      telemetrySessionId,
+      visitorId,
+      fingerprint
     }
   }
 

@@ -581,8 +581,16 @@ function parseDeviceType(ua?: string | null): 'mobile' | 'desktop' | 'tablet' | 
 function classifyTrafficSource(
   referrer?: string | null,
   utmSource?: string | null,
-  searchQuery?: string | null
+  searchQuery?: string | null,
+  attribution?: Record<string, any> | null
 ): 'chatgpt' | 'ai_assistant' | 'google_organic' | 'google_ads' | 'direct' | 'referral' | 'social' | 'utm' | 'other' {
+  if (attribution) {
+    if (attribution.gclid || attribution.gbraid || attribution.wbraid || attribution.gad_source || attribution.dclid) return 'google_ads'
+    if (attribution.fbclid || attribution.igshid || attribution.ttclid || attribution.twclid || attribution.li_fat_id) return 'social'
+    if (attribution.srsltid && !utmSource) return 'google_organic'
+    if (!referrer && attribution.landing_referrer) referrer = attribution.landing_referrer
+    if (!utmSource && attribution.utm_source) utmSource = attribution.utm_source
+  }
   const combined = `${utmSource || ''} ${referrer || ''}`.toLowerCase()
   if (/chatgpt\.com|openai\.com/i.test(combined)) return 'chatgpt'
   if (/perplexity\.ai|claude\.ai|gemini\.google|copilot\.microsoft|you\.com|phind\.com/i.test(combined)) return 'ai_assistant'
@@ -598,6 +606,45 @@ function classifyTrafficSource(
   if (/instagram|t\.co|t\.me|twitter|x\.com|bale|telegram|whatsapp|wa\.me|linkedin|facebook|eitaa|rubika/i.test(lower)) return 'social'
   if (/torob|emalls|divar|sheypoor/i.test(lower)) return 'referral'
   return 'referral'
+}
+
+/**
+ * Attention accumulator for cumulative page_dwell events (client emits running totals per pv_id).
+ * Returns the dwell delta (visible seconds) contributed by this event, so callers can sum safely.
+ */
+type AttentionAcc = {
+  perPv: Map<string, { d: number; a: number; i: number; w: number; s: number; u: number }>
+  totals: { visible_sec: number; active_sec: number; idle_sec: number; away_sec: number; tab_switches: number; unfocused_sec: number }
+  hasData: boolean
+}
+function createAttentionAcc(): AttentionAcc {
+  return {
+    perPv: new Map(),
+    totals: { visible_sec: 0, active_sec: 0, idle_sec: 0, away_sec: 0, tab_switches: 0, unfocused_sec: 0 },
+    hasData: false
+  }
+}
+function accumulateAttention(acc: AttentionAcc, ev: StoredAnalyticsEvent): number | null {
+  const p = ev.properties || {}
+  if (ev.event_name !== 'page_dwell' || !p.pv_id) return null
+  const key = `${ev.session_id}:${p.pv_id}`
+  const prev = acc.perPv.get(key) || { d: 0, a: 0, i: 0, w: 0, s: 0, u: 0 }
+  const n = (v: any) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.min(7200, Number(v)) : 0)
+  const cur = { d: n(p.dwell_sec), a: n(p.active_sec), i: n(p.idle_sec), w: n(p.away_sec), s: n(p.tab_switches), u: n(p.unfocused_sec) }
+  const next = {
+    d: Math.max(prev.d, cur.d), a: Math.max(prev.a, cur.a), i: Math.max(prev.i, cur.i),
+    w: Math.max(prev.w, cur.w), s: Math.max(prev.s, cur.s), u: Math.max(prev.u, cur.u)
+  }
+  const t = acc.totals
+  t.visible_sec += next.d - prev.d
+  t.active_sec += next.a - prev.a
+  t.idle_sec += next.i - prev.i
+  t.away_sec += next.w - prev.w
+  t.tab_switches += next.s - prev.s
+  t.unfocused_sec += next.u - prev.u
+  acc.perPv.set(key, next)
+  acc.hasData = true
+  return next.d - prev.d
 }
 
 export function isAdminUrl(url?: string | null): boolean {
@@ -705,6 +752,17 @@ function parseDeviceDetails(ua?: string | null): { name: string; icon: string; o
   return { name: 'رایانه رومیزی', icon: 'desktop', os: 'دسکتاپ', type: 'desktop' }
 }
 
+function toFaDigits(val: string | number): string {
+  return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+}
+
+function formatSecFa(sec: number): string {
+  if (sec < 60) return `${sec} ثانیه`
+  const m = Math.floor(sec / 60)
+  const s = Math.round(sec % 60)
+  return s > 0 ? `${m} دقیقه و ${s} ثانیه` : `${m} دقیقه`
+}
+
 function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, durationSec: number): any[] {
   if (!events || events.length === 0) return []
 
@@ -726,6 +784,7 @@ function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, d
 
   // 2. Process chronological interactions
   let lastUrl = firstUrl
+  const journeyAtt = createAttentionAcc()
   for (let i = 0; i < events.length; i++) {
     const ev = events[i]
     if (ev === firstEv && ev.event_name === 'page_view') continue
@@ -733,6 +792,33 @@ function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, d
 
     const cleanUrl = ev.url?.split('?')[0] || '/'
     const props = ev.properties || {}
+
+    if (ev.event_name === 'tab_return') {
+      const away = Math.round(Number(props.away_sec || 0))
+      if (away >= 10) {
+        steps.push({
+          step: stepIdx++,
+          type: 'dwell',
+          title: `خروج از تب و بازگشت بعد از ${toFaDigits(formatSecFa(away))}`,
+          subtitle: cleanUrl,
+          url: cleanUrl,
+          timestamp: ev.timestamp
+        })
+      }
+      continue
+    }
+    if (ev.event_name === 'text_copy') {
+      steps.push({
+        step: stepIdx++,
+        type: 'tap',
+        title: `کپی ${props.kind === 'phone' ? 'شماره تلفن' : props.kind === 'email' ? 'ایمیل' : props.kind === 'address' ? 'آدرس' : 'متن'}: ${String(props.text || '').slice(0, 40)}`,
+        subtitle: cleanUrl,
+        url: cleanUrl,
+        icon: 'cursor-click',
+        timestamp: ev.timestamp
+      })
+      continue
+    }
 
     if (ev.event_name === 'page_view') {
       if (cleanUrl !== lastUrl) {
@@ -760,7 +846,9 @@ function buildJourneySteps(events: StoredAnalyticsEvent[], sourceType: string, d
         timestamp: ev.timestamp
       })
     } else if (ev.event_name === 'scroll_dwell' || ev.event_name === 'page_dwell') {
-      const dwell = Math.round(Number(props.dwell_sec || 0))
+      // New cumulative page_dwell events: only the delta since the previous emission counts
+      const pvDelta = accumulateAttention(journeyAtt, ev)
+      const dwell = Math.round(pvDelta !== null ? pvDelta : Number(props.dwell_sec || 0))
       if (dwell >= 3) {
         const lastStep = steps[steps.length - 1]
         if (lastStep && lastStep.type === 'dwell' && lastStep.url === cleanUrl) {
@@ -891,6 +979,7 @@ export function getSessionList(
     utmMedium: string | null
     utmCampaign: string | null
     searchQuery: string | null
+    attribution: Record<string, any> | null
   }>()
 
   for (const ev of events) {
@@ -932,7 +1021,8 @@ export function getSessionList(
         utmSource: null,
         utmMedium: null,
         utmCampaign: null,
-        searchQuery: null
+        searchQuery: null,
+        attribution: null
       })
     }
     const item = sessionMap.get(sid)!
@@ -961,6 +1051,15 @@ export function getSessionList(
     if (props.utm_campaign && !item.utmCampaign) item.utmCampaign = String(props.utm_campaign)
     if (props.search_query && !item.searchQuery) item.searchQuery = String(props.search_query)
     if (props.utm_term && !item.searchQuery) item.searchQuery = String(props.utm_term)
+    if (props.attribution && typeof props.attribution === 'object' && !item.attribution) {
+      item.attribution = props.attribution
+      const a = props.attribution
+      if (a.utm_source && !item.utmSource) item.utmSource = String(a.utm_source)
+      if (a.utm_medium && !item.utmMedium) item.utmMedium = String(a.utm_medium)
+      if (a.utm_campaign && !item.utmCampaign) item.utmCampaign = String(a.utm_campaign)
+      if (a.utm_term && !item.searchQuery) item.searchQuery = String(a.utm_term)
+      if (a.landing_referrer && !item.referrer) item.referrer = String(a.landing_referrer)
+    }
 
     if (ev.url && ev.url.includes('?')) {
       try {
@@ -1037,9 +1136,18 @@ export function getSessionList(
     } else {
       activeDurationSec = Math.max(1, Number(data.events[0]?.properties?.dwell_sec || 0))
     }
-    const durationSec = Math.min(7200, activeDurationSec)
+    const durationSecGap = Math.min(7200, activeDurationSec)
 
-    const sourceType = classifyTrafficSource(data.referrer, data.utmSource, data.searchQuery)
+    // Real attention (new clients): visible/active/away from cumulative page_dwell per page view
+    const attAcc = createAttentionAcc()
+    for (const ev of data.events) accumulateAttention(attAcc, ev)
+    const attention = attAcc.hasData ? { ...attAcc.totals } : null
+    // Background-tab time must not inflate session duration
+    const durationSec = attention
+      ? Math.min(7200, Math.max(attention.visible_sec, durationSecGap - attention.away_sec, 1))
+      : durationSecGap
+
+    const sourceType = classifyTrafficSource(data.referrer, data.utmSource, data.searchQuery, data.attribution)
     const browser = parseBrowserInfo(data.userAgent)
     const device = parseDeviceDetails(data.userAgent)
     const journeySteps = buildJourneySteps(data.events, sourceType, durationSec)
@@ -1072,7 +1180,9 @@ export function getSessionList(
       pages: orderedUniquePages,
       current_page: currentPage,
       page_trail: pageTrail.slice(-25),
-      journey_steps: journeySteps
+      journey_steps: journeySteps,
+      attention,
+      attribution: data.attribution
     })
   }
 
@@ -2066,6 +2176,9 @@ function extractVisitorAggregates(
     clicksMap: Map<string, UniqueVisitorClickTarget>
     conversions: Set<string>
     timeline: UniqueVisitorTimelineItem[]
+    att: AttentionAcc
+    attribution: Record<string, any> | null
+    copies: Array<{ text: string; kind: string; url: string; timestamp: string }>
   }
 
   const buckets = new Map<string, ActorBucket>()
@@ -2117,7 +2230,10 @@ function extractVisitorAggregates(
         pagesMap: new Map(),
         clicksMap: new Map(),
         conversions: new Set(),
-        timeline: []
+        timeline: [],
+        att: createAttentionAcc(),
+        attribution: null,
+        copies: []
       }
       buckets.set(actorKey, b)
     }
@@ -2134,6 +2250,8 @@ function extractVisitorAggregates(
     if (!b.utm_medium && s.utm_medium) b.utm_medium = s.utm_medium
     if (!b.utm_campaign && s.utm_campaign) b.utm_campaign = s.utm_campaign
     if (!b.search_query && s.search_query) b.search_query = s.search_query
+    // Sessions arrive newest-first; keep overwriting so the OLDEST (true first touch) wins
+    if (s.attribution) b.attribution = s.attribution
     if (s.source_type && b.source_type === 'direct' && s.source_type !== 'direct') b.source_type = s.source_type
     if (!b.alias) {
       b.alias =
@@ -2182,7 +2300,14 @@ function extractVisitorAggregates(
     }
 
     const dwellSec = Number(props.dwell_sec ?? props.duration_sec ?? 0)
-    if (Number.isFinite(dwellSec) && dwellSec > 0 && dwellSec < 7200) {
+    const pvDelta = accumulateAttention(b.att, ev)
+    if (pvDelta !== null) {
+      // New cumulative per-page-view dwell: sum visible-time deltas (background time excluded)
+      if (pvDelta > 0) {
+        pAgg.dwell_sec += Math.round(pvDelta)
+        b.total_dwell_sec += Math.round(pvDelta)
+      }
+    } else if (Number.isFinite(dwellSec) && dwellSec > 0 && dwellSec < 7200) {
       if (ev.event_name === 'page_dwell' || ev.event_name === 'scroll_dwell' || ev.event_name === 'page_exit' || ev.event_name === 'heartbeat') {
         const rounded = Math.round(dwellSec)
         if (rounded > pAgg.dwell_sec) {
@@ -2208,7 +2333,7 @@ function extractVisitorAggregates(
         url: pageUrl,
         label: props.title ? String(props.title).slice(0, 60) : undefined
       })
-    } else if (ev.event_name === 'tap' || ev.event_name === 'click' || ev.event_name === 'rage_tap') {
+    } else if (ev.event_name === 'tap' || ev.event_name === 'click' || ev.event_name === 'rage_tap' || ev.event_name === 'tap_heat') {
       const targetId = String(props.target_id || props.element_id || props.tag || 'element')
       const label = String(props.target_label || props.text || props.aria_label || targetId).trim().slice(0, 80)
       const cKey = `${targetId}::${label}`
@@ -2247,6 +2372,19 @@ function extractVisitorAggregates(
         url: pageUrl,
         label: convMap[ev.event_name] || String(props.target_label || ev.event_name)
       })
+    } else if (ev.event_name === 'tab_return') {
+      const away = Math.round(Number(props.away_sec || 0))
+      if (away >= 3) {
+        b.timeline.push({ timestamp: ev.timestamp, event_name: 'tab_return', url: pageUrl, dwell_sec: away })
+      }
+    } else if (ev.event_name === 'text_copy') {
+      const text = String(props.text || '').slice(0, 120)
+      const kind = String(props.kind || 'text')
+      b.copies.push({ text, kind, url: pageUrl, timestamp: ev.timestamp })
+      if (kind === 'phone' || kind === 'email' || kind === 'address') {
+        b.conversions.add(kind === 'phone' ? 'کپی شماره تماس' : kind === 'email' ? 'کپی ایمیل' : 'کپی آدرس')
+      }
+      b.timeline.push({ timestamp: ev.timestamp, event_name: 'text_copy', url: pageUrl, label: text.slice(0, 60) })
     } else if ((ev.event_name === 'scroll_depth' || ev.event_name === 'scroll_dwell') && scrollPct >= 25) {
       b.timeline.push({
         timestamp: ev.timestamp,
@@ -2345,7 +2483,10 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
       pages,
       clicked_targets: clickedTargets,
       conversions: Array.from(b.conversions),
-      session_ids: b.sessions.map((s) => s.session_id)
+      session_ids: b.sessions.map((s) => s.session_id),
+      attention: b.att.hasData ? { ...b.att.totals } : null,
+      attribution: b.attribution,
+      copies: b.copies.slice(-20)
     })
   }
 
@@ -2448,6 +2589,9 @@ export function getUniqueUserDetail(
     clicked_targets: clickedTargets,
     conversions: Array.from(matchedBucket.conversions),
     session_ids: matchedBucket.sessions.map((s) => s.session_id),
+    attention: matchedBucket.att.hasData ? { ...matchedBucket.att.totals } : null,
+    attribution: matchedBucket.attribution,
+    copies: matchedBucket.copies.slice(-20),
     sessions: matchedBucket.sessions,
     timeline: cleanTimeline.slice(-40)
   }

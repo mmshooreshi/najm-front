@@ -134,6 +134,15 @@
 - **The Bug**: Lighthouse flags animated text headers with *"Elements must only use permitted ARIA attributes"* because GSAP dynamically injects `aria-label` on generic `<span>` tags.
 - **The Fix**: Always add `role="text"` to animated text containers (e.g. `<span role="text" class="..." v-editable="...">`).
 
+### ⚠️ Pitfall 9: Sitemap Renders as Raw Text in Chrome (regressed 3+ times)
+- **The Bug**: `https://chapenajm.com/sitemap.xml` shows as one wall of unformatted text.
+- **Root Causes**:
+  1. Chrome disables its XML tree viewer whenever the document contains XHTML-namespace elements — our `<xhtml:link hreflang>` alternates. So "plain XML will render as a tree" is FALSE for this sitemap; the `<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>` line is REQUIRED.
+  2. A static `public/sitemap.xml` shadows `server/routes/sitemap.xml.ts` on Vercel, so edits to the route silently never ship (and the static copy drifts).
+- **The Rule**:
+  - Single source of truth = `server/routes/sitemap.xml.ts`. **Never** create/regenerate `public/sitemap.xml`.
+  - Never remove the xml-stylesheet line. Verify after deploy: `curl -s https://chapenajm.com/sitemap.xml | head -2` must show the stylesheet line, and `cache-control` must be the route's `max-age=3600` (not the static `max-age=0`).
+
 ### ⚠️ Deprecation Notice: `/dashboard` and `/admin`
 - **MANDATORY**: `/dashboard` and `/admin` are **completely deprecated**.
 - Use **`/dash`** for the operational management portal (CRM, Media, Traffic, Content).

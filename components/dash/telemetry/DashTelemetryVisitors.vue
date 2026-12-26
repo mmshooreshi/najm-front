@@ -328,6 +328,29 @@
                 </div>
               </div>
 
+              <!-- Real Attention Breakdown (visible vs active vs idle vs background tab) -->
+              <div v-if="selectedDetail.attention" class="rounded-xl border border-slate-200/80 bg-white px-3 py-2 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="font-black text-slate-800">توجه واقعی کاربر</span>
+                  <span class="text-slate-400">از {{ formatDurationShort(attentionTotal) }} حضور کل</span>
+                </div>
+                <div class="flex h-2 rounded-full overflow-hidden bg-slate-100">
+                  <div class="bg-emerald-500" :style="{ width: attentionPct('active_sec') + '%' }" />
+                  <div class="bg-amber-400" :style="{ width: attentionPct('idle_sec') + '%' }" />
+                  <div class="bg-slate-300" :style="{ width: attentionPct('away_sec') + '%' }" />
+                </div>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
+                  <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 align-middle" /> فعال <b>{{ formatDurationShort(selectedDetail.attention.active_sec) }}</b></span>
+                  <span><span class="inline-block w-2 h-2 rounded-full bg-amber-400 align-middle" /> بیکار/خواندن <b>{{ formatDurationShort(selectedDetail.attention.idle_sec) }}</b></span>
+                  <span><span class="inline-block w-2 h-2 rounded-full bg-slate-300 align-middle" /> تب دیگر/صفحه قفل <b>{{ formatDurationShort(selectedDetail.attention.away_sec) }}</b></span>
+                  <span v-if="selectedDetail.attention.tab_switches > 0">بازگشت به تب: <b>{{ toFa(selectedDetail.attention.tab_switches) }} بار</b></span>
+                  <span v-if="selectedDetail.attention.unfocused_sec > 5">پنجره بی‌تمرکز: <b>{{ formatDurationShort(selectedDetail.attention.unfocused_sec) }}</b></span>
+                </div>
+              </div>
+              <div v-else class="text-[10px] text-slate-400 px-1">
+                تفکیک زمان فعال/بیکار/تب دیگر برای بازدیدهای جدید ثبت می‌شود.
+              </div>
+
               <!-- Context Chips -->
               <div v-if="selectedSummary" class="flex flex-wrap items-center gap-1.5 text-[10px]">
                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">
@@ -353,6 +376,31 @@
                 >
                   {{ conv }}
                 </span>
+              </div>
+
+              <!-- Acquisition & Context Insights -->
+              <div v-if="insightChips.length" class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span
+                  v-for="chip in insightChips"
+                  :key="chip.text"
+                  class="px-2 py-0.5 rounded-md font-bold"
+                  :class="chip.tone"
+                  :dir="chip.ltr ? 'ltr' : 'rtl'"
+                  :title="chip.title || ''"
+                >
+                  {{ chip.text }}
+                </span>
+              </div>
+
+              <!-- Copied texts (invisible leads) -->
+              <div v-if="selectedDetail.copies && selectedDetail.copies.length" class="space-y-1">
+                <h4 class="text-[11px] font-black text-slate-800">متن‌های کپی‌شده ({{ toFa(selectedDetail.copies.length) }})</h4>
+                <div class="divide-y divide-slate-100 rounded-lg border border-amber-200 bg-amber-50/40 overflow-hidden">
+                  <div v-for="(c, i) in selectedDetail.copies" :key="i" class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="truncate min-w-0 flex-1 font-bold text-slate-800">{{ c.text }}</span>
+                    <span class="text-[10px] text-slate-500 shrink-0">{{ copyKindLabel(c.kind) }} · {{ formatTimeAgo(c.timestamp) }}</span>
+                  </div>
+                </div>
               </div>
 
               <!-- Hardware & Device Specs -->
@@ -461,6 +509,7 @@ import AdminIcon from '~/components/admin/AdminIcon.vue'
 import DashTelemetryCrowd from '~/components/dash/telemetry/DashTelemetryCrowd.vue'
 import type { UniqueVisitorSummary, UniqueVisitorDetail, UniqueVisitorTimelineItem } from '~/types/telemetry'
 import { formatFriendlyFingerprint } from '~/composables/useFriendlyFingerprint'
+import { guessAppleModel, detectInAppBrowser, detectVpn, describeClickIds, referrerHost, navTypeLabel } from '~/utils/telemetryInsights'
 
 const props = defineProps<{
   visitors: UniqueVisitorSummary[]
@@ -526,6 +575,8 @@ function timelineDotColor(name: string): string {
   if (name === 'scroll_dwell' || name === 'scroll_depth') return 'bg-sky-500'
   if (name === 'page_view') return 'bg-indigo-500'
   if (name === 'ui_error' || name === 'hesitation_trigger') return 'bg-rose-500'
+  if (name === 'text_copy') return 'bg-amber-600'
+  if (name === 'tab_return') return 'bg-slate-300'
   return 'bg-slate-400'
 }
 
@@ -544,7 +595,7 @@ function personaFor(v: UniqueVisitorSummary) {
 
 function deviceFullLabel(v: UniqueVisitorSummary): string {
   const m = v.device_meta
-  const model = m?.model || v.device?.model
+  const model = m?.model || guessAppleModel(v.user_agent, m?.screen, m?.dpr) || v.device?.model
   const os = m?.os || v.device?.os || v.device?.name || 'نامشخص'
   const ver = m?.os_version || v.device?.os_version
   return [model, `${os}${ver ? ' ' + ver : ''}`].filter(Boolean).join(' · ')
@@ -561,7 +612,7 @@ const selectedDeviceSpecs = computed(() => {
   if (!v) return []
   const m = v.device_meta || {}
   const rows: Array<{ label: string; value: string; ltr?: boolean }> = []
-  const model = m.model || v.device?.model
+  const model = m.model || guessAppleModel(v.user_agent, m.screen, m.dpr) || v.device?.model
   if (model) rows.push({ label: 'مدل', value: model, ltr: true })
   const os = m.os || v.device?.os
   const osVer = m.os_version || v.device?.os_version
@@ -576,8 +627,66 @@ const selectedDeviceSpecs = computed(() => {
   if (m.dpr) rows.push({ label: 'DPR', value: `${toFa(m.dpr)}×` })
   if (m.network) rows.push({ label: 'شبکه', value: m.network, ltr: true })
   if (m.timezone) rows.push({ label: 'منطقه زمانی', value: m.timezone, ltr: true })
-  if (m.language) rows.push({ label: 'زبان', value: m.language, ltr: true })
+  if (m.language) rows.push({ label: 'زبان', value: m.languages || m.language, ltr: true })
+  if (m.rtt_ms != null) rows.push({ label: 'تأخیر شبکه', value: `${toFa(m.rtt_ms)} ms` })
+  if (m.downlink_mbps != null) rows.push({ label: 'سرعت اینترنت', value: `${toFa(m.downlink_mbps)} Mbps` })
+  if (m.color_scheme) rows.push({ label: 'تم سیستم', value: m.color_scheme === 'dark' ? 'تیره' : 'روشن' })
+  if (m.orientation) rows.push({ label: 'جهت', value: m.orientation === 'landscape' ? 'افقی' : 'عمودی' })
+  if (m.standalone) rows.push({ label: 'حالت', value: 'نصب‌شده (PWA)' })
+  if (m.save_data) rows.push({ label: 'صرفه‌جویی داده', value: 'روشن' })
   return rows
+})
+
+const attentionTotal = computed(() => {
+  const a = selectedDetail.value?.attention
+  if (!a) return 0
+  return a.active_sec + a.idle_sec + a.away_sec
+})
+
+function attentionPct(key: 'active_sec' | 'idle_sec' | 'away_sec'): number {
+  const a = selectedDetail.value?.attention
+  const total = attentionTotal.value
+  if (!a || total <= 0) return 0
+  return Math.round((a[key] / total) * 1000) / 10
+}
+
+function copyKindLabel(kind: string): string {
+  return kind === 'phone' ? 'شماره تلفن' : kind === 'email' ? 'ایمیل' : kind === 'address' ? 'آدرس' : 'متن'
+}
+
+const insightChips = computed(() => {
+  const v = selectedDetail.value || selectedSummary.value
+  if (!v) return []
+  const m: Record<string, any> = v.device_meta || {}
+  const a: Record<string, any> = v.attribution || {}
+  const chips: Array<{ text: string; tone: string; ltr?: boolean; title?: string }> = []
+
+  if (detectVpn(v.region, m.timezone)) {
+    chips.push({ text: 'فیلترشکن (IP خارجی، ساعت دستگاه تهران)', tone: 'bg-rose-100 text-rose-800', title: `${v.region} / ${m.timezone}` })
+  }
+  const inApp = detectInAppBrowser(v.user_agent)
+  if (inApp) chips.push({ text: `باز شده در: ${inApp}`, tone: 'bg-indigo-100 text-indigo-800' })
+
+  for (const c of describeClickIds(a)) chips.push({ text: `کلیک تبلیغ: ${c}`, tone: 'bg-amber-100 text-amber-800', ltr: true })
+  if (a.utm_campaign || a.utm_source) {
+    chips.push({ text: `کمپین: ${[a.utm_source, a.utm_medium, a.utm_campaign].filter(Boolean).join(' / ')}`, tone: 'bg-amber-50 text-amber-800', ltr: true })
+  }
+  if (a.utm_term) chips.push({ text: `کلمه کلیدی: ${a.utm_term}`, tone: 'bg-amber-50 text-amber-800' })
+
+  const refHost = referrerHost(a.landing_referrer || v.referrer)
+  if (refHost) chips.push({ text: `مبدأ: ${refHost}`, tone: 'bg-slate-100 text-slate-700', ltr: true, title: a.landing_referrer || v.referrer || '' })
+  if (a.landing_page && a.landing_page !== '/') chips.push({ text: `صفحه فرود: ${a.landing_page}`, tone: 'bg-slate-100 text-slate-700', ltr: true })
+
+  const nav = navTypeLabel(a.nav_type, a.prerendered)
+  if (nav && nav !== 'ورود عادی') chips.push({ text: nav, tone: 'bg-slate-100 text-slate-600' })
+
+  if (Number(a.visit_number) > 1) {
+    const days = Number(a.days_since_last_visit)
+    const ago = Number.isFinite(days) ? (days < 1 ? 'امروز' : `${toFa(Math.round(days))} روز پیش`) : ''
+    chips.push({ text: `بازدید شماره ${toFa(a.visit_number)}${ago ? ' · قبلی ' + ago : ''}`, tone: 'bg-emerald-50 text-emerald-800' })
+    if (a.first_ever_source) chips.push({ text: `اولین آشنایی: ${a.first_ever_source}`, tone: 'bg-emerald-50 text-emerald-800', ltr: true })
+  }
+  return chips
 })
 
 function replaySelectedVisitor() {
@@ -613,7 +722,10 @@ function eventLabel(ev: UniqueVisitorTimelineItem): string {
     dieline_download: 'دانلود قالب تیغ',
     spec_configured: 'محاسبه‌گر ابعاد',
     hesitation_trigger: 'تردید / کلیک مکرر',
-    ui_error: 'خطای صفحه'
+    ui_error: 'خطای صفحه',
+    text_copy: `کپی متن: ${ev.label || ''}`,
+    tab_return: `برگشت به تب بعد از ${formatDurationShort(ev.dwell_sec || 0)}`,
+    scroll_depth: `اسکرول تا ${toFa(ev.scroll_pct || 0)}٪`
   }
   return map[ev.event_name] || ev.event_name
 }

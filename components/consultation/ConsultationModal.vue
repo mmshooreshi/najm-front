@@ -501,6 +501,10 @@ async function handleSubmit() {
       device: attr.device,
       timeOnSite: attr.timeOnSite,
       journey: attr.journey,
+      firstTouch: attr.firstTouch,
+      telemetrySessionId: attr.telemetrySessionId,
+      visitorId: attr.visitorId,
+      fingerprint: attr.fingerprint,
       productContext: selectedMachine.value
         ? `capacity:${selectedMachine.value.title}`
         : (attr.productContext || selectedCategory.value),

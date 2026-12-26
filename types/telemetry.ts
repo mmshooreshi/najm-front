@@ -14,6 +14,39 @@ export interface DeviceMeta {
   network?: string | null
   language?: string | null
   timezone?: string | null
+  languages?: string | null
+  rtt_ms?: number | null
+  downlink_mbps?: number | null
+  save_data?: boolean | null
+  touch_points?: number | null
+  color_scheme?: 'dark' | 'light' | null
+  reduced_motion?: boolean | null
+  standalone?: boolean | null
+  orientation?: string | null
+}
+
+/** First-touch landing attribution captured once per session (utm + ad click ids + recency) */
+export interface FirstTouchAttribution {
+  landing_page?: string
+  landing_referrer?: string | null
+  landed_at?: string
+  nav_type?: string
+  prerendered?: boolean
+  visit_number?: number
+  days_since_last_visit?: number
+  first_visit_at?: string
+  first_ever_source?: string | null
+  [key: string]: any
+}
+
+/** Real attention metrics aggregated from page_dwell (visible / active / idle / away) */
+export interface AttentionSummary {
+  visible_sec: number
+  active_sec: number
+  idle_sec: number
+  away_sec: number
+  tab_switches: number
+  unfocused_sec: number
 }
 
 export interface VisitorTrailPoint {
@@ -32,6 +65,34 @@ export type TelemetryEventMap = {
     utm_content?: string | null
     search_query?: string | null
     device_meta?: DeviceMeta | null
+    attribution?: FirstTouchAttribution | null
+  }
+  page_dwell: {
+    dwell_sec: number
+    path: string
+    pv_id?: string
+    active_sec?: number
+    idle_sec?: number
+    away_sec?: number
+    tab_switches?: number
+    unfocused_sec?: number
+    wall_sec?: number
+    reason?: 'route' | 'hidden' | 'exit'
+  }
+  scroll_depth: {
+    scroll_pct: number
+    path: string
+  }
+  tab_return: {
+    away_sec: number
+    path: string
+    returns?: number
+  }
+  text_copy: {
+    text: string
+    kind: 'phone' | 'email' | 'address' | 'text'
+    length: number
+    path: string
   }
   dieline_download: {
     box_type: string
@@ -90,6 +151,7 @@ export type TelemetryEventMap = {
   heartbeat: {
     active_sec?: number
     scroll_pct?: number
+    idle?: boolean
   }
 }
 
@@ -191,6 +253,8 @@ export interface SessionSummary {
   current_page?: string // most recent page URL visited in chronological order
   page_trail?: string[] // chronological sequence of pages visited (consecutive duplicates collapsed)
   journey_steps?: JourneyStep[]
+  attention?: AttentionSummary | null
+  attribution?: FirstTouchAttribution | null
 }
 
 /** Full event list for a single session, returned by /api/analytics/session/[id] */
@@ -348,6 +412,9 @@ export interface UniqueVisitorSummary {
   clicked_targets: UniqueVisitorClickTarget[]
   conversions: string[]
   session_ids: string[]
+  attention?: AttentionSummary | null
+  attribution?: FirstTouchAttribution | null
+  copies?: Array<{ text: string; kind: string; url: string; timestamp: string }>
 }
 
 export interface UniqueVisitorDetail extends UniqueVisitorSummary {

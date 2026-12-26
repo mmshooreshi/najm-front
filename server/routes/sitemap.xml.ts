@@ -245,6 +245,11 @@ export default defineEventHandler((event) => {
   const defaultLastMod = '2026-12-26'
 
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
+  // ⚠️ DO NOT REMOVE. Without this XSL, Chrome shows the sitemap as a wall of raw text:
+  // its built-in XML tree viewer is disabled whenever the document contains elements in the
+  // XHTML namespace (our <xhtml:link hreflang> alternates). Googlebot ignores the PI entirely.
+  // Single source of truth: there must be NO public/sitemap.xml (a static file shadows this route).
+  xml += '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>\n'
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
   xml += '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 

@@ -3,6 +3,15 @@
 // Dynamically loaded after window.load + browser idle to keep initial visitor entry bundle lean
 import { trackEvent, flushClientTelemetryQueue, getVisitorId, getClientFingerprint, isOwnerClient } from '~/composables/useTracker'
 import { resolveElementIdentity, scanAndTagPage, scheduleIdleScanAndTag } from '~/utils/telemetrySemanticResolver'
+import { createAttentionTracker } from '~/utils/telemetryAttention'
+
+// Ad-platform click identifiers auto-appended to landing URLs
+const CLICK_ID_KEYS = [
+  'gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid', 'dclid', 'srsltid',
+  'fbclid', 'igshid', 'msclkid', 'ttclid', 'ysclid', 'twclid', 'li_fat_id', 'yclid', 'utm_id', 'ref'
+] as const
+const FIRST_TOUCH_KEY = 'najm_ft'
+const VISITS_KEY = 'najm_visits'
 
 export function bootTelemetryRuntime(nuxtApp: any) {
   if (typeof window === 'undefined') return
@@ -67,12 +76,75 @@ export function bootTelemetryRuntime(nuxtApp: any) {
         utm_campaign,
         utm_term,
         utm_content,
-        search_query
+        search_query,
+        attribution: getFirstTouchAttribution()
       }
     } catch {
       return {}
     }
   }
+
+  // First-touch attribution: captured once per session on the landing URL, so later pages and
+  // CRM leads still know the campaign / click-id even after query params disappear from the URL.
+  let cachedFirstTouch: Record<string, any> | null = null
+  function getFirstTouchAttribution(): Record<string, any> | null {
+    if (cachedFirstTouch) return cachedFirstTouch
+    try {
+      const stored = sessionStorage.getItem(FIRST_TOUCH_KEY)
+      if (stored) {
+        cachedFirstTouch = JSON.parse(stored)
+        return cachedFirstTouch
+      }
+    } catch {}
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const ft: Record<string, any> = {
+        landing_page: window.location.pathname + window.location.search,
+        landing_referrer: document.referrer || null,
+        landed_at: new Date().toISOString()
+      }
+      for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', ...CLICK_ID_KEYS]) {
+        const v = params.get(k)
+        if (v) ft[k] = v.slice(0, 160)
+      }
+      // How the page was opened: navigate / reload / back_forward / prerender (Google search prerender)
+      try {
+        const nav: any = performance.getEntriesByType?.('navigation')?.[0]
+        if (nav?.type) ft.nav_type = String(nav.type)
+        if (Number(nav?.activationStart) > 0) ft.prerendered = true
+      } catch {}
+      // Visit counter across sessions (returning visitor recency)
+      try {
+        const raw = localStorage.getItem(VISITS_KEY)
+        const prev = raw ? JSON.parse(raw) : null
+        const nowIso = ft.landed_at
+        const count = (Number(prev?.count) || 0) + 1
+        ft.visit_number = count
+        if (prev?.last_at) {
+          const days = (Date.now() - new Date(prev.last_at).getTime()) / 86400000
+          if (Number.isFinite(days)) ft.days_since_last_visit = Math.round(days * 10) / 10
+        }
+        if (prev?.first_at) ft.first_visit_at = prev.first_at
+        if (prev?.first_source) ft.first_ever_source = prev.first_source
+        localStorage.setItem(
+          VISITS_KEY,
+          JSON.stringify({
+            count,
+            first_at: prev?.first_at || nowIso,
+            last_at: nowIso,
+            first_source: prev?.first_source || ft.utm_source || (ft.landing_referrer ? (() => { try { return new URL(ft.landing_referrer).hostname } catch { return null } })() : 'direct')
+          })
+        )
+      } catch {}
+      cachedFirstTouch = ft
+      try { sessionStorage.setItem(FIRST_TOUCH_KEY, JSON.stringify(ft)) } catch {}
+      return ft
+    } catch {
+      return null
+    }
+  }
+  // Capture before any client-side navigation strips the landing query string
+  getFirstTouchAttribution()
 
   let lastTrackedUrl = ''
   let lastTrackedAt = 0
@@ -105,6 +177,24 @@ export function bootTelemetryRuntime(nuxtApp: any) {
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
         if (tz) meta.timezone = tz
+      } catch {}
+      try {
+        if (Array.isArray(navigator.languages) && navigator.languages.length) {
+          meta.languages = navigator.languages.slice(0, 4).join(',')
+        }
+        if (navAny.connection) {
+          if (navAny.connection.rtt != null) meta.rtt_ms = Number(navAny.connection.rtt)
+          if (navAny.connection.downlink != null) meta.downlink_mbps = Number(navAny.connection.downlink)
+          if (navAny.connection.saveData) meta.save_data = true
+        }
+        if (typeof navigator.maxTouchPoints === 'number') meta.touch_points = navigator.maxTouchPoints
+        if (typeof window.matchMedia === 'function') {
+          meta.color_scheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) meta.reduced_motion = true
+          if (window.matchMedia('(display-mode: standalone)').matches || navAny.standalone) meta.standalone = true
+        }
+        const orient = (window.screen as any)?.orientation?.type
+        if (orient) meta.orientation = String(orient).split('-')[0]
       } catch {}
       // Android model fallback from UA string (e.g. "SM-S918B")
       const androidModelMatch = ua.match(/Android\s+[\d.]+;\s*([^;)]+?)\s*(?:Build\/|\))/i)
@@ -209,7 +299,12 @@ export function bootTelemetryRuntime(nuxtApp: any) {
 
     if (!basicEnabled && !exoticEnabled) return
 
+    // Attention tracker must register its visibility/pagehide listeners BEFORE the queue-flush
+    // listeners below so its page_dwell lands in the same beacon batch.
+    const attention = createAttentionTracker((p) => !p.startsWith('/dash') && !p.startsWith('/admin'))
+
     setupCoreVitalsAndErrors()
+    setupCopyTracking()
 
     if (exoticEnabled && !exoticStarted) {
       exoticStarted = true
@@ -219,6 +314,7 @@ export function bootTelemetryRuntime(nuxtApp: any) {
     }
 
     router.afterEach((to) => {
+      attention.startPage(to?.path || window.location.pathname)
       if (exoticEnabled && exoticStarted) {
         flushScrollDwell()
         scheduleRoutePageView(to, () => {
@@ -228,7 +324,7 @@ export function bootTelemetryRuntime(nuxtApp: any) {
           })
         })
       } else if (basicEnabled) {
-        flushBasicEngagement()
+        flushBasicEngagement(true)
         scheduleRoutePageView(to)
       }
     })
@@ -253,9 +349,34 @@ export function bootTelemetryRuntime(nuxtApp: any) {
       const p = window.location.pathname || ''
       if (p.startsWith('/dash') || p.startsWith('/admin')) return
       if (Date.now() - lastUserActivity > 180_000) return
-      trackEvent('heartbeat', { active_sec: 45 })
+      const beat = attention.takeHeartbeat()
+      trackEvent('heartbeat', { active_sec: beat.active_sec, idle: beat.idle } as any)
     }, 45_000)
   })()
+
+  // Copy tracking: reveals "invisible leads" who copy the phone number / address instead of tapping.
+  let copyStarted = false
+  function setupCopyTracking() {
+    if (copyStarted) return
+    copyStarted = true
+    document.addEventListener('copy', () => {
+      try {
+        const p = window.location.pathname || '/'
+        if (p.startsWith('/dash') || p.startsWith('/admin')) return
+        const text = String(window.getSelection?.()?.toString() || '').replace(/\s+/g, ' ').trim()
+        if (!text) return
+        const digits = text.replace(/[^\d۰-۹٠-٩]/g, '')
+        const kind = /@[\w-]+\.[a-z]{2,}/i.test(text)
+          ? 'email'
+          : digits.length >= 7 && digits.length >= text.replace(/\s/g, '').length * 0.6
+            ? 'phone'
+            : /خیابان|کوچه|پلاک|بلوار|میدان|street|ave/i.test(text)
+              ? 'address'
+              : 'text'
+        trackEvent('text_copy', { text: text.slice(0, 120), kind, length: text.length, path: p } as any, true)
+      } catch {}
+    }, { passive: true })
+  }
 
   let basicStarted = false
   let basicMaxScroll = 0
@@ -264,6 +385,7 @@ export function bootTelemetryRuntime(nuxtApp: any) {
   let basicDocHeight = 2000
   let basicViewHeight = 800
   let basicLastDimAt = 0
+  let basicPath = ''
 
   function refreshBasicDimensions() {
     if (typeof document === 'undefined') return
@@ -276,26 +398,29 @@ export function bootTelemetryRuntime(nuxtApp: any) {
     basicLastDimAt = Date.now()
   }
 
-  function flushBasicEngagement() {
+  function flushBasicEngagement(isRouteChange = false) {
     if (!basicStarted || typeof window === 'undefined') return
-    const p = window.location.pathname || '/'
-    if (p.startsWith('/dash') || p.startsWith('/admin')) return
-    const dwellSec = Math.round((Date.now() - basicPageEnterAt) / 1000)
-    if (dwellSec >= 2 && dwellSec < 7200) {
-      trackEvent('page_dwell', { dwell_sec: dwellSec, path: p })
+    // On route change location already points at the NEW page; report against the page we measured
+    const p = basicPath || window.location.pathname || '/'
+    if (!p.startsWith('/dash') && !p.startsWith('/admin')) {
+      // page_dwell is now emitted by the attention tracker (visible/active/away aware)
+      if (basicMaxScroll > basicLastScrollSent && basicMaxScroll >= 10) {
+        basicLastScrollSent = basicMaxScroll
+        trackEvent('scroll_depth', { scroll_pct: basicMaxScroll, path: p }, false, p)
+      }
     }
-    if (basicMaxScroll > basicLastScrollSent && basicMaxScroll >= 10) {
-      basicLastScrollSent = basicMaxScroll
-      trackEvent('scroll_depth', { scroll_pct: basicMaxScroll, path: p })
-    }
+    // Tab hide/show on the same page must NOT reset depth (previously produced bogus 10-12% rows)
+    if (!isRouteChange) return
     basicPageEnterAt = Date.now()
     basicMaxScroll = 0
     basicLastScrollSent = 0
+    basicPath = window.location.pathname || '/'
   }
 
   function startBasicEngagementTracker() {
     if (basicStarted || typeof window === 'undefined') return
     basicStarted = true
+    basicPath = window.location.pathname || '/'
     basicPageEnterAt = Date.now()
     trackLightweightPageView()
     refreshBasicDimensions()
