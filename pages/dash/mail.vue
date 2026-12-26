@@ -240,10 +240,17 @@
         </div>
         <button
           @click="unreadOnly = !unreadOnly"
-          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap"
-          :class="unreadOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'"
+          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+          :class="unreadOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
         >
-          خوانده‌نشده
+          <span>خوانده‌نشده</span>
+          <span
+            v-if="activeUnreadCount > 0"
+            class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none"
+            :class="unreadOnly ? 'bg-najmgreen text-white' : 'bg-emerald-100 text-emerald-800'"
+          >
+            {{ formatFaCount(activeUnreadCount) }}
+          </span>
         </button>
         <button
           @click="starredOnly = !starredOnly"
@@ -282,14 +289,22 @@
           <span>{{ f.label }}</span>
           <span
             v-if="getFolderCount(f.role) > 0"
-            class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold"
-            :class="activeFolder === f.role
-              ? 'bg-white/20 text-white'
-              : f.role === 'inbox' && getFolderUnread(f.role) > 0
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-slate-100 text-slate-600'"
+            class="inline-flex items-center gap-1 text-[10px] font-mono font-bold"
+            :title="f.role !== 'drafts' ? `خوانده‌نشده: ${formatFaCount(getFolderUnread(f.role))} از ${formatFaCount(getFolderCount(f.role))}` : `تعداد کل: ${formatFaCount(getFolderCount(f.role))}`"
           >
-            {{ new Intl.NumberFormat('fa-IR').format(f.role === 'inbox' && getFolderUnread(f.role) > 0 ? getFolderUnread(f.role) : getFolderCount(f.role)) }}
+            <span
+              v-if="f.role !== 'drafts' && getFolderUnread(f.role) > 0"
+              class="px-1.5 py-0.5 rounded-md leading-none"
+              :class="activeFolder === f.role ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'"
+            >
+              {{ formatFaCount(getFolderUnread(f.role)) }}
+            </span>
+            <span
+              class="px-1.5 py-0.5 rounded-md leading-none"
+              :class="activeFolder === f.role ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'"
+            >
+              {{ f.role !== 'drafts' && getFolderUnread(f.role) > 0 ? `/ ${formatFaCount(getFolderCount(f.role))}` : formatFaCount(getFolderCount(f.role)) }}
+            </span>
           </span>
         </button>
       </div>
@@ -319,7 +334,23 @@
             <span class="text-sm font-bold text-slate-900 truncate">{{ activeFolderLabel }}</span>
             <span class="text-[11px] font-mono text-slate-400 truncate hidden sm:inline" dir="ltr">{{ activeMailbox }}</span>
           </div>
-          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ new Intl.NumberFormat('fa-IR').format(filteredMessages.length) }}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span
+              v-if="activeFolder !== 'drafts' && filteredUnreadCount > 0"
+              class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+            >
+              {{ formatFaCount(filteredUnreadCount) }} نخوانده
+            </span>
+            <span
+              v-else-if="activeFolder !== 'drafts' && filteredMessages.length > 0"
+              class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-50 text-slate-400 border border-slate-100"
+            >
+              ۰ نخوانده
+            </span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600" title="تعداد کل ایمیل‌های نمایش‌داده‌شده">
+              {{ formatFaCount(filteredMessages.length) }}
+            </span>
+          </div>
         </div>
 
         <div v-if="loadingInbox && !messages.length" class="p-4 space-y-3 flex-1">
@@ -354,7 +385,13 @@
             :key="msg.id"
             @click="selectMessage(msg)"
             class="w-full text-right p-4 hover:bg-slate-50 transition-colors space-y-1.5 cursor-pointer relative"
-            :class="selectedMessage?.id === msg.id ? 'bg-emerald-50/70' : ''"
+            :class="[
+              selectedMessage?.id === msg.id
+                ? 'bg-emerald-50/80'
+                : msg.unread && activeFolder !== 'drafts'
+                  ? 'bg-emerald-50/30'
+                  : ''
+            ]"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
@@ -367,15 +404,21 @@
                 >
                   {{ msg.flagged ? '★' : '☆' }}
                 </button>
-                <span v-if="msg.unread && activeFolder === 'inbox'" class="w-2 h-2 rounded-full bg-najmgreen shrink-0" />
-                <span class="text-sm font-bold text-slate-900 truncate">
+                <span v-if="msg.unread && activeFolder !== 'drafts'" class="w-2 h-2 rounded-full bg-najmgreen shrink-0" title="خوانده‌نشده" />
+                <span
+                  class="text-sm truncate"
+                  :class="msg.unread && activeFolder !== 'drafts' ? 'font-extrabold text-slate-900' : 'font-medium text-slate-600'"
+                >
                   {{ activeFolder === 'sent' || activeFolder === 'drafts' ? `به: ${msg.to || '(بدون گیرنده)'}` : msg.from }}
                 </span>
               </div>
-              <span class="text-[11px] text-slate-400 shrink-0" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
+              <span class="text-[11px] shrink-0" :class="msg.unread && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'text-slate-400'" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-sm font-bold truncate flex-1" :class="msg.unread && activeFolder === 'inbox' ? 'text-najmgreen' : 'text-slate-700'">
+              <span
+                class="text-sm truncate flex-1"
+                :class="msg.unread && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'font-normal text-slate-700'"
+              >
                 {{ msg.subject }}
               </span>
               <span
@@ -968,8 +1011,14 @@ const silentRefreshing = ref(false)
 let switchTimer: ReturnType<typeof setTimeout> | null = null
 let autoRefreshTimer: ReturnType<typeof setInterval> | null = null
 const activeFolderLabel = computed(() => folderTabs.find((f) => f.role === activeFolder.value)?.label || 'صندوق ورودی')
+const formatFaCount = (n: number) => new Intl.NumberFormat('fa-IR').format(Math.max(0, Number(n) || 0))
 const getFolderCount = (role: FolderRole) => folders.value.find((f) => f.role === role)?.total || 0
 const getFolderUnread = (role: FolderRole) => folders.value.find((f) => f.role === role)?.unread || 0
+const activeUnreadCount = computed(() => {
+  if (messages.value.length > 0) return messages.value.filter((m) => Boolean(m.unread)).length
+  return getFolderUnread(activeFolder.value)
+})
+const filteredUnreadCount = computed(() => filteredMessages.value.filter((m) => Boolean(m.unread)).length)
 
 const knownContacts = ref<Array<{ email: string; name: string }>>([])
 const activeSuggestField = ref<'to' | 'cc' | 'bcc' | null>(null)
@@ -1173,7 +1222,7 @@ function selectMessage(msg: any) {
   if (!msg || selectedMessage.value?.id === msg.id) return
   messageSwitching.value = false
   selectedMessage.value = msg
-  if (msg.unread && activeFolder.value === 'inbox') {
+  if (msg.unread && activeFolder.value !== 'drafts') {
     runMailAction(msg, 'read', true)
   }
 }
@@ -1208,9 +1257,16 @@ async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unf
       body: { mailbox: activeMailbox.value, id: msg.id, action }
     })
     if (res?.ok) {
-      if (action === 'read') msg.unread = false
-      else if (action === 'unread') msg.unread = true
-      else {
+      const folderEntry = folders.value.find((f) => f.role === activeFolder.value)
+      if (action === 'read') {
+        if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
+        msg.unread = false
+      } else if (action === 'unread') {
+        if (!msg.unread && folderEntry) folderEntry.unread = (folderEntry.unread || 0) + 1
+        msg.unread = true
+      } else {
+        if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
+        if (folderEntry) folderEntry.total = Math.max(0, (folderEntry.total || 0) - 1)
         messages.value = messages.value.filter((m) => m.id !== msg.id)
         if (selectedMessage.value?.id === msg.id) selectedMessage.value = messages.value[0] || null
       }
