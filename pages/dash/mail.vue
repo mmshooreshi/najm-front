@@ -1255,9 +1255,53 @@ watch(
   }
 )
 
+// In-memory + sessionStorage cache for instant 0ms folder counts & mailbox switching
+const mailFolderCache = new Map<string, { messages: any[]; folders?: any[] }>()
+
+function mailCacheKey(mb = activeMailbox.value, folder = activeFolder.value): string {
+  return `${mb}|${folder}`
+}
+
+function hydrateMailCache(mb = activeMailbox.value, folder = activeFolder.value): boolean {
+  const key = mailCacheKey(mb, folder)
+  let entry = mailFolderCache.get(key)
+  if (!entry && typeof sessionStorage !== 'undefined') {
+    try {
+      const raw = sessionStorage.getItem(`najm_mc_${key}`)
+      if (raw) {
+        entry = JSON.parse(raw)
+        if (entry) mailFolderCache.set(key, entry)
+      }
+    } catch {}
+  }
+  if (entry) {
+    if (Array.isArray(entry.folders) && entry.folders.length > 0) folders.value = entry.folders
+    if (Array.isArray(entry.messages)) {
+      messages.value = entry.messages
+      selectedMessage.value = entry.messages[0] || null
+    }
+    return true
+  }
+  return false
+}
+
+function writeMailCache(mb: string, folder: string, incoming: any[], nextFolders: any[]) {
+  const key = mailCacheKey(mb, folder)
+  const entry = { messages: incoming, folders: nextFolders }
+  mailFolderCache.set(key, entry)
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.setItem(`najm_mc_${key}`, JSON.stringify(entry))
+    } catch {}
+  }
+}
+
 async function loadInbox(silent = false) {
   if (silent && (loadingInbox.value || silentRefreshing.value || composeOpen.value)) return
-  if (silent) silentRefreshing.value = true
+  const targetMb = activeMailbox.value
+  const targetFolder = activeFolder.value
+  const hasHydrated = !silent && hydrateMailCache(targetMb, targetFolder)
+  if (silent || hasHydrated) silentRefreshing.value = true
   else {
     loadingInbox.value = true
     inboxError.value = ''
@@ -1266,11 +1310,14 @@ async function loadInbox(silent = false) {
     const prevIds = new Set(messages.value.map((m) => m.id))
     const prevSelectedId = selectedMessage.value?.id
     const res: any = await $fetch('/api/admin/mail/inbox', {
-      query: { mailbox: activeMailbox.value, folder: activeFolder.value }
+      query: { mailbox: targetMb, folder: targetFolder }
     })
     if (res?.ok) {
       const incoming = res.messages || []
-      if (silent && prevIds.size > 0 && activeFolder.value === 'inbox') {
+      const nextFolders = Array.isArray(res.folders) ? res.folders : folders.value
+      writeMailCache(targetMb, targetFolder, incoming, nextFolders)
+      if (targetMb !== activeMailbox.value || targetFolder !== activeFolder.value) return
+      if (silent && prevIds.size > 0 && targetFolder === 'inbox') {
         const newCount = incoming.filter((m: any) => !prevIds.has(m.id)).length
         if (newCount > 0 && typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('toast', {
@@ -1281,28 +1328,30 @@ async function loadInbox(silent = false) {
       messages.value = incoming
       if (Array.isArray(res.folders)) folders.value = res.folders
       if (Array.isArray(res.contacts)) mergeContacts(res.contacts)
-      if (silent && prevSelectedId) {
+      if ((silent || hasHydrated) && prevSelectedId) {
         selectedMessage.value = messages.value.find((m) => m.id === prevSelectedId) || messages.value[0] || null
       } else if (!selectedMessage.value || !messages.value.some((m) => m.id === selectedMessage.value?.id)) {
         selectedMessage.value = messages.value[0] || null
       }
-    } else if (!silent) {
+    } else if (!silent && !hasHydrated) {
       messages.value = []
       selectedMessage.value = null
       inboxError.value = res?.error || 'دریافت ایمیل ناموفق بود.'
     }
   } catch {
-    if (!silent) inboxError.value = 'خطا در ارتباط با سرور ایمیل.'
+    if (!silent && !hasHydrated) inboxError.value = 'خطا در ارتباط با سرور ایمیل.'
   } finally {
-    if (silent) silentRefreshing.value = false
-    else loadingInbox.value = false
+    silentRefreshing.value = false
+    loadingInbox.value = false
   }
 }
 
 function selectFolder(role: FolderRole) {
   activeFolder.value = role
   selectedMessage.value = null
-  messages.value = []
+  if (!hydrateMailCache(activeMailbox.value, role)) {
+    messages.value = []
+  }
   loadInbox(false)
 }
 
@@ -1506,8 +1555,13 @@ async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unf
 function selectMailbox(mb: string) {
   if (activeMailbox.value === mb && messages.value.length > 0) return
   activeMailbox.value = mb
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('najm_active_mailbox', mb)
+  }
   selectedMessage.value = null
-  messages.value = []
+  if (!hydrateMailCache(mb, activeFolder.value)) {
+    messages.value = []
+  }
   loadInbox(false)
 }
 
