@@ -92,39 +92,68 @@ function buildAuthHeader(email: string, password: string): string {
   return 'Basic ' + Buffer.from(`${email}:${password}`).toString('base64')
 }
 
-export async function readMailConfigAsync(): Promise<MailSystemConfig> {
-  const local = readMailConfig()
-  try {
-    const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
-      query: { filter: `slug="${PB_MAIL_SLUG}"`, perPage: 1 },
-      headers: { Authorization: PB_SUPERUSER_TOKEN },
-      timeout: 3500
-    })
-    const rec = res?.items?.[0]
-    if (rec?.uiData && typeof rec.uiData === 'object') {
-      const remote: MailSystemConfig = {
-        ...DEFAULT_MAIL_CONFIG,
-        ...rec.uiData,
-        mailboxes: Array.isArray(rec.uiData.mailboxes) && rec.uiData.mailboxes.length > 0 ? rec.uiData.mailboxes : DEFAULT_MAIL_CONFIG.mailboxes,
-        mailboxConfigs: rec.uiData.mailboxConfigs || {}
-      }
-      // Keep local lambda cache warm without losing remote fields
+// In-memory cache + inflight deduplication so concurrent requests on serverless never hit PB cold/timeout errors
+let cachedMailConfig: MailSystemConfig | null = null
+let mailConfigCacheExpiresAt = 0
+let inflightMailConfigPromise: Promise<MailSystemConfig> | null = null
+const MAIL_CONFIG_CACHE_TTL_MS = 30_000
+
+export async function readMailConfigAsync(force = false): Promise<MailSystemConfig> {
+  if (!force && cachedMailConfig && Date.now() < mailConfigCacheExpiresAt) {
+    return cachedMailConfig
+  }
+  if (!force && inflightMailConfigPromise) {
+    return inflightMailConfigPromise
+  }
+
+  inflightMailConfigPromise = (async () => {
+    const timeouts = [5000, 4000]
+    for (let attempt = 0; attempt < timeouts.length; attempt++) {
       try {
-        const dir = path.dirname(CONFIG_PATH)
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
-        fs.writeFileSync(CONFIG_PATH, JSON.stringify(remote, null, 2), 'utf-8')
-      } catch {}
-      return remote
+        const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+          query: { filter: `slug="${PB_MAIL_SLUG}"`, perPage: 1 },
+          headers: { Authorization: PB_SUPERUSER_TOKEN },
+          timeout: timeouts[attempt]
+        })
+        const rec = res?.items?.[0]
+        if (rec?.uiData && typeof rec.uiData === 'object') {
+          const remote: MailSystemConfig = {
+            ...DEFAULT_MAIL_CONFIG,
+            ...rec.uiData,
+            mailboxes: Array.isArray(rec.uiData.mailboxes) && rec.uiData.mailboxes.length > 0 ? rec.uiData.mailboxes : DEFAULT_MAIL_CONFIG.mailboxes,
+            mailboxConfigs: rec.uiData.mailboxConfigs || {}
+          }
+          cachedMailConfig = remote
+          mailConfigCacheExpiresAt = Date.now() + MAIL_CONFIG_CACHE_TTL_MS
+          // Keep local lambda cache warm without losing remote fields
+          try {
+            const dir = path.dirname(CONFIG_PATH)
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+            fs.writeFileSync(CONFIG_PATH, JSON.stringify(remote, null, 2), 'utf-8')
+          } catch {}
+          return remote
+        }
+        break
+      } catch {
+        // Retry once on transient PocketBase timeout
+      }
     }
-  } catch {}
-  return local
+    if (cachedMailConfig) return cachedMailConfig
+    return readMailConfig()
+  })().finally(() => {
+    inflightMailConfigPromise = null
+  })
+
+  return inflightMailConfigPromise
 }
 
 export async function writeMailConfigAsync(cfg: Partial<MailSystemConfig>): Promise<MailSystemConfig> {
   // Always read authoritative PocketBase state first so partial updates (e.g. a single mailbox's displayName/password)
   // never overwrite or wipe out previously saved passwords on ephemeral serverless lambdas.
-  const current = await readMailConfigAsync()
+  const current = await readMailConfigAsync(true)
   const next = writeMailConfig(cfg, current)
+  cachedMailConfig = next
+  mailConfigCacheExpiresAt = Date.now() + MAIL_CONFIG_CACHE_TTL_MS
   try {
     const existing: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
       query: { filter: `slug="${PB_MAIL_SLUG}"`, perPage: 1 },

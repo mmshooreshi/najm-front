@@ -263,10 +263,10 @@
         <button
           @click="loadInbox(false)"
           :disabled="loadingInbox"
-          class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+          class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-70"
           title="بروزرسانی دستی (بررسی خودکار هر ۲۰ ثانیه فعال است)"
         >
-          <span class="w-1.5 h-1.5 rounded-full" :class="silentRefreshing ? 'bg-emerald-500 animate-ping' : 'bg-emerald-500'" />
+          <AdminIcon name="refresh" class="w-3.5 h-3.5 text-najmgreen" :class="loadingInbox || silentRefreshing ? 'animate-spin' : ''" />
           <span>{{ loadingInbox ? 'دریافت...' : 'بروزرسانی' }}</span>
         </button>
       </div>
@@ -368,8 +368,18 @@
           v-if="actionError"
           class="mx-4 mt-3 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-between gap-2"
         >
-          <span>{{ actionError }}</span>
-          <button type="button" @click="actionError = ''" class="text-rose-500 hover:text-rose-800 cursor-pointer">✕</button>
+          <span class="min-w-0 truncate">{{ actionError }}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              @click="actionError = ''; loadInbox(false)"
+              class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold cursor-pointer transition inline-flex items-center gap-1 active:scale-95"
+            >
+              <AdminIcon name="refresh" class="w-3 h-3" />
+              <span>تلاش مجدد</span>
+            </button>
+            <button type="button" @click="actionError = ''" class="text-rose-500 hover:text-rose-800 cursor-pointer px-1">✕</button>
+          </div>
         </div>
 
         <!-- Slim Top Loading Bar for background/manual refresh -->
