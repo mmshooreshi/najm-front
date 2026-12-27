@@ -321,13 +321,14 @@ const sections = computed(() => ui.value?.nav || [
 
 function avifTeamImage(src?: string): string {
   if (!src) return ''
+  const [base, query] = src.split('?')
   if (
-    src === '/images/about/person-1.png' ||
-    src === '/images/about/person-2.png' ||
-    src === '/images/about/person-3.png' ||
-    src === '/images/about/person-4.png'
+    base === '/images/about/person-1.png' ||
+    base === '/images/about/person-2.png' ||
+    base === '/images/about/person-3.png' ||
+    base === '/images/about/person-4.png'
   ) {
-    return src.replace(/\.png$/i, '.avif')
+    return `${base.replace(/\.png$/i, '.avif')}${query ? `?${query}` : ''}`
   }
   return ''
 }
@@ -337,25 +338,25 @@ const defaultTeam = [
     role: 'مدیرعامل',
     title: 'مسعود درویش‌توانگر',
     desc: '',
-    image: '/images/about/person-1.png'
+    image: '/images/about/person-1.png?v=20261227'
   },
   {
     role: 'مدیر مجتمع',
     title: 'سعید درویش‌توانگر',
     desc: '',
-    image: '/images/about/person-2.png'
+    image: '/images/about/person-2.png?v=20261227'
   },
   {
     role: 'رئیس هیئت مدیره',
     title: 'عبدالصمد غفاری',
     desc: '',
-    image: '/images/about/person-4.png'
+    image: '/images/about/person-4.png?v=20261227'
   },
   {
     role: 'نایب رئیس هیئت مدیره',
     title: 'مسعود غفاری',
     desc: '',
-    image: '/images/about/person-3.png'
+    image: '/images/about/person-3.png?v=20261227'
   }
 ]
 
