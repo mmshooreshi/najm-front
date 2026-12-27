@@ -170,26 +170,45 @@
               {{ ui?.facilityTitle || 'تجهیزات مدرن چاپ افست و خطوط تکمیلی' }}
             </h2>
           </div>
-          <p class="text-xs sm:text-sm text-gray-500 max-w-md leading-relaxed" :class="isRTL ? 'text-right' : 'text-left'" v-editable="'facilityDescription'">
-            {{ ui?.facilityDescription || 'سرمایه‌گذاری پیوسته در تکنولوژی‌های روز چاپ و پس از چاپ ضامن دقت بالا و سرعت صنعتی در تحویل سفارشات است.' }}
-          </p>
+          <div class="flex flex-col gap-3 max-w-md" :class="isRTL ? 'items-start text-right' : 'items-start text-left'">
+            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed" v-editable="'facilityDescription'">
+              {{ ui?.facilityDescription || 'سرمایه‌گذاری پیوسته در تکنولوژی‌های روز چاپ و پس از چاپ ضامن دقت بالا و سرعت صنعتی در تحویل سفارشات است.' }}
+            </p>
+            <NuxtLink
+              :to="localePath('/facilities')"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-najmgreen hover:text-emerald-900 transition-colors group"
+            >
+              <span>{{ tr('مشاهده کامل تجهیزات و مشخصات فنی', 'View all equipment & specs', 'عرض جميع التجهيزات والمواصفات الفنية') }}</span>
+              <Icon :name="isRTL ? 'mdi:arrow-left' : 'mdi:arrow-right'" class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+            </NuxtLink>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-7">
+          <NuxtLink
             v-for="(machine, mIdx) in (ui?.machines || defaultMachines)"
             :key="mIdx"
-            class="space-y-3 group"
+            :to="localePath('/facilities')"
+            class="space-y-3 group block"
           >
-            <div class="aspect-[16/10] rounded-3xl overflow-hidden shadow-sm bg-white p-2">
-              <img :src="machine.image" :alt="machine.title" class="w-full h-full object-cover rounded-2xl group-hover:scale-104 transition-transform duration-500" loading="lazy" />
+            <div class="aspect-[16/10] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm bg-white p-1.5 sm:p-2 border border-slate-200/70">
+              <img
+                v-if="machine.image"
+                :src="machine.image"
+                :alt="machine.title"
+                class="w-full h-full object-cover rounded-xl sm:rounded-2xl group-hover:scale-[1.03] transition-transform duration-500"
+                loading="lazy"
+              />
+              <div v-else class="w-full h-full rounded-xl sm:rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300">
+                <Icon name="mdi:factory" class="w-10 h-10" />
+              </div>
             </div>
-            <div class="space-y-1" :class="isRTL ? 'text-right' : 'text-left'">
-              <span class="text-[10px] font-bold text-najmgreen text-d4" v-editable="`machines.${mIdx}.brand`">{{ machine.brand }}</span>
-              <h3 class="text-base font-bold text-gray-900 text-d4" v-editable="`machines.${mIdx}.title`">{{ machine.title }}</h3>
+            <div class="space-y-1 px-0.5" :class="isRTL ? 'text-right' : 'text-left'">
+              <span class="text-[10px] font-bold text-najmgreen text-d4 tracking-wide" v-editable="`machines.${mIdx}.brand`">{{ machine.brand }}</span>
+              <h3 class="text-sm sm:text-base font-bold text-gray-900 text-d4 group-hover:text-najmgreen transition-colors" v-editable="`machines.${mIdx}.title`">{{ machine.title }}</h3>
               <p class="text-xs text-gray-500 leading-relaxed" v-editable="`machines.${mIdx}.desc`">{{ machine.desc }}</p>
             </div>
-          </div>
+          </NuxtLink>
         </div>
       </section>
 
@@ -201,7 +220,7 @@
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div
             v-for="(t, idx) in (ui?.timeline || defaultTimeline)"
             :key="idx"
@@ -362,7 +381,7 @@ const defaultMachines = [
     brand: 'POLAR 115',
     title: 'دستگاه برش پلار، دهنهٔ ۱۱۵',
     desc: 'برش دقیق کاغذ و مقوا، با دهنهٔ برش ۱۱۵ سانتی‌متر.',
-    image: ''
+    image: '/images/sections/facilities/polar-115.webp'
   }
 ]
 
