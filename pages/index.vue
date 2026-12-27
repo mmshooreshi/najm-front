@@ -117,21 +117,13 @@ definePageMeta({
 }
 
 .cv-auto-section {
+  content-visibility: auto;
   contain-intrinsic-size: auto 760px;
 }
 
 .cv-auto-faq {
+  content-visibility: auto;
   contain-intrinsic-size: auto 680px;
-}
-
-@media (min-width: 1024px) and (hover: hover) {
-  .cv-auto-section {
-    content-visibility: auto;
-  }
-
-  .cv-auto-faq {
-    content-visibility: auto;
-  }
 }
 
 .section-snap.debug-grid::before {

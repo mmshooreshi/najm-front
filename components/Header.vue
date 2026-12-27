@@ -104,6 +104,7 @@ const isHidden = computed(() => direction.value === 'down' && !menuOpen.value &&
 <style scoped>
 .najm-header {
   will-change: transform;
+  contain: layout style;
   overflow-anchor: none;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;

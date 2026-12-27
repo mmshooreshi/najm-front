@@ -470,8 +470,7 @@ let startTouchX = 0
 let startTouchY = 0
 let startTranslateX = 0
 let isScrollingY = false
-
-let touchStartTargetEl = null
+let lastTouchEndTime = 0
 
 const handleTouchStart = (event) => {
   if (!event.touches || !event.touches[0]) return
@@ -479,7 +478,6 @@ const handleTouchStart = (event) => {
   swipeInertiaActive.value = false
   startTouchX = event.touches[0].clientX
   startTouchY = event.touches[0].clientY
-  touchStartTargetEl = event.target instanceof Element ? event.target.closest('.image-item') : null
   startTranslateX = translateXVal
   lastTouchX.value = event.touches[0].clientX
   lastTouchTime.value = performance.now()
@@ -523,7 +521,7 @@ const handleTouchMove = (event) => {
 }
 
 const handleTouchEnd = () => {
-  const wasTap = !isRealSwipe.value && !isScrollingY
+  lastTouchEndTime = performance.now()
   isSwipingVal = false
   isScrollingY = false
   if (!isRealSwipe.value) {
@@ -532,26 +530,6 @@ const handleTouchEnd = () => {
     swipeInertiaActive.value = true
   }
   isRealSwipe.value = false
-
-  if (wasTap) {
-    const itemEl = touchStartTargetEl || (typeof document !== 'undefined' ? document.elementFromPoint(startTouchX, startTouchY)?.closest('.image-item') : null)
-    const idxStr = itemEl?.getAttribute('data-index')
-    const idx = idxStr !== null && idxStr !== undefined ? parseInt(idxStr, 10) : -1
-    if (idx >= 0 && images[idx]) {
-      const targetImg = images[idx]
-      if (touchSelectedImage === targetImg) {
-        touchSelectedImage = null
-        clearAllHovers()
-      } else {
-        touchSelectedImage = targetImg
-        handleElementHover(targetImg)
-      }
-    } else if (touchSelectedImage) {
-      touchSelectedImage = null
-      clearAllHovers()
-    }
-  }
-  touchStartTargetEl = null
 }
 
 ///////////////////////////////////////////
@@ -561,6 +539,7 @@ const handleTouchEnd = () => {
 let isMouseDown = false
 
 const handleMouseEnter = () => {
+  if (performance.now() - lastTouchEndTime < 600) return
   isHoveredVal = true
   if (slider.value) {
     cachedSliderRect = slider.value.getBoundingClientRect()
@@ -685,6 +664,8 @@ const clearAllHovers = () => {
 }
 
 const handleElementHover = (image) => {
+  // Ignore touch taps and browser-synthesized mouseenter after touch
+  if (performance.now() - lastTouchEndTime < 600) return
   // Only suppress hover while the mouse button is actively held down and dragging
   if (isMouseDown && isRealSwipe.value) return
   if (hoveredImage === image && image.hovered) return

@@ -66,6 +66,7 @@ const popPop: Directive<HTMLElement, PopUpOptions> = {
 
     // start hidden and just below its final spot
     gsap.set(el, { opacity: 0, scale: 0.85, y: 16 })
+    el.classList.remove('float-pop-initial')
 
     const obs = new IntersectionObserver(
       ([entry]) => {
