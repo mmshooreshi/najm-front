@@ -11,12 +11,12 @@ export function useSiteSettings() {
       settings: {
         siteTitle: "مجتمع چاپ و بسته‌بندی نجم",
         phone: "۰۲۱-۶۶۷۹۷۹۱۱",
-        mobile: "۰۹۱۲۵۳۰۸۷۶۹",
+        mobile: "۰۹۳۳۳۲۰۴۲۰۳",
         email: "info@chapenajm.com",
         address: "تهران، بزرگراه فتح، زیر پل شیر پاستوریزه، ابتدای ۴۵ متری زرند، نبش کوچه تلفن‌خانه، پلاک ۱۶۶",
         workingHours: "شنبه تا چهارشنبه ۸:۳۰ تا ۱۷:۳۰ | پنجشنبه ۸:۳۰ تا ۱۲:۳۰ | جمعه تعطیل",
         socialLinks: {
-          whatsapp: "https://wa.me/989125308769",
+          whatsapp: "https://wa.me/989903400074",
           telegram: "https://t.me/chapenajm",
           instagram: "https://www.instagram.com/chape_najm/"
         }

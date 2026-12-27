@@ -239,8 +239,15 @@
         {
           "id": "mobile",
           "name": "همراه و مشاوره",
-          "value": "۰۹۱۲۵۳۰۸۷۶۹",
-          "slug": "tel:+989125308769",
+          "value": "۰۹۳۳۳۲۰۴۲۰۳",
+          "slug": "tel:+989333204203",
+          "ltr": true
+        },
+        {
+          "id": "whatsapp",
+          "name": "واتساپ و سفارشات",
+          "value": "۰۹۹۰۳۴۰۰۰۷۴",
+          "slug": "tel:+989903400074",
           "ltr": true
         },
         {
@@ -500,9 +507,16 @@
         },
         {
           "id": "mobile",
-          "name": "Mobile Consultation",
-          "value": "+98 912 530 8769",
-          "slug": "tel:+989125308769",
+          "name": "Mobile & Consultation",
+          "value": "+98 933 320 4203",
+          "slug": "tel:+989333204203",
+          "ltr": true
+        },
+        {
+          "id": "whatsapp",
+          "name": "WhatsApp & Orders",
+          "value": "+98 990 340 0074",
+          "slug": "tel:+989903400074",
           "ltr": true
         },
         {
@@ -768,8 +782,15 @@
         {
           "id": "mobile",
           "name": "الجوال والاستشارات",
-          "value": "+98 912 530 8769",
-          "slug": "tel:+989125308769",
+          "value": "+98 933 320 4203",
+          "slug": "tel:+989333204203",
+          "ltr": true
+        },
+        {
+          "id": "whatsapp",
+          "name": "الواتساب والطلبات",
+          "value": "+98 990 340 0074",
+          "slug": "tel:+989903400074",
           "ltr": true
         },
         {

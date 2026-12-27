@@ -432,8 +432,15 @@ export function useAppSeo(options: SeoOptions = {}) {
           },
           {
             '@type': 'ContactPoint',
-            telephone: '+98 912 530 8769',
+            telephone: '+98 933 320 4203',
             contactType: 'sales',
+            areaServed: ['IR'],
+            availableLanguage: ['Persian']
+          },
+          {
+            '@type': 'ContactPoint',
+            telephone: '+98 990 340 0074',
+            contactType: 'customer service',
             areaServed: ['IR'],
             availableLanguage: ['Persian']
           }

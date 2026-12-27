@@ -233,7 +233,8 @@ const fallbackHero = [
 const fallbackContact = [
   { name: 'تلفن مستقیم', value: '۰۲۱-۶۶۷۹۷۹۱۱ الی ۱۳', slug: 'tel:+982166797911' },
   { name: 'مدیریت چاپخانه', value: '۰۹۱۲۶۱۳۹۳۷۴', slug: 'tel:09126139374' },
-  { name: 'همراه و مشاوره', value: '۰۹۱۲۵۳۰۸۷۶۹', slug: 'tel:09125308769' },
+  { name: 'همراه و مشاوره', value: '۰۹۳۳۳۲۰۴۲۰۳', slug: 'tel:+989333204203' },
+  { name: 'واتساپ و سفارشات', value: '۰۹۹۰۳۴۰۰۰۷۴', slug: 'tel:+989903400074' },
   { name: 'نشانی کارخانه', value: 'بزرگراه فتح، نبش کوچه تلفن‌خانه، پلاک ۱۶۶', slug: 'https://maps.app.goo.gl/z4fFFJ4UwzQSuiEDA' },
   { name: 'پست الکترونیک', value: 'info@chapenajm.com', slug: 'mailto:info@chapenajm.com' }
 ]
