@@ -159,6 +159,8 @@
 </template>
 
 <script setup lang="ts">
+import { useDashboardState } from '~/composables/useDashboardCache'
+
 const props = defineProps<{
   modelValue: boolean
   sessionId: string
@@ -168,6 +170,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', val: boolean): void
 }>()
 
+const sessionDetailCache = useDashboardState<Record<string, { data: any; ts: number }>>('session-detail-cache', () => ({}))
 const loading = ref(false)
 const detail = ref<any>(null)
 const showSystemEvents = ref(false)
@@ -329,13 +332,17 @@ function eventMetaTags(ev: any): Array<{ text: string; cls: string }> {
 }
 
 async function loadSession(silent = false) {
-  if (!props.sessionId) return
+  const id = props.sessionId
+  if (!id) return
   if (!silent) loading.value = true
   try {
-    const res = await $fetch(`/api/analytics/session/${encodeURIComponent(props.sessionId)}`, {
+    const res = await $fetch(`/api/analytics/session/${encodeURIComponent(id)}`, {
       credentials: 'include'
     })
-    detail.value = res
+    sessionDetailCache.value[id] = { data: res, ts: Date.now() }
+    if (props.sessionId === id) {
+      detail.value = res
+    }
   } catch (err) {
     console.error('Failed to load session timeline:', err)
   } finally {
@@ -361,8 +368,17 @@ watch(
   () => [props.modelValue, props.sessionId],
   ([open, id]) => {
     if (open && id) {
-      detail.value = null
-      loadSession()
+      const cached = sessionDetailCache.value[String(id)]
+      if (cached?.data) {
+        detail.value = cached.data
+        loading.value = false
+        if (Date.now() - cached.ts > 45_000) {
+          loadSession(true)
+        }
+      } else {
+        detail.value = null
+        loadSession()
+      }
     }
   },
   { immediate: true }

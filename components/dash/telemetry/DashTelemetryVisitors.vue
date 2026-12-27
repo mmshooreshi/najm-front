@@ -122,6 +122,7 @@
       :focus-actor-key="crowdFocusActorKey"
       :auto-play-token="crowdAutoPlayToken"
       @select-visitor="openVisitor"
+      @prefetch-visitor="prefetchVisitor"
       @clear-focus="crowdFocusActorKey = null"
     />
 
@@ -130,6 +131,7 @@
       <div
         v-for="v in filteredVisitors.slice(0, 60)"
         :key="v.actor_key"
+        @mouseenter="prefetchVisitor(v.actor_key)"
         @click="openVisitor(v)"
         class="p-3.5 rounded-2xl bg-white border transition cursor-pointer flex flex-col gap-2.5"
         :class="isHighlightedVisitor(v)
@@ -425,6 +427,7 @@
                     v-for="s in selectedDetail.sessions"
                     :key="s.session_id"
                     type="button"
+                    @mouseenter="prefetchSession(s.session_id)"
                     @click="$emit('open-session', s.session_id)"
                     class="w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-300 transition flex items-center justify-between gap-2 text-xs text-right cursor-pointer"
                   >
@@ -506,6 +509,7 @@
 import { ref, computed, watch } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import DashTelemetryCrowd from '~/components/dash/telemetry/DashTelemetryCrowd.vue'
+import { useDashboardState } from '~/composables/useDashboardCache'
 import type { UniqueVisitorSummary, UniqueVisitorDetail, UniqueVisitorTimelineItem } from '~/types/telemetry'
 import { formatFriendlyFingerprint } from '~/composables/useFriendlyFingerprint'
 import { guessAppleModel, detectInAppBrowser, detectVpn, describeClickIds, referrerHost, navTypeLabel } from '~/utils/telemetryInsights'
@@ -798,20 +802,103 @@ const filteredVisitors = computed(() => {
   })
 })
 
+const visitorDetailCache = useDashboardState<Record<string, { detail: UniqueVisitorDetail; ts: number }>>('visitor-detail-cache', () => ({}))
+const sessionDetailCache = useDashboardState<Record<string, { data: any; ts: number }>>('session-detail-cache', () => ({}))
+const visitorInFlight = new Map<string, Promise<UniqueVisitorDetail | null>>()
+const sessionInFlight = new Map<string, Promise<void>>()
+
+async function fetchVisitorDetailCached(actorKey: string): Promise<UniqueVisitorDetail | null> {
+  if (!actorKey) return null
+  const existing = visitorInFlight.get(actorKey)
+  if (existing) return existing
+  const p = (async () => {
+    try {
+      const res = await $fetch<{ detail: UniqueVisitorDetail | null }>('/api/analytics/visitors', {
+        query: { key: actorKey },
+        credentials: 'include',
+        headers: props.authHeaders || {}
+      })
+      if (res?.detail) {
+        visitorDetailCache.value[actorKey] = { detail: res.detail, ts: Date.now() }
+        return res.detail
+      }
+      return null
+    } catch {
+      return null
+    } finally {
+      visitorInFlight.delete(actorKey)
+    }
+  })()
+  visitorInFlight.set(actorKey, p)
+  return p
+}
+
+function prefetchVisitor(actorKey: string) {
+  if (!actorKey) return
+  const cached = visitorDetailCache.value[actorKey]
+  if (cached && Date.now() - cached.ts < 45_000) return
+  fetchVisitorDetailCached(actorKey)
+}
+
+function prefetchSession(sessionId: string) {
+  if (!sessionId) return
+  const cached = sessionDetailCache.value[sessionId]
+  if (cached && Date.now() - cached.ts < 45_000) return
+  if (sessionInFlight.has(sessionId)) return
+  const p = (async () => {
+    try {
+      const res = await $fetch(`/api/analytics/session/${encodeURIComponent(sessionId)}`, {
+        credentials: 'include'
+      })
+      if (res) sessionDetailCache.value[sessionId] = { data: res, ts: Date.now() }
+    } catch {} finally {
+      sessionInFlight.delete(sessionId)
+    }
+  })()
+  sessionInFlight.set(sessionId, p)
+}
+
+watch(
+  () => props.visitors,
+  (list) => {
+    if (!Array.isArray(list) || !list.length) return
+    const top = list.slice(0, 6)
+    setTimeout(() => {
+      top.forEach((v, idx) => {
+        setTimeout(() => prefetchVisitor(v.actor_key), idx * 140)
+      })
+    }, 250)
+  },
+  { immediate: true }
+)
+
 async function openVisitor(v: UniqueVisitorSummary) {
   selectedSummary.value = v
-  selectedDetail.value = null
   drawerOpen.value = true
+
+  const cached = visitorDetailCache.value[v.actor_key]
+  if (cached?.detail) {
+    selectedDetail.value = cached.detail
+    detailLoading.value = false
+    cached.detail.sessions?.slice(0, 3).forEach((s) => prefetchSession(s.session_id))
+    if (v.is_online || Date.now() - cached.ts > 45_000) {
+      const fresh = await fetchVisitorDetailCached(v.actor_key)
+      if (fresh && selectedSummary.value?.actor_key === v.actor_key) {
+        selectedDetail.value = fresh
+        fresh.sessions?.slice(0, 3).forEach((s) => prefetchSession(s.session_id))
+      }
+    }
+    return
+  }
+
+  selectedDetail.value = null
   detailLoading.value = true
   try {
-    const res = await $fetch<{ detail: UniqueVisitorDetail | null }>('/api/analytics/visitors', {
-      query: { key: v.actor_key },
-      credentials: 'include',
-      headers: props.authHeaders || {}
-    })
-    selectedDetail.value = res?.detail || null
-  } catch {
-    selectedDetail.value = null
+    const fresh = await fetchVisitorDetailCached(v.actor_key)
+    if (selectedSummary.value?.actor_key === v.actor_key) {
+      selectedDetail.value = fresh
+      fresh?.sessions?.slice(0, 3).forEach((s) => prefetchSession(s.session_id))
+    }
   } finally {
     detailLoading.value = false
   }

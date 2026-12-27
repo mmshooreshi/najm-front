@@ -472,6 +472,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'select-visitor', v: UniqueVisitorSummary): void
   (e: 'clear-focus'): void
+  (e: 'prefetch-visitor', actorKey: string): void
 }>()
 
 const localFocusKey = ref<string | null>(null)
@@ -988,6 +989,7 @@ function cancelHoverClose() {
 }
 
 function onHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
+  emit('prefetch-visitor', v.actor_key)
   cancelHoverClose()
   cancelHoverOpen()
   hoveredDurationVisitor.value = null
