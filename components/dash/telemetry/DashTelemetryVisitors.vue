@@ -304,8 +304,41 @@
 
           <!-- Compact Body -->
           <div class="flex-1 overflow-y-auto px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] space-y-3.5 custom-scrollbar">
-            <div v-if="detailLoading" class="py-12 text-center text-xs text-slate-400">
-              در حال دریافت تاریخچه کامل شخص...
+            <!-- Instant Summary Strip (shows immediately even while full timeline is loading) -->
+            <template v-if="detailLoading && !selectedDetail && selectedSummary">
+              <div class="grid grid-cols-4 divide-x divide-x-reverse divide-slate-200 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">نشست</div>
+                  <div class="text-sm font-black text-slate-900">{{ toFa(selectedSummary.session_count) }}</div>
+                </div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">صفحه</div>
+                  <div class="text-sm font-black text-sky-700">{{ toFa(selectedSummary.total_pageviews) }}</div>
+                </div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">حضور</div>
+                  <div class="text-xs font-black text-purple-700 leading-5">{{ formatDurationShort(selectedSummary.total_duration_sec) }}</div>
+                </div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">وضعیت</div>
+                  <div class="text-xs font-black text-emerald-700 leading-5">{{ selectedSummary.is_online ? 'آنلاین' : formatTimeAgo(selectedSummary.last_seen) }}</div>
+                </div>
+              </div>
+              <div class="rounded-xl bg-emerald-50/60 border border-emerald-200/70 px-3 py-2 flex items-center gap-2 text-xs text-emerald-900">
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin shrink-0" />
+                <span>در حال دریافت تاریخچه کامل و نشست‌ها...</span>
+              </div>
+            </template>
+
+            <div v-else-if="!detailLoading && !selectedDetail && selectedSummary" class="py-10 text-center space-y-2.5">
+              <p class="text-xs text-slate-500">تاریخچه کامل این شخص دریافت نشد.</p>
+              <button
+                type="button"
+                @click="openVisitor(selectedSummary)"
+                class="px-3.5 py-1.5 rounded-lg bg-najmgreen text-white text-xs font-bold cursor-pointer"
+              >
+                تلاش مجدد
+              </button>
             </div>
 
             <template v-else-if="selectedDetail">
@@ -816,7 +849,8 @@ async function fetchVisitorDetailCached(actorKey: string): Promise<UniqueVisitor
       const res = await $fetch<{ detail: UniqueVisitorDetail | null }>('/api/analytics/visitors', {
         query: { key: actorKey },
         credentials: 'include',
-        headers: props.authHeaders || {}
+        headers: props.authHeaders || {},
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
       })
       if (res?.detail) {
         visitorDetailCache.value[actorKey] = { detail: res.detail, ts: Date.now() }
@@ -848,7 +882,8 @@ function prefetchSession(sessionId: string) {
   const p = (async () => {
     try {
       const res = await $fetch(`/api/analytics/session/${encodeURIComponent(sessionId)}`, {
-        credentials: 'include'
+        credentials: 'include',
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
       })
       if (res) sessionDetailCache.value[sessionId] = { data: res, ts: Date.now() }
     } catch {} finally {
@@ -857,20 +892,6 @@ function prefetchSession(sessionId: string) {
   })()
   sessionInFlight.set(sessionId, p)
 }
-
-watch(
-  () => props.visitors,
-  (list) => {
-    if (!Array.isArray(list) || !list.length) return
-    const top = list.slice(0, 6)
-    setTimeout(() => {
-      top.forEach((v, idx) => {
-        setTimeout(() => prefetchVisitor(v.actor_key), idx * 140)
-      })
-    }, 250)
-  },
-  { immediate: true }
-)
 
 async function openVisitor(v: UniqueVisitorSummary) {
   selectedSummary.value = v

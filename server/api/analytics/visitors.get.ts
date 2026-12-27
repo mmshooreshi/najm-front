@@ -24,16 +24,18 @@ export default defineEventHandler(async (event): Promise<{
     })
   }
 
+  const query = getQuery(event)
+  const key = query.key ? String(query.key).trim() : ''
+
   try {
     await Promise.all([
       flushBuffer(),
       getOwnerRegistry(),
-      token ? registerOwnerSignal(event).catch(() => null) : Promise.resolve(null),
+      !key && token ? registerOwnerSignal(event).catch(() => null) : Promise.resolve(null),
       hydrateEventsFromPocketBase()
     ])
   } catch {}
 
-  const query = getQuery(event)
   const limit = query.limit ? Math.min(300, Math.max(1, Number(query.limit))) : 150
   const includeExcluded = query.include_excluded === 'true' || query.include_excluded === '1'
   const excludeAdmin = query.exclude_admin !== 'false' && query.exclude_admin !== '0'
@@ -44,7 +46,6 @@ export default defineEventHandler(async (event): Promise<{
   const since = query.since ? String(query.since) : undefined
   const until = query.until ? String(query.until) : undefined
 
-  const key = query.key ? String(query.key).trim() : ''
   if (key) {
     const detail = getUniqueUserDetail(key, {
       includeExcluded: true,
