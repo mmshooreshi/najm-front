@@ -204,8 +204,8 @@
           <button
             type="button"
             @mouseenter="onHoverStart(item.v, $event)"
-            @click="$emit('select-visitor', item.v)"
-            class="relative flex items-center justify-center rounded-full focus:outline-none transition-transform duration-150 group-hover:scale-110 avatar-float cursor-pointer ring-2 ring-white shadow-sm"
+            @click="onAvatarClick(item.v, $event)"
+            class="relative flex items-center justify-center rounded-full focus:outline-none transition-transform duration-150 group-hover:scale-110 active:scale-95 avatar-float cursor-pointer ring-2 ring-white shadow-sm"
             :class="[
               item.v.is_excluded ? 'opacity-75 saturate-75' : '',
               hoveredVisitor?.actor_key === item.v.actor_key ? 'ring-emerald-500/80 ring-offset-2 scale-110' : '',
@@ -314,16 +314,16 @@
       </template>
     </div>
 
-    <!-- Non-Obstructive Frosted Hover Inspector Card (positioned above/below, never blocking horizontal neighbors) -->
+    <!-- Non-Obstructive Frosted Hover Inspector Card (Desktop Hover Only) -->
     <Teleport to="body">
       <Transition name="crowd-tip">
         <div
-          v-if="hoveredVisitor"
+          v-if="hoveredVisitor && !mobileSheetVisitor"
           :key="hoveredVisitor.actor_key"
           @mouseenter="cancelHoverClose"
           @mouseleave="onHoverEnd(hoveredVisitor)"
           @click.stop
-          class="crowd-popover fixed z-[80] w-60 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] border border-slate-200/90 text-[11px] font-d4 space-y-2"
+          class="crowd-popover fixed z-[80] w-60 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] border border-slate-200/90 text-[11px] font-d4 space-y-2 max-md:hidden"
           dir="rtl"
           :style="tooltipStyle"
         >
@@ -422,6 +422,114 @@
           </span>
           <span class="truncate max-w-[85px]" dir="ltr">{{ hoveredVisitor.region || 'نامشخص' }}</span>
         </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <!-- Mobile Touch-First Bottom Sheet Inspector (tap avatar to open, tap backdrop / swipe down / X to close) -->
+    <Teleport to="body">
+      <Transition name="crowd-backdrop">
+        <div
+          v-if="mobileSheetVisitor"
+          class="fixed inset-0 z-[85] bg-slate-900/35 backdrop-blur-[1px]"
+          @click="closeMobileSheet"
+        />
+      </Transition>
+      <Transition name="crowd-sheet">
+        <div
+          v-if="mobileSheetVisitor"
+          class="fixed inset-x-0 bottom-0 z-[90] rounded-t-3xl bg-white border-t border-slate-200 shadow-[0_-16px_40px_-12px_rgba(15,23,42,0.22)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] font-d4 space-y-3"
+          dir="rtl"
+          :style="sheetDragOffset > 0 ? { transform: `translateY(${sheetDragOffset}px)`, transition: 'none' } : undefined"
+          @touchstart.passive="onSheetTouchStart"
+          @touchmove.passive="onSheetTouchMove"
+          @touchend.passive="onSheetTouchEnd"
+          @click.stop
+        >
+          <!-- Drag Handle -->
+          <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1 mb-1" />
+
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span
+                class="w-2.5 h-2.5 rounded-full shrink-0"
+                :class="mobileSheetVisitor.is_online ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'"
+              />
+              <span class="text-sm font-extrabold text-slate-900 truncate">
+                {{ mobileSheetVisitor.alias || personaFor(mobileSheetVisitor).label }}
+              </span>
+              <span
+                v-if="mobileSheetVisitor.is_excluded"
+                class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200/80 text-[10px] font-bold shrink-0"
+              >
+                مستثنی
+              </span>
+              <span
+                v-else-if="mobileSheetVisitor.is_online"
+                class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold shrink-0"
+              >
+                آنلاین
+              </span>
+            </div>
+
+            <button
+              type="button"
+              @click="closeMobileSheet"
+              class="w-8 h-8 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="بستن"
+            >
+              ×
+            </button>
+          </div>
+
+          <!-- Current Page -->
+          <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-mono text-emerald-700 truncate" dir="ltr">
+            {{ currentActorPage(mobileSheetVisitor) }}
+          </div>
+
+          <!-- Thumb-Friendly Quick Actions -->
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              @click="toggleIsolate(mobileSheetVisitor); closeMobileSheet()"
+              class="h-10 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border cursor-pointer active:scale-95 transition"
+              :class="effectiveFocusKey === mobileSheetVisitor.actor_key
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-slate-50 text-slate-800 border-slate-200'"
+            >
+              <span>{{ effectiveFocusKey === mobileSheetVisitor.actor_key ? 'لغو ایزوله' : 'ایزوله' }}</span>
+            </button>
+
+            <button
+              type="button"
+              @click="replaySingleVisitor(mobileSheetVisitor); closeMobileSheet()"
+              class="h-10 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition"
+            >
+              <span>بازپخش</span>
+            </button>
+
+            <button
+              type="button"
+              @click="openMobileVisitorDetails(mobileSheetVisitor)"
+              class="h-10 px-2 rounded-xl bg-slate-900 text-white border border-slate-900 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition"
+            >
+              <span>پرونده کامل</span>
+            </button>
+          </div>
+
+          <!-- Compact Hardware & Time Details -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100">
+              {{ deviceDisplay(mobileSheetVisitor) }} · {{ browserDisplay(mobileSheetVisitor) }}
+            </span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 font-semibold">
+              مدت حضور: {{ formatPresenceDuration(mobileSheetVisitor.total_duration_sec) }}
+            </span>
+            <span v-if="!mobileSheetVisitor.is_online" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500">
+              {{ formatTimeAgo(mobileSheetVisitor.last_seen) }}
+            </span>
+          </div>
         </div>
       </Transition>
     </Teleport>
@@ -989,6 +1097,7 @@ function cancelHoverClose() {
 }
 
 function onHoverStart(v: UniqueVisitorSummary, e: MouseEvent) {
+  if (typeof window !== 'undefined' && window.matchMedia?.('(hover: none) and (pointer: coarse)').matches) return
   emit('prefetch-visitor', v.actor_key)
   cancelHoverClose()
   cancelHoverOpen()
@@ -1052,6 +1161,55 @@ const durationTooltipStyle = computed(() => {
   const y = r.bottom + 8 + 32 <= vh - 12 ? r.bottom + 8 : Math.max(12, r.top - 36)
   return { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` }
 })
+
+// Mobile touch-first bottom sheet state
+const mobileSheetVisitor = ref<UniqueVisitorSummary | null>(null)
+const sheetDragOffset = ref(0)
+let sheetStartY = 0
+
+function isTouchViewport(): boolean {
+  if (typeof window === 'undefined') return false
+  return window.innerWidth < 768 || Boolean(window.matchMedia?.('(hover: none) and (pointer: coarse)').matches)
+}
+
+function onAvatarClick(v: UniqueVisitorSummary, _e: MouseEvent) {
+  emit('prefetch-visitor', v.actor_key)
+  if (isTouchViewport()) {
+    hoveredVisitor.value = null
+    sheetDragOffset.value = 0
+    mobileSheetVisitor.value = v
+    return
+  }
+  emit('select-visitor', v)
+}
+
+function closeMobileSheet() {
+  mobileSheetVisitor.value = null
+  sheetDragOffset.value = 0
+}
+
+function openMobileVisitorDetails(v: UniqueVisitorSummary) {
+  closeMobileSheet()
+  emit('select-visitor', v)
+}
+
+function onSheetTouchStart(e: TouchEvent) {
+  sheetStartY = e.touches?.[0]?.clientY || 0
+  sheetDragOffset.value = 0
+}
+
+function onSheetTouchMove(e: TouchEvent) {
+  const dy = (e.touches?.[0]?.clientY || 0) - sheetStartY
+  if (dy > 0) sheetDragOffset.value = dy
+}
+
+function onSheetTouchEnd() {
+  if (sheetDragOffset.value > 55) {
+    closeMobileSheet()
+  } else {
+    sheetDragOffset.value = 0
+  }
+}
 
 function openVisitorDetails(v: UniqueVisitorSummary) {
   hoveredVisitor.value = null
@@ -1141,5 +1299,25 @@ onBeforeUnmount(() => {
 .crowd-tip-leave-to {
   opacity: 0;
   transform: translate3d(0, 4px, 0) scale(0.97);
+}
+
+.crowd-backdrop-enter-active,
+.crowd-backdrop-leave-active {
+  transition: opacity 160ms ease;
+}
+.crowd-backdrop-enter-from,
+.crowd-backdrop-leave-to {
+  opacity: 0;
+}
+
+.crowd-sheet-enter-active {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.crowd-sheet-leave-active {
+  transition: transform 160ms ease-in;
+}
+.crowd-sheet-enter-from,
+.crowd-sheet-leave-to {
+  transform: translate3d(0, 100%, 0);
 }
 </style>
