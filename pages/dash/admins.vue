@@ -230,21 +230,41 @@
               </div>
             </div>
 
-            <!-- Middle: Activity & Granular Summary (Compact Strip) -->
-            <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3.5 gap-y-1 text-[10.5px] shrink-0 border-t lg:border-t-0 pt-2 lg:pt-0 border-slate-100">
-              <div class="flex items-center gap-1 whitespace-nowrap" title="آخرین ورود">
-                <span class="text-slate-400">ورود:</span>
-                <span class="font-bold text-slate-700 font-mono">{{ formatTehranDateTime(adm.lastLoginAt || adm.lastSeenAt) }}</span>
-                <span class="text-slate-400">({{ fa(adm.loginCount || (adm.weeklyLogins || 0)) }})</span>
+            <!-- Middle: Activity & Granular Summary (Clear & Human-Readable) -->
+            <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-2.5 gap-y-1 text-[10.5px] shrink-0 border-t lg:border-t-0 pt-2 lg:pt-0 border-slate-100">
+              <div
+                class="flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/70"
+                :title="`آخرین ورود: ${formatTehranDateTime(adm.lastLoginAt || adm.lastSeenAt)}${(adm.loginCount || adm.weeklyLogins) ? ` · مجموع ورودها: ${fa(adm.loginCount || adm.weeklyLogins)} بار` : ''}`"
+              >
+                <span class="text-slate-400">آخرین ورود:</span>
+                <span
+                  class="font-bold"
+                  :class="(adm.lastLoginAt || adm.lastSeenAt) ? 'text-slate-800' : 'text-slate-400'"
+                >
+                  {{ formatTehranRelativeTime(adm.lastLoginAt || adm.lastSeenAt) }}
+                </span>
               </div>
 
-              <div class="flex items-center gap-1 whitespace-nowrap" title="فعالیت ۷ روزه">
-                <span class="text-slate-400">۷روزه:</span>
-                <span class="font-bold text-slate-700">{{ fa(adm.weeklyLogins || 0) }}/{{ fa(adm.weeklyVisits || 0) }}</span>
+              <div
+                class="flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/70"
+                :title="(adm.weeklyLogins || adm.weeklyVisits)
+                  ? `در ۷ روز گذشته: ${fa(adm.weeklyLogins || 0)} بار وارد شده و ${fa(adm.weeklyVisits || 0)} صفحه از داشبورد را دیده است`
+                  : 'در ۷ روز گذشته هیچ ورودی ثبت نشده است'"
+              >
+                <span class="text-slate-400">۷ روز اخیر:</span>
+                <template v-if="(adm.weeklyLogins || 0) > 0 || (adm.weeklyVisits || 0) > 0">
+                  <span class="font-bold text-slate-800">{{ fa(adm.weeklyLogins || 0) }} ورود</span>
+                  <span class="text-slate-300">·</span>
+                  <span class="font-bold text-sky-700">{{ fa(adm.weeklyVisits || 0) }} بازدید</span>
+                </template>
+                <span v-else class="text-slate-400">بدون فعالیت</span>
               </div>
 
-              <div class="flex items-center gap-1 whitespace-nowrap" title="دسترسی بخش‌ها">
-                <span class="font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[10px] leading-none">
+              <div
+                class="flex items-center gap-1 whitespace-nowrap"
+                :title="adm.isSuperAdmin ? 'دسترسی کامل به تمام بخش‌های داشبورد' : `دسترسی به ${fa(countAllowedModules(adm))} بخش از ${fa(totalModulesCount)} بخش داشبورد`"
+              >
+                <span class="font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md text-[10px] leading-none">
                   {{ adm.isSuperAdmin ? 'دسترسی کامل' : `${fa(countAllowedModules(adm))} از ${fa(totalModulesCount)} بخش` }}
                 </span>
               </div>
@@ -334,7 +354,7 @@
           <div class="flex items-center gap-3 text-[11px] text-slate-500 shrink-0">
             <span v-if="evt.actorName && evt.actorName !== evt.adminName">توسط: {{ evt.actorName }}</span>
             <span v-if="evt.ip" dir="ltr" class="font-mono">{{ evt.ip }}</span>
-            <span class="font-semibold text-slate-700">{{ formatTehranDateTime(evt.ts) }}</span>
+            <span class="font-semibold text-slate-700" :title="formatTehranDateTime(evt.ts)">{{ formatTehranRelativeTime(evt.ts) }}</span>
           </div>
         </div>
       </div>
@@ -369,6 +389,7 @@ import { useDashRole } from '~/composables/useDashRole'
 import {
   DASH_MODULES_CATALOG,
   formatTehranDateTime,
+  formatTehranRelativeTime,
   getModuleLabelByRoute,
   toPersianDigits
 } from '~/utils/adminPermissions'

@@ -143,13 +143,31 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <div
               class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 border"
-              :class="[personaFor(v).palette.bg, personaFor(v).palette.text, personaFor(v).palette.border]"
+              :class="v.is_bot
+                ? 'bg-violet-50 text-violet-700 border-violet-200'
+                : [personaFor(v).palette.bg, personaFor(v).palette.text, personaFor(v).palette.border]"
+              :title="v.is_bot ? (v.bot_reason || 'بات‌فارم / ربات خودکار') : undefined"
             >
-              {{ personaFor(v).avatarChar }}
+              <svg v-if="v.is_bot" viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 8V4H8" />
+                <rect width="16" height="12" x="4" y="8" rx="2" />
+                <path d="M2 14h2" />
+                <path d="M20 14h2" />
+                <path d="M15 13v2" />
+                <path d="M9 13v2" />
+              </svg>
+              <template v-else>{{ personaFor(v).avatarChar }}</template>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-[13px] font-black text-slate-900 truncate">{{ v.alias || personaFor(v).label }}</span>
+                <span
+                  v-if="v.is_bot"
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-bold shrink-0"
+                  :title="v.bot_reason || 'بات‌فارم / ربات خودکار'"
+                >
+                  بات‌فارم
+                </span>
                 <span
                   v-if="currentFingerprint && v.fingerprint && v.fingerprint === currentFingerprint"
                   class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold shrink-0"
@@ -249,9 +267,29 @@
           <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/90">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
+                <span
+                  v-if="selectedDetail?.is_bot || selectedSummary?.is_bot"
+                  class="w-6 h-6 rounded-lg bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center shrink-0"
+                  title="بات‌فارم / ربات خودکار"
+                >
+                  <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 8V4H8" />
+                    <rect width="16" height="12" x="4" y="8" rx="2" />
+                    <path d="M2 14h2" />
+                    <path d="M20 14h2" />
+                    <path d="M15 13v2" />
+                    <path d="M9 13v2" />
+                  </svg>
+                </span>
                 <h3 class="text-sm font-black text-slate-900 truncate">
                   {{ selectedDetail?.alias || (selectedSummary ? personaFor(selectedSummary).label : 'پروفایل کاربر') }}
                 </h3>
+                <span
+                  v-if="selectedDetail?.is_bot || selectedSummary?.is_bot"
+                  class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200"
+                >
+                  بات‌فارم
+                </span>
                 <span v-if="selectedDetail?.is_online" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                   آنلاین
                 </span>
@@ -330,18 +368,99 @@
               </div>
             </template>
 
-            <div v-else-if="!detailLoading && !selectedDetail && selectedSummary" class="py-10 text-center space-y-2.5">
-              <p class="text-xs text-slate-500">تاریخچه کامل این شخص دریافت نشد.</p>
-              <button
-                type="button"
-                @click="openVisitor(selectedSummary)"
-                class="px-3.5 py-1.5 rounded-lg bg-najmgreen text-white text-xs font-bold cursor-pointer"
-              >
-                تلاش مجدد
-              </button>
-            </div>
+            <template v-else-if="!detailLoading && !selectedDetail && selectedSummary">
+              <!-- Graceful Fallback: Show available summary stats + compact retry bar instead of empty error -->
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-amber-900 font-medium">تاریخچه کامل نشست‌ها دریافت نشد؛ خلاصه موجود نمایش داده می‌شود.</span>
+                <button
+                  type="button"
+                  @click="openVisitor(selectedSummary)"
+                  class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer shrink-0 transition"
+                >
+                  تلاش مجدد
+                </button>
+              </div>
+              <div class="grid grid-cols-4 divide-x divide-x-reverse divide-slate-200 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">نشست</div>
+                  <div class="text-sm font-black text-slate-900">{{ toFa(selectedSummary.session_count) }}</div>
+                </div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">صفحه</div>
+                  <div class="text-sm font-black text-sky-700">{{ toFa(selectedSummary.total_pageviews) }}</div>
+                </div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">حضور</div>
+                  <div class="text-xs font-black text-purple-700 leading-5">{{ formatDurationShort(selectedSummary.total_dwell_sec || selectedSummary.total_duration_sec) }}</div>
+                </div>
+                <div class="px-2.5 py-2 text-center">
+                  <div class="text-[10px] text-slate-500">اسکرول</div>
+                  <div class="text-sm font-black text-emerald-700">{{ toFa(selectedSummary.max_scroll_pct) }}٪</div>
+                </div>
+              </div>
+              <div v-if="selectedSummary.pages?.length" class="space-y-1.5">
+                <div class="text-xs font-black text-slate-800">صفحات دیده‌شده</div>
+                <div class="space-y-1">
+                  <div v-for="pg in selectedSummary.pages" :key="pg.url" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px]">
+                    <span class="font-mono text-slate-700 truncate" dir="ltr">{{ pg.url }}</span>
+                    <span class="text-slate-500 shrink-0">{{ toFa(pg.views) }} بازدید</span>
+                  </div>
+                </div>
+              </div>
+            </template>
 
             <template v-else-if="selectedDetail">
+              <!-- Bot Farm / Automated Scraper Explanation Banner -->
+              <div
+                v-if="selectedDetail.is_bot"
+                class="rounded-2xl border border-violet-200 bg-gradient-to-l from-violet-50/90 via-violet-50/50 to-white p-3.5 space-y-2"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center shrink-0">
+                      <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 8V4H8" />
+                        <rect width="16" height="12" x="4" y="8" rx="2" />
+                        <path d="M2 14h2" />
+                        <path d="M20 14h2" />
+                        <path d="M15 13v2" />
+                        <path d="M9 13v2" />
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="text-xs font-black text-violet-950">{{ selectedDetail.bot_reason || 'بات / خزنده خودکار' }}</div>
+                      <div class="text-[10px] text-violet-700">از آمار ترافیک واقعی و نرخ تبدیل سایت حذف شده است</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-bold shrink-0">فیلترشده</span>
+                </div>
+
+                <p v-if="selectedDetail.bot_signals?.kind === 'bot_farm'" class="text-[11px] leading-5 text-slate-700">
+                  این اثرانگشت دستگاه با
+                  <strong class="text-violet-950">{{ toFa(selectedDetail.bot_signals.distinct_visitor_ids) }} شناسه مرورگر یکتا</strong>
+                  روی
+                  <strong class="text-violet-950">{{ toFa(selectedDetail.bot_signals.distinct_ips) }} آی‌پی متفاوت</strong>
+                  مشاهده شده است (آستانه تشخیص: حداقل {{ toFa(selectedDetail.bot_signals.threshold_vids) }} شناسه روی {{ toFa(selectedDetail.bot_signals.threshold_ips) }} آی‌پی).
+                  یک کاربر واقعی هرگز با یک دستگاه هم‌زمان از چند کشور و آی‌پی مختلف با شناسه‌های مرورگر جدید وارد نمی‌شود.
+                </p>
+                <p v-else class="text-[11px] leading-5 text-slate-700">
+                  رشته <code class="px-1 py-0.5 rounded bg-violet-100/70 text-violet-900 font-mono text-[10px]" dir="ltr">User-Agent</code>
+                  این بازدیدکننده متعلق به خزنده یا ابزار تست خودکار است و در آمار ترافیک واقعی محاسبه نمی‌شود.
+                </p>
+
+                <div v-if="selectedDetail.bot_signals?.regions?.length" class="flex flex-wrap items-center gap-1 pt-0.5">
+                  <span class="text-[10px] text-violet-700 font-bold ml-1">موقعیت‌های مشاهده‌شده:</span>
+                  <span
+                    v-for="reg in selectedDetail.bot_signals.regions"
+                    :key="reg"
+                    class="px-1.5 py-0.5 rounded-md bg-white border border-violet-200/80 text-[10px] font-mono text-slate-700"
+                    dir="ltr"
+                  >
+                    {{ reg }}
+                  </span>
+                </div>
+              </div>
+
               <!-- Compact KPI Strip -->
               <div class="grid grid-cols-4 divide-x divide-x-reverse divide-slate-200 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
                 <div class="px-2.5 py-2 text-center">
@@ -367,16 +486,18 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-black text-slate-900">توجه واقعی کاربر</span>
-                    <span
-                      class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                    <button
+                      type="button"
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition active:scale-95"
                       :class="engagementInsight.tone"
                       :title="engagementInsight.tooltip"
+                      @click="showInsightHint = !showInsightHint"
                     >
                       {{ engagementInsight.label }}
-                    </span>
+                    </button>
                   </div>
 
-                  <div class="flex items-center gap-2 text-[10px]">
+                  <div class="flex items-center gap-1.5 text-[10px]">
                     <span
                       class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/70 tabular-nums"
                       title="نسبت زمان فعال به کل زمان حضور"
@@ -387,20 +508,34 @@
                       class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold tabular-nums"
                       title="میانگین زمان حضور در هر صفحه"
                     >
-                      {{ formatDurationShort(avgSecPerPage) }}/صفحه
+                      {{ formatDurationShort(avgSecPerPage) }} / صفحه
                     </span>
                   </div>
                 </div>
 
-                <!-- Pizza-Slice Minute Dials (7s vs 35s vs 7m is immediately obvious!) -->
-                <div class="flex items-center flex-wrap gap-1.5 py-1">
-                  <div
+                <!-- Optional tapped insight explanation (mobile-friendly) -->
+                <div
+                  v-if="showInsightHint"
+                  class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[10px] leading-4"
+                >
+                  <span>{{ engagementInsight.tooltip }}</span>
+                  <button type="button" class="text-slate-300 hover:text-white px-1 cursor-pointer" @click="showInsightHint = false">×</button>
+                </div>
+
+                <!-- Pizza-Slice Minute Dials (1 dial = 60s) -->
+                <div v-if="attentionClockPies.length > 0" class="flex items-center flex-wrap gap-2 py-1">
+                  <button
                     v-for="pie in attentionClockPies"
                     :key="pie.index"
-                    class="relative group/pie flex items-center justify-center"
-                    :title="pie.tooltip"
+                    type="button"
+                    class="relative group/pie flex flex-col items-center justify-center rounded-full p-0.5 transition-transform duration-150 cursor-pointer focus:outline-none"
+                    :class="activeInspectedPie?.index === pie.index ? 'scale-110 ring-2 ring-slate-900/25 bg-white shadow-sm' : 'hover:scale-105'"
+                    :aria-label="pie.tooltip"
+                    @mouseenter="hoveredPieIndex = pie.index"
+                    @mouseleave="hoveredPieIndex = null"
+                    @click.stop="toggleTappedPie(pie.index)"
                   >
-                    <svg viewBox="0 0 32 32" class="w-7 h-7 shrink-0 drop-shadow-[0_1px_1px_rgba(15,23,42,0.06)]">
+                    <svg viewBox="0 0 32 32" class="w-8 h-8 shrink-0 drop-shadow-[0_1px_1px_rgba(15,23,42,0.06)]">
                       <!-- Base Dial (1 full minute = 60s) -->
                       <circle cx="16" cy="16" r="13" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1" />
                       <!-- Minute ticks (12, 3, 6, 9) -->
@@ -423,49 +558,148 @@
                           :fill="seg.color"
                         />
                       </template>
-                      <!-- Clean Inner Center Hole (subtle watch feel) -->
-                      <circle cx="16" cy="16" r="2.2" fill="#ffffff" fill-opacity="0.9" />
+                      <!-- Clean Inner Center Hole -->
+                      <circle cx="16" cy="16" r="2.2" fill="#ffffff" fill-opacity="0.92" />
                     </svg>
-                    <!-- Minute label on full hover -->
-                    <span class="pointer-events-none opacity-0 group-hover/pie:opacity-100 transition-opacity duration-100 absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-bold whitespace-nowrap z-20 shadow">
+                    <!-- Clean RTL Tooltip on Desktop Hover -->
+                    <span
+                      dir="rtl"
+                      class="hidden sm:block pointer-events-none opacity-0 group-hover/pie:opacity-100 transition-opacity duration-100 absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap z-20 shadow-md"
+                    >
                       {{ pie.shortLabel }}
                     </span>
-                  </div>
+                  </button>
 
                   <span
                     v-if="attentionOverflowMinutes > 0"
-                    class="h-7 px-2 rounded-full bg-emerald-600 text-white text-[10px] font-black inline-flex items-center justify-center tabular-nums"
-                    :title="`مجموع حضور: ${formatDurationShort(attentionTotal)}`"
+                    class="h-8 px-2.5 rounded-full bg-emerald-600 text-white text-[10px] font-black inline-flex items-center justify-center tabular-nums"
+                    :title="`مجموع زمان نمایش‌داده‌شده: ${formatDurationShort(visibleAttentionTotal)}`"
                   >
-                    +{{ toFa(attentionOverflowMinutes) }} د
+                    +{{ toFa(attentionOverflowMinutes) }} دقیقه
                   </span>
 
                   <span class="text-[10px] text-slate-400 mr-auto tabular-nums">
-                    هر دایره = ۱ دقیقه · کل: <b class="text-slate-700">{{ formatDurationShort(attentionTotal) }}</b>
+                    هر دایره = ۱ دقیقه · کل: <b class="text-slate-700">{{ formatDurationShort(visibleAttentionTotal) }}</b>
                   </span>
                 </div>
 
-                <!-- Compact Percentage Guide Bar + Rich Legend -->
-                <div class="flex h-1.5 rounded-full overflow-hidden bg-slate-100">
-                  <div class="bg-emerald-500 transition-all" :style="{ width: attentionPct('active_sec') + '%' }" />
-                  <div class="bg-amber-400 transition-all" :style="{ width: attentionPct('idle_sec') + '%' }" />
-                  <div class="bg-slate-300 transition-all" :style="{ width: attentionPct('away_sec') + '%' }" />
+                <!-- Empty state if user hid all 3 color layers -->
+                <div v-else class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-[11px] text-slate-500">
+                  <span>همه رنگ‌ها مخفی شده‌اند.</span>
+                  <button
+                    type="button"
+                    class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold cursor-pointer hover:bg-slate-800"
+                    @click="resetAttentionLayers"
+                  >
+                    نمایش همه
+                  </button>
                 </div>
 
-                <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
-                  <span title="زمان تعامل مستقیم کاربر (اسکرول، حرکت ماوس یا کلیک)">
-                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 align-middle" /> فعال <b>{{ formatDurationShort(selectedDetail.attention.active_sec) }}</b> ({{ toFa(attentionPct('active_sec')) }}٪)
-                  </span>
-                  <span title="صفحه باز و قابل مشاهده بوده ولی ورودی جدیدی ثبت نشده (احتمالاً مطالعه)">
-                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 align-middle" /> بیکار/خواندن <b>{{ formatDurationShort(selectedDetail.attention.idle_sec) }}</b>
-                  </span>
-                  <span title="کاربر به تب دیگری رفته یا صفحه گوشی قفل بوده است">
-                    <span class="inline-block w-2 h-2 rounded-full bg-slate-300 align-middle" /> تب دیگر/قفل <b>{{ formatDurationShort(selectedDetail.attention.away_sec) }}</b>
-                  </span>
-                  <span v-if="selectedDetail.attention.tab_switches > 0" title="تعداد دفعات بازگشت کاربر به تب سایت">
+                <!-- Live Per-Minute Breakdown Bar (Hover on Desktop / Tap on Mobile) -->
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[10px] transition-colors"
+                  :class="activeInspectedPie ? 'bg-slate-900 text-white' : 'bg-slate-50/90 text-slate-500 border border-slate-200/70'"
+                >
+                  <template v-if="activeInspectedPie">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-black text-white bg-white/15 px-1.5 py-0.5 rounded">
+                        دقیقه {{ toFa(activeInspectedPie.minuteNum) }}
+                      </span>
+                      <span v-if="activeInspectedPie.activeSec > 0" class="inline-flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400" />
+                        <span>{{ toFa(activeInspectedPie.activeSec) }} ثانیه فعال</span>
+                      </span>
+                      <span v-if="activeInspectedPie.idleSec > 0" class="inline-flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-amber-400" />
+                        <span>{{ toFa(activeInspectedPie.idleSec) }} ثانیه بیکار</span>
+                      </span>
+                      <span v-if="activeInspectedPie.awaySec > 0" class="inline-flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-slate-300" />
+                        <span>{{ toFa(activeInspectedPie.awaySec) }} ثانیه تب دیگر</span>
+                      </span>
+                      <span v-if="activeInspectedPie.totalSec === 0" class="text-slate-300">
+                        هنوز زمانی ثبت نشده است
+                      </span>
+                    </div>
+                    <button
+                      v-if="tappedPieIndex !== null"
+                      type="button"
+                      class="text-slate-300 hover:text-white px-1 cursor-pointer font-bold"
+                      aria-label="بستن جزئیات"
+                      @click="tappedPieIndex = null"
+                    >
+                      ×
+                    </button>
+                  </template>
+                  <template v-else>
+                    <span>روی هر دایره بروید یا در موبایل لمس کنید تا جزئیات همان دقیقه نمایش داده شود.</span>
+                  </template>
+                </div>
+
+                <!-- Compact Percentage Guide Bar (respects hidden layers) -->
+                <div class="flex h-2 rounded-full overflow-hidden bg-slate-100">
+                  <div
+                    class="bg-emerald-500 transition-all duration-200"
+                    :style="{ width: (hiddenAttentionKeys.active ? 0 : attentionPct('active_sec')) + '%' }"
+                    :title="`فعال: ${formatDurationShort(selectedDetail.attention.active_sec)} (${toFa(attentionPct('active_sec'))}٪)`"
+                  />
+                  <div
+                    class="bg-amber-400 transition-all duration-200"
+                    :style="{ width: (hiddenAttentionKeys.idle ? 0 : attentionPct('idle_sec')) + '%' }"
+                    :title="`بیکار/خواندن: ${formatDurationShort(selectedDetail.attention.idle_sec)} (${toFa(attentionPct('idle_sec'))}٪)`"
+                  />
+                  <div
+                    class="bg-slate-300 transition-all duration-200"
+                    :style="{ width: (hiddenAttentionKeys.away ? 0 : attentionPct('away_sec')) + '%' }"
+                    :title="`تب دیگر/قفل: ${formatDurationShort(selectedDetail.attention.away_sec)} (${toFa(attentionPct('away_sec'))}٪)`"
+                  />
+                </div>
+
+                <!-- Interactive Color Layer Toggles (Click/Tap to hide or show any color) -->
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border transition cursor-pointer select-none"
+                    :class="hiddenAttentionKeys.active
+                      ? 'bg-slate-50 border-slate-200 text-slate-400 line-through opacity-60'
+                      : 'bg-emerald-50/70 border-emerald-200/80 text-slate-700 hover:bg-emerald-50'"
+                    title="کلیک برای مخفی/نمایش زمان فعال (اسکرول، حرکت ماوس یا کلیک)"
+                    @click="toggleAttentionLayer('active')"
+                  >
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                    <span>فعال <b>{{ formatDurationShort(selectedDetail.attention.active_sec) }}</b> ({{ toFa(attentionPct('active_sec')) }}٪)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border transition cursor-pointer select-none"
+                    :class="hiddenAttentionKeys.idle
+                      ? 'bg-slate-50 border-slate-200 text-slate-400 line-through opacity-60'
+                      : 'bg-amber-50/70 border-amber-200/80 text-slate-700 hover:bg-amber-50'"
+                    title="کلیک برای مخفی/نمایش زمان بیکار/خواندن (صفحه باز بوده ولی ورودی ثبت نشده)"
+                    @click="toggleAttentionLayer('idle')"
+                  >
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+                    <span>بیکار/خواندن <b>{{ formatDurationShort(selectedDetail.attention.idle_sec) }}</b> ({{ toFa(attentionPct('idle_sec')) }}٪)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border transition cursor-pointer select-none"
+                    :class="hiddenAttentionKeys.away
+                      ? 'bg-slate-50 border-slate-200 text-slate-400 line-through opacity-60'
+                      : 'bg-slate-100/80 border-slate-200 text-slate-700 hover:bg-slate-100'"
+                    title="کلیک برای مخفی/نمایش زمان تب دیگر/قفل"
+                    @click="toggleAttentionLayer('away')"
+                  >
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0" />
+                    <span>تب دیگر/قفل <b>{{ formatDurationShort(selectedDetail.attention.away_sec) }}</b> ({{ toFa(attentionPct('away_sec')) }}٪)</span>
+                  </button>
+
+                  <span v-if="selectedDetail.attention.tab_switches > 0" class="px-1.5 py-0.5 text-slate-500" title="تعداد دفعات بازگشت کاربر به تب سایت">
                     بازگشت به تب: <b>{{ toFa(selectedDetail.attention.tab_switches) }} بار</b>
                   </span>
-                  <span v-if="selectedDetail.attention.unfocused_sec > 5" title="زمانی که پنجره مرورگر در پس‌زمینه بوده است">
+                  <span v-if="selectedDetail.attention.unfocused_sec > 5" class="px-1.5 py-0.5 text-slate-500" title="زمانی که پنجره مرورگر در پس‌زمینه بوده است">
                     پنجره بی‌تمرکز: <b>{{ formatDurationShort(selectedDetail.attention.unfocused_sec) }}</b>
                   </span>
                 </div>
@@ -879,21 +1113,70 @@ function pieSlicePath(cx: number, cy: number, r: number, startFrac: number, endF
 }
 
 const MAX_PIZZA_PIES = 12
+type AttentionLayerKey = 'active' | 'idle' | 'away'
+const hiddenAttentionKeys = ref<Record<AttentionLayerKey, boolean>>({
+  active: false,
+  idle: false,
+  away: false
+})
+const hoveredPieIndex = ref<number | null>(null)
+const tappedPieIndex = ref<number | null>(null)
+const showInsightHint = ref(false)
+
+function toggleAttentionLayer(key: AttentionLayerKey) {
+  hiddenAttentionKeys.value[key] = !hiddenAttentionKeys.value[key]
+  tappedPieIndex.value = null
+  hoveredPieIndex.value = null
+}
+
+function resetAttentionLayers() {
+  hiddenAttentionKeys.value = { active: false, idle: false, away: false }
+}
+
+function toggleTappedPie(index: number) {
+  tappedPieIndex.value = tappedPieIndex.value === index ? null : index
+}
+
+watch(
+  () => selectedDetail.value?.visitor_id,
+  () => {
+    tappedPieIndex.value = null
+    hoveredPieIndex.value = null
+    showInsightHint.value = false
+  }
+)
+
+const visibleAttentionTotal = computed(() => {
+  const a = selectedDetail.value?.attention
+  if (!a) return 0
+  return (
+    (hiddenAttentionKeys.value.active ? 0 : Math.max(0, Math.round(Number(a.active_sec || 0)))) +
+    (hiddenAttentionKeys.value.idle ? 0 : Math.max(0, Math.round(Number(a.idle_sec || 0)))) +
+    (hiddenAttentionKeys.value.away ? 0 : Math.max(0, Math.round(Number(a.away_sec || 0))))
+  )
+})
 
 const attentionClockPies = computed(() => {
   const a = selectedDetail.value?.attention
   if (!a) return []
-  const queue: Array<{ key: 'active' | 'idle' | 'away'; sec: number; color: string }> = [
+  const rawQueue: Array<{ key: AttentionLayerKey; sec: number; color: string }> = [
     { key: 'active', sec: Math.max(0, Math.round(Number(a.active_sec || 0))), color: '#10b981' },
     { key: 'idle', sec: Math.max(0, Math.round(Number(a.idle_sec || 0))), color: '#f59e0b' },
     { key: 'away', sec: Math.max(0, Math.round(Number(a.away_sec || 0))), color: '#cbd5e1' }
   ]
+  const queue = rawQueue.filter((q) => !hiddenAttentionKeys.value[q.key])
   const totalSec = queue.reduce((s, q) => s + q.sec, 0)
+  if (queue.length === 0) return []
   if (totalSec === 0) {
     return [{
       index: 0,
+      minuteNum: 1,
+      totalSec: 0,
+      activeSec: 0,
+      idleSec: 0,
+      awaySec: 0,
       segments: [],
-      shortLabel: '۰ ثانیه',
+      shortLabel: 'دقیقه ۱ — ۰ ثانیه',
       tooltip: 'هنوز زمان حضوری ثبت نشده است'
     }]
   }
@@ -902,6 +1185,11 @@ const attentionClockPies = computed(() => {
   const pieCount = Math.min(MAX_PIZZA_PIES, totalMinutes)
   const pies: Array<{
     index: number
+    minuteNum: number
+    totalSec: number
+    activeSec: number
+    idleSec: number
+    awaySec: number
     segments: Array<{ full: boolean; d: string; color: string }>
     shortLabel: string
     tooltip: string
@@ -941,22 +1229,33 @@ const attentionClockPies = computed(() => {
     }
 
     const parts: string[] = []
-    if (activeM > 0) parts.push(`${toFa(activeM)}ث فعال`)
-    if (idleM > 0) parts.push(`${toFa(idleM)}ث بیکار`)
-    if (awayM > 0) parts.push(`${toFa(awayM)}ث تب دیگر`)
+    if (activeM > 0) parts.push(`${toFa(activeM)} ثانیه فعال`)
+    if (idleM > 0) parts.push(`${toFa(idleM)} ثانیه بیکار`)
+    if (awayM > 0) parts.push(`${toFa(awayM)} ثانیه تب دیگر`)
 
     pies.push({
       index: m,
+      minuteNum: m + 1,
+      totalSec: used,
+      activeSec: activeM,
+      idleSec: idleM,
+      awaySec: awayM,
       segments,
-      shortLabel: `دقیقه ${toFa(m + 1)}: ${toFa(used)}ث`,
+      shortLabel: `دقیقه ${toFa(m + 1)} — ${toFa(used)} ثانیه`,
       tooltip: `دقیقه ${toFa(m + 1)} (${parts.join(' · ')})`
     })
   }
   return pies
 })
 
+const activeInspectedPie = computed(() => {
+  const idx = tappedPieIndex.value ?? hoveredPieIndex.value
+  if (idx === null) return null
+  return attentionClockPies.value.find((p) => p.index === idx) || null
+})
+
 const attentionOverflowMinutes = computed(() => {
-  const totalMinutes = Math.ceil(attentionTotal.value / 60)
+  const totalMinutes = Math.ceil(visibleAttentionTotal.value / 60)
   return Math.max(0, totalMinutes - MAX_PIZZA_PIES)
 })
 
@@ -1131,7 +1430,7 @@ async function fetchVisitorDetailCached(actorKey: string): Promise<UniqueVisitor
         query: { key: actorKey },
         credentials: 'include',
         headers: props.authHeaders || {},
-        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
       })
       if (res?.detail) {
         visitorDetailCache.value[actorKey] = { detail: res.detail, ts: Date.now() }
@@ -1164,7 +1463,7 @@ function prefetchSession(sessionId: string) {
     try {
       const res = await $fetch(`/api/analytics/session/${encodeURIComponent(sessionId)}`, {
         credentials: 'include',
-        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
       })
       if (res) sessionDetailCache.value[sessionId] = { data: res, ts: Date.now() }
     } catch {} finally {

@@ -182,27 +182,36 @@ const DATACENTER_BOT_CITIES = /\b(centreville|ashburn|boardman|council bluffs|ma
  * A single container fingerprint spawning >= 3 distinct visitor_ids across >= 3 distinct IPs
  * is a scraper/bot farm (a real human device never rotates 3+ IPs with 3+ fresh incognito visitor IDs).
  */
-function detectBotFarmFingerprints(events: StoredAnalyticsEvent[]): Set<string> {
-  const fpStats = new Map<string, { vids: Set<string>; ips: Set<string> }>()
+function detectBotFarmDetails(events: StoredAnalyticsEvent[]): Map<string, { distinctVids: number; distinctIps: number; regions: string[] }> {
+  const fpStats = new Map<string, { vids: Set<string>; ips: Set<string>; regions: Set<string> }>()
   for (const ev of events) {
     const fp = ev.fingerprint
     if (!fp) continue
     let st = fpStats.get(fp)
     if (!st) {
-      st = { vids: new Set(), ips: new Set() }
+      st = { vids: new Set(), ips: new Set(), regions: new Set() }
       fpStats.set(fp, st)
     }
     if (ev.visitor_id) st.vids.add(ev.visitor_id)
     if (ev.ip_hash) st.ips.add(ev.ip_hash)
+    if (ev.region) st.regions.add(ev.region)
   }
 
-  const botFps = new Set<string>()
+  const botDetails = new Map<string, { distinctVids: number; distinctIps: number; regions: string[] }>()
   for (const [fp, st] of fpStats.entries()) {
     if (st.vids.size >= 3 && st.ips.size >= 3) {
-      botFps.add(fp)
+      botDetails.set(fp, {
+        distinctVids: st.vids.size,
+        distinctIps: st.ips.size,
+        regions: Array.from(st.regions).slice(0, 12)
+      })
     }
   }
-  return botFps
+  return botDetails
+}
+
+function detectBotFarmFingerprints(events: StoredAnalyticsEvent[]): Set<string> {
+  return new Set(detectBotFarmDetails(events).keys())
 }
 
 function isAutomatedDatacenterHit(ev: StoredAnalyticsEvent): boolean {
@@ -222,15 +231,18 @@ function shouldKeepEvent(
   opts: {
     excludeAdmin?: boolean
     includeExcluded?: boolean
+    includeBots?: boolean
     onlyAdmin?: boolean
     ownerReg?: ReturnType<typeof getOwnerRegistryCached>
     localExcludedFps?: Set<string>
     botFarmFps?: Set<string>
   }
 ): boolean {
-  if (isBotUserAgent(ev.user_agent)) return false
-  if (isAutomatedDatacenterHit(ev)) return false
-  if (ev.fingerprint && opts.botFarmFps?.has(ev.fingerprint)) return false
+  if (!opts.includeBots) {
+    if (isBotUserAgent(ev.user_agent)) return false
+    if (isAutomatedDatacenterHit(ev)) return false
+    if (ev.fingerprint && opts.botFarmFps?.has(ev.fingerprint)) return false
+  }
   const reg = opts.ownerReg || getOwnerRegistryCached()
   const isOwner =
     isOwnerActor(reg, {
@@ -708,6 +720,7 @@ export function isAdminUrl(url?: string | null): boolean {
 export interface TelemetryQueryOptions {
   limit?: number
   includeExcluded?: boolean
+  includeBots?: boolean
   excludeAdmin?: boolean
   onlyAdmin?: boolean
   excludeFingerprints?: string[]
@@ -1047,7 +1060,7 @@ export function getSessionList(
   }>()
 
   for (const ev of events) {
-    if (!shouldKeepEvent(ev, { excludeAdmin, includeExcluded, onlyAdmin: opts.onlyAdmin, ownerReg, localExcludedFps: excludedFps, botFarmFps })) {
+    if (!shouldKeepEvent(ev, { excludeAdmin, includeExcluded, includeBots: opts.includeBots, onlyAdmin: opts.onlyAdmin, ownerReg, localExcludedFps: excludedFps, botFarmFps })) {
       continue
     }
 
@@ -2472,10 +2485,52 @@ function normalizeUrlPath(rawUrl: string): string {
   return rawUrl.split('?')[0] || '/'
 }
 
+function resolveBotMetadata(
+  fingerprint: string | null,
+  userAgent: string | null,
+  botFarmDetails: Map<string, { distinctVids: number; distinctIps: number; regions: string[] }>
+): {
+  is_bot: boolean
+  bot_reason: string | null
+  bot_signals: import('../../types/telemetry').BotDetectionSignals | null
+} {
+  const farm = fingerprint ? botFarmDetails.get(fingerprint) : undefined
+  if (farm) {
+    return {
+      is_bot: true,
+      bot_reason: 'بات‌فارم / اسکرپر با پروکسی چرخشی',
+      bot_signals: {
+        kind: 'bot_farm',
+        distinct_visitor_ids: farm.distinctVids,
+        distinct_ips: farm.distinctIps,
+        regions: farm.regions,
+        threshold_vids: 3,
+        threshold_ips: 3
+      }
+    }
+  }
+  if (isBotUserAgent(userAgent)) {
+    return {
+      is_bot: true,
+      bot_reason: 'ربات یا خزنده خودکار (User-Agent ربات)',
+      bot_signals: {
+        kind: 'bot_ua',
+        distinct_visitor_ids: 1,
+        distinct_ips: 1,
+        regions: [],
+        threshold_vids: 3,
+        threshold_ips: 3
+      }
+    }
+  }
+  return { is_bot: false, bot_reason: null, bot_signals: null }
+}
+
 export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueVisitorSummary[] {
   initDb()
   const excludeAdmin = options.excludeAdmin !== false
   const includeExcluded = options.includeExcluded ?? false
+  const includeBots = options.includeBots ?? includeExcluded
   const cutoff = getTimeRangeCutoff(options.timeRange, options.since)
   const until = options.until ? new Date(options.until).toISOString() : null
   const limit = options.limit ?? 200
@@ -2485,6 +2540,7 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
     limit: 500,
     excludeAdmin,
     includeExcluded,
+    includeBots,
     onlyAdmin: options.onlyAdmin
   })
 
@@ -2492,6 +2548,7 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
 
   const events = queryEventsInRange(cutoff, until)
   const ownerReg = getOwnerRegistryCached()
+  const botFarmDetails = detectBotFarmDetails(events)
   const buckets = extractVisitorAggregates(sessions, events, ownerReg)
 
   const list: UniqueVisitorSummary[] = []
@@ -2511,6 +2568,7 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
       .filter((pt, idx, arr) => idx === 0 || arr[idx - 1].url !== pt.url)
       .slice(-40)
 
+    const botMeta = resolveBotMetadata(b.fingerprint, b.user_agent, botFarmDetails)
     list.push({
       actor_key: b.actor_key,
       short_id: computeShortActorId(b.actor_key),
@@ -2524,6 +2582,9 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
       is_excluded: b.is_excluded,
       is_admin: b.is_admin,
       is_online: b.is_online,
+      is_bot: botMeta.is_bot,
+      bot_reason: botMeta.bot_reason,
+      bot_signals: botMeta.bot_signals,
       first_seen: b.first_seen,
       last_seen: b.last_seen,
       total_duration_sec: b.total_duration_sec,
@@ -2575,12 +2636,14 @@ export function getUniqueUserDetail(
     limit: 500,
     excludeAdmin,
     includeExcluded,
+    includeBots: true,
     onlyAdmin: options.onlyAdmin
   })
   if (sessions.length === 0) return null
 
   const events = queryEventsInRange(cutoff, until)
   const ownerReg = getOwnerRegistryCached()
+  const botFarmDetails = detectBotFarmDetails(events)
   const buckets = extractVisitorAggregates(sessions, events, ownerReg)
 
   let matchedBucket: ReturnType<typeof extractVisitorAggregates> extends Map<string, infer V> ? V | undefined : never
@@ -2616,6 +2679,7 @@ export function getUniqueUserDetail(
     .filter((pt, idx, arr) => idx === 0 || arr[idx - 1].url !== pt.url)
     .slice(-60)
 
+  const botMeta = resolveBotMetadata(matchedBucket.fingerprint, matchedBucket.user_agent, botFarmDetails)
   return {
     actor_key: matchedBucket.actor_key,
     short_id: computeShortActorId(matchedBucket.actor_key),
@@ -2629,6 +2693,9 @@ export function getUniqueUserDetail(
     is_excluded: matchedBucket.is_excluded,
     is_admin: matchedBucket.is_admin,
     is_online: matchedBucket.is_online,
+    is_bot: botMeta.is_bot,
+    bot_reason: botMeta.bot_reason,
+    bot_signals: botMeta.bot_signals,
     first_seen: matchedBucket.first_seen,
     last_seen: matchedBucket.last_seen,
     total_duration_sec: matchedBucket.total_duration_sec,

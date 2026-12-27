@@ -381,6 +381,15 @@ export interface UniqueVisitorTimelineItem {
   scroll_pct?: number
 }
 
+export interface BotDetectionSignals {
+  kind: 'bot_farm' | 'bot_ua' | 'datacenter_probe'
+  distinct_visitor_ids: number
+  distinct_ips: number
+  regions: string[]
+  threshold_vids: number
+  threshold_ips: number
+}
+
 export interface UniqueVisitorSummary {
   actor_key: string
   short_id: string
@@ -394,6 +403,9 @@ export interface UniqueVisitorSummary {
   is_excluded: boolean
   is_admin: boolean
   is_online: boolean
+  is_bot?: boolean
+  bot_reason?: string | null
+  bot_signals?: BotDetectionSignals | null
   first_seen: string
   last_seen: string
   total_duration_sec: number

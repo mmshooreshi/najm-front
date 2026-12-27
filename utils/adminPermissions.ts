@@ -411,3 +411,46 @@ export function formatTehranDateTime(iso?: string | null): string {
     return 'نامشخص'
   }
 }
+
+export function formatTehranRelativeTime(iso?: string | null): string {
+  if (!iso) return 'تاکنون وارد نشده'
+  try {
+    const dt = new Date(iso)
+    if (Number.isNaN(dt.getTime())) return 'نامشخص'
+    const now = new Date()
+    const diffMs = Math.max(0, now.getTime() - dt.getTime())
+
+    if (diffMs < 60_000) return 'هم‌اکنون'
+    if (diffMs < 3_600_000) return `${toPersianDigits(Math.floor(diffMs / 60_000))} دقیقه پیش`
+
+    const dayFmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tehran',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    })
+    const [ny, nm, nd] = dayFmt.format(now).split('-').map(Number)
+    const [dy, dm, dd] = dayFmt.format(dt).split('-').map(Number)
+    const diffDays = Math.round((Date.UTC(ny, nm - 1, nd) - Date.UTC(dy, dm - 1, dd)) / 86_400_000)
+
+    const timeStr = toPersianDigits(
+      new Intl.DateTimeFormat('fa-IR', {
+        timeZone: 'Asia/Tehran',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(dt)
+    )
+
+    if (diffDays <= 0) {
+      const hrs = Math.floor(diffMs / 3_600_000)
+      return hrs < 6 ? `${toPersianDigits(hrs)} ساعت پیش` : `امروز، ${timeStr}`
+    }
+    if (diffDays === 1) return `دیروز، ${timeStr}`
+    if (diffDays < 7) return `${toPersianDigits(diffDays)} روز پیش`
+    if (diffDays < 30) return `${toPersianDigits(Math.floor(diffDays / 7))} هفته پیش`
+    return formatTehranDateTime(iso)
+  } catch {
+    return 'نامشخص'
+  }
+}

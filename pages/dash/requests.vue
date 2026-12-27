@@ -246,6 +246,34 @@
               واتساپ
             </a>
 
+            <template v-if="deleteConfirmId === req.id">
+              <button
+                type="button"
+                @click="deleteRequest(req.id)"
+                class="h-9 sm:h-8 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition cursor-pointer active:scale-[0.98]"
+                title="تأیید حذف همیشگی این درخواست"
+              >
+                تأیید حذف
+              </button>
+              <button
+                type="button"
+                @click="deleteConfirmId = null"
+                class="h-9 sm:h-8 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+                title="انصراف"
+              >
+                انصراف
+              </button>
+            </template>
+            <button
+              v-else
+              type="button"
+              @click="deleteConfirmId = req.id"
+              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-500 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
+              title="حذف کامل درخواست از سیستم"
+            >
+              حذف
+            </button>
+
             <span
               class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 group-hover:text-najmgreen transition-transform duration-200"
               :class="expandedId === req.id ? 'rotate-180 text-najmgreen' : ''"
@@ -310,6 +338,30 @@
               :class="req.archived ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'"
             >
               {{ req.archived ? 'خارج کردن از آرشیو' : 'آرشیو درخواست' }}
+            </button>
+            <template v-if="deleteConfirmId === req.id">
+              <button
+                type="button"
+                @click="deleteRequest(req.id)"
+                class="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition"
+              >
+                تأیید حذف کامل
+              </button>
+              <button
+                type="button"
+                @click="deleteConfirmId = null"
+                class="h-10 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs cursor-pointer transition"
+              >
+                انصراف
+              </button>
+            </template>
+            <button
+              v-else
+              type="button"
+              @click="deleteConfirmId = req.id"
+              class="h-10 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer transition hover:scale-[1.02]"
+            >
+              حذف کامل
             </button>
           </div>
 
@@ -1250,12 +1302,14 @@ async function deleteRequest(id: string) {
       method: 'DELETE'
     })
     requests.value = requests.value.filter(r => r.id !== id)
+    if (expandedId.value === id) expandedId.value = null
     deleteConfirmId.value = null
     window.dispatchEvent(new CustomEvent('toast', {
       detail: { type: 'success', text: 'استعلام با موفقیت از سیستم حذف گردید.' }
     }))
   } catch {
     requests.value = requests.value.filter(r => r.id !== id)
+    if (expandedId.value === id) expandedId.value = null
     deleteConfirmId.value = null
   }
 }

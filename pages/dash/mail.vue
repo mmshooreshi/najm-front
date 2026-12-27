@@ -1955,11 +1955,13 @@ function hydrateMailCache(mb = activeMailbox.value, folder = activeFolder.value)
     } catch {}
   }
   if (entry) {
-    if (Array.isArray(entry.folders) && entry.folders.length > 0) folders.value = entry.folders
     if (Array.isArray(entry.messages)) {
       messages.value = applyPerUserSeen(entry.messages, mb)
       const keepId = selectedMessage.value?.id
       selectedMessage.value = keepId ? (messages.value.find((m) => m.id === keepId) || null) : null
+    }
+    if (Array.isArray(entry.folders) && entry.folders.length > 0) {
+      folders.value = reconcileFoldersWithSeen(entry.folders, mb)
     }
     return true
   }
@@ -2007,7 +2009,7 @@ async function loadInbox(silent = false) {
         }
       }
       messages.value = applyPerUserSeen(incoming, targetMb)
-      if (Array.isArray(res.folders)) folders.value = res.folders
+      if (Array.isArray(res.folders)) folders.value = reconcileFoldersWithSeen(res.folders, targetMb)
       if (Array.isArray(res.contacts)) mergeContacts(res.contacts)
       // Never auto-open an email on load/refresh; only preserve an email the user already opened
       if (prevSelectedId) {
@@ -2088,6 +2090,42 @@ function applyPerUserSeen(list: any[], mb: string): any[] {
   })
 }
 
+function getRawCachedMessages(mb: string, role: FolderRole): any[] | null {
+  const key = mailCacheKey(mb, role)
+  let entry = mailFolderCache.get(key)
+  if (!entry && typeof sessionStorage !== 'undefined') {
+    try {
+      const raw = sessionStorage.getItem(`najm_mc_${key}`)
+      if (raw) {
+        entry = JSON.parse(raw)
+        if (entry) mailFolderCache.set(key, entry)
+      }
+    } catch {}
+  }
+  return Array.isArray(entry?.messages) ? entry.messages : null
+}
+
+function reconcileFoldersWithSeen(rawFolders: any[], mb = activeMailbox.value): any[] {
+  const ov = loadSeenOverrides(mb)
+  return rawFolders.map((f) => {
+    if (!f || f.role === 'drafts') return { ...f }
+    const cached = getRawCachedMessages(mb, f.role)
+    if (!cached) return { ...f }
+    let serverUnread = 0
+    let effectiveUnread = 0
+    for (const m of cached) {
+      const srv = Boolean(m.unread)
+      if (srv) serverUnread++
+      const eff = ov.read.has(m.id) ? false : ov.unread.has(m.id) ? true : srv
+      if (eff) effectiveUnread++
+    }
+    const nextUnread = cached.length >= (f.total || 0)
+      ? effectiveUnread
+      : Math.max(0, (f.unread || 0) + (effectiveUnread - serverUnread))
+    return nextUnread === f.unread ? { ...f } : { ...f, unread: nextUnread }
+  })
+}
+
 // ─── Conversation Threading (JMAP threadId + normalized subject fallback) ───
 function normalizeThreadSubject(raw?: string): string {
   return String(raw || '')
@@ -2164,6 +2202,10 @@ function markInteractionSeen(msg: any) {
   if (msg.unread) {
     setLocalSeenState(activeMailbox.value, msg.id, true)
     msg.unread = false
+    const folderEntry = folders.value.find((f) => f.role === activeFolder.value)
+    if (folderEntry) {
+      folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
+    }
   }
 }
 

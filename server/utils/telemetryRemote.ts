@@ -344,24 +344,40 @@ export async function hydrateEventsFromPocketBase(force = false, maxPages = 6): 
       let collectionReachable = collectionStatus === 'collection'
 
       if (collectionStatus !== 'legacy') {
-        for (let page = 1; page <= maxPages; page++) {
-          const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
-            headers: { Authorization: PB_SUPERUSER_TOKEN },
-            query: { page, perPage: 500, sort: '-timestamp' },
-            timeout: 3500
-          }).catch(() => null)
+        const firstRes: any = await $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
+          headers: { Authorization: PB_SUPERUSER_TOKEN },
+          query: { page: 1, perPage: 500, sort: '-timestamp' },
+          timeout: 3500
+        }).catch(() => null)
 
-          if (!res || !Array.isArray(res?.items)) {
-            break
-          }
-
+        if (firstRes && Array.isArray(firstRes?.items)) {
           collectionReachable = true
           collectionStatus = 'collection'
-          for (const r of res.items) {
+          for (const r of firstRes.items) {
             const ev = recordToEvent(r)
             if (ev) collected.push(ev)
           }
-          if (res.items.length < 500) break
+          const totalPages = Math.min(maxPages, Math.max(1, Number(firstRes.totalPages || 1)))
+          if (firstRes.items.length >= 500 && totalPages > 1) {
+            const pagePromises: Promise<any>[] = []
+            for (let page = 2; page <= totalPages; page++) {
+              pagePromises.push(
+                $fetch(`${PB_SERVER_URL}/api/collections/${COLLECTION_NAME}/records`, {
+                  headers: { Authorization: PB_SUPERUSER_TOKEN },
+                  query: { page, perPage: 500, sort: '-timestamp' },
+                  timeout: 3500
+                }).catch(() => null)
+              )
+            }
+            const restPages = await Promise.all(pagePromises)
+            for (const res of restPages) {
+              if (!res || !Array.isArray(res?.items)) continue
+              for (const r of res.items) {
+                const ev = recordToEvent(r)
+                if (ev) collected.push(ev)
+              }
+            }
+          }
         }
       }
 
