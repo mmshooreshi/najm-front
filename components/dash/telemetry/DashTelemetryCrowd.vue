@@ -456,8 +456,11 @@ const AVATAR_SIZE = 34
 const SLOT_W = 46
 const SLOT_H = 58
 const PAD_X = 8
-const HEADER_H = 26
-const GAP = 4
+const HEADER_H = 28
+const PAD_TOP = 8
+const PAD_BOTTOM = 8
+const GAP = 6
+const ROW_GAP = 8
 
 const props = defineProps<{
   visitors: UniqueVisitorSummary[]
@@ -732,16 +735,6 @@ const zoneCounts = computed(() => {
   return map
 })
 
-const stageHeight = computed(() => {
-  const n = Math.max(1, zoneUrls.value.length)
-  const cols = stageWidth.value >= 760 ? 3 : (stageWidth.value >= 480 ? 2 : 1)
-  const rows = Math.ceil(n / cols)
-  if (rows <= 1) return 300
-  if (rows === 2) return 360
-  if (rows === 3) return 430
-  return Math.min(540, 130 * rows)
-})
-
 interface ZoneRect {
   url: string
   x: number
@@ -750,29 +743,54 @@ interface ZoneRect {
   h: number
 }
 
-const zones = computed<ZoneRect[]>(() => {
+const gridLayout = computed(() => {
   const urls = zoneUrls.value
   const n = urls.length
-  if (n === 0) return []
+  if (n === 0) return { zones: [] as ZoneRect[], height: 240 }
   const outerPad = 12
   const gutter = 10
   const cols = stageWidth.value >= 760 ? Math.min(3, n) : (stageWidth.value >= 480 ? Math.min(2, n) : 1)
   const rows = Math.ceil(n / cols)
   const cellW = (stageWidth.value - outerPad * 2 - gutter * (cols - 1)) / cols
-  const cellH = (stageHeight.value - outerPad * 2 - gutter * (rows - 1)) / rows
+  const innerW = Math.max(SLOT_W, cellW - PAD_X * 2)
+  const avatarCols = Math.max(1, Math.floor((innerW + GAP) / (SLOT_W + GAP)))
+  const counts = zoneCounts.value
 
-  return urls.map((url, idx) => {
+  const rowHeights: number[] = Array.from({ length: rows }, () => 104)
+  urls.forEach((url, idx) => {
+    const row = Math.floor(idx / cols)
+    const count = Math.max(1, counts[url] || 0)
+    const avatarRows = Math.max(1, Math.ceil(count / avatarCols))
+    const reqH = HEADER_H + PAD_TOP + avatarRows * SLOT_H + (avatarRows - 1) * ROW_GAP + PAD_BOTTOM
+    if (reqH > rowHeights[row]) rowHeights[row] = reqH
+  })
+
+  const rowY: number[] = []
+  let curY = outerPad
+  for (let r = 0; r < rows; r++) {
+    rowY.push(curY)
+    curY += rowHeights[r] + (r < rows - 1 ? gutter : 0)
+  }
+  const totalHeight = Math.max(240, Math.round(curY + outerPad))
+
+  const rects: ZoneRect[] = urls.map((url, idx) => {
     const col = idx % cols
     const row = Math.floor(idx / cols)
     return {
       url,
       x: Math.round(outerPad + col * (cellW + gutter)),
-      y: Math.round(outerPad + row * (cellH + gutter)),
+      y: Math.round(rowY[row]),
       w: Math.round(cellW),
-      h: Math.round(cellH)
+      h: Math.round(rowHeights[row])
     }
   })
+
+  return { zones: rects, height: totalHeight }
 })
+
+const stageHeight = computed(() => gridLayout.value.height)
+
+const zones = computed<ZoneRect[]>(() => gridLayout.value.zones)
 
 const zoneRectMap = computed(() => {
   const m = new Map<string, ZoneRect>()
@@ -813,8 +831,8 @@ const positionedAvatars = computed(() => {
       const row = Math.floor(idx / cols)
       const h = hashStr(v.actor_key)
       const color = ABSTRACTS_COLORS[h % ABSTRACTS_COLORS.length]
-      const x = Math.min(z.x + z.w - SLOT_W - 4, z.x + PAD_X + col * (SLOT_W + GAP))
-      const y = Math.min(z.y + z.h - SLOT_H - 4, z.y + HEADER_H + 8 + row * (SLOT_H + GAP))
+      const x = z.x + PAD_X + col * (SLOT_W + GAP)
+      const y = z.y + HEADER_H + PAD_TOP + row * (SLOT_H + ROW_GAP)
       out.push({
         v,
         x: Math.round(x),
