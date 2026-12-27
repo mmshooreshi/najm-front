@@ -18,10 +18,10 @@ const TOGGLE_COOLDOWN_MS = 240
 
 const syncRootOverscrollColor = (currentY: number, maxScroll: number) => {
   if (typeof document === 'undefined') return
-  // Keep light background near top so native pull-to-refresh looks clean;
-  // switch html & body background to Najm green near bottom so iOS bottom bounce/toolbar gap seamlessly blends with footer.
+  // Keep light background for normal scroll so iOS Chrome's bottom toolbar never flashes/repaints mid-scroll;
+  // only switch html/body background to Najm green at the very bottom footer zone.
   const target: '#f7fafa' | '#014439' =
-    maxScroll > 300 && currentY > maxScroll - Math.max(window.innerHeight, 600)
+    maxScroll > 300 && currentY > maxScroll - 120
       ? '#014439'
       : '#f7fafa'
   if (target !== lastRootBg) {
@@ -72,15 +72,15 @@ const update = () => {
     return
   }
 
-  const maxScroll = getMaxScroll(now)
-  syncRootOverscrollColor(currentY, maxScroll)
-
-  // Ignore synthetic scroll deltas during mobile browser bar resize
+  // Ignore synthetic scroll deltas & root background flips during mobile browser bar resize
   if (now < viewportResizeLockUntil) {
     lastY = currentY
     accDelta = 0
     return
   }
+
+  const maxScroll = getMaxScroll(now)
+  syncRootOverscrollColor(currentY, maxScroll)
 
   // Lock bottom overscroll state (ignore rubber-band bounce at page bottom so header never flickers)
   if (maxScroll > 140 && rawY >= maxScroll - 6) {

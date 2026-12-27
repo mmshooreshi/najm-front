@@ -3,7 +3,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-  overflow-x: clip;
   overscroll-behavior-y: auto;
   background-color: #f7fafa;
 }
@@ -14,7 +13,6 @@ html {
 
 body {
   min-height: 100svh;
-  overflow-x: clip;
   overscroll-behavior-y: auto;
   background-color: #f7fafa;
   -webkit-font-smoothing: antialiased;

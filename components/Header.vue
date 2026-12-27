@@ -2,7 +2,7 @@
 <template>
   <header
     :dir="isRTL ? 'rtl' : 'ltr'"
-    class="najm-header fixed top-0 left-0 z-50 w-full"
+    class="najm-header fixed top-0 left-0 right-0 z-50 w-full"
     :class="isHidden ? 'najm-header--hidden pointer-events-none' : 'najm-header--visible pointer-events-auto'"
   >
     <!-- Header Bar -->
@@ -104,7 +104,6 @@ const isHidden = computed(() => direction.value === 'down' && !menuOpen.value &&
 <style scoped>
 .najm-header {
   will-change: transform;
-  contain: layout style;
   overflow-anchor: none;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;

@@ -80,8 +80,13 @@ onBeforeUnmount(() => {
 }
 
 .cv-auto-footer {
-  content-visibility: auto;
   contain-intrinsic-size: auto 560px;
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .cv-auto-footer {
+    content-visibility: auto;
+  }
 }
 
     /* containerCustom utility CSS */
