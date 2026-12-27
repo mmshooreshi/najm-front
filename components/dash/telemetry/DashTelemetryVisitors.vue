@@ -362,23 +362,112 @@
                 </div>
               </div>
 
-              <!-- Real Attention Breakdown (visible vs active vs idle vs background tab) -->
-              <div v-if="selectedDetail.attention" class="rounded-xl border border-slate-200/80 bg-white px-3 py-2 space-y-1.5">
-                <div class="flex items-center justify-between text-[10px]">
-                  <span class="font-black text-slate-800">توجه واقعی کاربر</span>
-                  <span class="text-slate-400">از {{ formatDurationShort(attentionTotal) }} حضور کل</span>
+              <!-- Real Attention Breakdown: Pizza-Slice Minute Clocks (1 dial = 60s) -->
+              <div v-if="selectedDetail.attention" class="rounded-2xl border border-slate-200/90 bg-gradient-to-l from-slate-50/70 via-white to-white p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-black text-slate-900">توجه واقعی کاربر</span>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                      :class="engagementInsight.tone"
+                      :title="engagementInsight.tooltip"
+                    >
+                      {{ engagementInsight.label }}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-2 text-[10px]">
+                    <span
+                      class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/70 tabular-nums"
+                      title="نسبت زمان فعال به کل زمان حضور"
+                    >
+                      تمرکز {{ toFa(attentionPct('active_sec')) }}٪
+                    </span>
+                    <span
+                      class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold tabular-nums"
+                      title="میانگین زمان حضور در هر صفحه"
+                    >
+                      {{ formatDurationShort(avgSecPerPage) }}/صفحه
+                    </span>
+                  </div>
                 </div>
-                <div class="flex h-2 rounded-full overflow-hidden bg-slate-100">
-                  <div class="bg-emerald-500" :style="{ width: attentionPct('active_sec') + '%' }" />
-                  <div class="bg-amber-400" :style="{ width: attentionPct('idle_sec') + '%' }" />
-                  <div class="bg-slate-300" :style="{ width: attentionPct('away_sec') + '%' }" />
+
+                <!-- Pizza-Slice Minute Dials (7s vs 35s vs 7m is immediately obvious!) -->
+                <div class="flex items-center flex-wrap gap-1.5 py-1">
+                  <div
+                    v-for="pie in attentionClockPies"
+                    :key="pie.index"
+                    class="relative group/pie flex items-center justify-center"
+                    :title="pie.tooltip"
+                  >
+                    <svg viewBox="0 0 32 32" class="w-7 h-7 shrink-0 drop-shadow-[0_1px_1px_rgba(15,23,42,0.06)]">
+                      <!-- Base Dial (1 full minute = 60s) -->
+                      <circle cx="16" cy="16" r="13" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1" />
+                      <!-- Minute ticks (12, 3, 6, 9) -->
+                      <line x1="16" y1="3.5" x2="16" y2="5.5" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round" />
+                      <line x1="28.5" y1="16" x2="26.5" y2="16" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round" />
+                      <line x1="16" y1="28.5" x2="16" y2="26.5" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round" />
+                      <line x1="3.5" y1="16" x2="5.5" y2="16" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round" />
+                      <!-- Colored Pizza Slices -->
+                      <template v-for="(seg, si) in pie.segments" :key="si">
+                        <circle
+                          v-if="seg.full"
+                          cx="16"
+                          cy="16"
+                          r="12"
+                          :fill="seg.color"
+                        />
+                        <path
+                          v-else
+                          :d="seg.d"
+                          :fill="seg.color"
+                        />
+                      </template>
+                      <!-- Clean Inner Center Hole (subtle watch feel) -->
+                      <circle cx="16" cy="16" r="2.2" fill="#ffffff" fill-opacity="0.9" />
+                    </svg>
+                    <!-- Minute label on full hover -->
+                    <span class="pointer-events-none opacity-0 group-hover/pie:opacity-100 transition-opacity duration-100 absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-bold whitespace-nowrap z-20 shadow">
+                      {{ pie.shortLabel }}
+                    </span>
+                  </div>
+
+                  <span
+                    v-if="attentionOverflowMinutes > 0"
+                    class="h-7 px-2 rounded-full bg-emerald-600 text-white text-[10px] font-black inline-flex items-center justify-center tabular-nums"
+                    :title="`مجموع حضور: ${formatDurationShort(attentionTotal)}`"
+                  >
+                    +{{ toFa(attentionOverflowMinutes) }} د
+                  </span>
+
+                  <span class="text-[10px] text-slate-400 mr-auto tabular-nums">
+                    هر دایره = ۱ دقیقه · کل: <b class="text-slate-700">{{ formatDurationShort(attentionTotal) }}</b>
+                  </span>
                 </div>
+
+                <!-- Compact Percentage Guide Bar + Rich Legend -->
+                <div class="flex h-1.5 rounded-full overflow-hidden bg-slate-100">
+                  <div class="bg-emerald-500 transition-all" :style="{ width: attentionPct('active_sec') + '%' }" />
+                  <div class="bg-amber-400 transition-all" :style="{ width: attentionPct('idle_sec') + '%' }" />
+                  <div class="bg-slate-300 transition-all" :style="{ width: attentionPct('away_sec') + '%' }" />
+                </div>
+
                 <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
-                  <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 align-middle" /> فعال <b>{{ formatDurationShort(selectedDetail.attention.active_sec) }}</b></span>
-                  <span><span class="inline-block w-2 h-2 rounded-full bg-amber-400 align-middle" /> بیکار/خواندن <b>{{ formatDurationShort(selectedDetail.attention.idle_sec) }}</b></span>
-                  <span><span class="inline-block w-2 h-2 rounded-full bg-slate-300 align-middle" /> تب دیگر/صفحه قفل <b>{{ formatDurationShort(selectedDetail.attention.away_sec) }}</b></span>
-                  <span v-if="selectedDetail.attention.tab_switches > 0">بازگشت به تب: <b>{{ toFa(selectedDetail.attention.tab_switches) }} بار</b></span>
-                  <span v-if="selectedDetail.attention.unfocused_sec > 5">پنجره بی‌تمرکز: <b>{{ formatDurationShort(selectedDetail.attention.unfocused_sec) }}</b></span>
+                  <span title="زمان تعامل مستقیم کاربر (اسکرول، حرکت ماوس یا کلیک)">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 align-middle" /> فعال <b>{{ formatDurationShort(selectedDetail.attention.active_sec) }}</b> ({{ toFa(attentionPct('active_sec')) }}٪)
+                  </span>
+                  <span title="صفحه باز و قابل مشاهده بوده ولی ورودی جدیدی ثبت نشده (احتمالاً مطالعه)">
+                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 align-middle" /> بیکار/خواندن <b>{{ formatDurationShort(selectedDetail.attention.idle_sec) }}</b>
+                  </span>
+                  <span title="کاربر به تب دیگری رفته یا صفحه گوشی قفل بوده است">
+                    <span class="inline-block w-2 h-2 rounded-full bg-slate-300 align-middle" /> تب دیگر/قفل <b>{{ formatDurationShort(selectedDetail.attention.away_sec) }}</b>
+                  </span>
+                  <span v-if="selectedDetail.attention.tab_switches > 0" title="تعداد دفعات بازگشت کاربر به تب سایت">
+                    بازگشت به تب: <b>{{ toFa(selectedDetail.attention.tab_switches) }} بار</b>
+                  </span>
+                  <span v-if="selectedDetail.attention.unfocused_sec > 5" title="زمانی که پنجره مرورگر در پس‌زمینه بوده است">
+                    پنجره بی‌تمرکز: <b>{{ formatDurationShort(selectedDetail.attention.unfocused_sec) }}</b>
+                  </span>
                 </div>
               </div>
               <div v-else class="text-[10px] text-slate-400 px-1">
@@ -437,15 +526,58 @@
                 </div>
               </div>
 
-              <!-- Hardware & Device Specs -->
-              <div v-if="selectedDeviceSpecs.length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10px]">
-                <div
-                  v-for="spec in selectedDeviceSpecs"
-                  :key="spec.label"
-                  class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-1.5"
-                >
-                  <span class="text-slate-400 shrink-0">{{ spec.label }}</span>
-                  <span class="font-bold text-slate-800 truncate" :dir="spec.ltr ? 'ltr' : 'rtl'">{{ spec.value }}</span>
+              <!-- Grouped Hardware, Display & Network Specs (All deep data preserved + insightful badges & tooltips) -->
+              <div v-if="deviceSpecGroups.device.length > 0 || deviceSpecGroups.network.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <!-- Device & Display Card -->
+                <div v-if="deviceSpecGroups.device.length > 0" class="rounded-xl bg-slate-50/80 border border-slate-200/80 p-2.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10.5px] font-black text-slate-700">دستگاه و نمایشگر</span>
+                    <span
+                      v-if="hardwareTierBadge"
+                      class="px-1.5 py-0.5 rounded text-[9.5px] font-bold"
+                      :class="hardwareTierBadge.tone"
+                      :title="hardwareTierBadge.tooltip"
+                    >
+                      {{ hardwareTierBadge.label }}
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                    <div
+                      v-for="spec in deviceSpecGroups.device"
+                      :key="spec.label"
+                      class="px-2 py-1 rounded-lg bg-white border border-slate-200/70 flex items-center justify-between gap-1.5 min-w-0"
+                      :title="spec.tooltip || ''"
+                    >
+                      <span class="text-slate-400 shrink-0">{{ spec.label }}</span>
+                      <span class="font-bold text-slate-800 truncate" :dir="spec.ltr ? 'ltr' : 'rtl'">{{ spec.value }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Network & Locale Card -->
+                <div v-if="deviceSpecGroups.network.length > 0" class="rounded-xl bg-slate-50/80 border border-slate-200/80 p-2.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10.5px] font-black text-slate-700">شبکه و موقعیت</span>
+                    <span
+                      v-if="networkQualityBadge"
+                      class="px-1.5 py-0.5 rounded text-[9.5px] font-bold"
+                      :class="networkQualityBadge.tone"
+                      :title="networkQualityBadge.tooltip"
+                    >
+                      {{ networkQualityBadge.label }}
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                    <div
+                      v-for="spec in deviceSpecGroups.network"
+                      :key="spec.label"
+                      class="px-2 py-1 rounded-lg bg-white border border-slate-200/70 flex items-center justify-between gap-1.5 min-w-0"
+                      :title="spec.tooltip || ''"
+                    >
+                      <span class="text-slate-400 shrink-0">{{ spec.label }}</span>
+                      <span class="font-bold text-slate-800 truncate" :dir="spec.ltr ? 'ltr' : 'rtl'">{{ spec.value }}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -643,40 +775,189 @@ function browserFullLabel(v: UniqueVisitorSummary): string {
   return ver ? `${b} ${ver}` : b
 }
 
-const selectedDeviceSpecs = computed(() => {
+const deviceSpecGroups = computed(() => {
   const v = selectedDetail.value || selectedSummary.value
-  if (!v) return []
+  if (!v) return { device: [], network: [] }
   const m = v.device_meta || {}
-  const rows: Array<{ label: string; value: string; ltr?: boolean }> = []
+  const device: Array<{ label: string; value: string; ltr?: boolean; tooltip?: string }> = []
+  const network: Array<{ label: string; value: string; ltr?: boolean; tooltip?: string }> = []
+
   const model = m.model || guessAppleModel(v.user_agent, m.screen, m.dpr) || v.device?.model
-  if (model) rows.push({ label: 'مدل', value: model, ltr: true })
+  if (model) device.push({ label: 'مدل', value: model, ltr: true, tooltip: 'مدل تشخیص‌داده‌شده دستگاه کاربر' })
   const os = m.os || v.device?.os
   const osVer = m.os_version || v.device?.os_version
-  if (os) rows.push({ label: 'سیستم‌عامل', value: osVer ? `${os} ${osVer}` : os, ltr: true })
+  if (os) device.push({ label: 'سیستم‌عامل', value: osVer ? `${os} ${osVer}` : os, ltr: true, tooltip: 'سیستم‌عامل و نسخه گزارش‌شده مرورگر' })
   const br = m.browser || v.browser?.name
   const brVer = m.browser_version || v.browser?.version
-  if (br) rows.push({ label: 'مرورگر', value: brVer ? `${br} ${brVer}` : br, ltr: true })
-  if (m.memory_gb) rows.push({ label: 'رم', value: `${toFa(m.memory_gb)} GB` })
-  if (m.cpu_cores) rows.push({ label: 'پردازنده', value: `${toFa(m.cpu_cores)} هسته` })
-  if (m.screen) rows.push({ label: 'نمایشگر', value: m.screen, ltr: true })
-  if (m.viewport) rows.push({ label: 'پنجره', value: m.viewport, ltr: true })
-  if (m.dpr) rows.push({ label: 'DPR', value: `${toFa(m.dpr)}×` })
-  if (m.network) rows.push({ label: 'شبکه', value: m.network, ltr: true })
-  if (m.timezone) rows.push({ label: 'منطقه زمانی', value: m.timezone, ltr: true })
-  if (m.language) rows.push({ label: 'زبان', value: m.languages || m.language, ltr: true })
-  if (m.rtt_ms != null) rows.push({ label: 'تأخیر شبکه', value: `${toFa(m.rtt_ms)} ms` })
-  if (m.downlink_mbps != null) rows.push({ label: 'سرعت اینترنت', value: `${toFa(m.downlink_mbps)} Mbps` })
-  if (m.color_scheme) rows.push({ label: 'تم سیستم', value: m.color_scheme === 'dark' ? 'تیره' : 'روشن' })
-  if (m.orientation) rows.push({ label: 'جهت', value: m.orientation === 'landscape' ? 'افقی' : 'عمودی' })
-  if (m.standalone) rows.push({ label: 'حالت', value: 'نصب‌شده (PWA)' })
-  if (m.save_data) rows.push({ label: 'صرفه‌جویی داده', value: 'روشن' })
-  return rows
+  if (br) device.push({ label: 'مرورگر', value: brVer ? `${br} ${brVer}` : br, ltr: true, tooltip: 'نام و نسخه کامل مرورگر' })
+  if (m.memory_gb) device.push({ label: 'رم', value: `${toFa(m.memory_gb)} GB`, tooltip: 'حافظه رم تخمینی دستگاه (deviceMemory)' })
+  if (m.cpu_cores) device.push({ label: 'پردازنده', value: `${toFa(m.cpu_cores)} هسته`, tooltip: 'تعداد هسته‌های منطقی پردازنده' })
+  if (m.screen) device.push({ label: 'نمایشگر', value: m.screen, ltr: true, tooltip: 'رزولوشن کل صفحه‌نمایش دستگاه' })
+  if (m.viewport) {
+    let vpTip = 'اندازه پنجره قابل مشاهده مرورگر'
+    if (m.screen && m.viewport.includes('x') && m.screen.includes('x')) {
+      const [sw, sh] = m.screen.split('x').map(Number)
+      const [vw, vh] = m.viewport.split('x').map(Number)
+      if (sw > 0 && sh > 0 && vw > 0 && vh > 0) {
+        vpTip = `حدود ${toFa(Math.min(100, Math.round((vw / sw) * 100)))}٪ عرض و ${toFa(Math.min(100, Math.round((vh / sh) * 100)))}٪ ارتفاع نمایشگر`
+      }
+    }
+    device.push({ label: 'پنجره', value: m.viewport, ltr: true, tooltip: vpTip })
+  }
+  if (m.dpr) device.push({ label: 'DPR', value: `${toFa(m.dpr)}×`, tooltip: 'تراکم پیکسل نمایشگر (۱× عادی، ۲× یا ۳× باکیفیت/رتینا)' })
+  if (m.color_scheme) device.push({ label: 'تم سیستم', value: m.color_scheme === 'dark' ? 'تیره' : 'روشن', tooltip: 'ترجیح رنگ سیستم‌عامل کاربر' })
+  if (m.orientation) device.push({ label: 'جهت', value: m.orientation === 'landscape' ? 'افقی' : 'عمودی', tooltip: 'جهت‌گیری صفحه‌نمایش هنگام بازدید' })
+  if (m.standalone) device.push({ label: 'حالت', value: 'نصب‌شده (PWA)', tooltip: 'سایت به صورت اپلیکیشن نصب‌شده باز شده است' })
+
+  if (m.network) network.push({ label: 'شبکه', value: m.network, ltr: true, tooltip: 'نوع اتصال گزارش‌شده مرورگر (مثل 4g یا wifi)' })
+  if (m.rtt_ms != null) network.push({ label: 'تأخیر شبکه', value: `${toFa(m.rtt_ms)} ms`, tooltip: 'زمان رفت‌وبرگشت بسته (RTT)؛ زیر ۸۰ms سریع، ۸۰ تا ۲۰۰ms عادی و بالاتر کند است' })
+  if (m.downlink_mbps != null) network.push({ label: 'سرعت اینترنت', value: `${toFa(m.downlink_mbps)} Mbps`, tooltip: 'پهنای باند تقریبی دانلود کاربر بر حسب مگابیت بر ثانیه' })
+  if (m.timezone) network.push({ label: 'منطقه زمانی', value: m.timezone, ltr: true, tooltip: 'منطقه زمانی سیستم کاربر (برای تشخیص فیلترشکن مفید است)' })
+  if (m.language) network.push({ label: 'زبان', value: m.languages || m.language, ltr: true, tooltip: 'زبان‌های ترجیحی مرورگر کاربر' })
+  if (m.save_data) network.push({ label: 'صرفه‌جویی داده', value: 'روشن', tooltip: 'کاربر حالت ذخیره اینترنت (Data Saver) را فعال کرده است' })
+
+  return { device, network }
+})
+
+const hardwareTierBadge = computed(() => {
+  const v = selectedDetail.value || selectedSummary.value
+  const m = v?.device_meta || {}
+  const ram = Number(m.memory_gb || 0)
+  const cpu = Number(m.cpu_cores || 0)
+  if (!ram && !cpu) return null
+  if (ram >= 8 && cpu >= 6) return { label: 'قدرتمند', tone: 'bg-emerald-100 text-emerald-800', tooltip: 'سخت‌افزار رده‌بالا (رم ۸+ و ۶+ هسته)' }
+  if (ram >= 4 || cpu >= 4) return { label: 'متوسط', tone: 'bg-sky-100 text-sky-800', tooltip: 'سخت‌افزار استاندارد روزمره' }
+  return { label: 'اقتصادی', tone: 'bg-amber-100 text-amber-800', tooltip: 'دستگاه سبک‌تر؛ سرعت بارگذاری اهمیت بالایی دارد' }
+})
+
+const networkQualityBadge = computed(() => {
+  const v = selectedDetail.value || selectedSummary.value
+  const m = v?.device_meta || {}
+  const rtt = m.rtt_ms != null ? Number(m.rtt_ms) : null
+  const dl = m.downlink_mbps != null ? Number(m.downlink_mbps) : null
+  if (rtt === null && dl === null) return null
+  if ((rtt !== null && rtt <= 80) && (dl === null || dl >= 5)) {
+    return { label: 'سریع', tone: 'bg-emerald-100 text-emerald-800', tooltip: 'اتصال باکیفیت و پاسخ سریع' }
+  }
+  if ((rtt !== null && rtt <= 200) || (dl !== null && dl >= 1.5)) {
+    return { label: 'معمولی', tone: 'bg-amber-100 text-amber-800', tooltip: 'اتصال متوسط با تأخیر قابل قبول' }
+  }
+  return { label: 'کند', tone: 'bg-rose-100 text-rose-800', tooltip: 'اتصال کند یا ناپایدار' }
 })
 
 const attentionTotal = computed(() => {
   const a = selectedDetail.value?.attention
   if (!a) return 0
   return a.active_sec + a.idle_sec + a.away_sec
+})
+
+const avgSecPerPage = computed(() => {
+  const pages = Math.max(1, Number(selectedDetail.value?.total_pageviews || 1))
+  return Math.round(attentionTotal.value / pages)
+})
+
+const engagementInsight = computed(() => {
+  const total = attentionTotal.value
+  const active = Number(selectedDetail.value?.attention?.active_sec || 0)
+  const hasConv = Boolean(selectedSummary.value?.conversions?.length)
+  if (hasConv) return { label: 'تبدیل‌شده / گرم', tone: 'bg-emerald-100 text-emerald-800 border-emerald-200', tooltip: 'کاربر اقدام کلیدی (تماس، واتساپ، استعلام یا دانلود) انجام داده است' }
+  if (active >= 180 || total >= 240) return { label: 'درگیری عمیق', tone: 'bg-emerald-50 text-emerald-800 border-emerald-200', tooltip: 'بیش از ۳ دقیقه حضور فعال و بررسی دقیق سایت' }
+  if (active >= 45 || total >= 60) return { label: 'علاقه‌مند', tone: 'bg-sky-50 text-sky-800 border-sky-200', tooltip: 'بین ۴۵ ثانیه تا ۳ دقیقه مطالعه و بررسی' }
+  if (total >= 12) return { label: 'مرور کوتاه', tone: 'bg-amber-50 text-amber-800 border-amber-200', tooltip: 'بررسی کوتاه‌مدت (کمتر از ۱ دقیقه)' }
+  return { label: 'پرش سریع', tone: 'bg-rose-50 text-rose-800 border-rose-200', tooltip: 'کمتر از ۱۲ ثانیه حضور (احتمال خروج سریع)' }
+})
+
+function pieSlicePath(cx: number, cy: number, r: number, startFrac: number, endFrac: number): string {
+  const startAngle = startFrac * Math.PI * 2 - Math.PI / 2
+  const endAngle = endFrac * Math.PI * 2 - Math.PI / 2
+  const x1 = cx + r * Math.cos(startAngle)
+  const y1 = cy + r * Math.sin(startAngle)
+  const x2 = cx + r * Math.cos(endAngle)
+  const y2 = cy + r * Math.sin(endAngle)
+  const largeArc = endFrac - startFrac > 0.5 ? 1 : 0
+  return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`
+}
+
+const MAX_PIZZA_PIES = 12
+
+const attentionClockPies = computed(() => {
+  const a = selectedDetail.value?.attention
+  if (!a) return []
+  const queue: Array<{ key: 'active' | 'idle' | 'away'; sec: number; color: string }> = [
+    { key: 'active', sec: Math.max(0, Math.round(Number(a.active_sec || 0))), color: '#10b981' },
+    { key: 'idle', sec: Math.max(0, Math.round(Number(a.idle_sec || 0))), color: '#f59e0b' },
+    { key: 'away', sec: Math.max(0, Math.round(Number(a.away_sec || 0))), color: '#cbd5e1' }
+  ]
+  const totalSec = queue.reduce((s, q) => s + q.sec, 0)
+  if (totalSec === 0) {
+    return [{
+      index: 0,
+      segments: [],
+      shortLabel: '۰ ثانیه',
+      tooltip: 'هنوز زمان حضوری ثبت نشده است'
+    }]
+  }
+
+  const totalMinutes = Math.ceil(totalSec / 60)
+  const pieCount = Math.min(MAX_PIZZA_PIES, totalMinutes)
+  const pies: Array<{
+    index: number
+    segments: Array<{ full: boolean; d: string; color: string }>
+    shortLabel: string
+    tooltip: string
+  }> = []
+
+  let qIdx = 0
+  let qRem = queue[0].sec
+
+  for (let m = 0; m < pieCount; m++) {
+    let used = 0
+    let activeM = 0
+    let idleM = 0
+    let awayM = 0
+    const segments: Array<{ full: boolean; d: string; color: string }> = []
+
+    while (used < 60 && qIdx < queue.length) {
+      if (qRem <= 0) {
+        qIdx++
+        if (qIdx < queue.length) qRem = queue[qIdx].sec
+        continue
+      }
+      const take = Math.min(60 - used, qRem)
+      const startFrac = used / 60
+      const endFrac = (used + take) / 60
+      const item = queue[qIdx]
+      if (item.key === 'active') activeM += take
+      else if (item.key === 'idle') idleM += take
+      else awayM += take
+
+      segments.push({
+        full: take >= 60,
+        d: take >= 60 ? '' : pieSlicePath(16, 16, 12, startFrac, endFrac),
+        color: item.color
+      })
+      used += take
+      qRem -= take
+    }
+
+    const parts: string[] = []
+    if (activeM > 0) parts.push(`${toFa(activeM)}ث فعال`)
+    if (idleM > 0) parts.push(`${toFa(idleM)}ث بیکار`)
+    if (awayM > 0) parts.push(`${toFa(awayM)}ث تب دیگر`)
+
+    pies.push({
+      index: m,
+      segments,
+      shortLabel: `دقیقه ${toFa(m + 1)}: ${toFa(used)}ث`,
+      tooltip: `دقیقه ${toFa(m + 1)} (${parts.join(' · ')})`
+    })
+  }
+  return pies
+})
+
+const attentionOverflowMinutes = computed(() => {
+  const totalMinutes = Math.ceil(attentionTotal.value / 60)
+  return Math.max(0, totalMinutes - MAX_PIZZA_PIES)
 })
 
 function attentionPct(key: 'active_sec' | 'idle_sec' | 'away_sec'): number {
