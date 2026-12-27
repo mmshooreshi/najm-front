@@ -286,83 +286,90 @@
 
     <!-- TAB 1: OVERVIEW & ACQUISITION -->
     <template v-if="activeTab === 'overview'">
-      <!-- Executive KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <!-- Compact Rich Executive KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
         <!-- 1. Total Sessions -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-600">کل نشست‌ها</span>
-            <AdminIcon name="users" class="w-4 h-4 text-emerald-700" />
+        <div class="px-3.5 py-3 rounded-xl bg-white border border-slate-200/90 flex flex-col justify-between shadow-2xs">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-600">کل نشست‌ها</span>
+            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <AdminIcon name="users" class="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-emerald-700">
+          <div class="flex items-baseline justify-between gap-1 mt-1.5">
+            <span class="text-xl font-black font-mono text-emerald-700 tabular-nums">
               {{ formatFaNumber(stats.total_sessions) }}
             </span>
-            <span class="text-xs text-slate-500">نشست</span>
+            <span class="text-[10px] font-bold text-slate-400">{{ formatFaNumber(stats.unique_visitors ?? stats.total_sessions) }} شخص</span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">بازدیدهای واقعی ثبت‌شده در این بازه</p>
         </div>
 
         <!-- 2. Pageviews -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-600">بازدید صفحات</span>
-            <AdminIcon name="eye" class="w-4 h-4 text-sky-700" />
+        <div class="px-3.5 py-3 rounded-xl bg-white border border-slate-200/90 flex flex-col justify-between shadow-2xs">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-600">بازدید صفحات</span>
+            <span class="w-6 h-6 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+              <AdminIcon name="eye" class="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-sky-700">
+          <div class="flex items-baseline justify-between gap-1 mt-1.5">
+            <span class="text-xl font-black font-mono text-sky-700 tabular-nums">
               {{ formatFaNumber(stats.total_pageviews) }}
             </span>
-            <span class="text-xs text-slate-500">صفحه</span>
+            <span class="text-[10px] font-bold text-slate-400 tabular-nums">
+              {{ stats.total_sessions ? formatFaNumber(Math.round((stats.total_pageviews / stats.total_sessions) * 10) / 10) : '۰' }} ص/نشست
+            </span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">
-            میانگین {{ stats.total_sessions ? formatFaNumber(Math.round((stats.total_pageviews / stats.total_sessions) * 10) / 10) : '۰' }} صفحه/کاربر
-          </p>
         </div>
 
         <!-- 3. Bounce Rate -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-600">نرخ پرش</span>
-            <AdminIcon name="chart-pie" class="w-4 h-4 text-amber-700" />
-          </div>
-          <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-amber-700">
-              {{ formatFaNumber(stats.bounce_rate_pct) }}٪
+        <div class="px-3.5 py-3 rounded-xl bg-white border border-slate-200/90 flex flex-col justify-between shadow-2xs">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-600">نرخ پرش</span>
+            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <AdminIcon name="chart-pie" class="w-3.5 h-3.5" />
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">زیر ۱۰ ثانیه و بدون تعامل بعدی</p>
+          <div class="flex items-baseline justify-between gap-1 mt-1.5">
+            <span class="text-xl font-black font-mono text-amber-700 tabular-nums">
+              {{ formatFaNumber(stats.bounce_rate_pct) }}٪
+            </span>
+            <span class="text-[10px] font-bold text-slate-400">زیر ۱۰ ثانیه</span>
+          </div>
         </div>
 
         <!-- 4. Avg Duration -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-500">میانگین ماندگاری</span>
-            <AdminIcon name="clock" class="w-4 h-4 text-purple-700" />
-          </div>
-          <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-purple-700">
-              {{ formatDurationFa(stats.avg_duration_sec) }}
+        <div class="px-3.5 py-3 rounded-xl bg-white border border-slate-200/90 flex flex-col justify-between shadow-2xs">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-600">میانگین ماندگاری</span>
+            <span class="w-6 h-6 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
+              <AdminIcon name="clock" class="w-3.5 h-3.5" />
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">زمان سپری‌شده در وب‌سایت</p>
+          <div class="flex items-baseline justify-between gap-1 mt-1.5">
+            <span class="text-xl font-black font-mono text-purple-700 tabular-nums">
+              {{ formatDurationFa(stats.avg_duration_sec) }}
+            </span>
+            <span class="text-[10px] font-bold text-slate-400">در سایت</span>
+          </div>
         </div>
 
         <!-- 5. Conversion & Returning Pulse -->
-        <div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between shadow-xs col-span-2 lg:col-span-1">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-slate-500">تبدیل و بازگشت</span>
-            <AdminIcon name="sparkles" class="w-4 h-4 text-teal-700" />
+        <div class="px-3.5 py-3 rounded-xl bg-white border border-slate-200/90 flex flex-col justify-between shadow-2xs col-span-2 lg:col-span-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-600">تبدیل و بازگشت</span>
+            <span class="w-6 h-6 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+              <AdminIcon name="sparkles" class="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div class="flex items-baseline gap-1.5 mt-2">
-            <span class="text-2xl font-bold font-mono text-teal-700">
+          <div class="flex items-baseline justify-between gap-1 mt-1.5">
+            <span class="text-xl font-black font-mono text-teal-700 tabular-nums">
               {{ formatFaNumber(stats.conversion_funnel?.[3]?.percentage ?? 0) }}٪
             </span>
-            <span class="text-xs text-slate-500">نرخ تبدیل</span>
+            <span class="text-[10px] font-bold text-slate-400 tabular-nums">
+              {{ formatFaNumber(stats.returning_rate_pct ?? 0) }}٪ بازگشتی
+            </span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">
-            {{ formatFaNumber(stats.unique_visitors ?? stats.total_sessions) }} شخص · {{ formatFaNumber(stats.returning_rate_pct ?? 0) }}٪ بازگشتی
-          </p>
         </div>
       </div>
 
@@ -373,34 +380,34 @@
       />
 
       <!-- Traffic Channels & Devices -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <!-- Traffic Sources Breakdown -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+        <div class="p-3.5 md:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <AdminIcon name="globe" class="w-4 h-4 text-emerald-700" />
-              <h3 class="text-sm font-bold text-slate-900">منابع و کانال‌های ورودی</h3>
+              <h3 class="text-xs md:text-sm font-black text-slate-900">منابع و کانال‌های ورودی</h3>
             </div>
-            <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber(stats.source_breakdown?.length || 0) }} کانال</span>
+            <span class="text-[11px] text-slate-500 font-mono">{{ formatFaNumber(stats.source_breakdown?.length || 0) }} کانال</span>
           </div>
 
-          <div v-if="!stats.source_breakdown || stats.source_breakdown.length === 0" class="py-8 text-center text-xs text-slate-500">
+          <div v-if="!stats.source_breakdown || stats.source_breakdown.length === 0" class="py-5 text-center text-xs text-slate-400">
             هنوز داده‌ای برای کانال‌های ورودی در این بازه ثبت نشده است.
           </div>
-          <div v-else class="space-y-3">
+          <div v-else class="space-y-2">
             <div
               v-for="src in stats.source_breakdown"
               :key="src.type"
-              class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"
+              class="px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1.5"
             >
-              <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center justify-between text-[11px]">
                 <span class="font-bold text-slate-800">{{ src.label }}</span>
-                <div class="flex items-center gap-2 font-mono">
-                  <span class="text-emerald-700 font-bold">{{ formatFaNumber(src.count) }} ورود</span>
-                  <span class="text-slate-500">({{ formatFaNumber(src.percentage) }}٪)</span>
+                <div class="flex items-center gap-1.5 font-mono tabular-nums">
+                  <span class="text-emerald-700 font-bold">{{ formatFaNumber(src.count) }}</span>
+                  <span class="text-slate-400">({{ formatFaNumber(src.percentage) }}٪)</span>
                 </div>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="w-full h-1.5 rounded-full bg-slate-200/70 overflow-hidden">
                 <div
                   class="h-full rounded-full transition-all duration-500"
                   :class="getSourceColor(src.type)"
@@ -410,18 +417,18 @@
             </div>
 
             <!-- Exact UTM / Referrer Sources -->
-            <div v-if="stats.utm_sources && stats.utm_sources.length > 0" class="pt-3 border-t border-slate-100 space-y-2">
-              <div class="text-xs font-bold text-slate-600">منابع دقیق ثبت‌شده (UTM / Referrer):</div>
-              <div class="flex flex-wrap gap-2">
+            <div v-if="stats.utm_sources && stats.utm_sources.length > 0" class="pt-2 border-t border-slate-100 space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-600">منابع دقیق (UTM / Referrer):</div>
+              <div class="flex flex-wrap gap-1.5">
                 <button
                   v-for="u in stats.utm_sources"
                   :key="u.name"
                   type="button"
                   @click="onFilterUtm(u.name); switchTab('journeys')"
-                  class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-najmgreen text-xs font-bold text-slate-800 flex items-center gap-2 cursor-pointer transition"
+                  class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-najmgreen text-[11px] font-bold text-slate-800 flex items-center gap-1.5 cursor-pointer transition"
                 >
                   <span class="font-mono" dir="ltr">{{ u.name }}</span>
-                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px]">{{ formatFaNumber(u.count) }}</span>
+                  <span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px]">{{ formatFaNumber(u.count) }}</span>
                 </button>
               </div>
             </div>
@@ -429,19 +436,19 @@
         </div>
 
         <!-- Devices & Browsers Breakdown -->
-        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+        <div class="p-3.5 md:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <AdminIcon name="desktop" class="w-4 h-4 text-sky-700" />
-              <h3 class="text-sm font-bold text-slate-900">دستگاه‌ها و مرورگرهای بازدیدکنندگان</h3>
+              <h3 class="text-xs md:text-sm font-black text-slate-900">دستگاه‌ها و مرورگرهای بازدیدکنندگان</h3>
             </div>
-            <span class="text-xs text-slate-500 font-mono">{{ formatFaNumber(stats.device_breakdown?.length || 0) }} دستگاه</span>
+            <span class="text-[11px] text-slate-500 font-mono">{{ formatFaNumber(stats.device_breakdown?.length || 0) }} دستگاه</span>
           </div>
 
-          <div v-if="!stats.device_breakdown || stats.device_breakdown.length === 0" class="py-8 text-center text-xs text-slate-500">
+          <div v-if="!stats.device_breakdown || stats.device_breakdown.length === 0" class="py-5 text-center text-xs text-slate-400">
             داده‌ای برای دستگاه‌ها ثبت نشده است.
           </div>
-          <div v-else class="space-y-3">
+          <div v-else class="space-y-2">
             <div
               v-for="dev in stats.device_breakdown"
               :key="dev.device"
