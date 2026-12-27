@@ -229,24 +229,24 @@
       </div>
     </div>
 
-    <!-- Line 2: Folders + Quick Filters + Color Labels (Single Compact Bar) -->
-    <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-nowrap">
+    <!-- Line 2: Folders + Quick Filters + Color Labels (Strictly 1 line on desktop) -->
+    <div class="flex items-center justify-between gap-2 px-0.5 overflow-x-auto no-scrollbar flex-nowrap">
+      <div class="flex items-center gap-1 flex-nowrap shrink-0">
         <button
           v-for="f in folderTabs"
           :key="f.role"
           type="button"
           @click="selectFolder(f.role)"
-          class="h-8 px-2.5 rounded-lg text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          class="h-7 px-2 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
           :class="activeFolder === f.role
             ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
             : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'"
         >
-          <AdminIcon :name="f.icon" class="w-3.5 h-3.5" />
+          <AdminIcon :name="f.icon" class="w-3 h-3" />
           <span>{{ f.label }}</span>
           <span
             v-if="getFolderCount(f.role) > 0"
-            class="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold"
+            class="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold"
             :title="f.role !== 'drafts' ? `خوانده‌نشده: ${formatFaCount(getFolderUnread(f.role))} از ${formatFaCount(getFolderCount(f.role))}` : `تعداد کل: ${formatFaCount(getFolderCount(f.role))}`"
           >
             <span
@@ -266,10 +266,10 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+      <div class="flex items-center gap-1 flex-nowrap shrink-0">
         <button
           @click="unreadOnly = !unreadOnly"
-          class="h-7 px-2.5 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+          class="h-7 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
           :class="unreadOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'"
         >
           <span>خوانده‌نشده</span>
@@ -283,8 +283,9 @@
         </button>
         <button
           @click="starredOnly = !starredOnly"
-          class="h-7 px-2.5 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+          class="h-7 px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
           :class="starredOnly ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-600 hover:bg-amber-50/50'"
+          title="نشان‌دار"
         >
           <svg
             viewBox="0 0 24 24"
@@ -297,19 +298,18 @@
           >
             <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3z" />
           </svg>
-          <span>نشان‌دار</span>
+          <span class="hidden xl:inline">نشان‌دار</span>
         </button>
         <button
           @click="loadInbox(false)"
           :disabled="loadingInbox"
-          class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1 active:scale-95 disabled:opacity-70"
+          class="h-7 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1 active:scale-95 disabled:opacity-70"
           title="بروزرسانی دستی (بررسی خودکار هر ۲۰ ثانیه فعال است)"
         >
           <AdminIcon name="refresh" class="w-3 h-3 text-najmgreen" :class="loadingInbox || silentRefreshing ? 'animate-spin' : ''" />
-          <span class="hidden sm:inline">{{ loadingInbox ? 'دریافت...' : 'بروزرسانی' }}</span>
         </button>
 
-        <span class="w-px h-4 bg-slate-200 mx-0.5 hidden md:inline-block" />
+        <span class="w-px h-4 bg-slate-200 mx-0.5" />
 
         <button
           v-for="lbl in mailLabelCatalog"
@@ -325,8 +325,8 @@
       </div>
     </div>
 
-    <!-- Inbox + Reader Split (Maximized viewport height for email focus) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100dvh-10.5rem)] lg:min-h-[580px]">
+    <!-- Inbox + Reader Split (Fits 100% inside desktop viewport with zero outer scroll) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100dvh-14.25rem)] lg:min-h-[400px]">
       <!-- Message List (on mobile hidden when a thread is open) -->
       <div
         class="lg:col-span-4 rounded-3xl bg-white border border-slate-200 overflow-hidden flex-col min-h-[420px] lg:min-h-0 lg:h-full"
