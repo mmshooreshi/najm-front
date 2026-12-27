@@ -4,7 +4,7 @@
     <transition name="search-fade">
       <div
         v-if="visible"
-        class="fixed inset-0 z-100 flex flex-col items-center justify-start p-3 sm:p-6 sm:pt-16 bg-black/60 backdrop-blur-md overflow-hidden"
+        class="fixed inset-0 z-[100] flex flex-col items-center justify-start p-3 sm:p-6 sm:pt-16 bg-black/60 backdrop-blur-md overflow-hidden"
         @click.self="handleClose"
       >
         <!-- Modal Card Container -->
@@ -226,7 +226,7 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
-const { language } = useLocale()
+const { language, localePath } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const {
@@ -251,7 +251,8 @@ watch(
         inputRef.value?.focus()
       })
     }
-  }
+  },
+  { immediate: true }
 )
 
 const categoryList = computed(() => {
@@ -409,7 +410,7 @@ function handleNavigate(title?: string, url?: string) {
 
   emit('close')
   if (url) {
-    router.push(url)
+    router.push(localePath(url))
   }
 }
 
