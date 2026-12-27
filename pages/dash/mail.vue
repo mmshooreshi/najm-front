@@ -991,6 +991,117 @@
       </div>
     </div>
 
+    <!-- Quick Templates & Auto-Signature Editor Modal -->
+    <div
+      v-if="templatesModalOpen"
+      class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+      @click.self="templatesModalOpen = false"
+    >
+      <div class="w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 shrink-0">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">ویرایش قالب‌های آماده و امضای خودکار</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">برای صندوق <span dir="ltr" class="font-mono text-najmgreen">{{ compose.from || activeMailbox }}</span></p>
+          </div>
+          <button
+            type="button"
+            @click="templatesModalOpen = false"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+          >
+            بستن
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <!-- Auto Signature -->
+          <div class="space-y-1.5 rounded-xl bg-slate-50/80 border border-slate-200 p-3">
+            <label class="text-xs font-bold text-slate-800 block">امضای خودکار ایمیل</label>
+            <textarea
+              v-model="signatureDraft"
+              rows="2"
+              placeholder="با احترام،&#10;مجتمع چاپ و بسته‌بندی نجم | ۰۲۱-۶۶۷۹۷۹۱۱"
+              class="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs leading-relaxed focus:border-najmgreen focus:outline-none"
+            />
+          </div>
+
+          <!-- Templates List -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">قالب‌های پاسخ سریع</span>
+              <button
+                type="button"
+                @click="addTemplateDraft"
+                class="h-7 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+              >
+                <AdminIcon name="plus" class="w-3 h-3" />
+                <span>افزودن قالب</span>
+              </button>
+            </div>
+
+            <div v-if="!templatesDraft.length" class="text-center py-4 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+              قالبی تعریف نشده است. روی «افزودن قالب» بزنید.
+            </div>
+
+            <div
+              v-for="(tpl, idx) in templatesDraft"
+              :key="tpl.id || idx"
+              class="rounded-xl border border-slate-200 bg-white p-3 space-y-2"
+            >
+              <div class="flex items-center gap-2">
+                <input
+                  v-model="tpl.title"
+                  type="text"
+                  placeholder="عنوان دکمه (مثلاً: ارسال پیش‌فاکتور)"
+                  class="flex-1 h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-base sm:text-xs font-bold text-slate-900 focus:border-najmgreen focus:outline-none"
+                />
+                <button
+                  type="button"
+                  @click="removeTemplateDraft(idx)"
+                  class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center shrink-0 cursor-pointer"
+                  title="حذف قالب"
+                >
+                  <AdminIcon name="trash" class="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <input
+                v-model="tpl.subject"
+                type="text"
+                placeholder="موضوع پیش‌فرض ایمیل"
+                class="w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-800 focus:border-najmgreen focus:outline-none"
+              />
+              <textarea
+                v-model="tpl.body"
+                rows="3"
+                placeholder="متن قالب ایمیل..."
+                class="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-base sm:text-xs leading-relaxed text-slate-800 focus:border-najmgreen focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-4 py-3 border-t border-slate-100 bg-slate-50/70 shrink-0">
+          <span class="text-[11px] text-emerald-700 font-semibold">{{ templatesFeedback }}</span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="templatesModalOpen = false"
+              class="h-9 px-3.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              انصراف
+            </button>
+            <button
+              type="button"
+              :disabled="savingTemplates"
+              @click="saveTemplatesAndSignature"
+              class="h-9 px-4 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              {{ savingTemplates ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Spacious Rich-Text Compose Modal -->
     <!-- Rich Compose Modal -->
     <div
@@ -1263,7 +1374,7 @@
               <div class="flex flex-wrap items-center gap-1.5">
                 <button
                   v-for="tpl in mailTemplates"
-                  :key="tpl.title"
+                  :key="tpl.id || tpl.title"
                   type="button"
                   @click="applyMailTemplate(tpl)"
                   class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer"
@@ -1279,6 +1390,15 @@
                     : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'"
                 >
                   {{ includeSignature ? '✓ امضای خودکار' : '+ افزودن امضا' }}
+                </button>
+                <button
+                  type="button"
+                  @click="openTemplatesModal"
+                  title="ویرایش قالب‌های آماده و امضای خودکار"
+                  aria-label="ویرایش قالب‌های آماده و امضای خودکار"
+                  class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-najmgreen border border-slate-200 flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <AdminIcon name="edit" class="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -1301,14 +1421,24 @@
               :dir="composeDir"
             >
               <div class="text-xs text-slate-400 leading-relaxed whitespace-pre-line select-none">{{ activeSignatureText }}</div>
-              <button
-                type="button"
-                @click="includeSignature = false; syncEditorBody()"
-                class="text-[11px] text-slate-400 hover:text-rose-600 font-bold shrink-0 cursor-pointer"
-                title="حذف امضا از این ایمیل"
-              >
-                حذف
-              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  @click="openTemplatesModal"
+                  class="text-[11px] text-slate-500 hover:text-najmgreen font-bold cursor-pointer"
+                  title="ویرایش امضای خودکار"
+                >
+                  ویرایش
+                </button>
+                <button
+                  type="button"
+                  @click="includeSignature = false; syncEditorBody()"
+                  class="text-[11px] text-slate-400 hover:text-rose-600 font-bold cursor-pointer"
+                  title="حذف امضا از این ایمیل"
+                >
+                  حذف
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1631,18 +1761,95 @@ const activeSignatureText = computed(() => {
   )
 })
 
-const mailTemplates = [
+const DEFAULT_MAIL_TEMPLATES = [
   {
+    id: 'proforma',
     title: 'ارسال پیش‌فاکتور',
     subject: 'ارسال پیش‌فاکتور چاپ و بسته‌بندی — چاپ نجم',
     body: 'سلام و وقت بخیر،\nپیش‌فاکتور سفارش بسته‌بندی درخواستی شما بر اساس تیراژ و متریال مشخص‌شده آماده گردیده است.\nلطفاً پس از بررسی، جهت تایید نهایی با واحد فروش در ارتباط باشید.'
   },
   {
+    id: 'inquiry',
     title: 'پاسخ استعلام',
     subject: 'پاسخ استعلام قیمت و زمان تحویل — چاپ نجم',
     body: 'سلام و احترام،\nدرخواست شما در مجتمع چاپ و بسته‌بندی نجم بررسی شد. همکاران ما جهت هماهنگی جزئیات فنی و ارسال نمونه با شما تماس خواهند گرفت.'
   }
 ]
+
+const mailTemplates = ref<Array<{ id: string; title: string; subject: string; body: string }>>(
+  DEFAULT_MAIL_TEMPLATES.map((t) => ({ ...t }))
+)
+
+const templatesModalOpen = ref(false)
+const savingTemplates = ref(false)
+const templatesFeedback = ref('')
+const signatureDraft = ref('')
+const templatesDraft = ref<Array<{ id: string; title: string; subject: string; body: string }>>([])
+
+function openTemplatesModal() {
+  templatesFeedback.value = ''
+  const targetMb = compose.from || activeMailbox.value
+  signatureDraft.value =
+    config.mailboxConfigs?.[targetMb]?.signature ||
+    'با احترام،\nمجتمع چاپ و بسته‌بندی نجم | ۰۲۱-۶۶۷۹۷۹۱۱'
+  templatesDraft.value = mailTemplates.value.map((t) => ({ ...t }))
+  templatesModalOpen.value = true
+}
+
+function addTemplateDraft() {
+  templatesDraft.value.push({
+    id: `tpl-${Date.now()}`,
+    title: '',
+    subject: '',
+    body: ''
+  })
+}
+
+function removeTemplateDraft(idx: number) {
+  templatesDraft.value.splice(idx, 1)
+}
+
+async function saveTemplatesAndSignature() {
+  savingTemplates.value = true
+  templatesFeedback.value = ''
+  const targetMb = compose.from || activeMailbox.value
+  const cleanedTemplates = templatesDraft.value
+    .map((t, i) => ({
+      id: t.id || `tpl-${Date.now()}-${i}`,
+      title: (t.title || '').trim(),
+      subject: (t.subject || '').trim(),
+      body: t.body || ''
+    }))
+    .filter((t) => t.title.length > 0)
+  try {
+    const res: any = await $fetch('/api/admin/mail/config', {
+      method: 'POST',
+      body: {
+        templates: cleanedTemplates,
+        mailboxConfigs: {
+          [targetMb]: {
+            displayName: config.mailboxConfigs?.[targetMb]?.displayName || '',
+            signature: signatureDraft.value
+          }
+        }
+      }
+    })
+    if (res?.ok) {
+      mailTemplates.value = cleanedTemplates.map((t) => ({ ...t }))
+      await loadConfig()
+      syncEditorBody()
+      templatesFeedback.value = 'ذخیره شد.'
+      setTimeout(() => {
+        templatesModalOpen.value = false
+        templatesFeedback.value = ''
+      }, 450)
+    }
+  } catch {
+    templatesFeedback.value = 'خطا در ذخیره تغییرات.'
+  } finally {
+    savingTemplates.value = false
+  }
+}
 
 function formatMailDate(iso?: string) {
   if (!iso) return ''
@@ -1667,6 +1874,14 @@ async function loadConfig() {
     const res: any = await $fetch('/api/admin/mail/config')
     if (res?.ok && res.config) {
       Object.assign(config, res.config)
+      if (Array.isArray(res.config.templates)) {
+        mailTemplates.value = res.config.templates.map((t: any, i: number) => ({
+          id: t.id || `tpl-${i}`,
+          title: t.title || '',
+          subject: t.subject || '',
+          body: t.body || ''
+        }))
+      }
       if (!config.mailboxes.includes(activeMailbox.value)) {
         activeMailbox.value = res.config.primaryEmail || 'info@chapenajm.com'
       }

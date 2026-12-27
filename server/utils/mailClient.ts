@@ -8,6 +8,13 @@ export interface MailboxOverride {
   signature?: string
 }
 
+export interface MailTemplate {
+  id: string
+  title: string
+  subject: string
+  body: string
+}
+
 export interface MailSystemConfig {
   jmapUrl: string
   webmailUrl: string
@@ -17,6 +24,7 @@ export interface MailSystemConfig {
   password: string
   mailboxes: string[]
   mailboxConfigs?: Record<string, MailboxOverride>
+  templates?: MailTemplate[]
 }
 
 const CONFIG_PATH = path.resolve(process.cwd(), '.data', 'mail_config.json')
@@ -73,7 +81,8 @@ function mergeMailConfigs(current: MailSystemConfig, cfg: Partial<MailSystemConf
     ...(cfg || {}),
     password: cfg.password !== undefined && cfg.password !== '' ? cfg.password : current.password,
     mailboxes: Array.isArray(cfg.mailboxes) && cfg.mailboxes.length > 0 ? cfg.mailboxes : current.mailboxes,
-    mailboxConfigs: mergedOverrides
+    mailboxConfigs: mergedOverrides,
+    templates: Array.isArray(cfg.templates) ? cfg.templates : current.templates
   }
 }
 
