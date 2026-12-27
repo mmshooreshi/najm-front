@@ -117,7 +117,7 @@
         </div>
 
         <!-- Board of Directors Showcase -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           <div v-for="(person, pIdx) in (ui?.team || defaultTeam)" :key="pIdx" class="relative space-y-3 group">
             <!-- Team Member Action [+] / [-] -->
             <AdminArrayItemActions path="team" :index="pIdx" />
@@ -315,7 +315,7 @@ function avifTeamImage(src?: string): string {
 const defaultTeam = [
   {
     role: 'رئیس هیئت مدیره',
-    title: 'حاج آقا غفاری',
+    title: 'صمد غفاری',
     desc: '',
     image: ''
   },
