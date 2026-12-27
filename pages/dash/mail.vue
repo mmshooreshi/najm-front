@@ -1528,9 +1528,12 @@ function selectFolder(role: FolderRole) {
 }
 
 function selectMessage(msg: any) {
-  if (!msg || selectedMessage.value?.id === msg.id) return
-  messageSwitching.value = false
-  selectedMessage.value = msg
+  if (!msg) return
+  const alreadySelected = selectedMessage.value?.id === msg.id
+  if (!alreadySelected) {
+    messageSwitching.value = false
+    selectedMessage.value = msg
+  }
   if (msg.unread && activeFolder.value !== 'drafts') {
     runMailAction(msg, 'read', true)
   }

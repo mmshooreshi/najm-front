@@ -666,7 +666,7 @@ export async function updateEmailActionViaJmap(
       else if (action === 'label_add' && label) updatePatch[`keywords/najm:${label}`] = true
       else if (action === 'label_remove' && label) updatePatch[`keywords/najm:${label}`] = null
 
-      await $fetch(apiUrl, {
+      const updRes: any = await $fetch(apiUrl, {
         method: 'POST',
         headers,
         timeout: 5500,
@@ -686,7 +686,12 @@ export async function updateEmailActionViaJmap(
           ]
         }
       })
-      return { ok: true }
+      const setResp = updRes?.methodResponses?.[0]?.[1]
+      if (setResp?.notUpdated?.[emailId]) {
+        const reason = setResp.notUpdated[emailId]?.description || setResp.notUpdated[emailId]?.type || 'unknown'
+        return { ok: false, error: `به‌روزرسانی ایمیل توسط سرور رد شد: ${reason}` }
+      }
+      return { ok: true, updated: Boolean(setResp?.updated && Object.prototype.hasOwnProperty.call(setResp.updated, emailId)) }
     }
 
     let restoreRole = 'inbox'

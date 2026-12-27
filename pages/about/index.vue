@@ -324,7 +324,8 @@ function avifTeamImage(src?: string): string {
   if (
     src === '/images/about/person-1.png' ||
     src === '/images/about/person-2.png' ||
-    src === '/images/about/person-3.png'
+    src === '/images/about/person-3.png' ||
+    src === '/images/about/person-4.png'
   ) {
     return src.replace(/\.png$/i, '.avif')
   }
@@ -332,12 +333,6 @@ function avifTeamImage(src?: string): string {
 }
 
 const defaultTeam = [
-  {
-    role: 'رئیس هیئت مدیره',
-    title: 'صمد غفاری',
-    desc: '',
-    image: ''
-  },
   {
     role: 'مدیرعامل',
     title: 'مسعود درویش‌توانگر',
@@ -349,6 +344,12 @@ const defaultTeam = [
     title: 'سعید درویش‌توانگر',
     desc: '',
     image: '/images/about/person-2.png'
+  },
+  {
+    role: 'رئیس هیئت مدیره',
+    title: 'عبدالصمد غفاری',
+    desc: '',
+    image: '/images/about/person-4.png'
   },
   {
     role: 'نایب رئیس هیئت مدیره',
