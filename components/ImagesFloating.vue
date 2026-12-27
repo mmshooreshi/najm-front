@@ -26,13 +26,13 @@
           :style="getInitialHoverLayerStyle(image)"
         >
           <InlineSvgMask
-            v-memotion-pop-pop="{ delay: (index + 5) % 5 * 0.1, duration: 0.4 }"
+            v-memotion-pop-pop="{ delay: (index + 5) % 5 * 0.1, duration: 0.4, disabled: index < 5 }"
             :height="image.height"
             :width="image.width"
             :priority="index === 1"
             :eager="index < 4"
             :alt="image.name ? `نمونه بسته‌بندی ${image.name}` : 'نمونه جعبه و بسته‌بندی مقوایی'"
-            class="float-pop-initial"
+            :class="index < 5 ? 'opacity-100' : 'float-pop-initial'"
             :src="`/images/${image.src}`"
             @hover="() => handleElementHover(image)"
             @leave="() => resetElement(image)"

@@ -824,12 +824,12 @@
                   v-if="isThreadMsgExpanded(tm.id, tIdx === activeThreadMessages.length - 1)"
                   class="px-4 pb-4 pt-1 border-t border-slate-100 space-y-3"
                 >
-                  <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2" dir="ltr">
-                    <span>From: {{ tm.fromEmail || tm.from }}</span>
-                    <span v-if="tm.to">→ {{ tm.to }}</span>
-                    <span v-if="tm.cc">· CC: {{ tm.cc }}</span>
+                  <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 select-text" dir="ltr">
+                    <span class="select-text">From: {{ tm.fromEmail || tm.from }}</span>
+                    <span v-if="tm.to" class="select-text">→ {{ tm.to }}</span>
+                    <span v-if="tm.cc" class="select-text">· CC: {{ tm.cc }}</span>
                   </div>
-                  <div class="text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap cursor-text">
+                  <div class="text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap select-text cursor-text">
                     {{ tm.body || tm.preview }}
                   </div>
                   <div v-if="tm.attachments?.length" class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2 select-none">
@@ -866,7 +866,7 @@
 
             <!-- Single-message clean view -->
             <template v-else>
-              <div class="py-1 text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap cursor-text">
+              <div class="py-1 text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap select-text cursor-text">
                 {{ selectedMessage.body || selectedMessage.preview }}
               </div>
               <div
