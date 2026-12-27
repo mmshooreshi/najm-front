@@ -1201,7 +1201,7 @@ const masterPages = ref<PageRecord[]>([
     outlinks: [
       { toPath: 'https://maps.app.goo.gl/z4fFFJ4UwzQSuiEDA', isExternal: true },
       { toPath: 'tel:+982166797911', isExternal: true },
-      { toPath: 'https://wa.me/989903400074', isExternal: true }
+      { toPath: 'https://wa.me/989125308769', isExternal: true }
     ]
   },
 

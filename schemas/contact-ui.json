@@ -17,7 +17,7 @@
     "copiedText": "نشانی کپی شد!",
     "hoursLabel": "ساعات کاری و پذیرش",
     "hoursSub": "شنبه تا چهارشنبه ۸:۳۰ تا ۱۷:۳۰، پنج‌شنبه تا ۱۲:۳۰",
-    "hours": "شنبه تا چهارشنبه ۸:۳۰ تا ۱۷:۳۰ | پنج‌شنبه ۸:۳۰ تا ۱۲:۳۰ | جمعه‌ها تعطیل",
+    "hours": "شنبه تا چهارشنبه ۸:۳۰ تا ۱۷:۳۰ | پنج‌شنبه ۸:۳۰ تا ۱۲:۳۰ | جمعه تعطیل (به وقت تهران)",
     "form": {
       "title": "فرم آنلاین استعلام قیمت و سفارش",
       "subtitle": "مشخصات پروژه خود را وارد کنید تا کارشناسان فنی در کوتاه‌ترین زمان با شما تماس بگیرند.",
@@ -74,7 +74,7 @@
     "copiedText": "Address Copied!",
     "hoursLabel": "Working Hours",
     "hoursSub": "Open Saturday to Thursday",
-    "hours": "Sat – Wed: 08:30 – 17:30 | Thu: 08:30 – 12:30 | Closed Fridays",
+    "hours": "Sat – Wed: 08:30 – 17:30 | Thu: 08:30 – 12:30 | Closed Fridays · Tehran time (UTC+3:30)",
     "form": {
       "title": "Online Project & Quote Inquiry",
       "subtitle": "Submit your packaging requirements and our engineers will provide an accurate estimation.",
@@ -131,7 +131,7 @@
     "copiedText": "تم نسخ العنوان!",
     "hoursLabel": "ساعات العمل والاستقبال",
     "hoursSub": "أيام العمل من السبت إلى الخميس",
-    "hours": "السبت إلى الأربعاء: ٠٨:٣٠ – ١٧:٣٠ | الخميس: ٠٨:٣٠ – ١٢:٣٠ | الجمعة عطلة",
+    "hours": "السبت إلى الأربعاء: ٠٨:٣٠ – ١٧:٣٠ | الخميس: ٠٨:٣٠ – ١٢:٣٠ | الجمعة عطلة · بتوقيت طهران (UTC+3:30)",
     "form": {
       "title": "نموذج استعلام الأسعار والمشاريع عبر الإنترنت",
       "subtitle": "أدخل تفاصيل مشروعك وسيقوم مهندسو الطباعة بالتواصل معك لتقديم عرض سعر دقيق.",

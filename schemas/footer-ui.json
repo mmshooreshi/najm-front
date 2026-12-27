@@ -521,7 +521,7 @@
         {
           "id": "hours1",
           "name": "Working Hours",
-          "value": "Sat - Wed: 9:00 - 18:00 | Thu: 9:00 - 14:00"
+          "value": "Sat - Wed: 8:30 - 17:30 | Thu: 8:30 - 12:30 | Fri: Closed · Tehran time (UTC+3:30)"
         }
       ],
       "mapUrl": "https://maps.app.goo.gl/z4fFFJ4UwzQSuiEDA"
@@ -788,7 +788,7 @@
         {
           "id": "hours1",
           "name": "ساعات العمل",
-          "value": "السبت إلى الأربعاء: ٨:٣٠ - ١٧:٣٠ | الخميس: ٨:٣٠ - ١٢:٣٠ | الجمعة: مغلق"
+          "value": "السبت إلى الأربعاء: ٨:٣٠ - ١٧:٣٠ | الخميس: ٨:٣٠ - ١٢:٣٠ | الجمعة: مغلق · بتوقيت طهران (UTC+3:30)"
         }
       ],
       "mapUrl": "https://maps.app.goo.gl/z4fFFJ4UwzQSuiEDA"

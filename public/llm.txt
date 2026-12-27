@@ -1,33 +1,28 @@
 # Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم)
 
-> Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم) is a premier industrial printing and packaging manufacturer based in Tehran, Iran, founded in 1999 (1378). The facility operates high-speed multi-color Heidelberg Speedmaster offset presses, chemical-free thermal CTP laser platesetters, precision letterpress converting, and automatic rigid box (hardbox) lines, delivering certified packaging for pharmaceutical, cosmetic, food, and export industries.
+> Najm Printing & Packaging Complex (مجتمع چاپ و بسته‌بندی نجم) is an industrial printing and packaging manufacturer based in Tehran, Iran, founded in 2014 (1393). Backed by over three decades of management experience in offset printing and packaging, the facility delivers reliable packaging and commercial print for pharmaceutical, cosmetic, food, and export industries.
 
 ## Company & Facility Profile
 
 - **Official Website**: https://chapenajm.com
 - **Headquarters & Factory**: No. 166, Corner of Telefonkhaneh Alley, Beginning of 45-Metri Zarand, Under Shir Pasteurizeh Bridge, Fath Highway, Tehran, Iran
-- **Direct Phone**: +98 (21) 6679 7911-3 / +98 (21) 6678 9577 / +98 990 340 0074
+- **Direct Phone**: +98 21 66797911–13
+- **Print Shop Management**: +98 912 613 9374
+- **Mobile & Consultation**: +98 912 530 8769
 - **Email**: info@chapenajm.com
-- **Working Hours**: Saturday to Wednesday 08:00 – 17:30 | Thursday 08:00 – 13:00 (IRST)
-- **Facility Scale**: +10,000 sqm production and warehousing floor, +15,000,000 units annual output.
-- **Machinery Fleet**:
-  - *Heidelberg Speedmaster XL 106*: 6-color offset press with aqueous/UV coating tower, 18,000 sheets/hour with Prinect Inpress Control 3 spectrophotometry.
-  - *Heidelberg Suprasetter 106 CTP*: Direct-to-plate thermal laser imaging at 2540 DPI resolution with hybrid micro-halftones.
-  - *Heidelberg Diana Easy 115*: High-speed automatic folder-gluer for crash lock-bottom and multi-point boxes up to 300 m/min.
-  - *Thermal Soft-Touch Laminator*: Velvet, matte, gloss, and metallized thermal film lamination.
-  - *X-Rite QA Spectrophotometry Lab*: Densitometry, rub-resistance, and board burst testing for international compliance.
+- **Working Hours**: Saturday to Wednesday 08:30 – 17:30 | Thursday 08:30 – 12:30 | Friday Closed · Tehran time (UTC+3:30)
 
 ---
 
 ## Core Pages & Services
 
-- [Home](https://chapenajm.com/): Comprehensive company overview, equipment fleet, real-time dieline showcase, customer portfolio, and interactive consultation tools.
-- [About Us](https://chapenajm.com/about): Corporate history since 1999, management and engineering team profiles, technical machinery specs, ISO certifications, and factory tour information.
-- [Machinery & Facilities](https://chapenajm.com/facilities): Detailed breakdown of prepress CTP, offset pressrooms, converting lines, quality control laboratories, and logistics warehouse capacity.
-- [Company History & Timeline](https://chapenajm.com/history): 25-year milestone journey from early prepress color separation (1999) to advanced 5-color Speedmasters (2021) and sustainable green packaging (2026).
-- [Contact Us](https://chapenajm.com/contact): Direct phone lines, email addresses, Tehran factory location with interactive map, and quick quote inquiry form.
-- [Technical Consultation & Mockup](https://chapenajm.com/consultation): 3-step interactive consultation wizard to calculate print forms, choose substrate calipers, and request free physical unprinted 3D mockups.
-- [FAQ & Knowledge Base](https://chapenajm.com/help/faq): Answers to order minimums, print-ready file formats, 3-5mm bleed setup, proofing workflows, and logistics.
+- [Home](https://chapenajm.com/): Comprehensive company overview, customer portfolio, and interactive consultation tools.
+- [About Us](https://chapenajm.com/about): Corporate story since 2014 (1393), board of directors, equipment overview, and factory visit information.
+- [Machinery & Facilities](https://chapenajm.com/facilities): Detailed breakdown of prepress, offset pressrooms, finishing lines, and warehouse capacity.
+- [Company History & Timeline](https://chapenajm.com/history): Evolution of Najm Printing & Packaging Complex from 2014 (1393) to today.
+- [Contact Us](https://chapenajm.com/contact): Direct phone lines, email addresses, Tehran factory location with map, and quick quote inquiry form.
+- [Technical Consultation & Mockup](https://chapenajm.com/consultation): 3-step interactive consultation wizard to choose structure, volume, and request free physical mockups.
+- [FAQ & Knowledge Base](https://chapenajm.com/faq): Answers to print-ready file formats, 3-5mm bleed setup, proofing workflows, and logistics.
 
 ---
 
@@ -35,60 +30,44 @@
 
 - [Products Master Catalog](https://chapenajm.com/products): Full catalog of industrial cartons, rigid boxes, paper bags, stationery, and food containers.
 - [Packaging Division](https://chapenajm.com/products/packaging): Folding carton boxes, luxury rigid hardboxes, crash lock-bottom boxes, and laminated corrugated cartons.
-  - [Folding Cartons & Boxes](https://chapenajm.com/products/packaging/boxes): Detailed technical specifications for SBS / FBB invercote cartons (300-400g) with automatic lock-bottom.
+  - [Folding Cartons & Boxes](https://chapenajm.com/products/packaging/boxes): Specifications for SBS / FBB cartons with automatic lock-bottom.
 - [Commercial Printing Division](https://chapenajm.com/products/printing): Offset printing for corporate stationery, catalogs, and brochures.
-  - [Corporate Letterhead & Stationery](https://chapenajm.com/products/printing/letterhead): Business stationery sets, letterheads (100g woodfree / linen), pocket folders, and envelopes.
+  - [Corporate Letterhead & Stationery](https://chapenajm.com/products/printing/letterhead): Business stationery sets, letterheads, pocket folders, and envelopes.
 - [Packaging by Industry](https://chapenajm.com/products/industries): Tailored packaging systems for pharmaceuticals, cosmetics, perfumes, saffron, and confectioneries.
-  - [Food & Beverage Packaging](https://chapenajm.com/products/industries/food-beverage-restaurant): Food-grade hygienic board packaging, grease-resistant barriers, and delivery bags.
-- [Packaging by Application](https://chapenajm.com/products/applications): Office supplies packaging, retail shopping bags, and e-commerce mailers.
-  - [Office & Retail Packaging](https://chapenajm.com/products/applications/office-packaging): Document folders, product presentation kits, and retail merchandise packaging.
-- [Official PDF Catalogs](https://chapenajm.com/catalog): Downloadable digital PDF catalogs including the 48-page 2026 Master Production Catalog, Luxury Hardbox Catalog, and Healthcare Cartons Catalog.
+- [Packaging by Application](https://chapenajm.com/products/applications): Luxury packaging, shipping cartons, and retail merchandise packaging.
+- [Official PDF Catalogs](https://chapenajm.com/catalog): Digital catalogs for packaging and commercial print lines.
 
 ---
 
 ## Industrial Services Breakdown
 
 - [Structural Design & Prototyping](https://chapenajm.com/services/design-and-layout): CAD dieline engineering, 3D digital simulation, structural prototyping, and prepress imposition.
-- [CTP Lithography & Laser Plates](https://chapenajm.com/services/lithography-and-plates): Direct thermal platesetting at 2540 DPI, Pantone ink formulations, and ISO color profile calibration.
-- [Sheetfed Offset Printing](https://chapenajm.com/services/printing-and-packaging): Multi-color industrial offset printing with online Prinect spectrophotometric ink density regulation and spot varnish.
-- [Post-Press Finishing & Converting](https://chapenajm.com/services/finishing-services): Automatic die-cutting, blind embossing, micro-embossing, hot foil stamping, soft-touch velvet lamination, and automated carton gluing.
-- [Warehousing & Logistics](https://chapenajm.com/services/storage-and-warehousing): 10,000+ sqm climate-controlled board storage, palletized shrink-wrap packaging, and nationwide heavy transit dispatch.
+- [CTP Lithography & Laser Plates](https://chapenajm.com/services/lithography-and-plates): Direct thermal platesetting and color profile calibration.
+- [Sheetfed Offset Printing](https://chapenajm.com/services/printing-and-packaging): Multi-color industrial offset printing and spot varnish.
+- [Post-Press Finishing & Converting](https://chapenajm.com/services/finishing-services): Die-cutting, embossing, hot foil stamping, soft-touch velvet lamination, and carton gluing.
+- [Warehousing & Logistics](https://chapenajm.com/services/storage-and-warehousing): Climate-controlled board storage, palletized packaging, and nationwide dispatch.
 
 ---
 
-## Technical Resources & Downloadable Dielines
+## Technical Resources & Guides
 
-- [Technical Resources Hub](https://chapenajm.com/resources): Download center for vector dieline templates, Fogra color profiles, and packaging design guidelines.
-- [Najm General Catalog 2026](https://chapenajm.com/resources/catalog-general-2026): Master PDF catalog with board weight conversion charts and finishing samples (14.2 MB).
-- [Luxury Rigid Packaging Catalog](https://chapenajm.com/resources/catalog-luxury-packaging): Technical catalog of magnetic closure rigid boxes, slide boxes, and velvet inserts (18.5 MB).
+- [Technical Resources Hub](https://chapenajm.com/resources): Design guidelines and packaging resources.
 - [CMYK Color Profile & File Prep Guide](https://chapenajm.com/resources/guide-cmyk-color-profile): Prepress manual for Fogra39 profile setup, 300 DPI image standards, and Rich Black formula (C:50 M:40 Y:30 K:100).
-- [Bleed & Creasing Margins Guide](https://chapenajm.com/resources/guide-bleed-and-margins): Technical standards for 3-5mm bleed margins and 5mm safe zone clearances.
-- [Tuck-End Box Dieline Template](https://chapenajm.com/resources/template-tuck-end-box): Vector Adobe Illustrator (.AI) and PDF dieline for standard tuck-end folding cartons (250g-350g SBS).
-- [Auto-Bottom Lock Dieline Template](https://chapenajm.com/resources/template-auto-bottom-box): Vector dieline for crash lock-bottom boxes designed for high-speed automated filling lines.
 
 ---
 
 ## Technical Articles & Editorial
 
-- [Technical Blog](https://chapenajm.com/blog): In-depth encyclopedia on packaging engineering, substrates, and printing science.
-  - [Invercote vs Greyback Board](https://chapenajm.com/blog/inboard-vs-greyboard-packaging): Comprehensive comparison of SBS (Solid Bleached Sulfate) vs Duplex Greyback paperboard in health and pharmaceutical packaging.
-  - [Luxury Hardbox Finishing Guide](https://chapenajm.com/blog/luxury-hardbox-finishing-guide): Practical insights on combining velvet lamination, spot UV, and metallic foil stamping on rigid boxes.
-  - [Offset vs Digital Printing Economics](https://chapenajm.com/blog/offset-vs-digital-printing-guide): Break-even economic analysis between sheetfed offset presses and digital printing across run volumes.
-- [Company News & Announcements](https://chapenajm.com/news): Factory expansions, expo participations, and ISO standard renewals.
-  - [Tehran Pack & Print Expo 2026](https://chapenajm.com/news/tehran-pack-print-expo-2026): Official recap of Najm's showcase at the 30th International Print & Packaging Exhibition.
-  - [Heidelberg Press Installation](https://chapenajm.com/news/heidelberg-new-press-installation): Commissioning of second 5-color Heidelberg Speedmaster line in Plant #2.
+- [Technical Blog](https://chapenajm.com/blog): Articles on packaging engineering, substrates, and printing science.
+  - [Invercote vs Greyback Board](https://chapenajm.com/blog/inboard-vs-greyboard-packaging): Comparison of SBS vs Duplex Greyback paperboard in health and pharmaceutical packaging.
+- [Company News & Announcements](https://chapenajm.com/news): Factory updates and exhibition participations.
 
 ---
 
 ## Key Production Parameters
 
-- **Minimum Order Quantities (MOQ)**:
-  - Folding Paperboard Cartons: 1,000 units
-  - Luxury Rigid Hardboxes: 500 units
-  - Paper Shopping Bags: 500 units
-  - Commercial Catalogs & Books: 300 units
 - **Production Lead Times**:
-  - Delivery time varies depending on run volume and box/job type, and your order is delivered as quickly as possible. Special rush shifts can be arranged for urgent production.
+  - Delivery time varies depending on run volume and box/job type. Special rush shifts can be arranged for urgent production.
 - **Artwork Submission Guidelines**:
   - Formats: Print-ready PDF/X-1a or vector Adobe Illustrator (.AI)
   - Color Mode: CMYK + designated Pantone spot color channels

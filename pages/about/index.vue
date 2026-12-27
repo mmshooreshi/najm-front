@@ -69,14 +69,14 @@
               class="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed break-words"
               v-editable="'story'"
             >
-              {{ ui?.story || 'مجتمع چاپ نجم با اتکا به بیش از دو دهه سابقه صنعتی، تجهیز خطوط پیشرفته هایدلبرگ و سیستم‌های تمام‌اتوماتیک پس از چاپ، به عنوان بازوی اجرایی معتبرترین برندهای دارویی، آرایشی، غذایی و صادراتی کشور فعالیت می‌کند.' }}
+              {{ ui?.story || 'مجتمع چاپ و بسته‌بندی نجم با پشتوانهٔ بیش از سه دهه تجربهٔ مدیران، تجهیز خطوط پیشرفته افست و سیستم‌های پس از چاپ، به‌عنوان بازوی اجرایی برندهای دارویی، آرایشی، غذایی و صادراتی کشور فعالیت می‌کند.' }}
             </p>
             
             <!-- Typographic Key Metrics -->
             <div class="grid grid-cols-1 xs:grid-cols-3 sm:grid-cols-3 gap-2.5 sm:gap-6 pt-4 sm:pt-6 border-t border-gray-200 text-center" :class="isRTL ? 'sm:text-right' : 'sm:text-left'">
               <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
-                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.0.value'">{{ ui?.metrics?.[0]?.value || '+۲۵ سال' }}</div>
-                <div class="text-xs text-gray-500 break-words" v-editable="'metrics.0.label'">{{ ui?.metrics?.[0]?.label || 'سابقه مستمر' }}</div>
+                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.0.value'">{{ ui?.metrics?.[0]?.value || '+۳۰ سال' }}</div>
+                <div class="text-xs text-gray-500 break-words" v-editable="'metrics.0.label'">{{ ui?.metrics?.[0]?.label || 'تجربهٔ مدیران' }}</div>
               </div>
               <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
                 <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.1.value'">{{ ui?.metrics?.[1]?.value || '+۱۵M' }}</div>
@@ -89,19 +89,13 @@
             </div>
           </div>
 
-          <!-- Hero Photography Asset -->
+          <!-- Hero Visual Placeholder (watermarked stock staff photo removed until real photo arrives) -->
           <div class="lg:col-span-6">
-            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-md sm:shadow-xl aspect-[4/3] sm:aspect-[16/11] bg-gray-100 group">
-              <img
-                src="/images/about/staff.png"
-                alt="تیم متخصص و خطوط تولید چاپ نجم"
-                class="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
-                loading="lazy"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
-              <div class="absolute bottom-3 sm:bottom-4 start-3 sm:start-4 text-white" :class="isRTL ? 'text-right' : 'text-left'">
-                <div class="text-xs font-bold text-d4" v-editable="'heroStaffTitle'">{{ ui?.heroStaffTitle || tr('تیم متخصص مهندسی چاپ و تولید', 'Technical Printing & Production Engineering Team', 'فريق هندسة الطباعة والإنتاج المتخصص') }}</div>
-                <div class="text-[10px] text-white/80" v-editable="'heroStaffSub'">{{ ui?.heroStaffSub || tr('مجتمع تخصصی چاپ و بسته‌بندی نجم', 'Najm Printing & Packaging Complex', 'مجمع نجم المتخصص للطباعة والتغليف') }}</div>
+            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-md sm:shadow-xl aspect-[4/3] sm:aspect-[16/11] bg-gradient-to-br from-najmgreen to-emerald-900 flex items-center justify-center p-8 text-center">
+              <div class="space-y-2.5 text-white">
+                <Icon name="mdi:factory" class="w-12 h-12 mx-auto text-emerald-200/80" />
+                <div class="text-sm sm:text-base font-bold text-d4" v-editable="'heroStaffTitle'">{{ ui?.heroStaffTitle || tr('تیم متخصص مهندسی چاپ و تولید', 'Technical Printing & Production Engineering Team', 'فريق هندسة الطباعة والإنتاج المتخصص') }}</div>
+                <div class="text-xs text-white/75" v-editable="'heroStaffSub'">{{ ui?.heroStaffSub || tr('مجتمع تخصصی چاپ و بسته‌بندی نجم · تأسیس ۱۳۹۳', 'Najm Printing & Packaging Complex · Est. 2014', 'مجمع نجم المتخصص للطباعة والتغليف · تأسس ٢٠١٤') }}</div>
               </div>
             </div>
           </div>
@@ -287,7 +281,7 @@ useAppSeo({
     ar: 'حول الشركة | مجمع نجم للطباعة والتغليف'
   },
   description: {
-    fa: 'آشنایی با تاریخچه ۲۵ ساله مجتمع چاپ و بسته‌بندی نجم، ارزش‌های سازمانی، رویکرد مهندسی در ساختار بسته‌بندی و تعهد به استانداردهای بین‌المللی چاپ.',
+    fa: 'آشنایی با مجتمع چاپ و بسته‌بندی نجم، تأسیس ۱۳۹۳، اعضای هیئت مدیره، تجهیزات چاپ افست و رویکرد مهندسی در ساختار بسته‌بندی.',
     en: 'Learn about Najm Printing & Packaging Complex, 25+ years of excellence, advanced packaging engineering, and commitment to global quality standards.',
     ar: 'تعرف على مسيرة مجمع نجم للطباعة والتغليف الممتدة لأكثر من ٢٥ عاماً، رؤيتنا الهندسية في صناعة الكرتون، والتزامنا بأعلى معايير الجودة العالمية.'
   },
@@ -320,28 +314,28 @@ function avifTeamImage(src?: string): string {
 
 const defaultTeam = [
   {
-    role: 'مدیریت چاپخانه',
+    role: 'رئیس هیئت مدیره',
+    title: 'حاج آقا غفاری',
+    desc: '',
+    image: ''
+  },
+  {
+    role: 'مدیرعامل',
     title: 'مسعود درویش‌توانگر',
     desc: '',
     image: '/images/about/person-1.png'
   },
   {
-    role: 'عضو هیئت مدیره و مدیر تولید',
+    role: 'مدیر مجتمع',
     title: 'سعید درویش‌توانگر',
     desc: '',
     image: '/images/about/person-2.png'
   },
   {
-    role: 'عضو هیئت مدیره',
+    role: 'نایب رئیس هیئت مدیره',
     title: 'مسعود غفاری',
     desc: '',
     image: '/images/about/person-3.png'
-  },
-  {
-    role: 'عضو هیئت مدیره',
-    title: 'به زودی',
-    desc: '',
-    image: ''
   }
 ]
 
@@ -363,14 +357,21 @@ const defaultMachines = [
     title: 'دستگاه لیتوگرافی (کامپیوتر به زینک) هایدلبرگ ترندستر ۳۲۴۴',
     desc: 'طرح تأییدشده را بدون فیلم و با لیزر حرارتی مستقیم روی زینک می‌زند و همان‌جا آماده چاپ می‌شود.',
     image: '/images/sections/facilities/litografi.webp'
+  },
+  {
+    brand: 'POLAR 115',
+    title: 'دستگاه برش پلار، دهنهٔ ۱۱۵',
+    desc: 'برش دقیق کاغذ و مقوا، با دهنهٔ برش ۱۱۵ سانتی‌متر.',
+    image: ''
   }
 ]
 
 const defaultTimeline = [
-  { year: '۱۳۷۸', title: 'تاسیس و راه‌اندازی کارگاه افست', desc: 'شروع فعالیت با یک دستگاه چاپ ۲ رنگ و تمرکز بر کارهای تجاری.' },
-  { year: '۱۳۸۸', title: 'توسعه خطوط بسته‌بندی جعبه‌های دارویی', desc: 'افزایش خطوط ۵ رنگ هایدلبرگ و ورود به صنعت سلامت و داروسازی.' },
-  { year: '۱۳۹۶', title: 'احداث واحد تخصصی هاردباکس', desc: 'راه‌اندازی خطوط اتوماتیک جعبه‌های سخت و مقوای فشرده لوکس.' },
-  { year: '۱۴۰۴', title: 'استقرار استاندارد‌های چاپ سبز و هوشمند', desc: 'به‌کارگیری مرکب‌های گیاهی، خطوط تمام اتوماتیک بازرسی چشمی و سیستم‌های مدیریت یکپارچه.' }
+  { year: '۱۳۹۳', title: 'تأسیس با یک دستگاه چاپ دو ورقی و دستگاه صحافی', desc: '' },
+  { year: '۱۳۹۵', title: 'اضافه شدن دومین دستگاه چاپ دو ورقی', desc: '' },
+  { year: '۱۳۹۶', title: 'اضافه شدن دستگاه سلفون', desc: '' },
+  { year: '۱۳۹۷', title: 'اضافه شدن دستگاه چاپ چهار و نیم ورقی', desc: '' },
+  { year: '۱۴۰۵', title: 'استمرار در ارائهٔ بهترین کیفیت چاپ', desc: '' }
 ]
 
 const isMounted = ref(false)

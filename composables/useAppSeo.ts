@@ -400,7 +400,7 @@ export function useAppSeo(options: SeoOptions = {}) {
         },
         image: socialImage.value,
         description: metaDescription.value,
-        foundingDate: '1999',
+        foundingDate: '2014',
         telephone: '+98 21 6679 7911',
         email: 'info@chapenajm.com',
         address: {
@@ -425,8 +425,15 @@ export function useAppSeo(options: SeoOptions = {}) {
           },
           {
             '@type': 'ContactPoint',
-            telephone: '+98 21 6678 9577',
-            contactType: 'technical support',
+            telephone: '+98 912 613 9374',
+            contactType: 'management',
+            areaServed: ['IR'],
+            availableLanguage: ['Persian']
+          },
+          {
+            '@type': 'ContactPoint',
+            telephone: '+98 912 530 8769',
+            contactType: 'sales',
             areaServed: ['IR'],
             availableLanguage: ['Persian']
           }
@@ -527,14 +534,14 @@ export function useAppSeo(options: SeoOptions = {}) {
             {
               '@type': 'OpeningHoursSpecification',
               dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'],
-              opens: '08:00',
+              opens: '08:30',
               closes: '17:30'
             },
             {
               '@type': 'OpeningHoursSpecification',
               dayOfWeek: ['Thursday'],
-              opens: '08:00',
-              closes: '13:00'
+              opens: '08:30',
+              closes: '12:30'
             }
           ]
         }

@@ -454,8 +454,8 @@ const quantitiesList = computed(() => {
 const timeSlotsList = computed(() => {
   if (Array.isArray(ui.value?.timeSlots) && ui.value.timeSlots.length) return ui.value.timeSlots
   return tr(
-    ['صبح (۹:۰۰ الی ۱۲:۰۰)', 'ظهر (۱۲:۰۰ الی ۱۵:۰۰)', 'عصر (۱۵:۰۰ الی ۱۸:۰۰)'],
-    ['Morning (9:00 – 12:00)', 'Midday (12:00 – 15:00)', 'Afternoon (15:00 – 18:00)'],
+    ['صبح (۸:۳۰ الی ۱۲:۰۰)', 'ظهر (۱۲:۰۰ الی ۱۵:۰۰)', 'عصر (۱۵:۰۰ الی ۱۷:۳۰)'],
+    ['Morning (8:30 – 12:00)', 'Midday (12:00 – 15:00)', 'Afternoon (15:00 – 17:30)'],
     ['صباحاً (٩:٠٠ – ١٢:٠٠)', 'ظهراً (١٢:٠٠ – ١٥:٠٠)', 'عصراً (١٥:٠٠ – ١٨:٠٠)']
   )
 })
