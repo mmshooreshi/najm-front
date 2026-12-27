@@ -160,18 +160,18 @@
       </section>
 
       <!-- Section 3: Facilities Showcase -->
-      <section id="facility" class="scroll-mt-28 space-y-10">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div class="space-y-2" :class="isRTL ? 'text-right' : 'text-left'">
+      <section id="facility" class="scroll-mt-28 space-y-8 md:space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-8">
+          <div class="space-y-2 min-w-0" :class="isRTL ? 'text-right' : 'text-left'">
             <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-najmgrey text-gray-800 text-d4" v-editable="'facilityBadge'">
               {{ ui?.facilityBadge || 'ناوگان ماشین‌آلات صنعتی' }}
             </span>
-            <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 text-d4" v-editable="'facilityTitle'">
+            <h2 class="text-2xl md:text-4xl font-extrabold text-gray-900 text-d4 leading-snug" v-editable="'facilityTitle'">
               {{ ui?.facilityTitle || 'تجهیزات مدرن چاپ افست و خطوط تکمیلی' }}
             </h2>
           </div>
-          <div class="flex flex-col gap-3 max-w-md" :class="isRTL ? 'items-start text-right' : 'items-start text-left'">
-            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed" v-editable="'facilityDescription'">
+          <div class="flex flex-col gap-2.5 max-w-md shrink-0" :class="isRTL ? 'items-start text-right' : 'items-start text-left'">
+            <p class="text-xs md:text-sm text-gray-500 leading-relaxed" v-editable="'facilityDescription'">
               {{ ui?.facilityDescription || 'سرمایه‌گذاری پیوسته در تکنولوژی‌های روز چاپ و پس از چاپ ضامن دقت بالا و سرعت صنعتی در تحویل سفارشات است.' }}
             </p>
             <NuxtLink
@@ -179,66 +179,77 @@
               class="inline-flex items-center gap-1.5 text-xs font-bold text-najmgreen hover:text-emerald-900 transition-colors group"
             >
               <span>{{ tr('مشاهده کامل تجهیزات و مشخصات فنی', 'View all equipment & specs', 'عرض جميع التجهيزات والمواصفات الفنية') }}</span>
-              <Icon :name="isRTL ? 'mdi:arrow-left' : 'mdi:arrow-right'" class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+              <Icon :name="isRTL ? 'mdi:arrow-left' : 'mdi:arrow-right'" class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" />
             </NuxtLink>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-7">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
           <NuxtLink
             v-for="(machine, mIdx) in (ui?.machines || defaultMachines)"
             :key="mIdx"
             :to="localePath('/facilities')"
-            class="space-y-3 group block"
+            class="group block space-y-3.5 transition-transform duration-300 ease-out hover:-translate-y-1 focus:outline-none"
           >
-            <div class="aspect-[16/10] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm bg-white p-1.5 sm:p-2 border border-slate-200/70">
+            <div class="relative aspect-[16/10] rounded-2xl md:rounded-3xl overflow-hidden bg-slate-100">
               <img
                 v-if="machine.image"
                 :src="machine.image"
                 :alt="machine.title"
-                class="w-full h-full object-cover rounded-xl sm:rounded-2xl group-hover:scale-[1.03] transition-transform duration-500"
+                class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                 loading="lazy"
               />
-              <div v-else class="w-full h-full rounded-xl sm:rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300">
+              <div v-else class="w-full h-full flex items-center justify-center text-slate-300">
                 <Icon name="mdi:factory" class="w-10 h-10" />
               </div>
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4 sm:p-5">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                  <span>{{ tr('مشخصات فنی دستگاه', 'Machine specs', 'مواصفات الماكينة') }}</span>
+                  <Icon :name="isRTL ? 'mdi:arrow-left' : 'mdi:arrow-right'" class="w-4 h-4" />
+                </span>
+              </div>
             </div>
-            <div class="space-y-1 px-0.5" :class="isRTL ? 'text-right' : 'text-left'">
-              <span class="text-[10px] font-bold text-najmgreen text-d4 tracking-wide" v-editable="`machines.${mIdx}.brand`">{{ machine.brand }}</span>
-              <h3 class="text-sm sm:text-base font-bold text-gray-900 text-d4 group-hover:text-najmgreen transition-colors" v-editable="`machines.${mIdx}.title`">{{ machine.title }}</h3>
-              <p class="text-xs text-gray-500 leading-relaxed" v-editable="`machines.${mIdx}.desc`">{{ machine.desc }}</p>
+            <div class="space-y-1" :class="isRTL ? 'text-right' : 'text-left'">
+              <span class="text-[11px] font-bold text-najmgreen text-d4 tracking-wide" v-editable="`machines.${mIdx}.brand`">{{ machine.brand }}</span>
+              <h3 class="text-[15px] md:text-lg font-bold text-gray-900 text-d4 group-hover:text-najmgreen transition-colors leading-snug" v-editable="`machines.${mIdx}.title`">{{ machine.title }}</h3>
+              <p v-if="machine.desc" class="text-xs md:text-[13px] text-gray-500 leading-relaxed" v-editable="`machines.${mIdx}.desc`">{{ machine.desc }}</p>
             </div>
           </NuxtLink>
         </div>
       </section>
 
-      <!-- Section 4: Timeline Evolution -->
-      <section id="timeline" class="scroll-mt-28 space-y-10">
-        <div class="space-y-3 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 text-d4" v-editable="'timelineTitle'">
+      <!-- Section 4: Timeline Evolution (Cardless editorial rail) -->
+      <section id="timeline" class="scroll-mt-28 space-y-8 md:space-y-10">
+        <div class="space-y-2 max-w-2xl" :class="isRTL ? 'text-right' : 'text-left'">
+          <h2 class="text-2xl md:text-4xl font-extrabold text-gray-900 text-d4 leading-snug" v-editable="'timelineTitle'">
             {{ ui?.timelineTitle || 'مسیر تکامل و پیشرفت تکنولوژی نجم' }}
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div
+        <ol class="relative grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-5 border-gray-200/90" :class="isRTL ? 'border-r-2 lg:border-r-0 lg:border-t-2 pr-6 lg:pr-0 lg:pt-6' : 'border-l-2 lg:border-l-0 lg:border-t-2 pl-6 lg:pl-0 lg:pt-6'">
+          <li
             v-for="(t, idx) in (ui?.timeline || defaultTimeline)"
             :key="idx"
-            class="relative bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-3 flex flex-col justify-between group"
+            class="relative group space-y-1.5 transition-transform duration-200"
             :class="isRTL ? 'text-right' : 'text-left'"
           >
+            <!-- Dot marker sitting cleanly on the rail -->
+            <span
+              class="absolute w-3 h-3 rounded-full bg-najmgreen ring-4 ring-najmback transition-transform duration-200 group-hover:scale-125"
+              :class="isRTL ? '-right-[31px] top-1.5 lg:right-0 lg:-top-[31px]' : '-left-[31px] top-1.5 lg:left-0 lg:-top-[31px]'"
+              aria-hidden="true"
+            />
+
             <!-- Timeline Action [+] / [-] -->
             <AdminArrayItemActions path="timeline" :index="idx" />
 
-            <div class="space-y-2">
-              <div class="text-2xl font-black text-najmgreen font-mono text-d4" v-editable="`timeline.${idx}.year`">{{ t.year }}</div>
-              <h3 class="text-sm font-bold text-gray-900 text-d4" v-editable="`timeline.${idx}.title`">{{ t.title }}</h3>
-              <p class="text-xs text-gray-600 leading-relaxed" v-editable="`timeline.${idx}.desc`">{{ t.desc }}</p>
-            </div>
-          </div>
+            <div class="text-xl md:text-2xl font-black text-najmgreen text-d4 leading-none" v-editable="`timeline.${idx}.year`">{{ t.year }}</div>
+            <h3 class="text-sm font-bold text-gray-900 text-d4 leading-relaxed pt-1" v-editable="`timeline.${idx}.title`">{{ t.title }}</h3>
+            <p v-if="t.desc" class="text-xs text-gray-500 leading-relaxed" v-editable="`timeline.${idx}.desc`">{{ t.desc }}</p>
+          </li>
 
           <AdminAddCardPlaceholder path="timeline" :label="isRTL ? 'افزودن رویداد زمانی جدید' : 'Add New Timeline Event'" />
-        </div>
+        </ol>
       </section>
 
       <!-- Section 5: Consultation CTA Banner -->
