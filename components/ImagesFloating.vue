@@ -32,7 +32,7 @@
             :priority="index === 1"
             :eager="index < 4"
             :alt="image.name ? `نمونه بسته‌بندی ${image.name}` : 'نمونه جعبه و بسته‌بندی مقوایی'"
-            class="opacity-100"
+            :class="index < 5 ? 'opacity-100' : 'float-pop-initial'"
             :src="`/images/${image.src}`"
             @hover="() => handleElementHover(image)"
             @leave="() => resetElement(image)"
@@ -828,6 +828,12 @@ onUnmounted(() => {
     -webkit-user-select: none !important;
     -webkit-user-drag: none !important;
     pointer-events: auto;
+}
+
+/* Match v-memotion-pop-pop initial state in SSR CSS so animated items never flash frozen before hydration */
+.float-pop-initial {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.85);
 }
 </style>
 

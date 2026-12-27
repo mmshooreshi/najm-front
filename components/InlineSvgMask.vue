@@ -6,9 +6,9 @@
     class="select-none"
     @dragstart.prevent
   >
-    <!-- Exact vector silhouette mask with animated Najm green shimmer displayed while image loads -->
+    <!-- Exact vector silhouette mask displayed only after client hydration while slow images decode -->
     <svg
-      v-if="!isLoaded"
+      v-if="!isLoaded && showMask"
       :width="W"
       :height="H"
       :viewBox="maskData ? `0 0 ${maskData.w} ${maskData.h}` : `0 0 ${W} ${H}`"
@@ -136,6 +136,7 @@ const W = ref(props.width)
 const H = ref(props.height)
 const imgEl = ref<HTMLImageElement | null>(null)
 const isLoaded = ref(false)
+const showMask = ref(false)
 
 // Deterministic gradient ID across SSR and hydration
 const gradientId = `mask-shimmer-${useId()}`
@@ -160,6 +161,8 @@ onMounted(() => {
   const el = getTargetEl()
   if ((el as any)?.complete) {
     isLoaded.value = true
+  } else {
+    showMask.value = true
   }
 })
 
