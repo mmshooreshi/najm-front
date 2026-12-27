@@ -1,46 +1,46 @@
 <template>
   <div class="space-y-5 font-d4" dir="rtl">
     <!-- Top Header -->
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">ایمیل سازمانی</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <h1 class="text-lg md:text-2xl font-bold text-slate-900 truncate">ایمیل سازمانی</h1>
         <span
           v-if="mailStatus"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] md:text-xs font-bold border shrink-0 whitespace-nowrap"
           :class="mailStatus.complete
             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
             : 'bg-amber-50 text-amber-700 border-amber-200'"
         >
           <span class="w-2 h-2 rounded-full" :class="mailStatus.complete ? 'bg-emerald-500' : 'bg-amber-500'" />
-          {{ mailStatus.complete ? 'متصل و آماده' : 'نیازمند تکمیل راه‌اندازی' }}
+          {{ mailStatus.complete ? 'متصل و آماده' : 'نیازمند تنظیم' }}
         </span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex items-center gap-2 shrink-0">
         <button
           @click="showSettings = !showSettings"
-          class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
+          class="h-9 md:h-10 px-3 md:px-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs md:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
         >
-          <AdminIcon name="cog" class="w-4 h-4" />
-          <span>{{ showSettings ? 'بستن تنظیمات سرور' : 'تنظیمات سرور' }}</span>
+          <AdminIcon name="cog" class="w-4 h-4 shrink-0" />
+          <span class="hidden md:inline">{{ showSettings ? 'بستن تنظیمات سرور' : 'تنظیمات سرور' }}</span>
         </button>
 
         <a
           :href="config.webmailUrl || 'https://webmail.chapenajm.com'"
           target="_blank"
           rel="noopener"
-          class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-bold flex items-center gap-2 transition-colors"
+          class="h-9 md:h-10 px-3 md:px-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs md:text-sm font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap"
         >
-          <AdminIcon name="external-link" class="w-4 h-4" />
-          <span>وب‌میل</span>
+          <AdminIcon name="external-link" class="w-4 h-4 shrink-0" />
+          <span class="hidden md:inline">وب‌میل</span>
         </a>
 
         <button
           @click="openCompose()"
-          class="px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-sm font-bold flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+          class="h-9 md:h-10 px-3.5 md:px-4 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs md:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
         >
-          <AdminIcon name="mail" class="w-4 h-4" />
-          <span>ارسال ایمیل جدید</span>
+          <AdminIcon name="mail" class="w-4 h-4 shrink-0" />
+          <span>ایمیل جدید</span>
         </button>
       </div>
     </div>
@@ -219,20 +219,20 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <div class="relative w-full sm:w-52">
+        <div class="relative w-full md:w-56">
           <input
             ref="mailSearchInputRef"
             v-model="mailSearch"
             type="text"
             placeholder="جستجوی سریع (کلید / )..."
-            class="h-9 pr-8 pl-7 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none w-full"
+            class="h-9 pr-8 pl-7 rounded-xl bg-slate-50 border border-slate-200 text-base md:text-xs focus:bg-white focus:border-najmgreen focus:outline-none w-full"
           />
           <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
           <button
             v-if="mailSearch"
             type="button"
             @click="mailSearch = ''"
-            class="absolute left-2 top-2 text-slate-400 hover:text-slate-700 cursor-pointer"
+            class="absolute left-2 top-2 bg-transparent border-0 p-0 text-slate-400 hover:text-slate-700 cursor-pointer"
             title="پاک کردن جستجو"
           >
             <AdminIcon name="x" class="w-3.5 h-3.5" />
@@ -254,10 +254,20 @@
         </button>
         <button
           @click="starredOnly = !starredOnly"
-          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
-          :class="starredOnly ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600'"
+          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+          :class="starredOnly ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50/50'"
         >
-          <span>★</span>
+          <svg
+            viewBox="0 0 24 24"
+            class="w-3.5 h-3.5 shrink-0"
+            :class="starredOnly ? 'text-amber-500' : 'text-slate-400'"
+            :fill="starredOnly ? 'currentColor' : 'none'"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3z" />
+          </svg>
           <span>نشان‌دار</span>
         </button>
         <button
@@ -273,14 +283,14 @@
     </div>
 
     <!-- Folder Tabs + Color Label Filter Strip -->
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 px-1">
-      <div class="flex flex-wrap items-center gap-1.5">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 px-0.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap md:flex-wrap pb-0.5">
         <button
           v-for="f in folderTabs"
           :key="f.role"
           type="button"
           @click="selectFolder(f.role)"
-          class="h-9 px-3.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer"
+          class="h-9 px-3.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
           :class="activeFolder === f.role
             ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
             : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'"
@@ -327,8 +337,11 @@
 
     <!-- Inbox + Reader Split (Viewport-contained independent scroll on desktop) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-[calc(100vh-15rem)] lg:min-h-[540px]">
-      <!-- Message List -->
-      <div class="lg:col-span-4 rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col min-h-[380px] lg:min-h-0 lg:h-full">
+      <!-- Message List (on mobile hidden when a thread is open) -->
+      <div
+        class="lg:col-span-4 rounded-3xl bg-white border border-slate-200 overflow-hidden flex-col min-h-[420px] lg:min-h-0 lg:h-full"
+        :class="selectedMessage ? 'hidden lg:flex' : 'flex'"
+      >
         <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-sm font-bold text-slate-900 truncate">{{ activeFolderLabel }}</span>
@@ -378,7 +391,7 @@
               <AdminIcon name="refresh" class="w-3 h-3" />
               <span>تلاش مجدد</span>
             </button>
-            <button type="button" @click="actionError = ''" class="text-rose-500 hover:text-rose-800 cursor-pointer px-1">✕</button>
+            <button type="button" @click="actionError = ''" class="bg-transparent border-0 text-rose-500 hover:text-rose-800 cursor-pointer px-1">✕</button>
           </div>
         </div>
 
@@ -420,48 +433,65 @@
           class="divide-y divide-slate-100 overflow-y-auto overflow-x-hidden custom-scrollbar flex-1 min-h-0"
         >
           <div
-            v-for="msg in filteredMessages"
-            :key="msg.id"
-            @click="selectMessage(msg)"
-            class="w-full text-right p-4 hover:bg-slate-50 transition-all duration-150 space-y-1.5 cursor-pointer relative active:scale-[0.995]"
+            v-for="th in displayThreads"
+            :key="th.threadKey"
+            @click="selectThread(th)"
+            class="group w-full text-right p-3.5 md:p-4 hover:bg-slate-50/90 transition-all duration-150 space-y-1.5 cursor-pointer relative active:scale-[0.996] border-r-2"
             :class="[
-              selectedMessage?.id === msg.id
-                ? 'bg-emerald-50/80'
-                : msg.unread && activeFolder !== 'drafts'
-                  ? 'bg-emerald-50/30'
-                  : '',
-              busyIds.has(msg.id) ? 'opacity-50 pointer-events-none' : ''
+              selectedThreadKey === th.threadKey
+                ? 'bg-emerald-50/75 border-r-najmgreen'
+                : th.unreadCount > 0 && activeFolder !== 'drafts'
+                  ? 'bg-emerald-50/25 border-r-emerald-400/80'
+                  : 'border-r-transparent',
+              busyIds.has(th.latest.id) ? 'opacity-50 pointer-events-none' : ''
             ]"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
                 <button
                   type="button"
-                  @click.stop="toggleFlag(msg)"
-                  class="text-sm leading-none shrink-0 cursor-pointer transition hover:scale-110"
-                  :class="msg.flagged ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'"
-                  :title="msg.flagged ? 'برداشتن نشان' : 'نشان‌دار کردن'"
+                  @click.stop="toggleFlag(th.latest)"
+                  class="mail-star-btn shrink-0 cursor-pointer flex items-center justify-center rounded-lg p-1 -mr-1 transition-all duration-150 hover:bg-amber-50 active:scale-90"
+                  :class="th.flagged ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'"
+                  :title="th.flagged ? 'برداشتن نشان' : 'نشان‌دار کردن'"
+                  :aria-label="th.flagged ? 'برداشتن نشان' : 'نشان‌دار کردن'"
                 >
-                  {{ msg.flagged ? '★' : '☆' }}
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-4 h-4 transition-transform duration-150"
+                    :fill="th.flagged ? 'currentColor' : 'none'"
+                    stroke="currentColor"
+                    stroke-width="1.85"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3z" />
+                  </svg>
                 </button>
-                <span v-if="msg.unread && activeFolder !== 'drafts'" class="w-2 h-2 rounded-full bg-najmgreen shrink-0" title="خوانده‌نشده" />
+                <span v-if="th.unreadCount > 0 && activeFolder !== 'drafts'" class="w-1.5 h-1.5 rounded-full bg-najmgreen shrink-0" title="خوانده‌نشده" />
                 <span
                   class="text-sm truncate"
-                  :class="msg.unread && activeFolder !== 'drafts' ? 'font-extrabold text-slate-900' : 'font-medium text-slate-600'"
+                  :class="th.unreadCount > 0 && activeFolder !== 'drafts' ? 'font-extrabold text-slate-900' : 'font-medium text-slate-600'"
                 >
-                  {{ activeFolder === 'sent' || activeFolder === 'drafts' ? `به: ${msg.to || '(بدون گیرنده)'}` : msg.from }}
+                  {{ activeFolder === 'sent' || activeFolder === 'drafts' ? `به: ${th.latest.to || '(بدون گیرنده)'}` : th.sendersSummary }}
+                </span>
+                <span
+                  v-if="th.count > 1"
+                  class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0 leading-none"
+                  :title="`${formatFaCount(th.count)} پیام در این گفتگو`"
+                >
+                  {{ formatFaCount(th.count) }}
                 </span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-[11px]" :class="msg.unread && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'text-slate-400'" dir="ltr">{{ formatMailDate(msg.receivedAt) }}</span>
+                <span class="text-[11px] tabular-nums" :class="th.unreadCount > 0 && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'text-slate-400'" dir="ltr">{{ formatMailDate(th.latest.receivedAt) }}</span>
                 <button
                   type="button"
-                  :disabled="busyIds.has(msg.id)"
-                  @click.stop="runMailAction(msg, 'delete')"
-                  class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:cursor-wait active:scale-90"
+                  :disabled="busyIds.has(th.latest.id)"
+                  @click.stop="runMailAction(th.latest, 'delete')"
+                  class="mail-ghost-btn w-6 h-6 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:cursor-wait active:scale-90 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100"
                   title="حذف دائم"
                 >
-                  <span v-if="isActionBusy(msg.id, 'delete')" class="w-3 h-3 rounded-full border-2 border-rose-500 border-t-transparent animate-spin" />
+                  <span v-if="isActionBusy(th.latest.id, 'delete')" class="w-3 h-3 rounded-full border-2 border-rose-500 border-t-transparent animate-spin" />
                   <AdminIcon v-else name="trash" class="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -469,40 +499,40 @@
             <div class="flex items-center gap-2">
               <span
                 class="text-sm truncate flex-1"
-                :class="msg.unread && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'font-normal text-slate-700'"
+                :class="th.unreadCount > 0 && activeFolder !== 'drafts' ? 'font-bold text-najmgreen' : 'font-normal text-slate-700'"
               >
-                {{ msg.subject }}
+                {{ th.latest.subject }}
               </span>
               <span
-                v-if="msg.deliveryStatus === 'bounced'"
+                v-if="th.latest.deliveryStatus === 'bounced'"
                 class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0"
               >
                 برگشت‌خورده
               </span>
               <span
-                v-else-if="msg.deliveryStatus === 'delivered' && activeFolder === 'sent'"
+                v-else-if="th.latest.deliveryStatus === 'delivered' && activeFolder === 'sent'"
                 class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0"
               >
                 ارسال شد
               </span>
               <span
-                v-else-if="msg.isDraft"
+                v-else-if="th.latest.isDraft"
                 class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0"
               >
                 پیش‌نویس
               </span>
               <span
-                v-else-if="msg.isBounceNotice"
+                v-else-if="th.latest.isBounceNotice"
                 class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0"
               >
                 خطای تحویل
               </span>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <p class="text-xs text-slate-500 line-clamp-1 flex-1">{{ msg.preview }}</p>
-              <div v-if="msg.hasAttachment || msg.labels?.length" class="flex items-center gap-1.5 shrink-0">
+              <p class="text-xs text-slate-500 line-clamp-1 flex-1">{{ th.latest.preview }}</p>
+              <div v-if="th.hasAttachment || th.labels.length" class="flex items-center gap-1.5 shrink-0">
                 <svg
-                  v-if="msg.hasAttachment"
+                  v-if="th.hasAttachment"
                   viewBox="0 0 24 24"
                   class="w-3.5 h-3.5 text-slate-400"
                   fill="none"
@@ -510,12 +540,12 @@
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  :title="msg.attachments?.length ? `${formatFaCount(msg.attachments.length)} فایل پیوست` : 'دارای پیوست'"
+                  title="دارای پیوست"
                 >
                   <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                 </svg>
                 <span
-                  v-for="lid in msg.labels"
+                  v-for="lid in th.labels"
                   :key="lid"
                   class="w-2.5 h-2.5 rounded-full ring-1 ring-white"
                   :class="getLabelMeta(lid)?.dotClass || 'bg-slate-400'"
@@ -527,11 +557,11 @@
         </TransitionGroup>
       </div>
 
-      <!-- Reader Pane (expands smoothly to fullscreen overlay) -->
+      <!-- Reader Pane (on mobile full-screen detail view with back button; desktop expands smoothly to fullscreen overlay) -->
       <div
         :class="readerFullscreen
           ? 'fixed inset-0 z-[90] bg-slate-950/35 backdrop-blur-xs p-0 sm:p-5 flex items-center justify-center'
-          : 'lg:col-span-8 min-h-[460px] lg:min-h-0 lg:h-full flex flex-col'"
+          : (selectedMessage ? 'lg:col-span-8 flex flex-col min-h-[520px] lg:min-h-0 lg:h-full' : 'hidden lg:flex lg:col-span-8 lg:min-h-0 lg:h-full flex-col')"
         @click.self="readerFullscreen = false"
       >
       <div
@@ -556,6 +586,15 @@
             <!-- Row 1: Single-line icon-only toolbar -->
             <div class="flex items-center justify-between gap-2 select-none">
               <div class="flex items-center gap-1 flex-wrap">
+                <!-- Mobile Back to List -->
+                <button
+                  type="button"
+                  @click="closeReaderMobile"
+                  class="lg:hidden h-8 px-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer ml-1"
+                >
+                  <AdminIcon name="chevron-right" class="w-4 h-4" />
+                  <span>فهرست</span>
+                </button>
                 <!-- Star -->
                 <button
                   type="button"
@@ -744,59 +783,141 @@
             </div>
           </div>
 
-          <!-- Scrollable Email Body (much taller & cleaner) -->
-          <div class="py-4 text-[15px] text-slate-800 leading-7 whitespace-pre-wrap flex-1 min-h-0 overflow-y-auto custom-scrollbar select-text cursor-text">
-            {{ selectedMessage.body || selectedMessage.preview }}
-
-            <!-- Attachments Section -->
-            <div
-              v-if="selectedMessage.attachments?.length"
-              class="mt-6 pt-4 border-t border-slate-100 space-y-2 select-none"
-            >
-              <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-najmgreen" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                </svg>
-                <span>فایل‌های پیوست ({{ formatFaCount(selectedMessage.attachments.length) }})</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div
-                  v-for="att in selectedMessage.attachments"
-                  :key="att.blobId"
-                  class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-najmgreen/40 transition"
+          <!-- Scrollable Thread Conversation Body -->
+          <div class="py-3 flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-3 select-text">
+            <template v-if="activeThreadMessages.length > 1">
+              <div
+                v-for="(tm, tIdx) in activeThreadMessages"
+                :key="tm.id"
+                class="rounded-2xl border transition-colors overflow-hidden"
+                :class="isThreadMsgExpanded(tm.id, tIdx === activeThreadMessages.length - 1)
+                  ? 'bg-white border-slate-200 shadow-2xs'
+                  : 'bg-slate-50/70 border-slate-200/70 hover:bg-slate-50 cursor-pointer'"
+              >
+                <!-- Thread message header (click to expand/collapse) -->
+                <button
+                  type="button"
+                  @click="toggleThreadMsg(tm)"
+                  class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-right cursor-pointer"
                 >
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-najmgreen shrink-0">
-                      <AdminIcon name="file-text" class="w-4 h-4" />
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-najmgreen text-[10px] font-black flex items-center justify-center shrink-0">
+                      {{ formatFaCount(tIdx + 1) }}
                     </span>
-                    <div class="min-w-0">
-                      <div class="text-xs font-bold text-slate-800 truncate" dir="ltr">{{ att.name }}</div>
-                      <div class="text-[10px] text-slate-400" dir="ltr">{{ formatAttachmentSize(att.size) }}</div>
-                    </div>
+                    <span class="text-xs font-bold text-slate-800 truncate">{{ tm.from || tm.fromEmail }}</span>
+                    <span v-if="!isThreadMsgExpanded(tm.id, tIdx === activeThreadMessages.length - 1)" class="text-[11px] text-slate-400 truncate hidden sm:inline">
+                      — {{ tm.preview }}
+                    </span>
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <a
-                      v-if="isPreviewableAttachment(att.type)"
-                      :href="attachmentUrl(att, true)"
-                      target="_blank"
-                      rel="noopener"
-                      class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:text-sky-700 text-slate-500 flex items-center justify-center transition"
-                      title="پیش‌نمایش"
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span v-if="tm.attachments?.length" class="text-[10px] text-slate-400">📎 {{ formatFaCount(tm.attachments.length) }}</span>
+                    <span dir="ltr" class="text-[10px] text-slate-400">{{ formatMailDate(tm.receivedAt) }}</span>
+                    <AdminIcon
+                      :name="isThreadMsgExpanded(tm.id, tIdx === activeThreadMessages.length - 1) ? 'chevron-up' : 'chevron-down'"
+                      class="w-3.5 h-3.5 text-slate-400"
+                    />
+                  </div>
+                </button>
+
+                <!-- Expanded body & attachments -->
+                <div
+                  v-if="isThreadMsgExpanded(tm.id, tIdx === activeThreadMessages.length - 1)"
+                  class="px-4 pb-4 pt-1 border-t border-slate-100 space-y-3"
+                >
+                  <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2" dir="ltr">
+                    <span>From: {{ tm.fromEmail || tm.from }}</span>
+                    <span v-if="tm.to">→ {{ tm.to }}</span>
+                    <span v-if="tm.cc">· CC: {{ tm.cc }}</span>
+                  </div>
+                  <div class="text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap cursor-text">
+                    {{ tm.body || tm.preview }}
+                  </div>
+                  <div v-if="tm.attachments?.length" class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2 select-none">
+                    <div
+                      v-for="att in tm.attachments"
+                      :key="att.blobId"
+                      class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80"
                     >
-                      <AdminIcon name="eye" class="w-3.5 h-3.5" />
-                    </a>
-                    <a
-                      :href="attachmentUrl(att, false)"
-                      :download="att.name"
-                      class="w-7 h-7 rounded-lg bg-najmgreen hover:bg-emerald-900 text-white flex items-center justify-center transition"
-                      title="دانلود"
-                    >
-                      <AdminIcon name="download" class="w-3.5 h-3.5" />
-                    </a>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 truncate" dir="ltr">{{ att.name }}</div>
+                        <div class="text-[10px] text-slate-400" dir="ltr">{{ formatAttachmentSize(att.size) }}</div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <a
+                          v-if="isPreviewableAttachment(att.type)"
+                          :href="attachmentUrl(att, true)"
+                          target="_blank"
+                          rel="noopener"
+                          class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-sky-700 flex items-center justify-center"
+                          title="پیش‌نمایش"
+                        ><AdminIcon name="eye" class="w-3.5 h-3.5" /></a>
+                        <a
+                          :href="attachmentUrl(att, false)"
+                          :download="att.name"
+                          class="w-7 h-7 rounded-lg bg-najmgreen text-white flex items-center justify-center"
+                          title="دانلود"
+                        ><AdminIcon name="download" class="w-3.5 h-3.5" /></a>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </template>
+
+            <!-- Single-message clean view -->
+            <template v-else>
+              <div class="py-1 text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap cursor-text">
+                {{ selectedMessage.body || selectedMessage.preview }}
+              </div>
+              <div
+                v-if="selectedMessage.attachments?.length"
+                class="mt-5 pt-4 border-t border-slate-100 space-y-2 select-none"
+              >
+                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-najmgreen" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                  </svg>
+                  <span>فایل‌های پیوست ({{ formatFaCount(selectedMessage.attachments.length) }})</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div
+                    v-for="att in selectedMessage.attachments"
+                    :key="att.blobId"
+                    class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-najmgreen/40 transition"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-najmgreen shrink-0">
+                        <AdminIcon name="file-text" class="w-4 h-4" />
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 truncate" dir="ltr">{{ att.name }}</div>
+                        <div class="text-[10px] text-slate-400" dir="ltr">{{ formatAttachmentSize(att.size) }}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <a
+                        v-if="isPreviewableAttachment(att.type)"
+                        :href="attachmentUrl(att, true)"
+                        target="_blank"
+                        rel="noopener"
+                        class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:text-sky-700 text-slate-500 flex items-center justify-center transition"
+                        title="پیش‌نمایش"
+                      >
+                        <AdminIcon name="eye" class="w-3.5 h-3.5" />
+                      </a>
+                      <a
+                        :href="attachmentUrl(att, false)"
+                        :download="att.name"
+                        class="w-7 h-7 rounded-lg bg-najmgreen hover:bg-emerald-900 text-white flex items-center justify-center transition"
+                        title="دانلود"
+                      >
+                        <AdminIcon name="download" class="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </template>
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2 shrink-0">
@@ -1449,8 +1570,9 @@ function hydrateMailCache(mb = activeMailbox.value, folder = activeFolder.value)
   if (entry) {
     if (Array.isArray(entry.folders) && entry.folders.length > 0) folders.value = entry.folders
     if (Array.isArray(entry.messages)) {
-      messages.value = entry.messages
-      selectedMessage.value = entry.messages[0] || null
+      messages.value = applyPerUserSeen(entry.messages, mb)
+      const keepId = selectedMessage.value?.id
+      selectedMessage.value = keepId ? (messages.value.find((m) => m.id === keepId) || null) : null
     }
     return true
   }
@@ -1497,13 +1619,14 @@ async function loadInbox(silent = false) {
           }))
         }
       }
-      messages.value = incoming
+      messages.value = applyPerUserSeen(incoming, targetMb)
       if (Array.isArray(res.folders)) folders.value = res.folders
       if (Array.isArray(res.contacts)) mergeContacts(res.contacts)
-      if ((silent || hasHydrated) && prevSelectedId) {
-        selectedMessage.value = messages.value.find((m) => m.id === prevSelectedId) || messages.value[0] || null
-      } else if (!selectedMessage.value || !messages.value.some((m) => m.id === selectedMessage.value?.id)) {
-        selectedMessage.value = messages.value[0] || null
+      // Never auto-open an email on load/refresh; only preserve an email the user already opened
+      if (prevSelectedId) {
+        selectedMessage.value = messages.value.find((m) => m.id === prevSelectedId) || null
+      } else {
+        selectedMessage.value = null
       }
     } else if (!silent && !hasHydrated) {
       messages.value = []
@@ -1518,9 +1641,166 @@ async function loadInbox(silent = false) {
   }
 }
 
+// ─── Per-user Seen/Unseen Isolation (prevents shared-mailbox interference across admins) ───
+function currentAdminKey(): string {
+  if (typeof document === 'undefined') return 'default'
+  try {
+    const match = document.cookie.match(/(?:^|;\s*)pb_dash_profile=([^;]+)/)
+    if (match?.[1]) {
+      const p = JSON.parse(decodeURIComponent(match[1]))
+      return String(p?.email || p?.id || p?.username || 'default').toLowerCase()
+    }
+  } catch {}
+  return 'default'
+}
+
+function seenStorageKey(mb: string): string {
+  return `najm_mail_seen_v1:${currentAdminKey()}:${(mb || '').toLowerCase()}`
+}
+
+function loadSeenOverrides(mb: string): { read: Set<string>; unread: Set<string> } {
+  if (typeof localStorage === 'undefined') return { read: new Set(), unread: new Set() }
+  try {
+    const raw = localStorage.getItem(seenStorageKey(mb))
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      return {
+        read: new Set(Array.isArray(parsed?.read) ? parsed.read : []),
+        unread: new Set(Array.isArray(parsed?.unread) ? parsed.unread : [])
+      }
+    }
+  } catch {}
+  return { read: new Set(), unread: new Set() }
+}
+
+function setLocalSeenState(mb: string, id: string, seen: boolean) {
+  if (typeof localStorage === 'undefined' || !id) return
+  const ov = loadSeenOverrides(mb)
+  if (seen) {
+    ov.read.add(id)
+    ov.unread.delete(id)
+  } else {
+    ov.unread.add(id)
+    ov.read.delete(id)
+  }
+  try {
+    localStorage.setItem(seenStorageKey(mb), JSON.stringify({
+      read: Array.from(ov.read).slice(-500),
+      unread: Array.from(ov.unread).slice(-500)
+    }))
+  } catch {}
+}
+
+function applyPerUserSeen(list: any[], mb: string): any[] {
+  const ov = loadSeenOverrides(mb)
+  return list.map((m) => {
+    let unread = Boolean(m.unread)
+    if (ov.read.has(m.id)) unread = false
+    else if (ov.unread.has(m.id)) unread = true
+    return unread === m.unread ? m : { ...m, unread }
+  })
+}
+
+// ─── Conversation Threading (JMAP threadId + normalized subject fallback) ───
+function normalizeThreadSubject(raw?: string): string {
+  return String(raw || '')
+    .replace(/^\s*((re|fwd|fw|پاسخ|بازارسال)\s*[:：]\s*)+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+}
+
+function threadKeyFor(m: any): string {
+  if (m?.threadId && m.threadId !== m.id) return `t:${m.threadId}`
+  const norm = normalizeThreadSubject(m?.subject)
+  if (norm && norm !== '(بدون موضوع)') return `s:${norm}`
+  return `m:${m?.id || ''}`
+}
+
+const expandedThreadIds = ref<Record<string, boolean>>({})
+
+const displayThreads = computed(() => {
+  const groups = new Map<string, any[]>()
+  for (const m of filteredMessages.value) {
+    const k = threadKeyFor(m)
+    const arr = groups.get(k)
+    if (arr) arr.push(m)
+    else groups.set(k, [m])
+  }
+  const list = Array.from(groups.entries()).map(([threadKey, raw]) => {
+    // Oldest -> newest inside conversation
+    const sorted = [...raw].sort((a, b) => new Date(a.receivedAt || 0).getTime() - new Date(b.receivedAt || 0).getTime())
+    const latest = sorted[sorted.length - 1]
+    const uniqueSenders = Array.from(new Set(sorted.map((m) => String(m.from || m.fromEmail || '').trim()).filter(Boolean)))
+    const labels = Array.from(new Set(sorted.flatMap((m) => Array.isArray(m.labels) ? m.labels : [])))
+    return {
+      threadKey,
+      messages: sorted,
+      latest,
+      count: sorted.length,
+      unreadCount: sorted.filter((m) => m.unread).length,
+      flagged: sorted.some((m) => m.flagged),
+      hasAttachment: sorted.some((m) => m.hasAttachment || m.attachments?.length),
+      labels,
+      sendersSummary: uniqueSenders.length > 2 ? `${uniqueSenders[0]} ... ${uniqueSenders[uniqueSenders.length - 1]}` : uniqueSenders.join('، ')
+    }
+  })
+  return list.sort((a, b) => new Date(b.latest.receivedAt || 0).getTime() - new Date(a.latest.receivedAt || 0).getTime())
+})
+
+const selectedThreadKey = computed(() => selectedMessage.value ? threadKeyFor(selectedMessage.value) : '')
+
+const activeThreadMessages = computed(() => {
+  if (!selectedMessage.value) return []
+  const th = displayThreads.value.find((t) => t.threadKey === selectedThreadKey.value)
+  return th ? th.messages : [selectedMessage.value]
+})
+
+function isThreadMsgExpanded(id: string, isLatest: boolean): boolean {
+  if (Object.prototype.hasOwnProperty.call(expandedThreadIds.value, id)) {
+    return Boolean(expandedThreadIds.value[id])
+  }
+  return isLatest
+}
+
+function toggleThreadMsg(tm: any) {
+  const isLatest = activeThreadMessages.value[activeThreadMessages.value.length - 1]?.id === tm.id
+  const next = !isThreadMsgExpanded(tm.id, isLatest)
+  expandedThreadIds.value = { ...expandedThreadIds.value, [tm.id]: next }
+  if (next && tm.unread && activeFolder.value !== 'drafts') {
+    markInteractionSeen(tm)
+  }
+}
+
+function markInteractionSeen(msg: any) {
+  if (!msg?.id || activeFolder.value === 'drafts') return
+  if (msg.unread) {
+    setLocalSeenState(activeMailbox.value, msg.id, true)
+    msg.unread = false
+  }
+}
+
+function closeReaderMobile() {
+  readerFullscreen.value = false
+  selectedMessage.value = null
+}
+
+function selectThread(th: any) {
+  if (!th?.latest) return
+  expandedThreadIds.value = {}
+  selectedMessage.value = th.latest
+  // Any interaction marks all messages in this thread as seen for THIS user only
+  if (activeFolder.value !== 'drafts') {
+    for (const m of th.messages) {
+      if (m.unread) markInteractionSeen(m)
+    }
+  }
+}
+
 function selectFolder(role: FolderRole) {
   activeFolder.value = role
   selectedMessage.value = null
+  expandedThreadIds.value = {}
   if (!hydrateMailCache(activeMailbox.value, role)) {
     messages.value = []
   }
@@ -1529,13 +1809,12 @@ function selectFolder(role: FolderRole) {
 
 function selectMessage(msg: any) {
   if (!msg) return
-  const alreadySelected = selectedMessage.value?.id === msg.id
-  if (!alreadySelected) {
-    messageSwitching.value = false
+  const th = displayThreads.value.find((t) => t.messages.some((m: any) => m.id === msg.id))
+  if (th) {
+    selectThread(th)
+  } else {
     selectedMessage.value = msg
-  }
-  if (msg.unread && activeFolder.value !== 'drafts') {
-    runMailAction(msg, 'read', true)
+    markInteractionSeen(msg)
   }
 }
 
@@ -1646,13 +1925,19 @@ async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unf
 
   if (!silent) setMsgBusy(msg.id, action)
 
-  // Optimistic instant feedback
+  // Optimistic instant feedback (scoped per user locally for read/unread so shared mailboxes never interfere)
   if (action === 'read') {
+    setLocalSeenState(activeMailbox.value, msg.id, true)
     if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
     msg.unread = false
+    if (!silent) setMsgBusy(msg.id, null)
+    return
   } else if (action === 'unread') {
+    setLocalSeenState(activeMailbox.value, msg.id, false)
     if (!msg.unread && folderEntry) folderEntry.unread = (folderEntry.unread || 0) + 1
     msg.unread = true
+    if (!silent) setMsgBusy(msg.id, null)
+    return
   } else if (isMoveOrDelete) {
     if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
     if (folderEntry) folderEntry.total = Math.max(0, (folderEntry.total || 0) - 1)
@@ -1930,6 +2215,21 @@ onBeforeUnmount(() => {
 }
 .mail-progress-bar {
   animation: mailProgressSlide 1.1s ease-in-out infinite;
+}
+
+.mail-star-btn,
+.mail-ghost-btn {
+  background: transparent;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mail-star-btn:hover {
+  background: rgba(254, 243, 199, 0.7);
+}
+.mail-ghost-btn:hover {
+  background: rgba(255, 241, 242, 0.9);
 }
 
 .mail-icon-btn {

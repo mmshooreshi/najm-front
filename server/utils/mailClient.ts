@@ -258,7 +258,7 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
         {
           accountId,
           '#ids': { resultOf: 'q1', name: 'Email/query', path: '/ids' },
-          properties: ['id', 'subject', 'from', 'to', 'cc', 'bcc', 'receivedAt', 'preview', 'keywords', 'mailboxIds', 'textBody', 'bodyValues', 'hasAttachment', 'attachments'],
+          properties: ['id', 'threadId', 'subject', 'from', 'to', 'cc', 'bcc', 'receivedAt', 'preview', 'keywords', 'mailboxIds', 'textBody', 'bodyValues', 'hasAttachment', 'attachments'],
           fetchTextBodyValues: true
         },
         'g1'
@@ -366,6 +366,7 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
 
       return {
         id: m.id,
+        threadId: String(m.threadId || m.id),
         subject: m.subject || '(بدون موضوع)',
         from: fromName,
         fromEmail,
