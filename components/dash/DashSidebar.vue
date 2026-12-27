@@ -274,14 +274,14 @@ async function fetchSidebarBadges() {
       ? (localStorage.getItem('najm_active_mailbox') || 'info@chapenajm.com')
       : 'info@chapenajm.com'
     tasks.push(
-      $fetch<{ ok?: boolean; folders?: Array<{ role: string; unread?: number }> }>('/api/admin/mail/inbox', {
+      $fetch<{ ok?: boolean; folders?: Array<{ role: string; total?: number; unread?: number }>; messages?: any[] }>('/api/admin/mail/inbox', {
         query: { folder: 'inbox', mailbox: activeMb },
         credentials: 'include'
       })
         .then((res) => {
           const inbox = Array.isArray(res?.folders) ? res.folders.find((f) => f.role === 'inbox') : null
-          if (inbox && typeof inbox.unread === 'number') {
-            unreadMailCount.value = Math.max(0, inbox.unread)
+          if (inbox) {
+            unreadMailCount.value = computeEffectiveFolderUnread(inbox, res?.messages, activeMb)
           }
         })
         .catch(() => {})

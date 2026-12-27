@@ -13,11 +13,19 @@
           v-for="mb in mailboxes"
           :key="mb"
           @click="selectMailbox(mb)"
-          class="h-8 px-2.5 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap shrink-0"
+          class="h-8 px-2.5 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
           :class="activeMailbox === mb ? 'bg-najmgreen text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
           dir="ltr"
         >
-          {{ mb }}
+          <span>{{ mb }}</span>
+          <span
+            v-if="getMailboxUnread(mb) > 0"
+            class="px-1.5 py-0.5 rounded-full text-[9px] font-sans font-black leading-none tabular-nums"
+            :class="activeMailbox === mb ? 'bg-white text-najmgreen' : 'bg-emerald-500 text-white'"
+            :title="`خوانده‌نشده: ${formatFaCount(getMailboxUnread(mb))}`"
+          >
+            {{ formatFaCount(getMailboxUnread(mb)) }}
+          </span>
         </button>
 
         <button
@@ -1885,6 +1893,7 @@ async function loadConfig() {
       if (!config.mailboxes.includes(activeMailbox.value)) {
         activeMailbox.value = res.config.primaryEmail || 'info@chapenajm.com'
       }
+      void prefetchOtherMailboxesUnread()
     }
   } catch {}
 }
@@ -1920,6 +1929,45 @@ async function saveConfig() {
   }
 }
 
+const mailboxUnreadCounts = ref<Record<string, number>>({})
+
+function sumMailboxUnread(list: any[]): number {
+  if (!Array.isArray(list)) return 0
+  return list.reduce((sum, f) => {
+    if (!f || f.role === 'drafts' || f.role === 'trash' || f.role === 'junk') return sum
+    return sum + Math.max(0, Number(f.unread || 0))
+  }, 0)
+}
+
+function getMailboxUnread(mb: string): number {
+  if (mb === activeMailbox.value && folders.value.length > 0) {
+    return sumMailboxUnread(folders.value)
+  }
+  return mailboxUnreadCounts.value[mb] || 0
+}
+
+async function prefetchOtherMailboxesUnread() {
+  const others = mailboxes.value.filter((mb) => mb && mb !== activeMailbox.value)
+  if (others.length === 0) return
+  await Promise.allSettled(
+    others.map(async (mb) => {
+      try {
+        const res: any = await $fetch('/api/admin/mail/inbox', {
+          query: { mailbox: mb, folder: 'inbox' }
+        })
+        if (res?.ok && Array.isArray(res.folders)) {
+          writeMailCache(mb, 'inbox', res.messages || [], res.folders)
+          const reconciled = reconcileFoldersWithSeen(res.folders, mb)
+          mailboxUnreadCounts.value = {
+            ...mailboxUnreadCounts.value,
+            [mb]: sumMailboxUnread(reconciled)
+          }
+        }
+      } catch {}
+    })
+  )
+}
+
 function syncSidebarUnread() {
   if (typeof window === 'undefined') return
   const inbox = folders.value.find((f) => f.role === 'inbox')
@@ -1929,10 +1977,17 @@ function syncSidebarUnread() {
 }
 
 watch(
-  () => folders.value.find((f) => f.role === 'inbox')?.unread,
-  () => {
+  folders,
+  (list) => {
     syncSidebarUnread()
-  }
+    if (activeMailbox.value && Array.isArray(list) && list.length > 0) {
+      mailboxUnreadCounts.value = {
+        ...mailboxUnreadCounts.value,
+        [activeMailbox.value]: sumMailboxUnread(list)
+      }
+    }
+  },
+  { deep: true }
 )
 
 // In-memory + sessionStorage cache for instant 0ms folder counts & mailbox switching
