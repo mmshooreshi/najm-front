@@ -86,7 +86,7 @@
             v-model="pageSearchQuery"
             type="text"
             placeholder="فیلتر آدرس صفحه..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 flex-1 min-w-0 sm:flex-none sm:w-52"
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base md:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 flex-1 min-w-0 md:flex-none md:w-52"
           />
           <span class="text-xs text-slate-500 font-mono">
             {{ formatFaNumber(filteredPages.length) }} صفحه

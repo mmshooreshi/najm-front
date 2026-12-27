@@ -108,6 +108,12 @@ export default defineEventHandler(async (event) => {
     ? `${idSlug}-${crypto.randomBytes(2).toString('hex')}`
     : idSlug || crypto.randomUUID().slice(0, 8)
 
+  const nextTelegramChatId = body?.telegramChatId
+    ? String(body.telegramChatId).trim().replace(/[^\d-]/g, '') || undefined
+    : undefined
+  const nextSharedMailAccess =
+    body?.sharedMailAccess !== undefined ? Boolean(body.sharedMailAccess) : undefined
+
   const now = new Date().toISOString()
   const newAdmin: AdminAccount = {
     id,
@@ -118,6 +124,8 @@ export default defineEventHandler(async (event) => {
     phone,
     role,
     roleLabel: body?.roleLabel ? String(body.roleLabel).trim() : undefined,
+    telegramChatId: nextTelegramChatId,
+    sharedMailAccess: nextSharedMailAccess,
     isSuperAdmin,
     active,
     showOnContact: body?.showOnContact !== undefined ? Boolean(body.showOnContact) : true,

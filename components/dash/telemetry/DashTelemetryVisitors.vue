@@ -1,62 +1,61 @@
 <!-- components/dash/telemetry/DashTelemetryVisitors.vue -->
 <template>
   <div class="space-y-4 font-d4">
-    <!-- Compact Segment & Search Bar (global refresh & excluded toggle live in top dashboard bar) -->
-    <div class="relative overflow-hidden p-3 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-        <!-- Cohort / Segment Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
-          <button
-            v-for="seg in segments"
-            :key="seg.key"
-            type="button"
-            @click="selectSegment(seg.key)"
-            class="px-3 py-1.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 border whitespace-nowrap"
-            :class="segment === seg.key
-              ? 'bg-najmgreen text-white border-najmgreen shadow-xs'
-              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
-          >
-            <span>{{ seg.label }}</span>
-            <span class="text-[11px] opacity-80">{{ toFa(seg.count) }}</span>
-          </button>
-        </div>
+    <!-- Compact Segment & Search Bar -->
+    <div class="relative overflow-hidden p-3 rounded-2xl bg-white border border-slate-200/90 space-y-2.5">
+      <!-- Cohort / Segment Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs -mx-1 px-1">
+        <button
+          v-for="seg in segments"
+          :key="seg.key"
+          type="button"
+          @click="selectSegment(seg.key)"
+          class="h-8 px-2.5 rounded-xl font-bold transition cursor-pointer flex items-center gap-1.5 border whitespace-nowrap shrink-0 tabular-nums"
+          :class="segment === seg.key
+            ? 'bg-najmgreen text-white border-najmgreen shadow-xs'
+            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+        >
+          <span>{{ seg.label }}</span>
+          <span class="text-[11px] opacity-80">{{ toFa(seg.count) }}</span>
+        </button>
+      </div>
 
-        <!-- View Switcher + Search Input -->
-        <div class="flex items-center gap-2 w-full lg:w-auto shrink-0">
-          <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 shrink-0">
-            <button
-              type="button"
-              @click="viewMode = 'crowd'"
-              class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer whitespace-nowrap"
-              :class="viewMode === 'crowd' ? 'bg-white text-najmgreen shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
-            >
-              میدان آواتار
-            </button>
-            <button
-              type="button"
-              @click="viewMode = 'cards'"
-              class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer whitespace-nowrap"
-              :class="viewMode === 'cards' ? 'bg-white text-najmgreen shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
-            >
-              کارت‌ها
-            </button>
-          </div>
-          <input
-            v-model="search"
-            type="text"
-            placeholder="جستجو نام، شهر، IP، UTM یا صفحه..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-full lg:w-60"
-          />
+      <!-- View Switcher + Full-width Search Input -->
+      <div class="flex items-center gap-2 w-full">
+        <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 shrink-0 h-9">
           <button
-            v-if="search"
             type="button"
-            @click="search = ''"
-            class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer shrink-0"
-            title="پاک کردن جستجو"
+            @click="viewMode = 'crowd'"
+            class="h-full px-2.5 rounded-lg text-[11px] font-bold transition cursor-pointer whitespace-nowrap"
+            :class="viewMode === 'crowd' ? 'bg-white text-najmgreen shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
           >
-            ✕
+            آواتار
+          </button>
+          <button
+            type="button"
+            @click="viewMode = 'cards'"
+            class="h-full px-2.5 rounded-lg text-[11px] font-bold transition cursor-pointer whitespace-nowrap"
+            :class="viewMode === 'cards' ? 'bg-white text-najmgreen shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
+          >
+            لیست
           </button>
         </div>
+        <input
+          v-model="search"
+          type="text"
+          placeholder="جستجو نام، شهر، صفحه..."
+          class="h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base md:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 flex-1 min-w-0"
+        />
+        <button
+          v-if="search"
+          type="button"
+          @click="search = ''"
+          class="h-9 w-9 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer shrink-0"
+          title="پاک کردن جستجو"
+          aria-label="پاک کردن جستجو"
+        >
+          ✕
+        </button>
       </div>
 
       <div
@@ -731,11 +730,11 @@ function eventLabel(ev: UniqueVisitorTimelineItem): string {
 }
 
 const segments = computed(() => [
-  { key: 'all' as const, label: 'همه اشخاص', count: props.visitors.length },
-  { key: 'returning' as const, label: 'بازگشتی‌ها', count: props.visitors.filter((v) => v.session_count > 1).length },
-  { key: 'converted' as const, label: 'تبدیل‌شده‌ها', count: props.visitors.filter((v) => (v.conversions?.length || 0) > 0).length },
+  { key: 'all' as const, label: 'همه', count: props.visitors.length },
+  { key: 'returning' as const, label: 'بازگشتی', count: props.visitors.filter((v) => v.session_count > 1).length },
+  { key: 'converted' as const, label: 'تبدیل‌شده', count: props.visitors.filter((v) => (v.conversions?.length || 0) > 0).length },
   { key: 'online' as const, label: 'آنلاین', count: props.visitors.filter((v) => v.is_online).length },
-  { key: 'excluded' as const, label: 'مستثنی‌ها / خودمان', count: props.visitors.filter((v) => v.is_excluded || v.is_admin).length }
+  { key: 'excluded' as const, label: 'مستثنی', count: props.visitors.filter((v) => v.is_excluded || v.is_admin).length }
 ])
 
 function selectSegment(key: 'all' | 'returning' | 'converted' | 'online' | 'excluded') {

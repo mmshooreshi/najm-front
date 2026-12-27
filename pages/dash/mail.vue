@@ -1002,23 +1002,46 @@
     </div>
 
     <!-- Spacious Rich-Text Compose Modal -->
+    <!-- Rich Compose Modal -->
     <div
       v-if="composeOpen"
-      class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+      class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center transition-all"
+      :class="composeFullscreen ? 'p-0' : 'p-2 sm:p-4'"
       @click.self="composeOpen = false"
     >
-      <div class="w-full max-w-4xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-7 space-y-4 max-h-[92dvh] flex flex-col">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 shrink-0">
+      <div
+        class="bg-white border border-slate-200 shadow-2xl flex flex-col transition-all"
+        :class="composeFullscreen
+          ? 'w-screen h-[100dvh] max-w-none max-h-none rounded-none p-4 sm:p-6 space-y-3'
+          : 'w-full max-w-5xl rounded-3xl p-4 sm:p-6 space-y-4 max-h-[94dvh]'"
+      >
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
           <div class="flex items-center gap-3">
-            <h3 class="text-lg font-bold text-slate-900">نوشتن و ارسال ایمیل</h3>
-            <span class="text-xs text-slate-400">Esc برای بستن</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">نوشتن و ارسال ایمیل</h3>
+            <span class="hidden sm:inline text-xs text-slate-400">Esc برای بستن</span>
           </div>
-          <button @click="composeOpen = false" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
-            بستن
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="composeFullscreen = !composeFullscreen"
+              class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+              :title="composeFullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'"
+              aria-label="تغییر اندازه پنجره"
+            >
+              <svg v-if="!composeFullscreen" viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+              </svg>
+            </button>
+            <button @click="composeOpen = false" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+              بستن
+            </button>
+          </div>
         </div>
 
-        <div class="space-y-3 overflow-y-auto flex-1 pr-0.5">
+        <div class="space-y-3 overflow-y-auto flex-1 min-h-0 flex flex-col pr-0.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
               <label class="text-xs font-bold text-slate-700">فرستنده</label>
@@ -1127,15 +1150,123 @@
           </div>
 
           <!-- Writing Toolbar & Presets -->
-          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
-            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white flex-1 min-h-[280px] flex flex-col">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div class="flex flex-wrap items-center gap-1">
-                <button type="button" @click="execFmt('bold')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold cursor-pointer">B</button>
-                <button type="button" @click="execFmt('italic')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs italic font-bold cursor-pointer">I</button>
-                <button type="button" @click="execFmt('insertUnorderedList')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold cursor-pointer">• فهرست</button>
-                <button type="button" @click="insertLinkFmt" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold cursor-pointer">🔗 لینک</button>
-                <button type="button" @click="composeDir = composeDir === 'rtl' ? 'ltr' : 'rtl'" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold cursor-pointer">
-                  جهت: {{ composeDir.toUpperCase() }}
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('bold')"
+                  class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition-colors"
+                  :class="fmtState.bold ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="ضخیم (Bold)"
+                >B</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('italic')"
+                  class="px-2.5 py-1 rounded-lg border text-xs italic font-bold cursor-pointer transition-colors"
+                  :class="fmtState.italic ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="کج (Italic)"
+                >I</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('underline')"
+                  class="px-2.5 py-1 rounded-lg border text-xs underline font-bold cursor-pointer transition-colors"
+                  :class="fmtState.underline ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="زیرخط (Underline)"
+                >U</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('strikeThrough')"
+                  class="px-2.5 py-1 rounded-lg border text-xs line-through font-bold cursor-pointer transition-colors"
+                  :class="fmtState.strikeThrough ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="خط‌خورده"
+                >S</button>
+
+                <span class="w-px h-4 bg-slate-200 mx-0.5" />
+
+                <select
+                  @mousedown="saveSelection"
+                  @change="onFontSizeSelect($event)"
+                  class="h-7 px-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer focus:outline-none focus:border-najmgreen"
+                  title="اندازه قلم"
+                >
+                  <option value="3">اندازه: عادی</option>
+                  <option value="2">کوچک</option>
+                  <option value="4">متوسط</option>
+                  <option value="5">بزرگ</option>
+                </select>
+
+                <div class="flex items-center gap-1 px-1" title="رنگ متن">
+                  <button
+                    v-for="c in editorColors"
+                    :key="c.hex"
+                    type="button"
+                    @mousedown.prevent="execFmt('foreColor', c.hex)"
+                    class="w-4 h-4 rounded-full border border-slate-300 cursor-pointer hover:scale-110 transition-transform"
+                    :style="{ backgroundColor: c.hex }"
+                    :title="c.label"
+                  />
+                </div>
+
+                <span class="w-px h-4 bg-slate-200 mx-0.5" />
+
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('justifyRight')"
+                  class="px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors"
+                  :class="fmtState.justifyRight ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="راست‌چین"
+                >راست</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('justifyCenter')"
+                  class="px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors"
+                  :class="fmtState.justifyCenter ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="وسط‌چین"
+                >وسط</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('justifyLeft')"
+                  class="px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors"
+                  :class="fmtState.justifyLeft ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="چپ‌چین"
+                >چپ</button>
+
+                <span class="w-px h-4 bg-slate-200 mx-0.5" />
+
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('insertUnorderedList')"
+                  class="px-2 py-1 rounded-lg border text-xs font-bold cursor-pointer transition-colors"
+                  :class="fmtState.insertUnorderedList ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="فهرست نقطه‌ای"
+                >• فهرست</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('insertOrderedList')"
+                  class="px-2 py-1 rounded-lg border text-xs font-bold cursor-pointer transition-colors"
+                  :class="fmtState.insertOrderedList ? 'bg-najmgreen/10 border-najmgreen/40 text-najmgreen' : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'"
+                  title="فهرست شماره‌دار"
+                >۱. لیست</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="insertLinkFmt"
+                  class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+                  title="افزودن لینک"
+                >🔗 لینک</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="execFmt('removeFormat')"
+                  class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 text-[11px] font-bold cursor-pointer"
+                  title="پاک کردن قالب‌بندی"
+                >پاک‌سازی</button>
+                <button
+                  type="button"
+                  @mousedown.prevent="composeDir = composeDir === 'rtl' ? 'ltr' : 'rtl'"
+                  class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer"
+                  title="تغییر جهت نوشتار"
+                >
+                  {{ composeDir.toUpperCase() }}
                 </button>
               </div>
 
@@ -1151,10 +1282,13 @@
                 </button>
                 <button
                   type="button"
-                  @click="appendSignature"
-                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                  @click="includeSignature = !includeSignature; syncEditorBody()"
+                  class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition-colors"
+                  :class="includeSignature
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'"
                 >
-                  + درج امضا
+                  {{ includeSignature ? '✓ امضای خودکار' : '+ افزودن امضا' }}
                 </button>
               </div>
             </div>
@@ -1163,9 +1297,29 @@
               ref="composeEditorRef"
               contenteditable="true"
               :dir="composeDir"
-              class="min-h-[240px] max-h-[340px] overflow-y-auto p-4 text-sm sm:text-base text-slate-800 leading-relaxed focus:outline-none"
-              @input="syncEditorBody"
+              class="flex-1 min-h-[180px] overflow-y-auto p-4 text-sm sm:text-base text-slate-800 leading-relaxed focus:outline-none mail-rich-editor"
+              @input="onEditorInput"
+              @keyup="updateFmtState"
+              @mouseup="updateFmtState"
+              @focus="updateFmtState"
             ></div>
+
+            <!-- Automatic Muted Signature Preview -->
+            <div
+              v-if="includeSignature && activeSignatureText"
+              class="px-4 py-2.5 border-t border-dashed border-slate-200 bg-slate-50/60 flex items-start justify-between gap-3 shrink-0"
+              :dir="composeDir"
+            >
+              <div class="text-xs text-slate-400 leading-relaxed whitespace-pre-line select-none">{{ activeSignatureText }}</div>
+              <button
+                type="button"
+                @click="includeSignature = false; syncEditorBody()"
+                class="text-[11px] text-slate-400 hover:text-rose-600 font-bold shrink-0 cursor-pointer"
+                title="حذف امضا از این ایمیل"
+              >
+                حذف
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1442,12 +1596,33 @@ function closeSuggestDelayed() {
 
 // Spacious Rich Compose
 const composeOpen = ref(false)
+const composeFullscreen = ref(false)
+const includeSignature = ref(true)
 const showCcBcc = ref(false)
 const sending = ref(false)
 const savingDraft = ref(false)
 const sendFeedback = ref('')
 const composeDir = ref<'rtl' | 'ltr'>('rtl')
 const composeEditorRef = ref<HTMLElement | null>(null)
+const editorColors = [
+  { hex: '#1e293b', label: 'مشکی' },
+  { hex: '#014439', label: 'سبز نجم' },
+  { hex: '#2563eb', label: 'آبی' },
+  { hex: '#dc2626', label: 'قرمز' },
+  { hex: '#64748b', label: 'خاکستری' }
+]
+const fmtState = reactive({
+  bold: false,
+  italic: false,
+  underline: false,
+  strikeThrough: false,
+  insertUnorderedList: false,
+  insertOrderedList: false,
+  justifyRight: false,
+  justifyCenter: false,
+  justifyLeft: false
+})
+let savedSelectionRange: Range | null = null
 const compose = reactive({
   draftId: '',
   from: 'info@chapenajm.com',
@@ -1457,6 +1632,13 @@ const compose = reactive({
   subject: '',
   body: '',
   htmlBody: ''
+})
+
+const activeSignatureText = computed(() => {
+  return (
+    config.mailboxConfigs?.[compose.from]?.signature?.trim() ||
+    'با احترام،\nمجتمع چاپ و بسته‌بندی نجم | ۰۲۱-۶۶۷۹۷۹۱۱'
+  )
 })
 
 const mailTemplates = [
@@ -2035,12 +2217,15 @@ function openCompose(to = '', subject = '', initialBody = '', cc = '', draftId =
   compose.body = initialBody
   compose.htmlBody = ''
   showCcBcc.value = Boolean(cc)
+  includeSignature.value = !draftId || !initialBody.includes(activeSignatureText.value)
   sendFeedback.value = ''
   composeOpen.value = true
   nextTick(() => {
     if (composeEditorRef.value) {
       composeEditorRef.value.innerText = initialBody
+      composeEditorRef.value.focus()
       syncEditorBody()
+      updateFmtState()
     }
   })
 }
@@ -2076,34 +2261,93 @@ async function saveDraft() {
   }
 }
 
+function escapeHtmlText(str: string) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\n/g, '<br>')
+}
+
 function syncEditorBody() {
   if (!composeEditorRef.value) return
-  compose.body = composeEditorRef.value.innerText || ''
-  compose.htmlBody = composeEditorRef.value.innerHTML || ''
+  const rawText = (composeEditorRef.value.innerText || '').trimEnd()
+  const rawHtml = composeEditorRef.value.innerHTML || ''
+  const sig = includeSignature.value ? activeSignatureText.value : ''
+
+  compose.body = sig ? `${rawText}\n\n--\n${sig}` : rawText
+  const sigHtml = sig
+    ? `<div style="margin-top:18px;padding-top:12px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px;line-height:1.6;">${escapeHtmlText(sig)}</div>`
+    : ''
+  compose.htmlBody = `<div dir="${composeDir.value}" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.75;color:#1e293b;">${rawHtml}${sigHtml}</div>`
+}
+
+function onEditorInput() {
+  syncEditorBody()
+  updateFmtState()
+}
+
+function saveSelection() {
+  const sel = window.getSelection()
+  if (sel && sel.rangeCount > 0) {
+    savedSelectionRange = sel.getRangeAt(0).cloneRange()
+  }
+}
+
+function restoreSelection() {
+  if (!savedSelectionRange) return
+  const sel = window.getSelection()
+  if (sel) {
+    sel.removeAllRanges()
+    sel.addRange(savedSelectionRange)
+  }
+}
+
+function updateFmtState() {
+  try {
+    fmtState.bold = document.queryCommandState('bold')
+    fmtState.italic = document.queryCommandState('italic')
+    fmtState.underline = document.queryCommandState('underline')
+    fmtState.strikeThrough = document.queryCommandState('strikeThrough')
+    fmtState.insertUnorderedList = document.queryCommandState('insertUnorderedList')
+    fmtState.insertOrderedList = document.queryCommandState('insertOrderedList')
+    fmtState.justifyRight = document.queryCommandState('justifyRight')
+    fmtState.justifyCenter = document.queryCommandState('justifyCenter')
+    fmtState.justifyLeft = document.queryCommandState('justifyLeft')
+  } catch {}
 }
 
 function execFmt(cmd: string, val?: string) {
+  if (composeEditorRef.value && document.activeElement !== composeEditorRef.value) {
+    composeEditorRef.value.focus()
+  }
   document.execCommand(cmd, false, val)
+  updateFmtState()
   syncEditorBody()
 }
 
+function onFontSizeSelect(e: Event) {
+  const target = e.target as HTMLSelectElement
+  const val = target.value
+  if (composeEditorRef.value) composeEditorRef.value.focus()
+  restoreSelection()
+  execFmt('fontSize', val)
+  target.value = '3'
+}
+
 function insertLinkFmt() {
+  saveSelection()
   const url = window.prompt('آدرس لینک (https://...):', 'https://chapenajm.com')
-  if (url) execFmt('createLink', url)
+  if (!url) return
+  if (composeEditorRef.value) composeEditorRef.value.focus()
+  restoreSelection()
+  execFmt('createLink', url)
 }
 
 function applyMailTemplate(tpl: { subject: string; body: string }) {
   if (!compose.subject) compose.subject = tpl.subject
   if (composeEditorRef.value) {
     composeEditorRef.value.innerText = tpl.body
-    syncEditorBody()
-  }
-}
-
-function appendSignature() {
-  const sig = config.mailboxConfigs?.[compose.from]?.signature || 'با احترام،\nمجتمع چاپ و بسته‌بندی نجم | ۰۲۱-۶۶۷۹۷۹۱۱'
-  if (composeEditorRef.value) {
-    composeEditorRef.value.innerText = (composeEditorRef.value.innerText || '').trimEnd() + '\n\n' + sig
     syncEditorBody()
   }
 }
@@ -2145,6 +2389,7 @@ async function sendMail() {
 function onKeyDownEsc(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     if (mailboxModalOpen.value) mailboxModalOpen.value = false
+    else if (composeFullscreen.value) composeFullscreen.value = false
     else if (composeOpen.value) composeOpen.value = false
     else if (readerFullscreen.value) readerFullscreen.value = false
   } else if (e.key === '/' && !composeOpen.value && !mailboxModalOpen.value) {
@@ -2264,6 +2509,20 @@ onBeforeUnmount(() => {
   transform: scale(0.65) rotate(12deg);
 }
 
+.mail-rich-editor :deep(ul) {
+  list-style-type: disc;
+  padding-inline-start: 1.5rem;
+  margin: 0.35rem 0;
+}
+.mail-rich-editor :deep(ol) {
+  list-style-type: decimal;
+  padding-inline-start: 1.5rem;
+  margin: 0.35rem 0;
+}
+.mail-rich-editor :deep(a) {
+  color: #014439;
+  text-decoration: underline;
+}
 .reader-card--fs {
   animation: mailFsIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2281,6 +2540,20 @@ onBeforeUnmount(() => {
   .mail-icon-btn,
   .icon-swap-enter-active,
   .icon-swap-leave-active { transition: none; }
-  .reader-card--fs { animation: none; }
+  .mail-rich-editor :deep(ul) {
+  list-style-type: disc;
+  padding-inline-start: 1.5rem;
+  margin: 0.35rem 0;
+}
+.mail-rich-editor :deep(ol) {
+  list-style-type: decimal;
+  padding-inline-start: 1.5rem;
+  margin: 0.35rem 0;
+}
+.mail-rich-editor :deep(a) {
+  color: #014439;
+  text-decoration: underline;
+}
+.reader-card--fs { animation: none; }
 }
 </style>

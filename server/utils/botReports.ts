@@ -12,23 +12,37 @@ import { getOwnerRegistry } from '~/server/utils/telemetryOwner'
 import { hydrateEventsFromPocketBase } from '~/server/utils/telemetryRemote'
 import {
   CATEGORY_FA,
+  HR,
   LEAD_STATUS_FA,
   LEAD_STATUS_SHORT,
   MAIN_MENU_KEYBOARD,
   SOURCE_FA,
+  b,
+  buildMainMenuKeyboard,
+  buildRangeKeyboardRows,
+  code,
+  deltaBadge,
+  escHtml,
   findLeadByToken,
   formatDurationFa,
   formatJourneyCompact,
+  formatRangeLabel,
   formatTehranDateTime,
   formatTimeAgoFa,
   getUniqueOnlineCount,
+  italic,
   leadCmdToken,
   ltr,
   makeBar,
+  parseTimeRangeInput,
+  quote,
+  rangeToHours,
+  rtlDoc,
   toFa
 } from '~/server/utils/botFormatters'
+import { getQuickUnreadMailCount, type TelegramActorContext } from '~/server/utils/botMailReports'
 
-export type TimeRange = '24h' | '7d' | 'all'
+export type TimeRange = string
 export type PagesFilter = 'all' | 'products' | 'services' | 'fa' | 'intl'
 export type UsersMode = 'real' | 'online' | 'converted' | 'self'
 export type LeadsFilter = 'priority' | 'all' | 'contacted' | 'completed'
@@ -48,10 +62,11 @@ export async function ensureTelemetryHydrated(force = false) {
   } catch {}
 }
 
-export async function buildHomeWelcome() {
-  const [, leads] = await Promise.all([
+export async function buildHomeWelcome(actor?: TelegramActorContext) {
+  const [, leads, unreadMail] = await Promise.all([
     ensureTelemetryHydrated(false),
-    getAllLeads().catch(() => [])
+    getAllLeads().catch(() => []),
+    actor?.allowedMailboxes?.length ? getQuickUnreadMailCount(actor.allowedMailboxes) : Promise.resolve(null)
   ])
   const live = getLiveRealTimeStats(15, true)
   const stats24 = getTrafficStatsOverview({ timeRange: '24h', excludeAdmin: true })
@@ -62,57 +77,76 @@ export async function buildHomeWelcome() {
   const uniqueToday = stats24?.unique_visitors ?? totalSessions
 
   const lines = [
-    '✨ دستیار اجرایی مجتمع چاپ و بسته‌بندی نجم',
-    '━━━━━━━━━━━━━━━━',
-    `🟢 آنلاین هم‌اکنون: ${toFa(onlineCount)} کاربر یکتا`,
-    `📊 ترافیک ۲۴ ساعت: ${toFa(totalSessions)} نشست (${toFa(uniqueToday)} نفر یکتا)`,
-    `📥 استعلام‌های در انتظار پیگیری: ${toFa(openLeads)} مورد`,
+    `✨ ${b('دستیار اجرایی مجتمع چاپ و بسته‌بندی نجم')}`,
+    ...(actor?.isLinkedAdmin || actor?.isPrimaryBotChat
+      ? [`👤 کاربر متصل: ${b(actor.displayName)}${actor.personalMailbox ? ` · ${code(actor.personalMailbox)}` : ''}`]
+      : []),
+    HR,
+    `🟢 آنلاین هم‌اکنون: ${b(`${toFa(onlineCount)} کاربر یکتا`)}`,
+    `📊 ترافیک ۲۴ ساعت: ${b(toFa(totalSessions))} نشست (${toFa(uniqueToday)} نفر یکتا)`,
+    `📥 استعلام‌های در انتظار پیگیری: ${b(`${toFa(openLeads)} مورد`)}`,
+    ...(unreadMail !== null ? [`📬 ایمیل‌های خوانده‌نشده: ${b(`${toFa(unreadMail)} پیام`)}`] : []),
     '',
-    'لطفاً بخش مورد نظر را از منوی زیر انتخاب کنید:'
+    italic('بخش یا بازه زمانی مورد نظر را انتخاب کنید (یا مثلاً /stats 3 یا /h 5 بفرستید):')
   ]
 
-  return { text: lines.join('\n'), replyMarkup: MAIN_MENU_KEYBOARD }
+  const replyMarkup = buildMainMenuKeyboard({
+    onlineCount,
+    openLeads,
+    unreadMail: unreadMail ?? undefined,
+    showMail: !actor || actor.allowedMailboxes.length > 0
+  })
+
+  return { text: rtlDoc(lines), replyMarkup }
 }
 
 export async function buildStatsReport(range: TimeRange = '24h') {
   await ensureTelemetryHydrated(true)
-  const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })
+  const normRange = parseTimeRangeInput(range, '24h')
+  const stats = getTrafficStatsOverview({ timeRange: normRange, excludeAdmin: true })
   const live = getLiveRealTimeStats(15, true)
   const onlineCount = getUniqueOnlineCount(live)
-  const allStats = range !== 'all' ? getTrafficStatsOverview({ timeRange: 'all', excludeAdmin: true }) : stats
+  const allStats = normRange !== 'all' ? getTrafficStatsOverview({ timeRange: 'all', excludeAdmin: true }) : stats
+
+  const hours = rangeToHours(normRange)
+  let prevSessionsDelta = ''
+  let prevViewsDelta = ''
+  if (hours && hours > 0 && hours <= 24 * 30) {
+    const doubleRange = hours < 1 ? `${Math.round(hours * 60 * 2)}m` : `${Math.round(hours * 2)}h`
+    const doubleStats = getTrafficStatsOverview({ timeRange: doubleRange, excludeAdmin: true })
+    const prevSessions = Math.max(0, (doubleStats.total_sessions || 0) - (stats.total_sessions || 0))
+    const prevViews = Math.max(0, (doubleStats.total_pageviews || 0) - (stats.total_pageviews || 0))
+    prevSessionsDelta = ` (${deltaBadge(stats.total_sessions || 0, prevSessions)})`
+    prevViewsDelta = ` (${deltaBadge(stats.total_pageviews || 0, prevViews)})`
+  }
 
   const topPages = [...(stats.page_interactions || [])]
     .sort((a: any, b: any) => (b.views || 0) - (a.views || 0))
-    .slice(0, 4)
+    .slice(0, 5)
   const topSources = (stats.source_breakdown || []).slice(0, 4)
   const topDevices = (stats.device_breakdown || []).slice(0, 3)
 
-  const title =
-    range === '24h'
-      ? '📊 گزارش ۲۴ ساعت گذشته چاپ نجم'
-      : range === '7d'
-        ? '📅 گزارش ۷ روز اخیر چاپ نجم'
-        : '📈 گزارش کل تاریخچه چاپ نجم'
-
+  const rangeLabel = formatRangeLabel(normRange)
   const lines = [
-    title,
-    '━━━━━━━━━━━━━━━━',
-    `🟢 آنلاین هم‌اکنون: ${toFa(onlineCount)} کاربر یکتا`,
+    `📊 ${b(`گزارش ترافیک چاپ نجم (${rangeLabel})`)}`,
+    HR,
+    `🟢 آنلاین هم‌اکنون: ${b(`${toFa(onlineCount)} کاربر یکتا`)}`,
     '',
-    `• نشست‌ها: ${toFa(stats.total_sessions)}  |  بازدیدها: ${toFa(stats.total_pageviews)}`,
-    `• اشخاص یکتا: ${toFa(stats.unique_visitors ?? stats.total_sessions)}  (بازگشتی: ${toFa(stats.returning_rate_pct ?? 0)}٪)`,
-    `• نرخ پرش: ${toFa(stats.bounce_rate_pct ?? 0)}٪  |  ماندگاری: ${formatDurationFa(stats.avg_duration_sec || 0)}`,
+    `• نشست‌ها: ${b(toFa(stats.total_sessions))}${prevSessionsDelta}`,
+    `• بازدید صفحات: ${b(toFa(stats.total_pageviews))}${prevViewsDelta}`,
+    `• اشخاص یکتا: ${b(toFa(stats.unique_visitors ?? stats.total_sessions))} (بازگشتی: ${toFa(stats.returning_rate_pct ?? 0)}٪)`,
+    `• نرخ پرش: ${toFa(stats.bounce_rate_pct ?? 0)}٪  |  ماندگاری: ${b(formatDurationFa(stats.avg_duration_sec || 0))}`,
     `• رویدادهای تعاملی: ${toFa(stats.total_events || 0)}`
   ]
 
-  if (range !== 'all' && allStats.total_sessions > stats.total_sessions) {
+  if (normRange !== 'all' && allStats.total_sessions > stats.total_sessions) {
     lines.push(`• کل تاریخچه: ${toFa(allStats.total_sessions)} نشست / ${toFa(allStats.total_pageviews)} بازدید`)
   }
 
   const funnel = stats.conversion_funnel || []
   if (funnel.length >= 4) {
     const conv = funnel[3]
-    lines.push(`• تبدیل نهایی: ${toFa(conv.count)} نشست (${toFa(conv.percentage)}٪)`)
+    lines.push(`• تبدیل نهایی: ${b(toFa(conv.count))} نشست (${toFa(conv.percentage)}٪)`)
   }
 
   const wv = stats.web_vitals
@@ -122,54 +156,65 @@ export async function buildStatsReport(range: TimeRange = '24h') {
       wv.avg_inp_ms != null ? `INP ${toFa(wv.avg_inp_ms)}ms` : '',
       wv.avg_cls != null ? `CLS ${toFa(wv.avg_cls)}` : ''
     ].filter(Boolean).join(' · ')
-    if (parts) lines.push(`⚡ سرعت واقعی: ${ltr(parts)}`)
+    if (parts) lines.push(`⚡ سرعت واقعی: ${code(parts)}`)
   }
 
   if ((stats.error_diagnostics?.length || 0) > 0) {
-    lines.push(`⚠️ خطاهای فنی: ${toFa(stats.error_diagnostics!.length)} مورد`)
+    lines.push(`⚠️ خطاهای فنی: ${b(`${toFa(stats.error_diagnostics!.length)} مورد`)}`)
   }
 
   if (topPages.length > 0) {
-    lines.push('', '🔥 صفحات پربازدید:')
+    lines.push('', `🔥 ${b('صفحات پربازدید:')}`)
     for (const p of topPages) {
-      lines.push(`  ▸ ${ltr(p.url || '/')} — ${toFa(p.views || 0)} بازدید`)
+      lines.push(`  ▸ ${code(p.url || '/')} — ${toFa(p.views || 0)} بازدید`)
     }
   }
 
   if (topSources.length > 0) {
-    lines.push('', '🌐 کانال‌های ورودی:')
+    lines.push('', `🌐 ${b('کانال‌های ورودی:')}`)
     for (const s of topSources) {
-      lines.push(`  ▸ ${s.label}: ${toFa(s.count)} (${toFa(s.percentage)}٪)`)
+      lines.push(`  ▸ ${escHtml(s.label)}: ${toFa(s.count)} (${toFa(s.percentage)}٪)`)
     }
   }
 
   if (topDevices.length > 0) {
-    lines.push('', '📱 دستگاه‌ها:')
+    lines.push('', `📱 ${b('دستگاه‌ها:')}`)
     for (const d of topDevices) {
-      lines.push(`  ▸ ${d.device}: ${toFa(d.count)} (${toFa(d.percentage)}٪)`)
+      lines.push(`  ▸ ${escHtml(d.device)}: ${toFa(d.count)} (${toFa(d.percentage)}٪)`)
     }
   }
 
-  return { text: lines.join('\n'), replyMarkup: MAIN_MENU_KEYBOARD }
+  const replyMarkup = {
+    inline_keyboard: [
+      ...buildRangeKeyboardRows((r) => `cmd:stats:${r}`, normRange, 'stats'),
+      [
+        { text: '🔄 بروزرسانی', callback_data: `cmd:stats:${normRange}` },
+        { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
+      ]
+    ]
+  }
+
+  return { text: rtlDoc(lines), replyMarkup }
 }
 
-export async function buildLiveReport() {
+export async function buildLiveReport(minutes = 15) {
   await ensureTelemetryHydrated(true)
-  const live = getLiveRealTimeStats(15, true)
+  const safeMin = Math.max(5, Math.min(180, Math.round(minutes || 15)))
+  const live = getLiveRealTimeStats(safeMin, true)
   const onlineCount = getUniqueOnlineCount(live)
 
   const lines = [
-    '🟢 وضعیت زنده سایت چاپ نجم (۱۵ دقیقه اخیر)',
-    '━━━━━━━━━━━━━━━━',
-    `• کاربران یکتای آنلاین: ${toFa(onlineCount)} نفر`,
-    `• صفحات فعال: ${toFa(live.active_pages?.length || 0)}`
+    `🟢 ${b(`وضعیت زنده سایت چاپ نجم (${toFa(safeMin)} دقیقه اخیر)`)}`,
+    HR,
+    `• کاربران یکتای آنلاین: ${b(`${toFa(onlineCount)} نفر`)}`,
+    `• صفحات فعال: ${b(toFa(live.active_pages?.length || 0))}`
   ]
 
   if (live.active_sessions && live.active_sessions.length > 0) {
     const visitors = getUniqueUsersList({ timeRange: '24h', excludeAdmin: true, limit: 100 })
     const visitorByActor = new Map(visitors.map((v) => [v.visitor_id || v.fingerprint || v.ip_hash, v]))
 
-    lines.push('', '👤 بازدیدکنندگان فعال:')
+    lines.push('', `👤 ${b('بازدیدکنندگان فعال:')}`)
     const seen = new Set<string>()
     for (const s of live.active_sessions) {
       const k = s.visitor_id || s.fingerprint || s.ip_hash || s.session_id
@@ -178,35 +223,39 @@ export async function buildLiveReport() {
       const v = visitorByActor.get(k)
       const dev = s.device?.name || (s.device_type === 'mobile' ? 'موبایل' : 'دسکتاپ')
       const curPage = s.pages?.[s.pages.length - 1] || '/'
-      const cmdHint = v?.short_id ? `  ·  /u_${v.short_id}` : ''
+      const cmdHint = v?.short_id ? `  ·  ${ltr(`/u_${v.short_id}`)}` : ''
       const journey = formatJourneyCompact(s.pages)
-      lines.push(`  ▸ ${v?.alias || dev} (${s.region || 'ایران'})${cmdHint}`)
-      lines.push(`    📍 اکنون: ${ltr(curPage)} (${formatTimeAgoFa(s.last_seen)})`)
-      if (journey && (s.pages?.length || 0) > 1) lines.push(`    ${journey}`)
-      if (seen.size >= 6) break
+      lines.push(`  ▸ ${b(v?.alias || dev)} (${escHtml(s.region || 'ایران')})${cmdHint}`)
+      lines.push(`    📍 اکنون: ${code(curPage)} (${formatTimeAgoFa(s.last_seen)})`)
+      if (journey && (s.pages?.length || 0) > 1) lines.push(`    ${escHtml(journey)}`)
+      if (seen.size >= 8) break
     }
   }
 
   if (live.active_pages && live.active_pages.length > 0) {
-    lines.push('', '👁 صفحات در حال مشاهده:')
+    lines.push('', `👁 ${b('صفحات در حال مشاهده:')}`)
     for (const p of live.active_pages.slice(0, 5)) {
-      lines.push(`  ▸ ${ltr(p.url || '/')} — ${toFa(p.count ?? 1)} بازدید فعال`)
+      lines.push(`  ▸ ${code(p.url || '/')} — ${toFa(p.count ?? 1)} بازدید فعال`)
     }
   } else {
-    lines.push('', 'در ۱۵ دقیقه اخیر بازدیدکننده‌ای در سایت نبوده است.')
+    lines.push('', italic(`در ${toFa(safeMin)} دقیقه اخیر بازدیدکننده‌ای در سایت نبوده است.`))
   }
 
   const replyMarkup = {
     inline_keyboard: [
       [
-        { text: '🔄 بروزرسانی زنده', callback_data: 'cmd:live' },
+        { text: safeMin === 15 ? '• ۱۵ دقیقه •' : '۱۵ دقیقه', callback_data: 'cmd:live:15' },
+        { text: safeMin === 60 ? '• ۱ ساعت •' : '۱ ساعت', callback_data: 'cmd:live:60' }
+      ],
+      [
+        { text: '🔄 بروزرسانی زنده', callback_data: `cmd:live:${safeMin}` },
         { text: '👥 اشخاص آنلاین', callback_data: 'cmd:users:online:24h:0' }
       ],
       [{ text: '🏠 منوی اصلی', callback_data: 'cmd:help' }]
     ]
   }
 
-  return { text: lines.join('\n'), replyMarkup }
+  return { text: rtlDoc(lines), replyMarkup }
 }
 
 function vitalRating(metric: 'LCP' | 'INP' | 'CLS' | 'TTFB', val: number): string {
@@ -218,40 +267,41 @@ function vitalRating(metric: 'LCP' | 'INP' | 'CLS' | 'TTFB', val: number): strin
 
 export async function buildFunnelReport(range: TimeRange = 'all') {
   await ensureTelemetryHydrated(true)
-  const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })
+  const normRange = parseTimeRangeInput(range, 'all')
+  const stats = getTrafficStatsOverview({ timeRange: normRange, excludeAdmin: true })
   const funnel = stats.conversion_funnel || []
   const wv = stats.web_vitals
   const errs = stats.error_diagnostics || []
 
-  const rangeLabel = range === '24h' ? '۲۴ ساعت' : range === '7d' ? '۷ روز' : 'کل تاریخچه'
+  const rangeLabel = formatRangeLabel(normRange)
   const lines = [
-    `🎯 قیف تبدیل، بازگشت و سرعت (${rangeLabel})`,
-    '━━━━━━━━━━━━━━━━',
-    `👥 اشخاص یکتا: ${toFa(stats.unique_visitors ?? stats.total_sessions)} نفر`,
-    `🔁 کاربران بازگشتی: ${toFa(stats.returning_visitors ?? 0)} نفر (${toFa(stats.returning_rate_pct ?? 0)}٪)`,
-    `⏱ میانگین ماندگاری: ${formatDurationFa(stats.avg_duration_sec || 0)}  |  نرخ پرش: ${toFa(stats.bounce_rate_pct ?? 0)}٪`,
+    `🎯 ${b(`قیف تبدیل، بازگشت و سرعت (${rangeLabel})`)}`,
+    HR,
+    `👥 اشخاص یکتا: ${b(`${toFa(stats.unique_visitors ?? stats.total_sessions)} نفر`)}`,
+    `🔁 کاربران بازگشتی: ${b(`${toFa(stats.returning_visitors ?? 0)} نفر`)} (${toFa(stats.returning_rate_pct ?? 0)}٪)`,
+    `⏱ میانگین ماندگاری: ${b(formatDurationFa(stats.avg_duration_sec || 0))}  |  نرخ پرش: ${toFa(stats.bounce_rate_pct ?? 0)}٪`,
     '',
-    '📊 مراحل قیف تبدیل:'
+    `📊 ${b('مراحل قیف تبدیل:')}`
   ]
 
   funnel.forEach((stage: any, idx: number) => {
     const prev = idx > 0 ? funnel[idx - 1] : null
     const stepRate = prev && prev.count > 0 ? Math.round((stage.count / prev.count) * 100) : null
     const stepInfo = stepRate !== null ? ` · حفظ از مرحله قبل: ${toFa(stepRate)}٪` : ''
-    lines.push(`${toFa(idx + 1)}. ${stage.label}`)
-    lines.push(`   ${makeBar(stage.percentage)} ${toFa(stage.count)} (${toFa(stage.percentage)}٪)${stepInfo}`)
+    lines.push(`${toFa(idx + 1)}. ${b(stage.label)}`)
+    lines.push(`   ${code(makeBar(stage.percentage))} ${b(toFa(stage.count))} (${toFa(stage.percentage)}٪)${stepInfo}`)
   })
 
-  lines.push('', '⚡ Core Web Vitals (تجربه کاربران واقعی):')
-  lines.push(`• LCP: ${wv?.avg_lcp_ms != null ? `${ltr(`${toFa(wv.avg_lcp_ms)} ms`)} (${vitalRating('LCP', wv.avg_lcp_ms)})` : 'در حال جمع‌آوری'}`)
-  lines.push(`• INP: ${wv?.avg_inp_ms != null ? `${ltr(`${toFa(wv.avg_inp_ms)} ms`)} (${vitalRating('INP', wv.avg_inp_ms)})` : 'در حال جمع‌آوری'}`)
-  lines.push(`• CLS: ${wv?.avg_cls != null ? `${ltr(toFa(wv.avg_cls))} (${vitalRating('CLS', wv.avg_cls)})` : 'در حال جمع‌آوری'}`)
-  lines.push(`• TTFB: ${wv?.avg_ttfb_ms != null ? `${ltr(`${toFa(wv.avg_ttfb_ms)} ms`)} (${vitalRating('TTFB', wv.avg_ttfb_ms)})` : 'در حال جمع‌آوری'}`)
+  lines.push('', `⚡ ${b('Core Web Vitals (تجربه کاربران واقعی):')}`)
+  lines.push(`• LCP: ${wv?.avg_lcp_ms != null ? `${code(`${toFa(wv.avg_lcp_ms)} ms`)} (${vitalRating('LCP', wv.avg_lcp_ms)})` : 'در حال جمع‌آوری'}`)
+  lines.push(`• INP: ${wv?.avg_inp_ms != null ? `${code(`${toFa(wv.avg_inp_ms)} ms`)} (${vitalRating('INP', wv.avg_inp_ms)})` : 'در حال جمع‌آوری'}`)
+  lines.push(`• CLS: ${wv?.avg_cls != null ? `${code(toFa(wv.avg_cls))} (${vitalRating('CLS', wv.avg_cls)})` : 'در حال جمع‌آوری'}`)
+  lines.push(`• TTFB: ${wv?.avg_ttfb_ms != null ? `${code(`${toFa(wv.avg_ttfb_ms)} ms`)} (${vitalRating('TTFB', wv.avg_ttfb_ms)})` : 'در حال جمع‌آوری'}`)
 
   if (errs.length > 0) {
-    lines.push('', `⚠️ خطاهای رصدشده (${toFa(errs.length)} مورد):`)
+    lines.push('', `⚠️ ${b(`خطاهای رصدشده (${toFa(errs.length)} مورد):`)}`)
     errs.slice(0, 3).forEach((e: any) => {
-      lines.push(`  ▸ ${ltr(e.url)} (${toFa(e.count)}×): ${e.message.slice(0, 60)}`)
+      lines.push(`  ▸ ${code(e.url)} (${toFa(e.count)}×): ${escHtml(String(e.message || '').slice(0, 60))}`)
     })
   } else {
     lines.push('', '✅ خطای فنی یا مشکل چیدمان موبایل ثبت نشده است.')
@@ -259,19 +309,15 @@ export async function buildFunnelReport(range: TimeRange = 'all') {
 
   const replyMarkup = {
     inline_keyboard: [
+      ...buildRangeKeyboardRows((r) => `cmd:funnel:${r}`, normRange, 'funnel'),
       [
-        { text: range === '24h' ? '• ۲۴ ساعت •' : '۲۴ ساعت', callback_data: 'cmd:funnel:24h' },
-        { text: range === '7d' ? '• ۷ روز •' : '۷ روز', callback_data: 'cmd:funnel:7d' },
-        { text: range === 'all' ? '• کل •' : 'کل', callback_data: 'cmd:funnel:all' }
-      ],
-      [
-        { text: '🔄 بروزرسانی', callback_data: `cmd:funnel:${range}` },
+        { text: '🔄 بروزرسانی', callback_data: `cmd:funnel:${normRange}` },
         { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
       ]
     ]
   }
 
-  return { text: lines.join('\n'), replyMarkup }
+  return { text: rtlDoc(lines), replyMarkup }
 }
 
 export async function buildPagesReport(
@@ -280,8 +326,9 @@ export async function buildPagesReport(
   page = 0
 ) {
   await ensureTelemetryHydrated(true)
-  const stats = getTrafficStatsOverview({ timeRange: range, excludeAdmin: true })
-  const visitors = getUniqueUsersList({ timeRange: range, excludeAdmin: true, limit: 400 })
+  const normRange = parseTimeRangeInput(range, 'all')
+  const stats = getTrafficStatsOverview({ timeRange: normRange, excludeAdmin: true })
+  const visitors = getUniqueUsersList({ timeRange: normRange, excludeAdmin: true, limit: 400 })
 
   const pageExtra = new Map<string, { uniqueCount: number; scrollSum: number; scrollCount: number; convCount: number }>()
   for (const v of visitors) {
@@ -318,7 +365,7 @@ export async function buildPagesReport(
   const safePage = Math.max(0, Math.min(page, totalPages - 1))
   const slice = items.slice(safePage * perPage, safePage * perPage + perPage)
 
-  const rangeLabel = range === '24h' ? '۲۴ ساعت' : range === '7d' ? '۷ روز' : 'کل تاریخچه'
+  const rangeLabel = formatRangeLabel(normRange)
   const filterLabels: Record<PagesFilter, string> = {
     all: 'همه صفحات',
     products: 'محصولات',
@@ -328,13 +375,13 @@ export async function buildPagesReport(
   }
 
   const lines = [
-    `🔥 صفحات پربازدید (${rangeLabel} · ${filterLabels[filter]})`,
+    `🔥 ${b(`صفحات پربازدید (${rangeLabel} · ${filterLabels[filter]})`)}`,
     `صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)} · مجموع ${toFa(items.length)} مسیر`,
-    '━━━━━━━━━━━━━━━━'
+    HR
   ]
 
   if (slice.length === 0) {
-    lines.push('', 'در این بازه و فیلتر صفحه‌ای ثبت نشده است.')
+    lines.push('', italic('در این بازه و فیلتر صفحه‌ای ثبت نشده است.'))
   } else {
     slice.forEach((p: any, idx: number) => {
       const num = safePage * perPage + idx + 1
@@ -345,37 +392,39 @@ export async function buildPagesReport(
       const avgScroll = ex && ex.scrollCount > 0 ? ` · 📜 ${toFa(Math.round(ex.scrollSum / ex.scrollCount))}٪` : ''
       const taps = p.taps ? ` · 👆 ${toFa(p.taps)}` : ''
       const conv = ex && ex.convCount > 0 ? ` · ✅ ${toFa(ex.convCount)}` : ''
-      lines.push(`${toFa(num)}. ${ltr(p.url || '/')}`)
-      lines.push(`   👁 ${toFa(p.views || 0)} بازدید${uniq}${dwell}${avgScroll}${taps}${conv}`)
+      lines.push(`${toFa(num)}. ${code(p.url || '/')}`)
+      lines.push(`   👁 ${b(toFa(p.views || 0))} بازدید${uniq}${dwell}${avgScroll}${taps}${conv}`)
     })
   }
 
   const buttons: any[][] = [
     [
-      { text: range === '24h' ? '• ۲۴ ساعت •' : '۲۴ ساعت', callback_data: `cmd:pages:24h:${filter}:0` },
-      { text: range === '7d' ? '• ۷ روز •' : '۷ روز', callback_data: `cmd:pages:7d:${filter}:0` },
-      { text: range === 'all' ? '• کل •' : 'کل', callback_data: `cmd:pages:all:${filter}:0` }
+      { text: normRange === '1h' ? '• ۱س •' : '۱س', callback_data: `cmd:pages:1h:${filter}:0` },
+      { text: normRange === '6h' ? '• ۶س •' : '۶س', callback_data: `cmd:pages:6h:${filter}:0` },
+      { text: normRange === '24h' ? '• ۲۴س •' : '۲۴س', callback_data: `cmd:pages:24h:${filter}:0` },
+      { text: normRange === '7d' ? '• ۷ر •' : '۷ر', callback_data: `cmd:pages:7d:${filter}:0` },
+      { text: normRange === 'all' ? '• کل •' : 'کل', callback_data: `cmd:pages:all:${filter}:0` }
     ],
     [
-      { text: filter === 'all' ? '• همه' : 'همه', callback_data: `cmd:pages:${range}:all:0` },
-      { text: filter === 'products' ? '• محصولات' : 'محصولات', callback_data: `cmd:pages:${range}:products:0` },
-      { text: filter === 'services' ? '• خدمات' : 'خدمات', callback_data: `cmd:pages:${range}:services:0` },
-      { text: filter === 'fa' ? '• فارسی' : 'فارسی', callback_data: `cmd:pages:${range}:fa:0` },
-      { text: filter === 'intl' ? '• EN/AR' : 'EN/AR', callback_data: `cmd:pages:${range}:intl:0` }
+      { text: filter === 'all' ? '• همه' : 'همه', callback_data: `cmd:pages:${normRange}:all:0` },
+      { text: filter === 'products' ? '• محصولات' : 'محصولات', callback_data: `cmd:pages:${normRange}:products:0` },
+      { text: filter === 'services' ? '• خدمات' : 'خدمات', callback_data: `cmd:pages:${normRange}:services:0` },
+      { text: filter === 'fa' ? '• فارسی' : 'فارسی', callback_data: `cmd:pages:${normRange}:fa:0` },
+      { text: filter === 'intl' ? '• EN/AR' : 'EN/AR', callback_data: `cmd:pages:${normRange}:intl:0` }
     ]
   ]
 
   const navRow: any[] = []
-  if (safePage > 0) navRow.push({ text: '⬅️ قبلی', callback_data: `cmd:pages:${range}:${filter}:${safePage - 1}` })
-  if (safePage + 1 < totalPages) navRow.push({ text: 'بعدی ➡️', callback_data: `cmd:pages:${range}:${filter}:${safePage + 1}` })
+  if (safePage > 0) navRow.push({ text: '⬅️ قبلی', callback_data: `cmd:pages:${normRange}:${filter}:${safePage - 1}` })
+  if (safePage + 1 < totalPages) navRow.push({ text: 'بعدی ➡️', callback_data: `cmd:pages:${normRange}:${filter}:${safePage + 1}` })
   if (navRow.length > 0) buttons.push(navRow)
 
   buttons.push([
-    { text: '🔄 بروزرسانی', callback_data: `cmd:pages:${range}:${filter}:${safePage}` },
+    { text: '🔄 بروزرسانی', callback_data: `cmd:pages:${normRange}:${filter}:${safePage}` },
     { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
   ])
 
-  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+  return { text: rtlDoc(lines), replyMarkup: { inline_keyboard: buttons } }
 }
 
 export async function buildUsersListReport(
@@ -385,9 +434,10 @@ export async function buildUsersListReport(
 ) {
   await ensureTelemetryHydrated(true)
 
+  const normRange = parseTimeRangeInput(range, 'all')
   const isSelf = mode === 'self'
   let visitors = getUniqueUsersList({
-    timeRange: range,
+    timeRange: normRange,
     excludeAdmin: !isSelf,
     includeExcluded: isSelf,
     onlyAdmin: isSelf,
@@ -408,41 +458,41 @@ export async function buildUsersListReport(
     converted: '✅ کاربران تبدیل‌شده',
     self: '🏠 آمار دستگاه‌های خودمون (ادمین)'
   }
-  const rangeLabel = range === '24h' ? '۲۴ ساعت' : range === '7d' ? '۷ روز' : 'کل تاریخچه'
+  const rangeLabel = formatRangeLabel(normRange)
 
   const lines = [
-    `${modeTitle[mode]} (${rangeLabel})`,
-    `صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)} · مجموع ${toFa(visitors.length)} نفر`,
-    '━━━━━━━━━━━━━━━━'
+    b(`${modeTitle[mode]} (${rangeLabel})`),
+    `صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)} · مجموع ${b(`${toFa(visitors.length)} نفر`)}`,
+    HR
   ]
 
   if (isSelf) {
     const selfStats = getTrafficStatsOverview({
-      timeRange: range,
+      timeRange: normRange,
       excludeAdmin: false,
       includeExcluded: true,
       onlyAdmin: true
     })
     lines.push(
-      `📊 جمع ترافیک خودمون (جدا از آمار مشتریان):`,
+      `📊 ${b('جمع ترافیک خودمون (جدا از آمار مشتریان):')}`,
       `   • نشست‌ها: ${toFa(selfStats.total_sessions)} · بازدید: ${toFa(selfStats.total_pageviews)} · ماندگاری: ${formatDurationFa(selfStats.avg_duration_sec || 0)}`,
       ''
     )
   } else {
     const selfList = getUniqueUsersList({
-      timeRange: range,
+      timeRange: normRange,
       excludeAdmin: false,
       includeExcluded: true,
       onlyAdmin: true,
       limit: 50
     })
     if (selfList.length > 0) {
-      lines.push(`🛡 ${toFa(selfList.length)} دستگاه خودمون از این آمار جدا شده (مشاهده: /self)`)
+      lines.push(`🛡 ${toFa(selfList.length)} دستگاه خودمون از این آمار جدا شده (مشاهده: ${ltr('/self')})`)
     }
   }
 
   if (slice.length === 0) {
-    lines.push('', isSelf ? 'هنوز دستگاهی به عنوان خودمون علامت‌گذاری نشده است.' : 'در این فیلتر و بازه کاربری ثبت نشده است.')
+    lines.push('', italic(isSelf ? 'هنوز دستگاهی به عنوان خودمون علامت‌گذاری نشده است.' : 'در این فیلتر و بازه کاربری ثبت نشده است.'))
   } else {
     slice.forEach((v, idx) => {
       const num = safePage * perPage + idx + 1
@@ -454,40 +504,42 @@ export async function buildUsersListReport(
       const journey = formatJourneyCompact(v.pages)
 
       lines.push('')
-      lines.push(`${toFa(num)}. ${badge}${name}  ·  /u_${v.short_id}`)
-      lines.push(`   📱 ${devName} · 🌐 ${src} · 📍 ${loc}`)
+      lines.push(`${toFa(num)}. ${badge}${b(name)}  ·  ${ltr(`/u_${v.short_id}`)}`)
+      lines.push(`   📱 ${escHtml(devName)} · 🌐 ${escHtml(src)} · 📍 ${escHtml(loc)}`)
       lines.push(
         `   👁 ${toFa(v.total_pageviews)} صفحه · ⏱ ${formatDurationFa(v.total_dwell_sec)} · 📜 ${toFa(v.max_scroll_pct)}٪ · 🕒 ${formatTimeAgoFa(v.last_seen)}`
       )
-      if (journey) lines.push(`   ${journey}`)
+      if (journey) lines.push(`   ${escHtml(journey)}`)
     })
   }
 
   const buttons: any[][] = [
     [
-      { text: mode === 'real' ? '• واقعی‌ها' : '👥 واقعی‌ها', callback_data: `cmd:users:real:${range}:0` },
-      { text: mode === 'online' ? '• آنلاین' : '🟢 آنلاین', callback_data: `cmd:users:online:${range}:0` },
-      { text: mode === 'converted' ? '• تبدیل‌ها' : '✅ تبدیل‌ها', callback_data: `cmd:users:converted:${range}:0` },
-      { text: mode === 'self' ? '• خودمون' : '🏠 خودمون', callback_data: `cmd:users:self:${range}:0` }
+      { text: mode === 'real' ? '• واقعی‌ها' : '👥 واقعی‌ها', callback_data: `cmd:users:real:${normRange}:0` },
+      { text: mode === 'online' ? '• آنلاین' : '🟢 آنلاین', callback_data: `cmd:users:online:${normRange}:0` },
+      { text: mode === 'converted' ? '• تبدیل‌ها' : '✅ تبدیل‌ها', callback_data: `cmd:users:converted:${normRange}:0` },
+      { text: mode === 'self' ? '• خودمون' : '🏠 خودمون', callback_data: `cmd:users:self:${normRange}:0` }
     ],
     [
-      { text: range === '24h' ? '• ۲۴ ساعت •' : '۲۴ ساعت', callback_data: `cmd:users:${mode}:24h:0` },
-      { text: range === '7d' ? '• ۷ روز •' : '۷ روز', callback_data: `cmd:users:${mode}:7d:0` },
-      { text: range === 'all' ? '• کل •' : 'کل', callback_data: `cmd:users:${mode}:all:0` }
+      { text: normRange === '1h' ? '• ۱س •' : '۱س', callback_data: `cmd:users:${mode}:1h:0` },
+      { text: normRange === '6h' ? '• ۶س •' : '۶س', callback_data: `cmd:users:${mode}:6h:0` },
+      { text: normRange === '24h' ? '• ۲۴س •' : '۲۴س', callback_data: `cmd:users:${mode}:24h:0` },
+      { text: normRange === '7d' ? '• ۷ر •' : '۷ر', callback_data: `cmd:users:${mode}:7d:0` },
+      { text: normRange === 'all' ? '• کل •' : 'کل', callback_data: `cmd:users:${mode}:all:0` }
     ]
   ]
 
   const navRow: any[] = []
-  if (safePage > 0) navRow.push({ text: '⬅️ قبلی', callback_data: `cmd:users:${mode}:${range}:${safePage - 1}` })
-  if (safePage + 1 < totalPages) navRow.push({ text: 'بعدی ➡️', callback_data: `cmd:users:${mode}:${range}:${safePage + 1}` })
+  if (safePage > 0) navRow.push({ text: '⬅️ قبلی', callback_data: `cmd:users:${mode}:${normRange}:${safePage - 1}` })
+  if (safePage + 1 < totalPages) navRow.push({ text: 'بعدی ➡️', callback_data: `cmd:users:${mode}:${normRange}:${safePage + 1}` })
   if (navRow.length > 0) buttons.push(navRow)
 
   buttons.push([
-    { text: '🔄 بروزرسانی', callback_data: `cmd:users:${mode}:${range}:${safePage}` },
+    { text: '🔄 بروزرسانی', callback_data: `cmd:users:${mode}:${normRange}:${safePage}` },
     { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
   ])
 
-  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+  return { text: rtlDoc(lines), replyMarkup: { inline_keyboard: buttons } }
 }
 
 export async function buildUserDossierReport(shortId: string) {
@@ -508,36 +560,36 @@ export async function buildUserDossierReport(shortId: string) {
     detail.is_excluded
 
   const lines = [
-    `👤 پروفایل کامل: ${detail.alias || ltr(detail.short_id)}`,
+    `👤 ${b(`پروفایل کامل: ${detail.alias || ltr(detail.short_id)}`)}`,
     isExcl ? '🏠 وضعیت: علامت‌گذاری‌شده به عنوان دستگاه خودمون' : '👥 وضعیت: بازدیدکننده عادی',
-    '━━━━━━━━━━━━━━━━',
+    HR,
     detail.is_online
       ? '🟢 آنلاین هم‌اکنون'
-      : `🕒 آخرین بازدید: ${formatTimeAgoFa(detail.last_seen)} (${formatTehranDateTime(detail.last_seen)})`,
-    `📱 دستگاه: ${detail.device?.name || '-'} · مرورگر: ${detail.browser?.name || '-'}`,
-    `📍 موقعیت: ${detail.region || 'ایران'}${detail.ip ? ` · ${ltr(detail.ip)}` : ''}`,
-    `🌐 منبع: ${SOURCE_FA[detail.source_type] || 'مستقیم'}${detail.utm_campaign ? ` · ${ltr(detail.utm_campaign)}` : ''}`,
-    ...(detail.search_query ? [`🔎 جست‌وجو: «${detail.search_query}»`] : []),
+      : `🕒 آخرین بازدید: ${formatTimeAgoFa(detail.last_seen)} (${toFa(formatTehranDateTime(detail.last_seen))})`,
+    `📱 دستگاه: ${escHtml(detail.device?.name || '-')} · مرورگر: ${escHtml(detail.browser?.name || '-')}`,
+    `📍 موقعیت: ${escHtml(detail.region || 'ایران')}${detail.ip ? ` · ${code(detail.ip)}` : ''}`,
+    `🌐 منبع: ${escHtml(SOURCE_FA[detail.source_type] || 'مستقیم')}${detail.utm_campaign ? ` · ${code(detail.utm_campaign)}` : ''}`,
+    ...(detail.search_query ? [`🔎 جست‌وجو: «${escHtml(detail.search_query)}»`] : []),
     '',
-    `• نشست‌ها: ${toFa(detail.session_count)}  |  صفحات: ${toFa(detail.total_pageviews)}`,
-    `• کل ماندگاری: ${formatDurationFa(detail.total_dwell_sec)}  |  اسکرول: ${toFa(detail.max_scroll_pct)}٪`,
-    `• کلیک‌ها: ${toFa(detail.total_taps)}${detail.conversions?.length ? `  |  ✅ تبدیل: ${detail.conversions.join('، ')}` : ''}`
+    `• نشست‌ها: ${b(toFa(detail.session_count))}  |  صفحات: ${b(toFa(detail.total_pageviews))}`,
+    `• کل ماندگاری: ${b(formatDurationFa(detail.total_dwell_sec))}  |  اسکرول: ${b(`${toFa(detail.max_scroll_pct)}٪`)}`,
+    `• کلیک‌ها: ${toFa(detail.total_taps)}${detail.conversions?.length ? `  |  ✅ تبدیل: ${b(detail.conversions.join('، '))}` : ''}`
   ]
 
   const journey = formatJourneyCompact(detail.pages)
-  if (journey) lines.push('', `🧭 مسیر کلی: ${journey}`)
+  if (journey) lines.push('', `🧭 ${b('مسیر کلی:')} ${escHtml(journey)}`)
 
   if (detail.pages?.length) {
-    lines.push('', '📄 جزئیات صفحات دیده‌شده:')
+    lines.push('', `📄 ${b('جزئیات صفحات دیده‌شده:')}`)
     detail.pages.slice(0, 6).forEach((p) => {
-      lines.push(`  ▸ ${ltr(p.url)} — ${toFa(p.views)}× · ${formatDurationFa(p.dwell_sec)} · ${toFa(p.max_scroll_pct)}٪ اسکرول`)
+      lines.push(`  ▸ ${code(p.url)} — ${toFa(p.views)}× · ${formatDurationFa(p.dwell_sec)} · ${toFa(p.max_scroll_pct)}٪ اسکرول`)
     })
   }
 
   if (detail.timeline?.length) {
-    lines.push('', '🕒 آخرین تعاملات:')
+    lines.push('', `🕒 ${b('آخرین تعاملات:')}`)
     detail.timeline.slice(-5).reverse().forEach((ev) => {
-      lines.push(`  ▸ ${ev.event_name} در ${ltr(ev.url)} (${formatTimeAgoFa(ev.timestamp)})`)
+      lines.push(`  ▸ ${escHtml(ev.event_name)} در ${code(ev.url)} (${formatTimeAgoFa(ev.timestamp)})`)
     })
   }
 
@@ -559,7 +611,7 @@ export async function buildUserDossierReport(shortId: string) {
     { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
   ])
 
-  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+  return { text: rtlDoc(lines), replyMarkup: { inline_keyboard: buttons } }
 }
 
 export async function buildLeadsReport(page = 0, filter: LeadsFilter = 'priority') {
@@ -592,15 +644,15 @@ export async function buildLeadsReport(page = 0, filter: LeadsFilter = 'priority
   }
 
   const lines = [
-    '📥 گزارش استعلام‌ها و لیدهای CRM',
-    '━━━━━━━━━━━━━━━━',
-    `• کل فعال: ${toFa(activeLeads.length)}  (🆕 جدید: ${toFa(newCount)} · 📵 بی‌پاسخ: ${toFa(noAnsCount)})`,
+    `📥 ${b('گزارش استعلام‌ها و لیدهای CRM')}`,
+    HR,
+    `• کل فعال: ${b(toFa(activeLeads.length))}  (🆕 جدید: ${toFa(newCount)} · 📵 بی‌پاسخ: ${toFa(noAnsCount)})`,
     `• 📞 در پیگیری: ${toFa(contactedCount)}  |  ✅ تکمیل: ${toFa(completedCount)}`,
-    `📋 ${filterNames[filter]} — صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)}`
+    `📋 ${b(filterNames[filter])} — صفحه ${toFa(safePage + 1)} از ${toFa(totalPages)}`
   ]
 
   if (slice.length === 0) {
-    lines.push('', 'در این دسته استعلامی وجود ندارد.')
+    lines.push('', italic('در این دسته استعلامی وجود ندارد.'))
   } else {
     slice.forEach((l: any, i: number) => {
       const num = safePage * perPage + i + 1
@@ -612,16 +664,16 @@ export async function buildLeadsReport(page = 0, filter: LeadsFilter = 'priority
       const exact = ts ? formatTehranDateTime(ts) : (l.created ? `${l.created}${l.createdTime ? ` · ${l.createdTime}` : ''}` : '')
       const whenLine = [ago, exact ? `(${toFa(exact)})` : ''].filter(Boolean).join(' ')
 
-      lines.push(`\n${toFa(num)}. ${l.name || 'مشتری'}${l.company ? ` (${l.company})` : ''} · ${st}`)
+      lines.push(`\n${toFa(num)}. ${b(l.name || 'مشتری')}${l.company ? ` (${escHtml(l.company)})` : ''} · ${escHtml(st)}`)
       if (whenLine) lines.push(`   🕒 ثبت: ${whenLine}`)
-      lines.push(`   📞 ${ltr(l.phone || '---')}`)
-      lines.push(`   📦 ${prod}  |  🔢 ${toFa(l.quantity || '-')}`)
+      lines.push(`   📞 ${code(l.phone || '---')}`)
+      lines.push(`   📦 ${escHtml(prod)}  |  🔢 ${toFa(l.quantity || '-')}`)
       if (l.timeSlot) lines.push(`   ⏰ ${toFa(l.timeSlot)}${l.mockupRequested ? '  |  🎨 ماکت درخواستی' : ''}`)
       if (l.description) {
         const desc = String(l.description).trim()
-        lines.push(`   📝 ${desc.length > 70 ? `${desc.slice(0, 70)}…` : desc}`)
+        lines.push(`   📝 ${italic(desc.length > 70 ? `${desc.slice(0, 70)}…` : desc)}`)
       }
-      if (l.id) lines.push(`   🔍 جزئیات و اقدام: /l_${leadCmdToken(String(l.id))}`)
+      if (l.id) lines.push(`   🔍 جزئیات و اقدام: ${ltr(`/l_${leadCmdToken(String(l.id))}`)}`)
     })
   }
 
@@ -644,7 +696,7 @@ export async function buildLeadsReport(page = 0, filter: LeadsFilter = 'priority
     { text: '🏠 منوی اصلی', callback_data: 'cmd:help' }
   ])
 
-  return { text: lines.join('\n'), replyMarkup: { inline_keyboard: buttons } }
+  return { text: rtlDoc(lines), replyMarkup: { inline_keyboard: buttons } }
 }
 
 export async function buildLeadDossierReport(tokenOrId: string) {
@@ -652,7 +704,7 @@ export async function buildLeadDossierReport(tokenOrId: string) {
   const l = findLeadByToken(leads, tokenOrId)
   if (!l) {
     return {
-      text: `❌ استعلام مورد نظر یافت نشد.`,
+      text: rtlDoc([`❌ استعلام مورد نظر یافت نشد.`]),
       replyMarkup: MAIN_MENU_KEYBOARD
     }
   }
@@ -665,29 +717,30 @@ export async function buildLeadDossierReport(tokenOrId: string) {
   const exact = ts ? formatTehranDateTime(ts) : (l.created ? `${l.created}${l.createdTime ? ` · ${l.createdTime}` : ''}` : '')
 
   const lines = [
-    `📋 پرونده استعلام: ${l.name || 'مشتری'}${l.company ? ` (${l.company})` : ''}`,
-    `وضعیت فعلی: ${st}`,
-    '━━━━━━━━━━━━━━━━',
+    `📋 ${b(`پرونده استعلام: ${l.name || 'مشتری'}${l.company ? ` (${l.company})` : ''}`)}`,
+    `وضعیت فعلی: ${b(st)}`,
+    HR,
     `🕒 زمان ثبت: ${[ago, exact ? `(${toFa(exact)})` : ''].filter(Boolean).join(' ') || 'نامشخص'}`,
-    `📞 شماره تماس: ${ltr(l.phone || '---')}`,
-    `📦 محصول: ${prod}`,
-    `🔢 تیراژ: ${toFa(l.quantity || 'نامشخص')}`,
+    `📞 شماره تماس: ${code(l.phone || '---')}`,
+    `📦 محصول: ${b(prod)}`,
+    `🔢 تیراژ: ${code(toFa(l.quantity || 'نامشخص'))}`,
+    ...(l.assignedToName ? [`👤 مسئول پیگیری: ${b(l.assignedToName)}`] : []),
     ...(l.timeSlot ? [`⏰ زمان مناسب تماس: ${toFa(l.timeSlot)}`] : []),
-    ...(l.mockupRequested ? ['🎨 درخواست ماکت: بله'] : []),
-    ...(l.sourcePage ? [`🌐 صفحه ثبت: ${ltr(l.sourcePage)}`] : []),
-    ...(l.referer && l.referer !== 'ورود مستقیم' ? [`🔗 منبع ورود: ${l.referer}`] : []),
-    ...(l.journey ? [`🧭 مسیر در سایت: ${ltr(l.journey)}`] : []),
-    ...(l.description ? ['', `📝 توضیحات مشتری:\n${l.description}`] : []),
-    ...(l.notes ? ['', `🗒 یادداشت CRM:\n${l.notes}`] : []),
+    ...(l.mockupRequested ? [`🎨 درخواست ماکت: ${b('بله')}`] : []),
+    ...(l.sourcePage ? [`🌐 صفحه ثبت: ${code(l.sourcePage)}`] : []),
+    ...(l.referer && l.referer !== 'ورود مستقیم' ? [`🔗 منبع ورود: ${escHtml(l.referer)}`] : []),
+    ...(l.journey ? [`🧭 مسیر در سایت: ${code(l.journey)}`] : []),
+    ...(l.description ? ['', `📝 ${b('توضیحات مشتری:')}`, quote(l.description)] : []),
+    ...(l.notes ? ['', `🗒 ${b('یادداشت CRM:')}`, quote(l.notes)] : []),
     '',
-    `📞 تماس‌های ثبت‌شده: ${toFa(l.callAttempts || 0)}  |  💬 پیامک: ${toFa(l.smsSentCount || 0)}`
+    `📞 تماس‌های ثبت‌شده: ${b(toFa(l.callAttempts || 0))}  |  💬 پیامک: ${b(toFa(l.smsSentCount || 0))}`
   ]
 
   if (Array.isArray(l.callHistory) && l.callHistory.length > 0) {
-    lines.push('🕒 آخرین پیگیری‌ها:')
+    lines.push(`🕒 ${b('آخرین پیگیری‌ها:')}`)
     l.callHistory.slice(-3).reverse().forEach((h: any) => {
       const hSt = LEAD_STATUS_SHORT[h.status] || h.status || 'تماس'
-      lines.push(`  ▸ ${hSt} (${formatTimeAgoFa(h.time || h.at)})`)
+      lines.push(`  ▸ ${escHtml(hSt)} (${formatTimeAgoFa(h.time || h.at)})`)
     })
   }
 
@@ -708,5 +761,5 @@ export async function buildLeadDossierReport(tokenOrId: string) {
     ]
   }
 
-  return { text: lines.join('\n'), replyMarkup }
+  return { text: rtlDoc(lines), replyMarkup }
 }

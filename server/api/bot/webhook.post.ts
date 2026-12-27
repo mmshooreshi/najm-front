@@ -9,7 +9,25 @@ import {
   removeExcludedFingerprint
 } from '~/server/utils/telemetryDb'
 import { getOwnerRegistry, saveOwnerRegistry } from '~/server/utils/telemetryOwner'
-import { MAIN_MENU_KEYBOARD, ltr } from '~/server/utils/botFormatters'
+import {
+  HR,
+  MAIN_MENU_KEYBOARD,
+  b,
+  code,
+  escHtml,
+  italic,
+  ltr,
+  parseTimeRangeInput,
+  rtlDoc
+} from '~/server/utils/botFormatters'
+import {
+  buildMailDetailReport,
+  buildMailListReport,
+  buildWhoamiReport,
+  performTelegramMailAction,
+  resolveTelegramActor
+} from '~/server/utils/botMailReports'
+import { fetchInboxViaJmap, sendEmailViaJmap } from '~/server/utils/mailClient'
 import {
   buildFunnelReport,
   buildHomeWelcome,
@@ -81,18 +99,111 @@ export default defineEventHandler(async (event) => {
     const body = await readBody(event).catch(() => null)
     const cfg = await readBotConfigAsync()
 
-    // 1) Handle slash commands
+    // 1) Handle slash commands & forced replies
     const message = body?.message
     if (message?.text && message?.chat?.id) {
-      const rawCmd = String(message.text).trim().split(/\s+/)[0].split('@')[0]
+      const textMsg = String(message.text).trim()
+      const parts = textMsg.split(/\s+/)
+      const rawCmd = parts[0].split('@')[0]
+      const arg = parts.slice(1).join(' ').trim()
       const cmd = rawCmd.toLowerCase()
       const chatId = message.chat.id
       const platform = detectPlatform(cfg, chatId)
+      const actor = await resolveTelegramActor(chatId, cfg)
+
+      // Handle forced reply to custom range or mail quick reply
+      const replyText = String(message.reply_to_message?.text || '')
+      if (replyText && !textMsg.startsWith('/')) {
+        const rangeMatch = replyText.match(/#customrange_(stats|funnel)/i)
+        if (rangeMatch) {
+          const target = rangeMatch[1].toLowerCase()
+          const parsed = parseTimeRangeInput(textMsg, '24h')
+          const report = target === 'funnel' ? await buildFunnelReport(parsed) : await buildStatsReport(parsed)
+          await sendMessengerReply(platform, chatId, report.text, report.replyMarkup, undefined, cfg)
+          return { ok: true, command: `customrange_${target}`, range: parsed }
+        }
+
+        const mailReplyMatch = replyText.match(/#mailreply:(\d+):([a-z]+):([^\s\n]+)/i)
+        if (mailReplyMatch) {
+          const mbIdx = Number(mailReplyMatch[1]) || 0
+          const folder = (mailReplyMatch[2] || 'inbox') as any
+          const emailId = mailReplyMatch[3]
+          const mailbox = actor.allowedMailboxes[mbIdx]
+          if (!mailbox) {
+            await sendMessengerReply(
+              platform,
+              chatId,
+              rtlDoc([`❌ شما دسترسی ارسال از این صندوق ایمیل را ندارید.`]),
+              MAIN_MENU_KEYBOARD,
+              undefined,
+              cfg
+            )
+            return { ok: false, error: 'forbidden_mailbox' }
+          }
+
+          const inboxRes = await fetchInboxViaJmap(mailbox, 60, folder).catch(() => null)
+          const orig = inboxRes?.ok ? (inboxRes.messages || []).find((m: any) => m.id === emailId) : null
+          const toAddr = orig?.fromEmail || ''
+          if (!toAddr) {
+            await sendMessengerReply(
+              platform,
+              chatId,
+              rtlDoc([`❌ نشانی فرستنده اصلی یافت نشد.`]),
+              { inline_keyboard: [[{ text: '🔙 بازگشت به ایمیل', callback_data: `cmd:mail:${mbIdx}:${folder}:0` }]] },
+              undefined,
+              cfg
+            )
+            return { ok: false, error: 'missing_recipient' }
+          }
+
+          const subj = orig?.subject?.startsWith('Re:') ? orig.subject : `Re: ${orig?.subject || '(بدون موضوع)'}`
+          const sendRes = await sendEmailViaJmap(toAddr, subj, textMsg, mailbox)
+          if (sendRes.ok) {
+            await sendMessengerReply(
+              platform,
+              chatId,
+              rtlDoc([
+                `✅ ${b('پاسخ ایمیل با موفقیت ارسال شد')}`,
+                HR,
+                `📧 از: ${code(mailbox)}`,
+                `📥 به: ${code(toAddr)}`,
+                `📌 موضوع: ${escHtml(subj)}`
+              ]),
+              {
+                inline_keyboard: [
+                  [{ text: '📬 بازگشت به صندوق ایمیل', callback_data: `cmd:mail:${mbIdx}:${folder}:0` }],
+                  [{ text: '🏠 منوی اصلی', callback_data: 'cmd:help' }]
+                ]
+              },
+              undefined,
+              cfg
+            )
+            return { ok: true, command: 'mail_reply_sent' }
+          } else {
+            await sendMessengerReply(
+              platform,
+              chatId,
+              rtlDoc([`❌ خطا در ارسال پاسخ: ${escHtml(sendRes.error || 'نامشخص')}`]),
+              { inline_keyboard: [[{ text: '🔙 بازگشت به صندوق', callback_data: `cmd:mail:${mbIdx}:${folder}:0` }]] },
+              undefined,
+              cfg
+            )
+            return { ok: false, error: sendRes.error }
+          }
+        }
+      }
 
       if (cmd === '/stats') {
-        const { text, replyMarkup } = await buildStatsReport('24h')
+        const range = parseTimeRangeInput(arg, '24h')
+        const { text, replyMarkup } = await buildStatsReport(range)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
-        return { ok: true, command: 'stats' }
+        return { ok: true, command: 'stats', range }
+      }
+      if (cmd === '/h') {
+        const range = parseTimeRangeInput(arg || '1h', '1h')
+        const { text, replyMarkup } = await buildStatsReport(range)
+        await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
+        return { ok: true, command: 'h', range }
       }
       if (cmd === '/7d') {
         const { text, replyMarkup } = await buildStatsReport('7d')
@@ -105,27 +216,32 @@ export default defineEventHandler(async (event) => {
         return { ok: true, command: 'all' }
       }
       if (cmd === '/live') {
-        const { text, replyMarkup } = await buildLiveReport()
+        const mins = Number(arg) || 15
+        const { text, replyMarkup } = await buildLiveReport(mins)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'live' }
       }
       if (cmd === '/funnel') {
-        const { text, replyMarkup } = await buildFunnelReport('all')
+        const range = parseTimeRangeInput(arg, 'all')
+        const { text, replyMarkup } = await buildFunnelReport(range)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
-        return { ok: true, command: 'funnel' }
+        return { ok: true, command: 'funnel', range }
       }
       if (cmd === '/pages') {
-        const { text, replyMarkup } = await buildPagesReport('all', 'all', 0)
+        const range = arg ? parseTimeRangeInput(arg, 'all') : 'all'
+        const { text, replyMarkup } = await buildPagesReport(range, 'all', 0)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'pages' }
       }
       if (cmd === '/users') {
-        const { text, replyMarkup } = await buildUsersListReport('real', 'all', 0)
+        const range = arg ? parseTimeRangeInput(arg, 'all') : 'all'
+        const { text, replyMarkup } = await buildUsersListReport('real', range, 0)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'users' }
       }
       if (cmd === '/self') {
-        const { text, replyMarkup } = await buildUsersListReport('self', 'all', 0)
+        const range = arg ? parseTimeRangeInput(arg, 'all') : 'all'
+        const { text, replyMarkup } = await buildUsersListReport('self', range, 0)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'self' }
       }
@@ -146,8 +262,27 @@ export default defineEventHandler(async (event) => {
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'lead_detail', token }
       }
-      if (cmd === '/help' || cmd === '/start') {
-        const { text, replyMarkup } = await buildHomeWelcome()
+      if (cmd === '/mail') {
+        const folder = arg || 'inbox'
+        const { text, replyMarkup } = await buildMailListReport(actor, 0, folder, 0)
+        await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
+        return { ok: true, command: 'mail', folder }
+      }
+      if (cmd.startsWith('/m_')) {
+        const mParts = rawCmd.slice(3).split('_')
+        const mbIdx = Number(mParts[0]) || 0
+        const emailId = mParts.slice(1).join('_')
+        const { text, replyMarkup } = await buildMailDetailReport(actor, mbIdx, emailId, 'inbox')
+        await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
+        return { ok: true, command: 'mail_detail', emailId }
+      }
+      if (cmd === '/id' || cmd === '/whoami') {
+        const { text, replyMarkup } = await buildWhoamiReport(actor)
+        await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
+        return { ok: true, command: 'id' }
+      }
+      if (cmd === '/help' || cmd === '/start' || cmd === '/home') {
+        const { text, replyMarkup } = await buildHomeWelcome(actor)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'help' }
       }
@@ -179,13 +314,37 @@ export default defineEventHandler(async (event) => {
 
     if (dataStr.startsWith('cmd:') && chatId) {
       const cmd = dataStr.slice(4)
+      const actor = await resolveTelegramActor(chatId, cfg)
+
+      if (cmd.startsWith('customrange:')) {
+        const target = cmd.split(':')[1] === 'funnel' ? 'funnel' : 'stats'
+        await answerCb('بازه زمانی را بنویسید')
+        await sendMessengerReply(
+          platform,
+          chatId,
+          rtlDoc([
+            `⏱ ${b('بازه زمانی دلخواه')}`,
+            'لطفاً عدد ساعت، روز یا دقیقه را ارسال کنید:',
+            `مثال: ${code('3h')} (۳ ساعت)، ${code('5')} (۵ ساعت)، ${code('45m')} (۴۵ دقیقه)، ${code('14d')} (۱۴ روز)`,
+            '',
+            code(`#customrange_${target}`)
+          ]),
+          { force_reply: true, selective: true },
+          undefined,
+          cfg
+        )
+        return { ok: true, command: 'customrange_prompt', target }
+      }
 
       const buildReport = async () => {
-        if (cmd === 'stats' || cmd === '7d' || cmd === 'all') {
-          const range: TimeRange = cmd === 'stats' ? '24h' : cmd
+        if (cmd === 'stats' || cmd === '7d' || cmd === 'all' || cmd.startsWith('stats:')) {
+          const range: TimeRange = cmd.startsWith('stats:') ? cmd.slice(6) : cmd === 'stats' ? '24h' : cmd
           return buildStatsReport(range)
         }
-        if (cmd === 'live') return buildLiveReport()
+        if (cmd === 'live' || cmd.startsWith('live:')) {
+          const mins = cmd.startsWith('live:') ? Number(cmd.slice(5)) || 15 : 15
+          return buildLiveReport(mins)
+        }
         if (cmd === 'funnel' || cmd.startsWith('funnel:')) {
           const range = (cmd.split(':')[1] || 'all') as TimeRange
           return buildFunnelReport(range)
@@ -218,7 +377,14 @@ export default defineEventHandler(async (event) => {
         if (cmd.startsWith('lead:')) {
           return buildLeadDossierReport(cmd.slice(5))
         }
-        return buildHomeWelcome()
+        if (cmd === 'mail' || cmd.startsWith('mail:')) {
+          const [, mbStr = '0', folder = 'inbox', pageStr = '0'] = cmd.split(':')
+          return buildMailListReport(actor, Number(mbStr) || 0, folder, Number(pageStr) || 0)
+        }
+        if (cmd === 'id') {
+          return buildWhoamiReport(actor)
+        }
+        return buildHomeWelcome(actor)
       }
 
       const [, report] = await Promise.all([
@@ -228,6 +394,41 @@ export default defineEventHandler(async (event) => {
       await sendMessengerReply(platform, chatId, report.text, report.replyMarkup, msgId, cfg)
 
       return { ok: true, command: cmd }
+    }
+
+    if (dataStr.startsWith('mact:') && chatId) {
+      const [, mbStr = '0', folder = 'inbox', emailId = '', action = 'read'] = dataStr.split(':')
+      const mbIdx = Number(mbStr) || 0
+      const actor = await resolveTelegramActor(chatId, cfg)
+      const res = await performTelegramMailAction(actor, mbIdx, folder, emailId, action as any)
+      await answerCb(res.message)
+      if (res.ok) {
+        const nextReport =
+          action === 'archive' || action === 'trash'
+            ? await buildMailListReport(actor, mbIdx, folder, 0)
+            : await buildMailDetailReport(actor, mbIdx, emailId, folder)
+        await sendMessengerReply(platform, chatId, nextReport.text, nextReport.replyMarkup, msgId, cfg)
+      }
+      return { ok: res.ok, action }
+    }
+
+    if (dataStr.startsWith('mreply:') && chatId) {
+      const [, mbStr = '0', folder = 'inbox', emailId = ''] = dataStr.split(':')
+      await answerCb('متن پاسخ را بنویسید')
+      await sendMessengerReply(
+        platform,
+        chatId,
+        rtlDoc([
+          `↩️ ${b('پاسخ سریع به ایمیل')}`,
+          'متن پاسخ خود را در ریپلای همین پیام بنویسید و ارسال کنید:',
+          '',
+          code(`#mailreply:${mbStr}:${folder}:${emailId}`)
+        ]),
+        { force_reply: true, selective: true },
+        undefined,
+        cfg
+      )
+      return { ok: true, command: 'mail_reply_prompt', emailId }
     }
 
     if (!dataStr.startsWith('lead:')) {

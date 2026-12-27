@@ -13,7 +13,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="جستجوی کاربر، صفحه، IP یا UTM..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 w-full sm:w-64 min-w-0"
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base md:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 w-full md:w-64 min-w-0"
           />
           <div class="text-xs text-slate-500 font-mono">
             {{ formatFaNumber(filteredSessions.length) }} نشست

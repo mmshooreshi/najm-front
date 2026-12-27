@@ -771,7 +771,7 @@ const props = withDefaults(defineProps<{
 
   <!-- SETTINGS -->
   <svg
-    v-else-if="name === 'settings' || name === 'gear'"
+    v-else-if="name === 'settings' || name === 'gear' || name === 'cog'"
     :class="props.class"
     viewBox="0 0 24 24"
     fill="none"
@@ -1043,6 +1043,86 @@ const props = withDefaults(defineProps<{
   >
     <rect x="5" y="11" width="14" height="10" rx="2" />
     <path d="M8 11v-4a4 4 0 1 1 8 0v4" />
+  </svg>
+
+  <!-- CLOCK -->
+  <svg
+    v-else-if="name === 'clock'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+
+  <!-- CHART PIE -->
+  <svg
+    v-else-if="name === 'chart-pie' || name === 'analytics' || name === 'stats'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M10 3.2a9 9 0 1 0 10.8 10.8a1 1 0 0 0 -1 -1h-6.8a2 2 0 0 1 -2 -2v-7a.9 .9 0 0 0 -1 -.8" />
+    <path d="M15 3.5a9 9 0 0 1 5.5 5.5h-4.5a1 1 0 0 1 -1 -1v-4.5" />
+  </svg>
+
+  <!-- GLOBE -->
+  <svg
+    v-else-if="name === 'globe'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3.6 9h16.8" />
+    <path d="M3.6 15h16.8" />
+    <path d="M11.5 3a17 17 0 0 0 0 18" />
+    <path d="M12.5 3a17 17 0 0 1 0 18" />
+  </svg>
+
+  <!-- ARROW LEFT -->
+  <svg
+    v-else-if="name === 'arrow-left'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M5 12h14" />
+    <path d="M5 12l6 6" />
+    <path d="M5 12l6 -6" />
+  </svg>
+
+  <!-- EXTERNAL LINK -->
+  <svg
+    v-else-if="name === 'external-link'"
+    :class="props.class"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+    <path d="M11 13l9 -9" />
+    <path d="M15 4h5v5" />
   </svg>
 
   <!-- FALLBACK DEFAULT (Sparkles / Dot) -->

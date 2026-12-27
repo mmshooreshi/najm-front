@@ -2,36 +2,38 @@
 <template>
   <div class="space-y-3 font-d4">
     <!-- Stage Toolbar -->
-    <div class="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-2 text-[11px]">
-        <button
-          type="button"
-          @click="togglePlay"
-          :disabled="replayEvents.length === 0"
-          class="px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-          :class="isPlaying
-            ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-xs'
-            : 'bg-najmgreen hover:bg-emerald-800 text-white shadow-xs'"
-        >
-          <span>{{ isPlaying ? '⏸ توقف' : '▶ بازپخش حرکت‌ها' }}</span>
-        </button>
+    <div class="px-3 py-2.5 rounded-2xl bg-white border border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-2">
+      <div class="flex items-center justify-between md:justify-start gap-2 text-[11px]">
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            @click="togglePlay"
+            :disabled="replayEvents.length === 0"
+            class="h-8 px-3 rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+            :class="isPlaying
+              ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-xs'
+              : 'bg-najmgreen hover:bg-emerald-800 text-white shadow-xs'"
+          >
+            <span>{{ isPlaying ? '⏸ توقف' : '▶ بازپخش حرکت‌ها' }}</span>
+          </button>
 
-        <button
-          v-if="replayActive"
-          type="button"
-          @click="stopReplay"
-          class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer"
-        >
-          پایان و نمای فعلی
-        </button>
+          <button
+            v-if="replayActive"
+            type="button"
+            @click="stopReplay"
+            class="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer whitespace-nowrap"
+          >
+            پایان
+          </button>
+        </div>
 
-        <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
+        <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 shrink-0">
           <button
             v-for="spd in speeds"
             :key="spd"
             type="button"
             @click="replaySpeed = spd"
-            class="px-2 py-1 rounded-lg font-bold text-[10px] transition cursor-pointer"
+            class="px-2 py-1 rounded-lg font-bold text-[10px] transition cursor-pointer tabular-nums"
             :class="replaySpeed === spd ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
           >
             {{ toFa(spd) }}×
@@ -39,26 +41,28 @@
         </div>
 
         <span v-if="effectiveFocusKey" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold flex items-center gap-1.5">
-          <span>ایزوله: {{ focusActorLabel }}</span>
+          <span class="truncate max-w-[110px]">{{ focusActorLabel }}</span>
           <button type="button" @click="clearIsolation" class="hover:text-rose-600 cursor-pointer">×</button>
         </span>
       </div>
 
       <!-- Legend -->
-      <div class="flex flex-wrap items-center gap-3 text-[10px] text-slate-500">
-        <span class="inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-200" />
-          آنلاین
-        </span>
-        <span class="inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-amber-400" />
-          تبدیل‌شده
-        </span>
-        <span class="inline-flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full border border-slate-500 bg-white" />
-          بازگشتی
-        </span>
-        <span class="font-bold text-slate-700">
+      <div class="flex flex-wrap items-center justify-between md:justify-end gap-x-3 gap-y-1 text-[10px] text-slate-500 pt-1.5 md:pt-0 border-t md:border-t-0 border-slate-100">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-200" />
+            آنلاین
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-amber-400" />
+            تبدیل‌شده
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full border border-slate-500 bg-white" />
+            بازگشتی
+          </span>
+        </div>
+        <span class="font-bold text-slate-700 tabular-nums">
           {{ toFa(visibleVisitors.length) }} نفر در {{ toFa(zones.length) }} صفحه
         </span>
       </div>

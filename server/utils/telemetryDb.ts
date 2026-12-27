@@ -12,7 +12,9 @@ import type {
   UniqueVisitorDetail,
   UniqueVisitorPageSummary,
   UniqueVisitorClickTarget,
-  UniqueVisitorTimelineItem
+  UniqueVisitorTimelineItem,
+  LiveRealTimeStats,
+  TimeRangeQuickStat
 } from '~/types/telemetry'
 import { getOwnerRegistryCached, isBotUserAgent, isOwnerActor } from './telemetryOwner'
 
@@ -240,15 +242,59 @@ function shouldKeepEvent(
     }) || Boolean(ev.fingerprint && opts.localExcludedFps?.has(ev.fingerprint))
 
   if (opts.onlyAdmin) {
-    return isOwner || isAdminUrl(ev.url)
+    return isOwner || Boolean(ev.is_admin) || Boolean(ev.is_excluded) || isAdminUrl(ev.url)
   }
-  if (opts.excludeAdmin !== false && (ev.is_admin || isAdminUrl(ev.url))) {
+  if (opts.excludeAdmin !== false && isAdminUrl(ev.url)) {
     return false
   }
-  if (!opts.includeExcluded && isOwner) {
+  if (!opts.includeExcluded && (isOwner || ev.is_admin || ev.is_excluded)) {
     return false
   }
   return true
+}
+
+export function getLatestEventTimestamp(): string | null {
+  initDb()
+  if (sqliteDb) {
+    try {
+      const row = sqliteDb.prepare('SELECT MAX(timestamp) as max_ts FROM analytics_events').get()
+      return row?.max_ts ? String(row.max_ts) : null
+    } catch {}
+  }
+  if (fallbackMemoryEvents.length === 0) return null
+  let maxTs = ''
+  for (const e of fallbackMemoryEvents) {
+    if (e.timestamp && e.timestamp > maxTs) maxTs = e.timestamp
+  }
+  return maxTs || null
+}
+
+export function getStoredEventCount(): number {
+  initDb()
+  if (sqliteDb) {
+    try {
+      const row = sqliteDb.prepare('SELECT COUNT(*) as cnt FROM analytics_events').get()
+      return Number(row?.cnt || 0)
+    } catch {}
+  }
+  return fallbackMemoryEvents.length
+}
+
+function isRealConversionEvent(ev: StoredAnalyticsEvent): boolean {
+  if (
+    ev.event_name === 'sales_handoff' ||
+    ev.event_name === 'volume_inquired' ||
+    ev.event_name === 'consultation_submit' ||
+    ev.event_name === 'lead_submitted' ||
+    ev.event_name === 'dieline_download'
+  ) {
+    return true
+  }
+  if (ev.event_name === 'text_copy') {
+    const kind = String(ev.properties?.kind || '')
+    return kind === 'phone' || kind === 'email'
+  }
+  return false
 }
 
 /**
@@ -667,9 +713,10 @@ export interface TelemetryQueryOptions {
   excludeFingerprints?: string[]
   excludePages?: string[]
   filterUtm?: string
-  timeRange?: '1h' | '2h' | '4h' | '24h' | '7d' | '30d' | '90d' | 'all'
+  timeRange?: '1h' | '2h' | '3h' | '4h' | '5h' | '6h' | '12h' | '24h' | '48h' | '7d' | '30d' | '90d' | 'all' | (string & {})
   since?: string
   until?: string
+  _preloadedEvents?: StoredAnalyticsEvent[]
 }
 
 function getTimeRangeCutoff(timeRange?: string, since?: string): string | null {
@@ -678,8 +725,25 @@ function getTimeRangeCutoff(timeRange?: string, since?: string): string | null {
       return new Date(since).toISOString()
     } catch {}
   }
+  if (!timeRange || timeRange === 'all') return null
   const now = Date.now()
-  switch (timeRange) {
+  const norm = String(timeRange).trim().toLowerCase()
+  const mMatch = norm.match(/^(\d+(?:\.\d+)?)m$/)
+  if (mMatch) {
+    const mins = Math.max(1, Math.min(43200, Number(mMatch[1])))
+    return new Date(now - mins * 60 * 1000).toISOString()
+  }
+  const hMatch = norm.match(/^(\d+(?:\.\d+)?)h$/)
+  if (hMatch) {
+    const hrs = Math.max(0.25, Math.min(8760, Number(hMatch[1])))
+    return new Date(now - hrs * 3600 * 1000).toISOString()
+  }
+  const dMatch = norm.match(/^(\d+(?:\.\d+)?)d$/)
+  if (dMatch) {
+    const days = Math.max(1, Math.min(3650, Number(dMatch[1])))
+    return new Date(now - days * 86400 * 1000).toISOString()
+  }
+  switch (norm) {
     case '1h':
       return new Date(now - 1 * 3600 * 1000).toISOString()
     case '2h':
@@ -694,8 +758,6 @@ function getTimeRangeCutoff(timeRange?: string, since?: string): string | null {
       return new Date(now - 30 * 86400 * 1000).toISOString()
     case '90d':
       return new Date(now - 90 * 86400 * 1000).toISOString()
-    case 'all':
-      return null
     default:
       return null
   }
@@ -924,7 +986,9 @@ export function getSessionList(
 
   let events: StoredAnalyticsEvent[] = []
 
-  if (sqliteDb) {
+  if (opts._preloadedEvents) {
+    events = opts._preloadedEvents
+  } else if (sqliteDb) {
     try {
       let query = `SELECT * FROM analytics_events WHERE 1=1`
       const params: any[] = []
@@ -1345,22 +1409,10 @@ export function getTrafficStatsOverview(
 
   const cutoff = getTimeRangeCutoff(opts.timeRange, opts.since)
   const until = opts.until ? new Date(opts.until).toISOString() : null
-
-  const allSessions = getSessionList({
-    limit: 5000,
-    includeExcluded,
-    excludeAdmin,
-    excludeFingerprints: opts.excludeFingerprints,
-    excludePages: opts.excludePages,
-    filterUtm: opts.filterUtm,
-    timeRange: opts.timeRange,
-    since: opts.since,
-    until: opts.until
-  })
   const excludedFps = getExcludedFingerprints()
 
-  let events: StoredAnalyticsEvent[] = []
-
+  // Single SQLite/memory scan shared between session aggregation and stats overview
+  let rawEvents: StoredAnalyticsEvent[] = []
   if (sqliteDb) {
     try {
       let query = `SELECT * FROM analytics_events WHERE 1=1`
@@ -1379,29 +1431,45 @@ export function getTrafficStatsOverview(
 
       const stmt = sqliteDb.prepare(query)
       const rows = stmt.all(...params)
-      events = rows.map(rowToEvent)
+      rawEvents = rows.map(rowToEvent)
     } catch (err) {
-      events = fallbackMemoryEvents
+      rawEvents = fallbackMemoryEvents
     }
   } else {
-    events = fallbackMemoryEvents
+    rawEvents = fallbackMemoryEvents
     if (cutoff) {
-      events = events.filter(e => e.timestamp >= cutoff)
+      rawEvents = rawEvents.filter(e => e.timestamp >= cutoff)
     }
     if (until) {
-      events = events.filter(e => e.timestamp <= until)
+      rawEvents = rawEvents.filter(e => e.timestamp <= until)
     }
   }
+
+  const allSessions = getSessionList({
+    limit: 5000,
+    includeExcluded,
+    excludeAdmin,
+    excludeFingerprints: opts.excludeFingerprints,
+    excludePages: opts.excludePages,
+    filterUtm: opts.filterUtm,
+    timeRange: opts.timeRange,
+    since: opts.since,
+    until: opts.until,
+    _preloadedEvents: rawEvents
+  })
+
+  const allowedSessionIds = new Set(allSessions.map((s) => s.session_id))
 
   // Filter out excluded events, owner actors, bots, bot farms, admin URLs, and custom exclusions
   const excludedFpSet = new Set(excludedFps)
   const ownerReg = getOwnerRegistryCached()
-  const botFarmFps = detectBotFarmFingerprints(events)
-  events = events.filter((e) => {
+  const botFarmFps = detectBotFarmFingerprints(rawEvents)
+  const events = rawEvents.filter((e) => {
     if (e.event_name === 'heartbeat') return false
     if (!shouldKeepEvent(e, { excludeAdmin, includeExcluded, onlyAdmin: opts.onlyAdmin, ownerReg, localExcludedFps: excludedFpSet, botFarmFps })) return false
     if (e.fingerprint && excludeFps.has(e.fingerprint)) return false
     if (excludePages.some(p => e.url && e.url.startsWith(p))) return false
+    if (filterUtm && !allowedSessionIds.has(e.session_id)) return false
     return true
   })
 
@@ -1638,9 +1706,12 @@ export function getTrafficStatsOverview(
   const range = opts.timeRange || '24h'
   let hourlyTimeline: Array<{ hour: string; timestamp: string; pageviews: number; sessions: number }> = []
 
-  if (range === '1h' || range === '2h' || range === '4h') {
-    const bucketMin = range === '1h' ? 5 : range === '2h' ? 10 : 15
-    const bucketCount = range === '1h' ? 12 : range === '2h' ? 12 : 16
+  const customMinMatch = String(range || '').match(/^(\d+)m$/i)
+  const customHrMatch = String(range || '').match(/^(\d+)h$/i)
+  if (customMinMatch || (customHrMatch && Number(customHrMatch[1]) <= 72 && Number(customHrMatch[1]) !== 24)) {
+    const totalMins = customMinMatch ? Math.max(5, Number(customMinMatch[1])) : Number(customHrMatch![1]) * 60
+    const bucketCount = totalMins <= 90 ? 12 : totalMins <= 240 ? Math.min(12, Math.max(6, Math.round(totalMins / 20))) : totalMins <= 720 ? Math.min(12, Math.max(6, Math.round(totalMins / 60))) : 12
+    const bucketMin = Math.max(1, Math.round(totalMins / bucketCount))
     const stepMs = bucketMin * 60 * 1000
     const timelineMap = new Map<string, { pageviews: number; sessionIds: Set<string>; hourStr: string }>()
     const now = Date.now()
@@ -1649,8 +1720,7 @@ export function getTrafficStatsOverview(
       const d = new Date(bucketMs)
       const label = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Tehran',
-        hour: '2-digit',
-        minute: '2-digit',
+        ...(totalMins > 24 * 60 ? { day: '2-digit', month: '2-digit', hour: '2-digit' } : { hour: '2-digit', minute: '2-digit' }),
         hour12: false
       }).format(d)
       const key = String(bucketMs)
@@ -1896,13 +1966,7 @@ export function getTrafficStatsOverview(
     ) {
       intentSessions.add(sid)
     }
-    if (
-      ev.event_name === 'sales_handoff' ||
-      ev.event_name === 'volume_inquired' ||
-      ev.event_name === 'consultation_submit' ||
-      ev.event_name === 'lead_submitted' ||
-      ev.event_name === 'dieline_download'
-    ) {
+    if (isRealConversionEvent(ev)) {
       convertedSessions.add(sid)
     }
     if (ev.event_name === 'field_perf') {
@@ -1919,7 +1983,7 @@ export function getTrafficStatsOverview(
       const msg = ev.event_name === 'ui_error'
         ? String(ev.properties?.error_message || 'خطای جاوااسکریپت')
         : String(ev.properties?.type || 'مشکل نمایش موبایل')
-      const cleanUrl = normalizePathKey(url)
+      const cleanUrl = normalizeUrlPath(url)
       const key = `${ev.event_name}::${msg}::${cleanUrl}`
       const cur = errorMap.get(key)
       if (cur) {

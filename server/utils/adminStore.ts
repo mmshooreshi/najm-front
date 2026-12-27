@@ -37,6 +37,8 @@ export interface AdminAccount {
   active: boolean
   showOnContact?: boolean
   mailboxAddress?: string
+  telegramChatId?: string
+  sharedMailAccess?: boolean
   permissions: DashPermissionsMap
   passwordHash?: string
   createdAt: string

@@ -63,6 +63,16 @@ export default defineEventHandler(async (event) => {
       ? String(body.mailboxAddress || '').trim().toLowerCase() || undefined
       : current.mailboxAddress
 
+  const nextTelegramChatId =
+    body?.telegramChatId !== undefined
+      ? String(body.telegramChatId || '').trim().replace(/[^\d-]/g, '') || undefined
+      : current.telegramChatId
+
+  const nextSharedMailAccess =
+    body?.sharedMailAccess !== undefined
+      ? Boolean(body.sharedMailAccess)
+      : current.sharedMailAccess
+
   const nextPermissions = body?.permissions
     ? normalizePermissions(body.permissions, nextRole)
     : current.permissions
@@ -97,6 +107,8 @@ export default defineEventHandler(async (event) => {
     active: nextActive,
     showOnContact: body?.showOnContact !== undefined ? Boolean(body.showOnContact) : current.showOnContact,
     mailboxAddress: nextMailbox,
+    telegramChatId: nextTelegramChatId,
+    sharedMailAccess: nextSharedMailAccess,
     permissions: nextPermissions,
     notes: nextNotes,
     updatedAt: new Date().toISOString()

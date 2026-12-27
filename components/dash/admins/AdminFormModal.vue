@@ -206,6 +206,30 @@
                 />
               </div>
             </div>
+
+            <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div class="space-y-1">
+                <label class="block text-[11px] font-bold text-slate-600">شناسه تلگرام (Chat ID برای اتصال ربات)</label>
+                <input
+                  v-model="form.telegramChatId"
+                  type="text"
+                  dir="ltr"
+                  inputmode="numeric"
+                  placeholder="123456789"
+                  class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:border-najmgreen text-left font-mono"
+                />
+                <p class="text-[10px] text-slate-400">
+                  برای دریافت شناسه، دستور <span dir="ltr" class="font-mono text-slate-600">/id</span> را در ربات تلگرام چاپ نجم ارسال کنید.
+                </p>
+              </div>
+
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none pt-2 sm:pt-4">
+                <input v-model="form.sharedMailAccess" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-xs font-semibold text-slate-700">
+                  دسترسی به صندوق‌های مشترک (info@ و sales@) در پنل و ربات
+                </span>
+              </label>
+            </div>
           </div>
 
           <!-- Section 3: Granular Permissions Matrix -->
@@ -368,6 +392,8 @@ const form = reactive<{
   mailboxLocalPart: string
   mailboxAddress: string
   mailboxSignature: string
+  telegramChatId: string
+  sharedMailAccess: boolean
   notes: string
   permissions: DashPermissionsMap
 }>({
@@ -385,6 +411,8 @@ const form = reactive<{
   mailboxLocalPart: '',
   mailboxAddress: '',
   mailboxSignature: '',
+  telegramChatId: '',
+  sharedMailAccess: false,
   notes: '',
   permissions: buildDefaultPermissionsForRole('sales')
 })
@@ -411,6 +439,10 @@ watch(
       form.mailboxAddress = props.admin.mailboxAddress || ''
       form.mailboxLocalPart = (props.admin.mailboxAddress || props.admin.email || '').split('@')[0] || ''
       form.mailboxSignature = ''
+      form.telegramChatId = props.admin.telegramChatId || ''
+      form.sharedMailAccess = typeof props.admin.sharedMailAccess === 'boolean'
+        ? props.admin.sharedMailAccess
+        : Boolean(props.admin.isSuperAdmin || props.admin.role === 'owner' || props.admin.role === 'sales')
       form.notes = props.admin.notes || ''
       form.permissions = normalizePermissions(props.admin.permissions, form.role)
     } else {
@@ -428,6 +460,8 @@ watch(
       form.mailboxLocalPart = ''
       form.mailboxAddress = ''
       form.mailboxSignature = ''
+      form.telegramChatId = ''
+      form.sharedMailAccess = false
       form.notes = ''
       form.permissions = buildDefaultPermissionsForRole('sales')
     }
@@ -523,6 +557,8 @@ async function submit() {
           isSuperAdmin: form.isSuperAdmin,
           mailboxAddress: form.mailboxAddress,
           createMailbox: form.createMailbox,
+          telegramChatId: form.telegramChatId.trim(),
+          sharedMailAccess: form.sharedMailAccess,
           notes: form.notes,
           permissions: form.permissions
         }
@@ -545,6 +581,8 @@ async function submit() {
           mailboxLocalPart: form.mailboxLocalPart,
           mailboxAddress: form.mailboxAddress,
           mailboxSignature: form.mailboxSignature,
+          telegramChatId: form.telegramChatId.trim(),
+          sharedMailAccess: form.sharedMailAccess,
           notes: form.notes,
           permissions: form.permissions
         }

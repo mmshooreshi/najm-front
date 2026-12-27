@@ -295,6 +295,12 @@ export interface OwnerRegistryState {
   updatedAt?: string
 }
 
+export interface TimeRangeQuickStat {
+  visitors: number
+  sessions: number
+  durationSec: number
+}
+
 export interface TrafficStatsOverview {
   total_sessions: number
   total_pageviews: number

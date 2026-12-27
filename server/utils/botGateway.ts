@@ -362,7 +362,7 @@ function buildLeadMessage(lead: any, rule?: BotEventRule): string {
 
   const headerTitle = lead?.source === 'in_person'
     ? '◆ <b>پروژه حضوری جدید در چاپ نجم</b>'
-    : '◆ <b>درخواست استعلام جدید در چاپ نجم</b>'
+    : '◆ <b>استعلام / درخواست جدید در چاپ نجم</b>'
 
   const lines = [
     `\u200F${headerTitle}`,
@@ -370,14 +370,17 @@ function buildLeadMessage(lead: any, rule?: BotEventRule): string {
     fields.includes('name') ? `\u200F┌ نام مشتری: <b>${esc(nameLabel)}</b>` : '',
     fields.includes('phone') ? `\u200F│ تماس: ${code(lead?.phone || '---')}` : '',
     fields.includes('product') ? `\u200F│ محصول: <b>${esc(lead?.category || lead?.productContext || 'مشاوره بسته‌بندی')}</b>` : '',
-    fields.includes('quantity') ? `\u200F│ تیراژ: <b>${esc(toFaDigits(lead?.quantity || 'نامشخص'))}</b>` : '',
+    fields.includes('quantity') ? `\u200F│ تیراژ: ${code(toFaDigits(lead?.quantity || 'نامشخص'))}` : '',
+    lead?.assignedToName ? `\u200F│ مسئول پیگیری: <b>${esc(lead.assignedToName)}</b>` : '',
     fields.includes('timeSlot') && lead?.timeSlot ? `\u200F│ زمان تماس: ${esc(toFaDigits(lead.timeSlot))}` : '',
-    fields.includes('mockup') && lead?.mockupRequested ? `\u200F│ ماکت ابعادی: بله` : '',
+    fields.includes('mockup') && lead?.mockupRequested ? `\u200F│ ماکت ابعادی: <b>بله</b>` : '',
     fields.includes('page') && (lead?.sourcePage || lead?.referer)
       ? `\u200F│ صفحه ثبت: ${code(lead?.sourcePage || '/')}${lead?.referer && lead?.referer !== 'ورود مستقیم' ? ` · منبع: ${esc(lead.referer)}` : ''}`
       : '',
-    lead?.journey ? `\u200F│ مسیر کاربر: \u2066${esc(lead.journey)}\u2069` : '',
-    fields.includes('notes') && lead?.description ? `\u200F└ توضیحات: ${esc(lead.description)}` : `\u200F└ ثبت‌شده در پنل CRM`,
+    lead?.journey ? `\u200F│ مسیر کاربر: \u2066<code>${esc(lead.journey)}</code>\u2069` : '',
+    fields.includes('notes') && lead?.description
+      ? `\u200F└ توضیحات:\n<blockquote expandable>${esc(String(lead.description).slice(0, 700))}</blockquote>`
+      : `\u200F└ ثبت‌شده در پنل CRM`,
     lead?.id ? `\n\u200F▸ پرونده و اقدام: \u2066/l_${leadCmdToken(String(lead.id))}\u2069` : ''
   ].filter(Boolean)
   return lines.join('\n')
@@ -400,7 +403,7 @@ function buildInlineKeyboard(leadId: string) {
 
 function stripHtmlForPlainMessenger(text: string): string {
   return text
-    .replace(/<\/?(?:b|i|code|pre|u|s|a)(?:\s[^>]*)?>/gi, '')
+    .replace(/<\/?(?:b|i|code|pre|u|s|a|blockquote)(?:\s[^>]*)?>/gi, '')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
@@ -422,10 +425,10 @@ async function sendMessengerBotMessage(
       body: {
         chat_id: chatId,
         text: payloadText,
-        ...(isTelegram ? { parse_mode: 'HTML' } : {}),
+        ...(isTelegram ? { parse_mode: 'HTML', disable_web_page_preview: true } : {}),
         ...(replyMarkup ? { reply_markup: replyMarkup } : {})
       },
-      timeout: 6000
+      timeout: 7000
     })
     return {
       ok: Boolean(res?.ok),
@@ -636,14 +639,18 @@ export async function registerBotWebhook(platform: 'bale' | 'telegram', webhookU
         method: 'POST',
         body: {
           commands: [
-            { command: 'stats', description: 'گزارش ۲۴ ساعت گذشته سایت' },
-            { command: 'live', description: 'کاربران آنلاین هم‌اکنون' },
-            { command: 'users', description: 'اشخاص، مسیرها و پروفایل‌ها' },
-            { command: 'self', description: 'آمار دستگاه‌های خودمون (ادمین)' },
-            { command: 'pages', description: 'صفحات پربازدید با فیلتر و جزئیات' },
+            { command: 'home', description: 'داشبورد اجرایی و وضعیت لحظه‌ای' },
+            { command: 'live', description: 'کاربران آنلاین و تعاملات زنده' },
+            { command: 'stats', description: 'آمار سایت (مثلاً /stats 3 یا /stats 6h)' },
+            { command: 'h', description: 'میانبر بازه ساعتی (مثلاً /h 5)' },
+            { command: 'leads', description: 'استعلام‌ها و پرونده‌های CRM' },
+            { command: 'mail', description: 'صندوق‌های ایمیل مجاز شما' },
+            { command: 'users', description: 'بازدیدکنندگان یکتا و مسیرها' },
+            { command: 'pages', description: 'صفحات پربازدید با فیلتر' },
             { command: 'funnel', description: 'قیف تبدیل، بازگشت و وب‌وایتالز' },
-            { command: 'leads', description: 'استعلام‌ها و لیدهای CRM' },
-            { command: 'help', description: 'منوی اصلی و راهنما' }
+            { command: 'self', description: 'آمار دستگاه‌های تیم خودمون' },
+            { command: 'id', description: 'شناسه تلگرام و وضعیت اتصال ایمیل' },
+            { command: 'help', description: 'راهنما و لیست دستورات' }
           ]
         },
         timeout: 4000
@@ -677,10 +684,10 @@ export async function sendMessengerReply(
           chat_id: String(chatId),
           message_id: editMessageId,
           text: payloadText,
-          ...(isTelegram ? { parse_mode: 'HTML' } : {}),
+          ...(isTelegram ? { parse_mode: 'HTML', disable_web_page_preview: true } : {}),
           ...(replyMarkup ? { reply_markup: replyMarkup } : {})
         },
-        timeout: 6000
+        timeout: 7000
       })
       if (editRes?.ok) {
         return {
@@ -689,8 +696,12 @@ export async function sendMessengerReply(
           data: editRes
         }
       }
-    } catch {
-      // Fallback cleanly to sending a fresh message if edit fails (e.g. unchanged text or unsupported message)
+    } catch (err: any) {
+      const desc = String(err?.data?.description || err?.response?._data?.description || '')
+      if (desc.toLowerCase().includes('message is not modified')) {
+        return { ok: true, messageId: editMessageId, unchanged: true }
+      }
+      // Fallback cleanly to sending a fresh message if edit fails (e.g. unsupported message)
     }
   }
   return sendMessengerBotMessage(baseUrl, token, String(chatId), text, replyMarkup)
