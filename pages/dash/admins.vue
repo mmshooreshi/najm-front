@@ -133,172 +133,164 @@
     </div>
 
     <!-- TAB 1: Admins Directory & Granular Permissions -->
-    <div v-if="activeTab === 'admins'" class="space-y-4">
+    <div v-if="activeTab === 'admins'" class="space-y-2.5">
       <!-- Search & Filter Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div class="relative flex-1">
-          <AdminIcon name="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <div class="bg-white rounded-xl border border-slate-200 p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="searchQuery"
             type="text"
             placeholder="جستجو بر اساس نام، ایمیل، سمت یا ایمیل سازمانی..."
-            class="w-full h-10 pr-9 pl-3 rounded-xl border border-slate-200 bg-slate-50/50 text-base sm:text-xs text-slate-900 focus:outline-none focus:border-najmgreen focus:bg-white"
+            class="w-full h-8.5 pr-8 pl-2.5 rounded-lg border border-slate-200 bg-slate-50/50 text-base sm:text-[11.5px] text-slate-900 focus:outline-none focus:border-najmgreen focus:bg-white"
           />
         </div>
 
-        <div class="w-full sm:w-48 shrink-0">
-          <DashSelect
-            v-model="roleFilter"
-            size="sm"
-            :options="[{ value: 'all', label: 'همه نقش‌ها' }, ...rolesList.map((r) => ({ value: r.id, label: r.label }))]"
-          />
-        </div>
+        <div class="flex items-center gap-2 sm:shrink-0">
+          <div class="flex-1 sm:w-40">
+            <DashSelect
+              v-model="roleFilter"
+              size="sm"
+              :options="[{ value: 'all', label: 'همه نقش‌ها' }, ...rolesList.map((r) => ({ value: r.id, label: r.label }))]"
+            />
+          </div>
 
-        <div class="w-full sm:w-40 shrink-0">
-          <DashSelect
-            v-model="statusFilter"
-            size="sm"
-            :options="[
-              { value: 'all', label: 'همه وضعیت‌ها' },
-              { value: 'active', label: 'فقط فعال' },
-              { value: 'inactive', label: 'فقط غیرفعال' }
-            ]"
-          />
+          <div class="flex-1 sm:w-36">
+            <DashSelect
+              v-model="statusFilter"
+              size="sm"
+              :options="[
+                { value: 'all', label: 'همه وضعیت‌ها' },
+                { value: 'active', label: 'فقط فعال' },
+                { value: 'inactive', label: 'فقط غیرفعال' }
+              ]"
+            />
+          </div>
         </div>
       </div>
 
       <!-- Admins List -->
-      <div v-if="loading && !admins.length" class="bg-white rounded-3xl border border-slate-200 p-12 text-center text-xs text-slate-500">
+      <div v-if="loading && !admins.length" class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
         در حال بارگذاری فهرست ادمین‌ها...
       </div>
 
-      <div v-else-if="!filteredAdmins.length" class="bg-white rounded-3xl border border-slate-200 p-12 text-center text-xs text-slate-500">
+      <div v-else-if="!filteredAdmins.length" class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
         ادمین یا کاربری مطابق جستجوی شما یافت نشد.
       </div>
 
-      <div v-else class="grid grid-cols-1 gap-3">
+      <div v-else class="grid grid-cols-1 gap-2">
         <div
           v-for="adm in filteredAdmins"
           :key="adm.id"
-          class="bg-white rounded-2xl border p-4 transition hover:shadow-sm"
+          class="bg-white rounded-xl border px-3 py-2.5 transition hover:shadow-xs"
           :class="adm.active ? 'border-slate-200' : 'border-rose-200/80 bg-rose-50/20'"
         >
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <!-- Left: Identity & Contact -->
-            <div class="flex items-start gap-3.5 min-w-0">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-3">
+            <!-- Right: Identity & Contact (Compact) -->
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <div
-                class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-base shrink-0"
+                class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0"
                 :class="adm.isSuperAdmin ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-najmgreen'"
               >
                 {{ (adm.name || 'ا').slice(0, 1) }}
               </div>
 
-              <div class="min-w-0 space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-sm font-bold text-slate-900">{{ adm.name }}</span>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-slate-900 truncate">{{ adm.name }}</span>
                   <span
                     v-if="adm.isSuperAdmin"
-                    class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold"
+                    class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[9.5px] font-bold leading-4"
                   >
                     سوپر ادمین
                   </span>
                   <span
-                    class="px-2 py-0.5 rounded-md text-[10px] font-bold border"
+                    class="px-1.5 py-0.2 rounded text-[9.5px] font-bold border leading-4"
                     :class="adm.active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
                   >
                     {{ adm.active ? 'فعال' : 'غیرفعال' }}
                   </span>
-                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                  <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 text-[9.5px] font-bold leading-4">
                     {{ adm.roleLabel || roleLabel(adm.role) }}
                   </span>
+                  <span v-if="adm.title" class="text-[10.5px] text-slate-400 hidden sm:inline truncate">· {{ adm.title }}</span>
                 </div>
 
-                <div class="text-xs text-slate-600">{{ adm.title || 'کارشناس پنل' }}</div>
-
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 pt-0.5">
-                  <span dir="ltr" class="font-mono text-slate-700">{{ adm.email }}</span>
-                  <span v-if="adm.mailboxAddress" dir="ltr" class="inline-flex items-center gap-1 font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">
-                    <AdminIcon name="mail" class="w-3 h-3" />
-                    {{ adm.mailboxAddress }}
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] text-slate-500">
+                  <span dir="ltr" class="font-mono text-slate-600 truncate max-w-[190px]">{{ adm.email }}</span>
+                  <span v-if="adm.mailboxAddress" dir="ltr" class="inline-flex items-center gap-1 font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0 rounded text-[10px] leading-4">
+                    <AdminIcon name="mail" class="w-2.5 h-2.5 shrink-0" />
+                    <span class="truncate max-w-[180px]">{{ adm.mailboxAddress }}</span>
                   </span>
-                  <span v-if="adm.phone" class="inline-flex items-center gap-1">
-                    <AdminIcon name="phone" class="w-3 h-3" />
+                  <span v-if="adm.phone" class="inline-flex items-center gap-1 text-[10.5px]">
+                    <AdminIcon name="phone" class="w-2.5 h-2.5 shrink-0" />
                     {{ fa(adm.phone) }}
                   </span>
                 </div>
               </div>
             </div>
 
-            <!-- Middle: Activity & Granular Summary -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-5 text-xs shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
-              <div>
-                <div class="text-[10px] text-slate-400 font-semibold">آخرین ورود</div>
-                <div class="font-bold text-slate-800 mt-0.5">{{ formatTehranDateTime(adm.lastLoginAt || adm.lastSeenAt) }}</div>
-                <div class="text-[10px] text-slate-500">کل ورودها: {{ fa(adm.loginCount || (adm.weeklyLogins || 0)) }}</div>
+            <!-- Middle: Activity & Granular Summary (Compact Strip) -->
+            <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3.5 gap-y-1 text-[10.5px] shrink-0 border-t lg:border-t-0 pt-2 lg:pt-0 border-slate-100">
+              <div class="flex items-center gap-1 whitespace-nowrap" title="آخرین ورود">
+                <span class="text-slate-400">ورود:</span>
+                <span class="font-bold text-slate-700 font-mono">{{ formatTehranDateTime(adm.lastLoginAt || adm.lastSeenAt) }}</span>
+                <span class="text-slate-400">({{ fa(adm.loginCount || (adm.weeklyLogins || 0)) }})</span>
               </div>
 
-              <div>
-                <div class="text-[10px] text-slate-400 font-semibold">فعالیت ۷ روزه</div>
-                <div class="font-bold text-slate-800 mt-0.5">
-                  {{ fa(adm.weeklyLogins || 0) }} ورود / {{ fa(adm.weeklyVisits || 0) }} بازدید
-                </div>
-                <div v-if="adm.lastSection" class="text-[10px] text-emerald-700 truncate max-w-[160px]">
-                  آخرین بخش: {{ getModuleLabelByRoute(adm.lastSection) }}
-                </div>
+              <div class="flex items-center gap-1 whitespace-nowrap" title="فعالیت ۷ روزه">
+                <span class="text-slate-400">۷روزه:</span>
+                <span class="font-bold text-slate-700">{{ fa(adm.weeklyLogins || 0) }}/{{ fa(adm.weeklyVisits || 0) }}</span>
               </div>
 
-              <div class="col-span-2 sm:col-span-1">
-                <div class="text-[10px] text-slate-400 font-semibold">دسترسی بخش‌ها</div>
-                <div class="font-bold text-slate-800 mt-0.5">
-                  {{ adm.isSuperAdmin ? 'کامل (همه بخش‌ها)' : `${fa(countAllowedModules(adm))} از ${fa(totalModulesCount)} بخش` }}
-                </div>
-                <div class="text-[10px] text-slate-500">
-                  ویرایش بصری: {{ adm.permissions?.visualEdit ? 'دارد' : 'ندارد' }}
-                </div>
+              <div class="flex items-center gap-1 whitespace-nowrap" title="دسترسی بخش‌ها">
+                <span class="font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[10px] leading-none">
+                  {{ adm.isSuperAdmin ? 'دسترسی کامل' : `${fa(countAllowedModules(adm))} از ${fa(totalModulesCount)} بخش` }}
+                </span>
               </div>
             </div>
 
-            <!-- Right: Actions (POV, Edit, Password, Toggle, Delete) -->
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
+            <!-- Left: Actions (Compact) -->
+            <div class="flex items-center gap-1 shrink-0 border-t lg:border-t-0 pt-2 lg:pt-0 border-slate-100 justify-end">
               <button
                 v-if="!adm.isSuperAdmin && adm.id !== userProfile?.id"
                 type="button"
                 :disabled="povLoadingId === adm.id"
                 @click="startPov(adm)"
-                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                class="h-7 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold transition cursor-pointer flex items-center gap-1 disabled:opacity-50"
                 title="مشاهده داشبورد دقیقاً از زاویه دید این ادمین"
               >
-                <AdminIcon :name="povLoadingId === adm.id ? 'loader-2' : 'eye'" class="w-3.5 h-3.5" :class="{ 'animate-spin': povLoadingId === adm.id }" />
-                <span>نمای POV</span>
+                <AdminIcon :name="povLoadingId === adm.id ? 'loader-2' : 'eye'" class="w-3 h-3" :class="{ 'animate-spin': povLoadingId === adm.id }" />
+                <span>POV</span>
               </button>
 
               <button
                 type="button"
                 @click="openEdit(adm)"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+                class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[11px] font-bold transition cursor-pointer flex items-center gap-1 whitespace-nowrap"
               >
-                <AdminIcon name="edit" class="w-3.5 h-3.5" />
-                <span>دسترسی و ویرایش</span>
+                <AdminIcon name="edit" class="w-3 h-3 shrink-0" />
+                <span>ویرایش</span>
               </button>
 
               <button
                 type="button"
                 @click="openPassword(adm)"
-                class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer flex items-center gap-1"
+                class="h-7 px-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer flex items-center gap-1"
                 title="تغییر گذرواژه"
               >
-                <AdminIcon name="key" class="w-3.5 h-3.5" />
-                <span class="sm:hidden lg:inline">رمز</span>
+                <AdminIcon name="key" class="w-3 h-3 shrink-0" />
+                <span class="hidden sm:inline">رمز</span>
               </button>
 
               <button
                 v-if="!adm.isSuperAdmin && adm.id !== userProfile?.id"
                 type="button"
                 @click="deleteAdmin(adm)"
-                class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center transition cursor-pointer"
+                class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center transition cursor-pointer shrink-0"
                 title="حذف ادمین"
               >
-                <AdminIcon name="trash" class="w-3.5 h-3.5" />
+                <AdminIcon name="trash" class="w-3 h-3" />
               </button>
             </div>
           </div>
