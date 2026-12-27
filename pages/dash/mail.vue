@@ -1,45 +1,81 @@
 <template>
-  <div class="space-y-5 font-d4" dir="rtl">
-    <!-- Top Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <h1 class="text-lg md:text-2xl font-bold text-slate-900 truncate">ایمیل سازمانی</h1>
+  <div class="space-y-2.5 font-d4" dir="rtl">
+    <!-- Line 1: Mailboxes + Search + Primary Actions (Single Compact Bar) -->
+    <div class="rounded-2xl bg-white border border-slate-200/90 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
         <span
           v-if="mailStatus"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] md:text-xs font-bold border shrink-0 whitespace-nowrap"
-          :class="mailStatus.complete
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-amber-50 text-amber-700 border-amber-200'"
+          class="w-2 h-2 rounded-full shrink-0"
+          :class="mailStatus.complete ? 'bg-emerald-500' : 'bg-amber-500'"
+          :title="mailStatus.complete ? 'سرور متصل و آماده' : 'نیازمند تکمیل تنظیمات'"
+        />
+        <button
+          v-for="mb in mailboxes"
+          :key="mb"
+          @click="selectMailbox(mb)"
+          class="h-8 px-2.5 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap shrink-0"
+          :class="activeMailbox === mb ? 'bg-najmgreen text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+          dir="ltr"
         >
-          <span class="w-2 h-2 rounded-full" :class="mailStatus.complete ? 'bg-emerald-500' : 'bg-amber-500'" />
-          {{ mailStatus.complete ? 'متصل و آماده' : 'نیازمند تنظیم' }}
-        </span>
+          {{ mb }}
+        </button>
+
+        <button
+          type="button"
+          @click="openMailboxModal(activeMailbox)"
+          class="h-8 w-8 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer transition shrink-0"
+          title="تنظیم گذرواژه، نام فرستنده و امضای این صندوق"
+        >
+          <AdminIcon name="settings" class="w-3.5 h-3.5" />
+        </button>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0 flex-1 sm:flex-initial justify-end">
+        <div class="relative flex-1 sm:w-48 md:w-56">
+          <input
+            ref="mailSearchInputRef"
+            v-model="mailSearch"
+            type="text"
+            placeholder="جستجو ( / )..."
+            class="h-8 pr-7 pl-6 rounded-lg bg-slate-50 border border-slate-200 text-base md:text-xs focus:bg-white focus:border-najmgreen focus:outline-none w-full"
+          />
+          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-2 pointer-events-none" />
+          <button
+            v-if="mailSearch"
+            type="button"
+            @click="mailSearch = ''"
+            class="absolute left-1.5 top-2 bg-transparent border-0 p-0 text-slate-400 hover:text-slate-700 cursor-pointer"
+            title="پاک کردن جستجو"
+          >
+            <AdminIcon name="x" class="w-3.5 h-3.5" />
+          </button>
+        </div>
+
         <button
           @click="showSettings = !showSettings"
-          class="h-9 md:h-10 px-3 md:px-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs md:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+          class="h-8 w-8 sm:w-auto sm:px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+          :title="showSettings ? 'بستن تنظیمات سرور' : 'تنظیمات سرور'"
         >
-          <AdminIcon name="cog" class="w-4 h-4 shrink-0" />
-          <span class="hidden md:inline">{{ showSettings ? 'بستن تنظیمات سرور' : 'تنظیمات سرور' }}</span>
+          <AdminIcon name="cog" class="w-3.5 h-3.5 shrink-0" />
+          <span class="hidden xl:inline">سرور</span>
         </button>
 
         <a
           :href="config.webmailUrl || 'https://webmail.chapenajm.com'"
           target="_blank"
           rel="noopener"
-          class="h-9 md:h-10 px-3 md:px-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs md:text-sm font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap"
+          class="h-8 w-8 sm:w-auto sm:px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+          title="وب‌میل"
         >
-          <AdminIcon name="external-link" class="w-4 h-4 shrink-0" />
-          <span class="hidden md:inline">وب‌میل</span>
+          <AdminIcon name="external-link" class="w-3.5 h-3.5 shrink-0" />
+          <span class="hidden xl:inline">وب‌میل</span>
         </a>
 
         <button
           @click="openCompose()"
-          class="h-9 md:h-10 px-3.5 md:px-4 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs md:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+          class="h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
         >
-          <AdminIcon name="mail" class="w-4 h-4 shrink-0" />
+          <AdminIcon name="mail" class="w-3.5 h-3.5 shrink-0" />
           <span>ایمیل جدید</span>
         </button>
       </div>
@@ -193,60 +229,53 @@
       </div>
     </div>
 
-    <!-- Mailbox Selector & Per-Mailbox Config Bar -->
-    <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-1.5">
+    <!-- Line 2: Folders + Quick Filters + Color Labels (Single Compact Bar) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-nowrap">
         <button
-          v-for="mb in mailboxes"
-          :key="mb"
-          @click="selectMailbox(mb)"
-          class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer"
-          :class="activeMailbox === mb ? 'bg-najmgreen text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-          dir="ltr"
-        >
-          {{ mb }}
-        </button>
-
-        <button
+          v-for="f in folderTabs"
+          :key="f.role"
           type="button"
-          @click="openMailboxModal(activeMailbox)"
-          class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap"
-          title="تنظیم گذرواژه، نام فرستنده و امضای این ایمیل"
+          @click="selectFolder(f.role)"
+          class="h-8 px-2.5 rounded-lg text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          :class="activeFolder === f.role
+            ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'"
         >
-          <AdminIcon name="settings" class="w-3.5 h-3.5" />
-          <span>تنظیمات این صندوق</span>
+          <AdminIcon :name="f.icon" class="w-3.5 h-3.5" />
+          <span>{{ f.label }}</span>
+          <span
+            v-if="getFolderCount(f.role) > 0"
+            class="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold"
+            :title="f.role !== 'drafts' ? `خوانده‌نشده: ${formatFaCount(getFolderUnread(f.role))} از ${formatFaCount(getFolderCount(f.role))}` : `تعداد کل: ${formatFaCount(getFolderCount(f.role))}`"
+          >
+            <span
+              v-if="f.role !== 'drafts' && getFolderUnread(f.role) > 0"
+              class="px-1 py-0.2 rounded leading-none"
+              :class="activeFolder === f.role ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'"
+            >
+              {{ formatFaCount(getFolderUnread(f.role)) }}
+            </span>
+            <span
+              class="px-1 py-0.2 rounded leading-none"
+              :class="activeFolder === f.role ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'"
+            >
+              {{ f.role !== 'drafts' && getFolderUnread(f.role) > 0 ? `/ ${formatFaCount(getFolderCount(f.role))}` : formatFaCount(getFolderCount(f.role)) }}
+            </span>
+          </span>
         </button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <div class="relative w-full md:w-56">
-          <input
-            ref="mailSearchInputRef"
-            v-model="mailSearch"
-            type="text"
-            placeholder="جستجوی سریع (کلید / )..."
-            class="h-9 pr-8 pl-7 rounded-xl bg-slate-50 border border-slate-200 text-base md:text-xs focus:bg-white focus:border-najmgreen focus:outline-none w-full"
-          />
-          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
-          <button
-            v-if="mailSearch"
-            type="button"
-            @click="mailSearch = ''"
-            class="absolute left-2 top-2 bg-transparent border-0 p-0 text-slate-400 hover:text-slate-700 cursor-pointer"
-            title="پاک کردن جستجو"
-          >
-            <AdminIcon name="x" class="w-3.5 h-3.5" />
-          </button>
-        </div>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
         <button
           @click="unreadOnly = !unreadOnly"
-          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
-          :class="unreadOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
+          class="h-7 px-2.5 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+          :class="unreadOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'"
         >
           <span>خوانده‌نشده</span>
           <span
             v-if="activeUnreadCount > 0"
-            class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none"
+            class="px-1 py-0.2 rounded-full text-[9px] font-mono font-bold leading-none"
             :class="unreadOnly ? 'bg-najmgreen text-white' : 'bg-emerald-100 text-emerald-800'"
           >
             {{ formatFaCount(activeUnreadCount) }}
@@ -254,12 +283,12 @@
         </button>
         <button
           @click="starredOnly = !starredOnly"
-          class="h-9 px-3 rounded-xl text-xs font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
-          :class="starredOnly ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50/50'"
+          class="h-7 px-2.5 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
+          :class="starredOnly ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-600 hover:bg-amber-50/50'"
         >
           <svg
             viewBox="0 0 24 24"
-            class="w-3.5 h-3.5 shrink-0"
+            class="w-3 h-3 shrink-0"
             :class="starredOnly ? 'text-amber-500' : 'text-slate-400'"
             :fill="starredOnly ? 'currentColor' : 'none'"
             stroke="currentColor"
@@ -273,70 +302,31 @@
         <button
           @click="loadInbox(false)"
           :disabled="loadingInbox"
-          class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-70"
+          class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1 active:scale-95 disabled:opacity-70"
           title="بروزرسانی دستی (بررسی خودکار هر ۲۰ ثانیه فعال است)"
         >
-          <AdminIcon name="refresh" class="w-3.5 h-3.5 text-najmgreen" :class="loadingInbox || silentRefreshing ? 'animate-spin' : ''" />
-          <span>{{ loadingInbox ? 'دریافت...' : 'بروزرسانی' }}</span>
+          <AdminIcon name="refresh" class="w-3 h-3 text-najmgreen" :class="loadingInbox || silentRefreshing ? 'animate-spin' : ''" />
+          <span class="hidden sm:inline">{{ loadingInbox ? 'دریافت...' : 'بروزرسانی' }}</span>
         </button>
-      </div>
-    </div>
 
-    <!-- Folder Tabs + Color Label Filter Strip -->
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 px-0.5">
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap md:flex-wrap pb-0.5">
-        <button
-          v-for="f in folderTabs"
-          :key="f.role"
-          type="button"
-          @click="selectFolder(f.role)"
-          class="h-9 px-3.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
-          :class="activeFolder === f.role
-            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'"
-        >
-          <AdminIcon :name="f.icon" class="w-3.5 h-3.5" />
-          <span>{{ f.label }}</span>
-          <span
-            v-if="getFolderCount(f.role) > 0"
-            class="inline-flex items-center gap-1 text-[10px] font-mono font-bold"
-            :title="f.role !== 'drafts' ? `خوانده‌نشده: ${formatFaCount(getFolderUnread(f.role))} از ${formatFaCount(getFolderCount(f.role))}` : `تعداد کل: ${formatFaCount(getFolderCount(f.role))}`"
-          >
-            <span
-              v-if="f.role !== 'drafts' && getFolderUnread(f.role) > 0"
-              class="px-1.5 py-0.5 rounded-md leading-none"
-              :class="activeFolder === f.role ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'"
-            >
-              {{ formatFaCount(getFolderUnread(f.role)) }}
-            </span>
-            <span
-              class="px-1.5 py-0.5 rounded-md leading-none"
-              :class="activeFolder === f.role ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'"
-            >
-              {{ f.role !== 'drafts' && getFolderUnread(f.role) > 0 ? `/ ${formatFaCount(getFolderCount(f.role))}` : formatFaCount(getFolderCount(f.role)) }}
-            </span>
-          </span>
-        </button>
-      </div>
+        <span class="w-px h-4 bg-slate-200 mx-0.5 hidden md:inline-block" />
 
-      <!-- Color Categories Filter -->
-      <div class="flex flex-wrap items-center gap-1.5">
         <button
           v-for="lbl in mailLabelCatalog"
           :key="lbl.id"
           type="button"
           @click="activeLabelFilter = activeLabelFilter === lbl.id ? '' : lbl.id"
-          class="h-7 px-2.5 rounded-full text-[11px] font-bold border transition inline-flex items-center gap-1.5 cursor-pointer"
+          class="h-7 px-2 rounded-full text-[10px] font-bold border transition inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
           :class="activeLabelFilter === lbl.id ? lbl.activeClass : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
         >
-          <span class="w-2 h-2 rounded-full" :class="lbl.dotClass" />
+          <span class="w-1.5 h-1.5 rounded-full" :class="lbl.dotClass" />
           <span>{{ lbl.label }}</span>
         </button>
       </div>
     </div>
 
-    <!-- Inbox + Reader Split (Viewport-contained independent scroll on desktop) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-[calc(100vh-15rem)] lg:min-h-[540px]">
+    <!-- Inbox + Reader Split (Maximized viewport height for email focus) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100dvh-10.5rem)] lg:min-h-[580px]">
       <!-- Message List (on mobile hidden when a thread is open) -->
       <div
         class="lg:col-span-4 rounded-3xl bg-white border border-slate-200 overflow-hidden flex-col min-h-[420px] lg:min-h-0 lg:h-full"
