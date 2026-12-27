@@ -47,10 +47,10 @@
     <div v-else ref="wrapRef" class="relative h-36 md:h-44 w-full select-none" @mousemove="onMove" @mouseleave="hoverIdx = -1">
       <canvas ref="canvasRef" class="block w-full h-full"></canvas>
 
-      <!-- Rich Floating Glass Tooltip -->
+      <!-- Rich Floating Glass Tooltip (offset to the side of the crosshair so it never covers the curve) -->
       <div
         v-if="hoverIdx >= 0 && points[hoverIdx]"
-        class="pointer-events-none absolute top-1 z-10 px-2.5 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur-xs text-white text-[11px] shadow-lg border border-white/10 whitespace-nowrap"
+        class="pointer-events-none absolute top-1.5 z-10 px-2.5 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur-xs text-white text-[11px] shadow-lg border border-white/10 whitespace-nowrap transition-[left] duration-75"
         :style="tooltipStyle"
       >
         <div class="font-bold text-slate-300 text-[10px] mb-1 border-b border-white/10 pb-0.5">{{ toFa(points[hoverIdx].hour) }}</div>
@@ -121,7 +121,9 @@ const tooltipStyle = computed(() => {
   const plotW = Math.max(1, chartW - PAD.left - PAD.right)
   const step = points.value.length > 1 ? plotW / (points.value.length - 1) : 0
   const x = PAD.left + hoverIdx.value * step
-  const left = Math.min(Math.max(8, x - 58), Math.max(8, chartW - 132))
+  const tipW = 148
+  const placeRight = x + 14 + tipW <= chartW - 4
+  const left = placeRight ? x + 14 : Math.max(4, x - tipW - 14)
   return { left: `${Math.round(left)}px` }
 })
 
