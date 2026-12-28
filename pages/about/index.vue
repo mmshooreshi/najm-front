@@ -391,10 +391,10 @@ const defaultMachines = [
     image: '/images/sections/facilities/litografi.webp'
   },
   {
-    brand: 'POLAR 115',
-    title: 'دستگاه برش پلار، دهنهٔ ۱۱۵',
-    desc: 'برش دقیق کاغذ و مقوا، با دهنهٔ برش ۱۱۵ سانتی‌متر.',
-    image: '/images/sections/facilities/polar-115.webp'
+    brand: 'POLAR MOHR 115 EMC',
+    title: 'دستگاه برش صنعتی پلار ۱۱۵',
+    desc: 'ساخت آلمان، عرض برش ۱۱۵ سانتی‌متر، سیستم کنترل دیجیتال برنامه‌پذیر.',
+    image: '/images/sections/facilities/polar-115.avif'
   }
 ]
 
