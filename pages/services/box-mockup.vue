@@ -12,17 +12,28 @@
 
     <!-- Hero Card -->
     <section class="bg-white rounded-3xl p-6 sm:p-10 shadow-xs border border-najmborder/40 space-y-6" :class="isRTL ? 'text-right' : 'text-left'">
-      <div class="space-y-3">
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-najmgreen border border-najmgreen/20">
-          <Icon name="mdi:cube-outline" class="w-4 h-4" />
-          <span v-editable="'eyebrow'">{{ pageData.eyebrow }}</span>
-        </span>
-        <h1 class="text-2xl sm:text-4xl font-black text-gray-900 text-d4 leading-tight" v-editable="'heroTitle'">
-          {{ pageData.heroTitle }}
-        </h1>
-        <p class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-3xl" v-editable="'intro'">
-          {{ pageData.intro }}
-        </p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-najmgreen border border-najmgreen/20">
+            <Icon name="mdi:cube-outline" class="w-4 h-4" />
+            <span v-editable="'eyebrow'">{{ pageData.eyebrow }}</span>
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-black text-gray-900 text-d4 leading-tight" v-editable="'heroTitle'">
+            {{ pageData.heroTitle }}
+          </h1>
+          <p class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-3xl" v-editable="'intro'">
+            {{ pageData.intro }}
+          </p>
+        </div>
+        <figure class="lg:col-span-5 rounded-2xl overflow-hidden border border-najmborder/40 bg-[#bfb8ac]/30 shadow-xs">
+          <img
+            src="/images/services/box-mockup/white-mockups-trio.avif"
+            :alt="heroMockupAlt"
+            class="w-full h-full object-cover aspect-[2/1]"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
       </div>
 
       <!-- Turnaround & E-flute Highlight Boxes -->
@@ -111,22 +122,38 @@
 
     <!-- 5-Step Process -->
     <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-najmborder/40 space-y-5" :class="isRTL ? 'text-right' : 'text-left'">
-      <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 text-d4" v-editable="'stepsTitle'">
-        {{ pageData.stepsTitle }}
-      </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div
-          v-for="(step, idx) in pageData.steps"
-          :key="idx"
-          class="p-4 rounded-2xl bg-najmgrey/50 border border-najmborder/40 space-y-2"
-        >
-          <span class="w-7 h-7 rounded-xl bg-najmgreen text-white font-bold text-xs flex items-center justify-center font-mono">
-            {{ toFa(idx + 1) }}
-          </span>
-          <p class="text-xs sm:text-sm text-gray-800 leading-relaxed font-medium" v-editable="`steps.${idx}`">
-            {{ step }}
-          </p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 space-y-5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 text-d4" v-editable="'stepsTitle'">
+            {{ pageData.stepsTitle }}
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div
+              v-for="(step, idx) in pageData.steps"
+              :key="idx"
+              class="p-4 rounded-2xl bg-najmgrey/50 border border-najmborder/40 space-y-2"
+            >
+              <span class="w-7 h-7 rounded-xl bg-najmgreen text-white font-bold text-xs flex items-center justify-center font-mono">
+                {{ toFa(idx + 1) }}
+              </span>
+              <p class="text-xs sm:text-sm text-gray-800 leading-relaxed font-medium" v-editable="`steps.${idx}`">
+                {{ step }}
+              </p>
+            </div>
+          </div>
         </div>
+        <figure class="lg:col-span-4 rounded-2xl overflow-hidden border border-najmborder/40 bg-[#bfb8ac]/30 flex flex-col">
+          <img
+            src="/images/services/box-mockup/white-mockup-window-box.avif"
+            :alt="windowBoxCaption"
+            class="w-full aspect-square object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="px-3.5 py-2.5 bg-white border-t border-najmborder/30 text-xs font-bold text-gray-800 text-center">
+            {{ windowBoxCaption }}
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -144,6 +171,24 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <figure
+          v-for="whiteItem in whiteMockupSamples"
+          :key="whiteItem.id"
+          class="rounded-2xl border border-najmborder/40 bg-[#F7F9FA] overflow-hidden flex flex-col"
+        >
+          <div class="aspect-square relative overflow-hidden">
+            <img
+              :src="whiteItem.src"
+              :alt="whiteItem.alt[langKey]"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="p-3.5 bg-white border-t border-najmborder/30 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-gray-800 truncate">{{ whiteItem.caption[langKey] }}</span>
+          </figcaption>
+        </figure>
         <div
           v-for="item in mockupSamples"
           :key="item.id"
@@ -241,6 +286,53 @@ const boxesLinkLabel = computed(() => {
 })
 
 const activeFrames = reactive<Record<string, string>>({})
+
+const heroMockupAlt = computed(() =>
+  tr(
+    'ماکت‌های سفید جعبه، ساخت چاپ نجم',
+    'White box mockups crafted by Najm Printing',
+    'نماذج بيضاء للعلب من تصنيع مطبعة نجم'
+  )
+)
+
+const windowBoxCaption = computed(() =>
+  tr(
+    'ماکت دست‌ساز جعبهٔ پنجره‌دار',
+    'Handmade white window box mockup',
+    'نموذج أبيض يدوي لعلبة ذات نافذة'
+  )
+)
+
+const whiteMockupSamples = [
+  {
+    id: 'white-keyboard',
+    src: '/images/services/box-mockup/white-mockup-keyboard-box.avif',
+    caption: {
+      FA: 'ماکت سفید جعبهٔ کیبوردی',
+      EN: 'White mailer (roll-end tuck front) box mockup',
+      AR: 'نموذج أبيض لعلبة كيبوردية (قابلة للطي)'
+    },
+    alt: {
+      FA: 'ماکت سفید جعبهٔ کیبوردی — ساخت چاپ نجم',
+      EN: 'White mailer box mockup crafted by Najm Printing',
+      AR: 'نموذج أبيض لعلبة كيبوردية — مطبعة نجم'
+    }
+  },
+  {
+    id: 'white-lid-base',
+    src: '/images/services/box-mockup/white-mockup-lid-base-box.avif',
+    caption: {
+      FA: 'ماکت سفید جعبهٔ کف و در',
+      EN: 'White two-piece lid and base box mockup',
+      AR: 'نموذج أبيض لعلبة بغطاء وقاعدة'
+    },
+    alt: {
+      FA: 'ماکت سفید جعبهٔ کف و در — ساخت چاپ نجم',
+      EN: 'White two-piece lid and base box mockup crafted by Najm Printing',
+      AR: 'نموذج أبيض لعلبة بغطاء وقاعدة — مطبعة نجم'
+    }
+  }
+]
 
 const mockupSamples = [
   {

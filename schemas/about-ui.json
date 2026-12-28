@@ -22,28 +22,28 @@
     "teamDescription": "اعضای هیئت مدیره و مدیران ارشد مجتمع چاپ و بسته‌بندی نجم.",
     "team": [
       {
-        "role": "مدیریت چاپخانه",
+        "role": "مدیرعامل",
         "title": "مسعود درویش‌توانگر",
         "desc": "",
-        "image": "/images/about/person-1.png"
+        "image": "/images/about/person-1.png?v=20261227"
       },
       {
-        "role": "عضو هیئت مدیره و مدیر تولید",
+        "role": "رئیس هیئت مدیره",
+        "title": "عبدالصمد غفاری",
+        "desc": "",
+        "image": "/images/about/person-4.png?v=20261227"
+      },
+      {
+        "role": "مدیر مجتمع",
         "title": "سعید درویش‌توانگر",
         "desc": "",
-        "image": "/images/about/person-2.png"
+        "image": "/images/about/person-2.png?v=20261227"
       },
       {
-        "role": "عضو هیئت مدیره",
+        "role": "نایب رئیس هیئت مدیره",
         "title": "مسعود غفاری",
         "desc": "",
-        "image": "/images/about/person-3.png"
-      },
-      {
-        "role": "عضو هیئت مدیره",
-        "title": "به زودی",
-        "desc": "",
-        "image": ""
+        "image": "/images/about/person-3.png?v=20261228"
       }
     ],
     "facilityBadge": "ناوگان ماشین‌آلات صنعتی",
@@ -107,25 +107,25 @@
         "role": "Managing Director",
         "title": "Masoud Darvish-Tavangar",
         "desc": "",
-        "image": "/images/about/person-1.png"
+        "image": "/images/about/person-1.png?v=20261227"
       },
       {
-        "role": "Board Member & Production Director",
+        "role": "Chairman of the Board",
+        "title": "Abdol-Samad Ghaffari",
+        "desc": "",
+        "image": "/images/about/person-4.png?v=20261227"
+      },
+      {
+        "role": "Complex Manager",
         "title": "Saeed Darvish-Tavangar",
         "desc": "",
-        "image": "/images/about/person-2.png"
+        "image": "/images/about/person-2.png?v=20261227"
       },
       {
-        "role": "Board Member",
+        "role": "Vice Chairman of the Board",
         "title": "Masoud Ghaffari",
         "desc": "",
-        "image": "/images/about/person-3.png"
-      },
-      {
-        "role": "Board Member",
-        "title": "Coming Soon",
-        "desc": "",
-        "image": ""
+        "image": "/images/about/person-3.png?v=20261228"
       }
     ],
     "facilityBadge": "Industrial Machinery Fleet",
@@ -186,28 +186,28 @@
     "teamDescription": "أعضاء مجلس الإدارة والقيادة التنفيذية في مجمع نجم للطباعة والتغليف.",
     "team": [
       {
-        "role": "إدارة المطبعة",
+        "role": "المدير التنفيذي",
         "title": "مسعود درويش توانغر",
         "desc": "",
-        "image": "/images/about/person-1.png"
+        "image": "/images/about/person-1.png?v=20261227"
       },
       {
-        "role": "عضو مجلس الإدارة ومدير الإنتاج",
+        "role": "رئيس مجلس الإدارة",
+        "title": "عبد الصمد غفاري",
+        "desc": "",
+        "image": "/images/about/person-4.png?v=20261227"
+      },
+      {
+        "role": "مدير المجمع",
         "title": "سعيد درويش توانغر",
         "desc": "",
-        "image": "/images/about/person-2.png"
+        "image": "/images/about/person-2.png?v=20261227"
       },
       {
-        "role": "عضو مجلس الإدارة",
+        "role": "نائب رئيس مجلس الإدارة",
         "title": "مسعود غفاري",
         "desc": "",
-        "image": "/images/about/person-3.png"
-      },
-      {
-        "role": "عضو مجلس الإدارة",
-        "title": "قريباً",
-        "desc": "",
-        "image": ""
+        "image": "/images/about/person-3.png?v=20261228"
       }
     ],
     "facilityBadge": "أسطول الماكينات الصناعية",

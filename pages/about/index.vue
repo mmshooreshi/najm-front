@@ -352,22 +352,22 @@ const defaultTeam = [
     image: '/images/about/person-1.png?v=20261227'
   },
   {
-    role: 'مدیر مجتمع',
-    title: 'سعید درویش‌توانگر',
-    desc: '',
-    image: '/images/about/person-2.png?v=20261227'
-  },
-  {
     role: 'رئیس هیئت مدیره',
     title: 'عبدالصمد غفاری',
     desc: '',
     image: '/images/about/person-4.png?v=20261227'
   },
   {
+    role: 'مدیر مجتمع',
+    title: 'سعید درویش‌توانگر',
+    desc: '',
+    image: '/images/about/person-2.png?v=20261227'
+  },
+  {
     role: 'نایب رئیس هیئت مدیره',
     title: 'مسعود غفاری',
     desc: '',
-    image: '/images/about/person-3.png?v=20261227'
+    image: '/images/about/person-3.png?v=20261228'
   }
 ]
 
