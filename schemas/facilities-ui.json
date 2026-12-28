@@ -69,6 +69,12 @@
         "speed": "نگهدارنده هیدرولیکی کاغذ | میز برش مجهز به سیستم هوا",
         "description": "دستگاه برش صنعتی پلار ۱۱۵، ساخت شرکت POLAR MOHR آلمان، از تجهیزات بخش تکمیلی چاپ نجم است که برای برش دقیق کاغذ، مقوا و محصولات چاپی در مراحل پیش و پس از چاپ مورد استفاده قرار می‌گیرد. سیستم کنترل دیجیتال برنامه‌پذیر، امکان اجرای برش‌های متوالی و تکرارشونده را فراهم می‌کند. این دستگاه در تولید انواع محصولات چاپی و بسته‌بندی کاربرد دارد.",
         "image": "/images/sections/facilities/polar-115.avif",
+        "images": [
+          "/images/sections/facilities/polar-115.avif",
+          "/images/sections/facilities/polar-115-front.avif",
+          "/images/sections/facilities/polar-115-angle.avif",
+          "/images/sections/facilities/polar-115-panel.avif"
+        ],
         "tag": "POLAR MOHR 115 EMC"
       },
       {
@@ -79,6 +85,10 @@
         "speed": "مناسب تولید کاتالوگ، مجله، کتابچه و بروشور چندصفحه‌ای",
         "description": "خط صحافی مولر مارتینی، ساخت سوئیس، از تجهیزات بخش تکمیلی چاپ نجم است که برای جمع‌آوری فرم‌های چاپی، صحافی مفتول‌دوزی از عطف و برش سه‌طرفه محصولات چاپی مورد استفاده قرار می‌گیرد. این دستگاه با برخورداری از ایستگاه‌های تغذیه فرم، سیستم انتقال زنجیری، واحد مفتول‌دوزی و واحد برش سه‌طرفه، امکان تولید و صحافی انواع کاتالوگ، مجله، کتابچه، بروشور چندصفحه‌ای و دفترچه راهنما را در داخل مجموعه چاپ نجم فراهم می‌کند.",
         "image": "/images/sections/facilities/muller-martini-line.avif",
+        "images": [
+          "/images/sections/facilities/muller-martini-line.avif",
+          "/images/sections/facilities/muller-martini-emblem.avif"
+        ],
         "tag": "ساخت سوئیس"
       }
     ],
@@ -158,6 +168,12 @@
         "speed": "Hydraulic clamping | Air-cushion cutting table",
         "description": "Manufactured in Germany by POLAR MOHR, the POLAR 115 EMC is an industrial paper cutting machine used in Chape Najm’s finishing department for precise cutting of paper, paperboard, and printed materials before and after printing. Equipped with a programmable digital control system, hydraulic clamping, and an air-cushion cutting table, the machine enables consistent, repeatable cutting operations for a wide range of commercial printing and packaging applications.",
         "image": "/images/sections/facilities/polar-115.avif",
+        "images": [
+          "/images/sections/facilities/polar-115.avif",
+          "/images/sections/facilities/polar-115-front.avif",
+          "/images/sections/facilities/polar-115-angle.avif",
+          "/images/sections/facilities/polar-115-panel.avif"
+        ],
         "tag": "POLAR MOHR 115 EMC"
       },
       {
@@ -168,6 +184,10 @@
         "speed": "Ideal for catalogs, magazines, brochures & booklets",
         "description": "Manufactured in Switzerland, the Müller Martini saddle stitching line is part of Chape Najm’s post-press equipment, designed for gathering printed signatures, wire stitching along the spine, and three-sided trimming of finished printed products. Equipped with multiple feeding stations, a chain conveyor system, stitching units, and a three-knife trimmer, the line enables the in-house production and finishing of catalogs, magazines, brochures, booklets, and product manuals.",
         "image": "/images/sections/facilities/muller-martini-line.avif",
+        "images": [
+          "/images/sections/facilities/muller-martini-line.avif",
+          "/images/sections/facilities/muller-martini-emblem.avif"
+        ],
         "tag": "Made in Switzerland"
       }
     ],
@@ -247,6 +267,12 @@
         "speed": "تثبيت هيدروليكي للورق | طاولة قص بوسادة هوائية",
         "description": "تُعد آلة قص الورق الصناعية بولار 115، المصنّعة في ألمانيا من قبل شركة POLAR MOHR، إحدى معدات قسم التشطيب في مطبعة نجم، وتُستخدم لقص الورق والكرتون والمواد المطبوعة بدقة قبل الطباعة وبعدها. تتميز الآلة بنظام تحكم رقمي قابل للبرمجة، ونظام تثبيت هيدروليكي للورق، وطاولة قص مزودة بوسادة هوائية، مما يتيح تنفيذ عمليات القص المتكررة بدقة واتساق في مختلف تطبيقات الطباعة التجارية والتغليف.",
         "image": "/images/sections/facilities/polar-115.avif",
+        "images": [
+          "/images/sections/facilities/polar-115.avif",
+          "/images/sections/facilities/polar-115-front.avif",
+          "/images/sections/facilities/polar-115-angle.avif",
+          "/images/sections/facilities/polar-115-panel.avif"
+        ],
         "tag": "POLAR MOHR 115 EMC"
       },
       {
@@ -257,6 +283,10 @@
         "speed": "مناسب لإنتاج الكتالوجات والمجلات والكتيبات",
         "description": "يُعد خط التجليد والتدبيس الآلي مولر مارتيني، المصنّع في سويسرا، إحدى معدات قسم ما بعد الطباعة في مطبعة نجم، ويُستخدم لتجميع الملازم المطبوعة وتدبيسها بالسلك على خط الطي وقص المنتجات المطبوعة من ثلاث جهات. يتميز الخط بمحطات متعددة لتغذية الملازم، ونظام نقل بالسلسلة، ووحدات للتدبيس، ووحدة قص ثلاثية السكاكين، مما يتيح تنفيذ عمليات إنتاج وتجليد الكتالوجات والمجلات والكتيبات والمطويات متعددة الصفحات وأدلة استخدام المنتجات داخل المطبعة.",
         "image": "/images/sections/facilities/muller-martini-line.avif",
+        "images": [
+          "/images/sections/facilities/muller-martini-line.avif",
+          "/images/sections/facilities/muller-martini-emblem.avif"
+        ],
         "tag": "صناعة سويسرية"
       }
     ],

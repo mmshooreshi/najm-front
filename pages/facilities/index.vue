@@ -74,16 +74,49 @@
           <AdminArrayItemActions path="machines" :index="idx" />
 
           <div>
-            <!-- Image / Media Container -->
-            <div class="relative h-56 sm:h-64 bg-gray-100 overflow-hidden">
+            <!-- Image / Media Container (with lightweight slider when multiple photos exist) -->
+            <div class="relative h-56 sm:h-64 bg-gray-100 overflow-hidden select-none">
               <img
-                :src="m.image"
+                :src="getActiveMachineImage(m, idx)"
                 :alt="m.title"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+                decoding="async"
               />
               <span class="absolute top-4 right-4 px-3 py-1 rounded-full text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
                 {{ m.tag || tr('صنعتی', 'Industrial', 'صناعي') }}
               </span>
+
+              <!-- Slider Controls -->
+              <template v-if="getMachineImages(m).length > 1">
+                <button
+                  type="button"
+                  :aria-label="tr('تصویر قبلی', 'Previous photo', 'الصورة السابقة')"
+                  @click.stop.prevent="stepMachineSlide(m, idx, -1)"
+                  class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-xs transition cursor-pointer active:scale-95"
+                >
+                  <Icon name="mdi:chevron-left" class="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  :aria-label="tr('تصویر بعدی', 'Next photo', 'الصورة التالية')"
+                  @click.stop.prevent="stepMachineSlide(m, idx, 1)"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-xs transition cursor-pointer active:scale-95"
+                >
+                  <Icon name="mdi:chevron-right" class="w-5 h-5" />
+                </button>
+                <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5">
+                  <button
+                    v-for="(_, sIdx) in getMachineImages(m)"
+                    :key="sIdx"
+                    type="button"
+                    :aria-label="`${sIdx + 1}`"
+                    @click.stop.prevent="setMachineSlide(m, idx, sIdx)"
+                    class="h-1.5 rounded-full transition-all cursor-pointer"
+                    :class="getMachineSlideIndex(m, idx) === sIdx ? 'w-5 bg-white shadow-xs' : 'w-1.5 bg-white/55 hover:bg-white/85'"
+                  />
+                </div>
+              </template>
             </div>
 
             <!-- Content Details -->
@@ -163,7 +196,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
@@ -268,6 +301,12 @@ const machinesList = computed(() => ui.value?.machines || [
     speed: 'نگهدارنده هیدرولیکی کاغذ | میز برش مجهز به سیستم هوا',
     description: 'دستگاه برش صنعتی پلار ۱۱۵، ساخت شرکت POLAR MOHR آلمان، از تجهیزات بخش تکمیلی چاپ نجم است که برای برش دقیق کاغذ، مقوا و محصولات چاپی در مراحل پیش و پس از چاپ مورد استفاده قرار می‌گیرد. سیستم کنترل دیجیتال برنامه‌پذیر، امکان اجرای برش‌های متوالی و تکرارشونده را فراهم می‌کند. این دستگاه در تولید انواع محصولات چاپی و بسته‌بندی کاربرد دارد.',
     image: '/images/sections/facilities/polar-115.avif',
+    images: [
+      '/images/sections/facilities/polar-115.avif',
+      '/images/sections/facilities/polar-115-front.avif',
+      '/images/sections/facilities/polar-115-angle.avif',
+      '/images/sections/facilities/polar-115-panel.avif'
+    ],
     tag: 'POLAR MOHR 115 EMC'
   },
   {
@@ -278,6 +317,10 @@ const machinesList = computed(() => ui.value?.machines || [
     speed: 'مناسب تولید کاتالوگ، مجله، کتابچه و بروشور چندصفحه‌ای',
     description: 'خط صحافی مولر مارتینی، ساخت سوئیس، از تجهیزات بخش تکمیلی چاپ نجم است که برای جمع‌آوری فرم‌های چاپی، صحافی مفتول‌دوزی از عطف و برش سه‌طرفه محصولات چاپی مورد استفاده قرار می‌گیرد. این دستگاه با برخورداری از ایستگاه‌های تغذیه فرم، سیستم انتقال زنجیری، واحد مفتول‌دوزی و واحد برش سه‌طرفه، امکان تولید و صحافی انواع کاتالوگ، مجله، کتابچه، بروشور چندصفحه‌ای و دفترچه راهنما را در داخل مجموعه چاپ نجم فراهم می‌کند.',
     image: '/images/sections/facilities/muller-martini-line.avif',
+    images: [
+      '/images/sections/facilities/muller-martini-line.avif',
+      '/images/sections/facilities/muller-martini-emblem.avif'
+    ],
     tag: 'ساخت سوئیس'
   }
 ])
@@ -289,5 +332,38 @@ const filteredMachines = computed(() => {
 
 function selectCategory(key: string) {
   activeCategory.value = key
+}
+
+const activeSlides = reactive<Record<string, number>>({})
+
+function machineKey(m: any, idx: number) {
+  return String(m?.id || idx)
+}
+
+function getMachineImages(m: any): string[] {
+  if (Array.isArray(m?.images) && m.images.length > 0) return m.images
+  return m?.image ? [m.image] : []
+}
+
+function getMachineSlideIndex(m: any, idx: number): number {
+  const imgs = getMachineImages(m)
+  if (imgs.length <= 1) return 0
+  return (activeSlides[machineKey(m, idx)] || 0) % imgs.length
+}
+
+function getActiveMachineImage(m: any, idx: number): string {
+  const imgs = getMachineImages(m)
+  if (imgs.length === 0) return ''
+  return imgs[getMachineSlideIndex(m, idx)]
+}
+
+function setMachineSlide(m: any, idx: number, target: number) {
+  const imgs = getMachineImages(m)
+  if (imgs.length <= 1) return
+  activeSlides[machineKey(m, idx)] = ((target % imgs.length) + imgs.length) % imgs.length
+}
+
+function stepMachineSlide(m: any, idx: number, delta: number) {
+  setMachineSlide(m, idx, getMachineSlideIndex(m, idx) + delta)
 }
 </script>

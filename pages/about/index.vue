@@ -118,7 +118,12 @@
 
         <!-- Board of Directors Showcase -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-          <div v-for="(person, pIdx) in (ui?.team || defaultTeam)" :key="pIdx" class="relative space-y-3 group">
+          <div
+            v-for="(person, pIdx) in (ui?.team || defaultTeam)"
+            :key="pIdx"
+            class="relative space-y-3 group"
+            :class="teamCardOrderClass(person, pIdx)"
+          >
             <!-- Team Member Action [+] / [-] -->
             <AdminArrayItemActions path="team" :index="pIdx" />
 
@@ -344,6 +349,19 @@ function avifTeamImage(src?: string): string {
   return ''
 }
 
+function teamCardOrderClass(person: { title?: string; role?: string }, idx: number): string {
+  const t = (person?.title || '').trim()
+  // Mobile (2-col): Row 1 = Masoud Darvish-Tavangar + Abdol-Samad Ghaffari; Row 2 = Saeed + Masoud Ghaffari
+  // Desktop (4-col): Preserve original order (Masoud Tavangar, Saeed Tavangar, Abdol-Samad Ghaffari, Masoud Ghaffari)
+  if (t.includes('مسعود') && (t.includes('توانگر') || t.includes('توانغر'))) return 'order-1 lg:order-1'
+  if (t.includes('Masoud') && t.includes('Tavangar')) return 'order-1 lg:order-1'
+  if (t.includes('سعید') || t.includes('سعيد') || t.includes('Saeed')) return 'order-3 lg:order-2'
+  if (t.includes('عبدالصمد') || t.includes('عبد الصمد') || t.includes('Abdol-Samad')) return 'order-2 lg:order-3'
+  if (t.includes('مسعود') && (t.includes('غفاری') || t.includes('غفاري'))) return 'order-4 lg:order-4'
+  if (t.includes('Masoud') && t.includes('Ghaffari')) return 'order-4 lg:order-4'
+  return `order-${idx + 1} lg:order-${idx + 1}`
+}
+
 const defaultTeam = [
   {
     role: 'مدیرعامل',
@@ -352,16 +370,16 @@ const defaultTeam = [
     image: '/images/about/person-1.png?v=20261227'
   },
   {
-    role: 'رئیس هیئت مدیره',
-    title: 'عبدالصمد غفاری',
-    desc: '',
-    image: '/images/about/person-4.png?v=20261227'
-  },
-  {
     role: 'مدیر مجتمع',
     title: 'سعید درویش‌توانگر',
     desc: '',
     image: '/images/about/person-2.png?v=20261227'
+  },
+  {
+    role: 'رئیس هیئت مدیره',
+    title: 'عبدالصمد غفاری',
+    desc: '',
+    image: '/images/about/person-4.png?v=20261227'
   },
   {
     role: 'نایب رئیس هیئت مدیره',
