@@ -112,7 +112,10 @@ export default defineEventHandler(async (event) => {
     ? String(body.telegramChatId).trim().replace(/[^\d-]/g, '') || undefined
     : undefined
   const nextSharedMailAccess =
-    body?.sharedMailAccess !== undefined ? Boolean(body.sharedMailAccess) : undefined
+    body?.sharedMailAccess !== undefined ? Boolean(body.sharedMailAccess) : false
+  const nextAllowedMailboxes = Array.isArray(body?.allowedMailboxes)
+    ? Array.from(new Set(body.allowedMailboxes.map((m: any) => String(m || '').trim().toLowerCase()).filter(Boolean)))
+    : []
 
   const now = new Date().toISOString()
   const newAdmin: AdminAccount = {
@@ -126,6 +129,7 @@ export default defineEventHandler(async (event) => {
     roleLabel: body?.roleLabel ? String(body.roleLabel).trim() : undefined,
     telegramChatId: nextTelegramChatId,
     sharedMailAccess: nextSharedMailAccess,
+    allowedMailboxes: nextAllowedMailboxes,
     isSuperAdmin,
     active,
     showOnContact: body?.showOnContact !== undefined ? Boolean(body.showOnContact) : true,

@@ -207,8 +207,8 @@
               </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-              <div class="space-y-1">
+            <div class="pt-2 border-t border-slate-100 space-y-3">
+              <div class="space-y-1 sm:max-w-sm">
                 <label class="block text-[11px] font-bold text-slate-600">شناسه تلگرام (Chat ID برای اتصال ربات)</label>
                 <input
                   v-model="form.telegramChatId"
@@ -223,12 +223,32 @@
                 </p>
               </div>
 
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none pt-2 sm:pt-4">
-                <input v-model="form.sharedMailAccess" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
-                <span class="text-xs font-semibold text-slate-700">
-                  دسترسی به صندوق‌های مشترک (info@ و sales@) در پنل و ربات
-                </span>
-              </label>
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="block text-[11px] font-bold text-slate-700">دسترسی به صندوق‌های ایمیل اضافه (پیش‌فرض: فقط ایمیل شخصی خودش)</label>
+                  <span v-if="form.isSuperAdmin" class="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                    سوپر ادمین همیشه به info@ و sales@ دسترسی دارد
+                  </span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <label
+                    v-for="mb in selectableMailboxes"
+                    :key="mb"
+                    class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono cursor-pointer select-none transition"
+                    :class="isMailboxChecked(mb) ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
+                    dir="ltr"
+                  >
+                    <input
+                      type="checkbox"
+                      :checked="isMailboxChecked(mb)"
+                      :disabled="form.isSuperAdmin && CORE_SHARED_MAILBOXES.includes(mb)"
+                      @change="toggleAllowedMailbox(mb)"
+                      class="w-3.5 h-3.5 accent-emerald-600 rounded"
+                    />
+                    <span>{{ mb }}</span>
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -377,6 +397,32 @@ const defaultRoleLabel = computed(() => (DASH_ROLES as any)[form.role]?.label ||
 const saving = ref(false)
 const errorMsg = ref('')
 
+const CORE_SHARED_MAILBOXES = ['info@chapenajm.com', 'sales@chapenajm.com']
+const CORE_SYSTEM_MAILBOXES = ['noreply@chapenajm.com', 'postmaster@chapenajm.com']
+const selectableMailboxes = computed(() => {
+  const personal = (form.mailboxAddress || '').trim().toLowerCase()
+  const all = new Set<string>([...CORE_SHARED_MAILBOXES, ...CORE_SYSTEM_MAILBOXES])
+  for (const m of props.availableMailboxes || []) {
+    const clean = String(m || '').trim().toLowerCase()
+    if (clean) all.add(clean)
+  }
+  if (personal) all.delete(personal)
+  return Array.from(all)
+})
+
+function isMailboxChecked(mb: string) {
+  if (form.isSuperAdmin && CORE_SHARED_MAILBOXES.includes(mb)) return true
+  return form.allowedMailboxes.includes(mb)
+}
+
+function toggleAllowedMailbox(mb: string) {
+  if (form.isSuperAdmin && CORE_SHARED_MAILBOXES.includes(mb)) return
+  const idx = form.allowedMailboxes.indexOf(mb)
+  if (idx >= 0) form.allowedMailboxes.splice(idx, 1)
+  else form.allowedMailboxes.push(mb)
+  form.sharedMailAccess = CORE_SHARED_MAILBOXES.every((s) => form.allowedMailboxes.includes(s))
+}
+
 const form = reactive<{
   name: string
   email: string
@@ -394,6 +440,7 @@ const form = reactive<{
   mailboxSignature: string
   telegramChatId: string
   sharedMailAccess: boolean
+  allowedMailboxes: string[]
   notes: string
   permissions: DashPermissionsMap
 }>({
@@ -413,6 +460,7 @@ const form = reactive<{
   mailboxSignature: '',
   telegramChatId: '',
   sharedMailAccess: false,
+  allowedMailboxes: [],
   notes: '',
   permissions: buildDefaultPermissionsForRole('sales')
 })
@@ -440,9 +488,19 @@ watch(
       form.mailboxLocalPart = (props.admin.mailboxAddress || props.admin.email || '').split('@')[0] || ''
       form.mailboxSignature = ''
       form.telegramChatId = props.admin.telegramChatId || ''
-      form.sharedMailAccess = typeof props.admin.sharedMailAccess === 'boolean'
-        ? props.admin.sharedMailAccess
-        : Boolean(props.admin.isSuperAdmin || props.admin.role === 'owner' || props.admin.role === 'sales')
+      const explicitList = Array.isArray(props.admin.allowedMailboxes)
+        ? props.admin.allowedMailboxes.map((m: any) => String(m || '').trim().toLowerCase()).filter(Boolean)
+        : null
+      if (explicitList) {
+        form.allowedMailboxes = Array.from(new Set(explicitList))
+      } else if (props.admin.isSuperAdmin || props.admin.role === 'owner') {
+        form.allowedMailboxes = [...CORE_SHARED_MAILBOXES, ...CORE_SYSTEM_MAILBOXES]
+      } else if (props.admin.sharedMailAccess === true) {
+        form.allowedMailboxes = [...CORE_SHARED_MAILBOXES]
+      } else {
+        form.allowedMailboxes = []
+      }
+      form.sharedMailAccess = CORE_SHARED_MAILBOXES.every((s) => form.allowedMailboxes.includes(s))
       form.notes = props.admin.notes || ''
       form.permissions = normalizePermissions(props.admin.permissions, form.role)
     } else {
@@ -462,6 +520,7 @@ watch(
       form.mailboxSignature = ''
       form.telegramChatId = ''
       form.sharedMailAccess = false
+      form.allowedMailboxes = []
       form.notes = ''
       form.permissions = buildDefaultPermissionsForRole('sales')
     }
@@ -558,7 +617,8 @@ async function submit() {
           mailboxAddress: form.mailboxAddress,
           createMailbox: form.createMailbox,
           telegramChatId: form.telegramChatId.trim(),
-          sharedMailAccess: form.sharedMailAccess,
+          sharedMailAccess: CORE_SHARED_MAILBOXES.every((s) => form.allowedMailboxes.includes(s)),
+          allowedMailboxes: form.allowedMailboxes,
           notes: form.notes,
           permissions: form.permissions
         }
@@ -582,7 +642,8 @@ async function submit() {
           mailboxAddress: form.mailboxAddress,
           mailboxSignature: form.mailboxSignature,
           telegramChatId: form.telegramChatId.trim(),
-          sharedMailAccess: form.sharedMailAccess,
+          sharedMailAccess: CORE_SHARED_MAILBOXES.every((s) => form.allowedMailboxes.includes(s)),
+          allowedMailboxes: form.allowedMailboxes,
           notes: form.notes,
           permissions: form.permissions
         }

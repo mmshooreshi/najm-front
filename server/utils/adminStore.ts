@@ -39,6 +39,7 @@ export interface AdminAccount {
   mailboxAddress?: string
   telegramChatId?: string
   sharedMailAccess?: boolean
+  allowedMailboxes?: string[]
   permissions: DashPermissionsMap
   passwordHash?: string
   createdAt: string

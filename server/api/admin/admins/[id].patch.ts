@@ -73,6 +73,11 @@ export default defineEventHandler(async (event) => {
       ? Boolean(body.sharedMailAccess)
       : current.sharedMailAccess
 
+  const nextAllowedMailboxes =
+    Array.isArray(body?.allowedMailboxes)
+      ? Array.from(new Set(body.allowedMailboxes.map((m: any) => String(m || '').trim().toLowerCase()).filter(Boolean)))
+      : current.allowedMailboxes
+
   const nextPermissions = body?.permissions
     ? normalizePermissions(body.permissions, nextRole)
     : current.permissions
@@ -109,6 +114,7 @@ export default defineEventHandler(async (event) => {
     mailboxAddress: nextMailbox,
     telegramChatId: nextTelegramChatId,
     sharedMailAccess: nextSharedMailAccess,
+    allowedMailboxes: nextAllowedMailboxes,
     permissions: nextPermissions,
     notes: nextNotes,
     updatedAt: new Date().toISOString()
