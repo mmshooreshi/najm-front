@@ -112,7 +112,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="relative flex-1 min-w-[200px]">
+        <div class="relative flex-1 min-w-0 sm:min-w-[200px]">
           <input
             v-model="searchQuery"
             type="text"
@@ -163,7 +163,7 @@
           justUpdatedId === req.id ? 'bg-emerald-50/40 border-emerald-200' : ''
         ]"
       >
-        <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-start gap-3 min-w-0 flex-1">
             <div
               class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-transform group-hover:scale-105"
@@ -224,8 +224,8 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0" @click.stop>
-            <div class="w-40 sm:w-44 shrink-0 relative flex items-center gap-1" @click="openMenuCardId = req.id" @focusout="closeMenuCard">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0 w-full lg:w-auto" @click.stop>
+            <div class="w-full sm:w-44 shrink-0 relative flex items-center gap-1" @click="openMenuCardId = req.id" @focusout="closeMenuCard">
               <div class="flex-1 min-w-0">
                 <DashStageCombobox
                   :model-value="req.status"
@@ -327,7 +327,7 @@
         </div>
 
         <!-- Expandable Rich Details -->
-        <div v-if="expandedId === req.id" @click.stop class="px-5 pb-5 pt-4 border-t border-slate-100 bg-slate-50/80 rounded-b-2xl space-y-4 text-xs cursor-default">
+        <div v-if="expandedId === req.id" @click.stop class="px-3 sm:px-5 pb-4 sm:pb-5 pt-3 sm:pt-4 border-t border-slate-100 bg-slate-50/80 rounded-b-2xl space-y-4 text-xs cursor-default">
           <div v-if="req.description" class="p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
             <span class="font-bold text-slate-900">توضیحات مشتری: </span>{{ req.description }}
           </div>

@@ -16,12 +16,20 @@ export default defineEventHandler(async (event) => {
   // Admins (visual editor / dash) always read straight from PocketBase so edits are never masked.
   // Visitors get stale-while-revalidate from the warm-instance cache (refreshed in background).
   const query = getQuery(event)
-  const force = Boolean(getCookie(event, 'pb_admin')) || query.fresh === '1'
+  const isAdmin = Boolean(getCookie(event, 'pb_admin'))
+  const force = isAdmin || query.fresh === '1'
+  const wantDraft = isAdmin && query.draft === '1'
 
-  const remote = await getRemoteContent(slug, {
-    force,
-    waitUntil: (p) => (event as any).waitUntil?.(p)
-  })
+  let remote = wantDraft
+    ? await getRemoteContent(`__draft__${slug}`, { force: true })
+    : null
+
+  if (!remote?.data || Object.keys(remote.data).length === 0) {
+    remote = await getRemoteContent(slug, {
+      force,
+      waitUntil: (p) => (event as any).waitUntil?.(p)
+    })
+  }
 
   // Dynamic content must never be trapped in 1-hour proxy or browser disk cache
   setHeader(event, 'Cache-Control', 'no-cache, no-store, must-revalidate')

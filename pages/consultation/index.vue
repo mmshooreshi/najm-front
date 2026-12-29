@@ -1,20 +1,20 @@
 <!-- pages/consultation/index.vue -->
 <template>
   <div
-    class="consultation-page w-full min-h-[100svh] bg-najmback pt-8 sm:pt-12 pb-24 sm:pb-16 px-4 sm:px-6 lg:px-8"
+    class="consultation-page w-full min-h-[100svh] bg-najmback pt-6 sm:pt-12 pb-20 sm:pb-16 px-3 sm:px-6 lg:px-8 overflow-x-hidden"
     :dir="isRTL ? 'rtl' : 'ltr'"
   >
     <div class="max-w-2xl mx-auto">
       <!-- Editorial Header (clean, no sparkle pill) -->
-      <header class="text-center mb-7 sm:mb-9 space-y-2.5">
+      <header class="text-center mb-5 sm:mb-9 space-y-2">
         <p
-          class="text-xs font-semibold tracking-wide text-najmgreen/90"
+          class="text-[11px] sm:text-xs font-semibold tracking-wide text-najmgreen/90"
           v-editable="'badge'"
         >
           {{ ui?.badge || tr('مشاوره تخصصی و مهندسی بسته‌بندی', 'Packaging Engineering Consultation', 'استشارة هندسة التغليف المتخصصة') }}
         </p>
         <h1
-          class="text-2xl sm:text-[34px] font-extrabold text-gray-900 text-d4 leading-[1.35] sm:leading-[1.25] break-words"
+          class="text-xl sm:text-[34px] font-extrabold text-gray-900 text-d4 leading-[1.35] sm:leading-[1.25] break-words"
           v-editable="'title'"
         >
           {{ ui?.title || tr('مشاوره رایگان و استعلام پروژه', 'Free Consultation & Project Quote', 'استشارة مجانية وطلب تسعير المشروع') }}
@@ -29,7 +29,8 @@
 
       <!-- Single Crisp Surface Wizard -->
       <section
-        class="bg-white rounded-2xl sm:rounded-3xl border border-gray-200/80 shadow-[0_12px_40px_-24px_rgba(1,68,57,0.16)] overflow-hidden"
+        ref="wizardRef"
+        class="bg-white rounded-2xl sm:rounded-3xl border border-gray-200/80 shadow-[0_12px_40px_-24px_rgba(1,68,57,0.16)] overflow-hidden scroll-mt-24"
       >
         <!-- Success State -->
         <Transition name="step-fade" mode="out-in">
@@ -57,7 +58,7 @@
           <!-- Wizard Flow -->
           <div v-else key="wizard">
             <!-- Connected Stepper Header -->
-            <div class="px-5 sm:px-8 pt-5 sm:pt-6 pb-4 border-b border-gray-100">
+            <div class="px-3.5 sm:px-8 pt-4 sm:pt-6 pb-3.5 sm:pb-4 border-b border-gray-100">
               <div class="flex items-center justify-between gap-3">
                 <nav class="flex items-center flex-1 min-w-0" :aria-label="tr('مراحل فرم', 'Form steps', 'خطوات النموذج')">
                   <template v-for="(step, idx) in stepsMeta" :key="step.num">
@@ -65,7 +66,7 @@
                       type="button"
                       @click="goToStep(step.num)"
                       :disabled="!canJumpToStep(step.num)"
-                      class="step-btn group inline-flex items-center gap-2 shrink-0 py-1 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-najmgreen/30"
+                      class="step-btn group inline-flex items-center gap-2 shrink-0 bg-transparent border-0 px-1.5 py-1 rounded-lg appearance-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-najmgreen/30"
                       :class="[
                         currentStep === step.num
                           ? 'text-najmgreen cursor-default'
@@ -120,7 +121,7 @@
             </div>
 
             <!-- Animated Step Viewport -->
-            <div class="px-5 sm:px-8 py-6 sm:py-7 overflow-hidden">
+            <div class="px-3.5 sm:px-8 py-4 sm:py-7 overflow-hidden">
               <Transition :name="stepTransitionName" mode="out-in">
                 <!-- Step 1: Product Category -->
                 <div v-if="currentStep === 1" key="step-1" class="space-y-4 text-start">
@@ -349,7 +350,7 @@
             </div>
 
             <!-- Action Footer -->
-            <div class="px-5 sm:px-8 py-4 bg-gray-50/60 border-t border-gray-100 flex items-center justify-between gap-3">
+            <div class="px-3.5 sm:px-8 py-3.5 sm:py-4 bg-gray-50/60 border-t border-gray-100 flex items-center justify-between gap-2 sm:gap-3">
               <button
                 v-if="currentStep > 1"
                 type="button"
@@ -367,7 +368,7 @@
                 v-if="currentStep < 3"
                 type="button"
                 @click="goToStep(currentStep + 1)"
-                class="h-10 px-6 rounded-xl bg-najmgreen hover:bg-emerald-900 text-white text-xs font-bold transition-all active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                class="h-10 px-4 sm:px-6 rounded-xl bg-najmgreen hover:bg-emerald-900 text-white text-xs font-bold transition-all active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>{{ tr('مرحله بعد', 'Next', 'التالي') }}</span>
                 <Icon :name="isRTL ? 'mdi:arrow-left' : 'mdi:arrow-right'" class="w-4 h-4 shrink-0" />
@@ -378,7 +379,7 @@
                 type="button"
                 @click="handleSubmit"
                 :disabled="isSubmitting || !form.name || !form.phone"
-                class="h-10 px-6 rounded-xl bg-najmgreen hover:bg-emerald-900 text-white text-xs font-bold transition-all active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                class="h-10 px-4 sm:px-6 rounded-xl bg-najmgreen hover:bg-emerald-900 text-white text-xs font-bold transition-all active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
               >
                 <Icon v-if="isSubmitting" name="mdi:loading" class="w-4 h-4 animate-spin shrink-0" />
                 <span>{{ isSubmitting ? (ui?.form?.submitting || tr('در حال ارسال...', 'Submitting...', 'جاري الإرسال...')) : (ui?.form?.submitBtn || tr('ثبت درخواست مشاوره', 'Submit Inquiry', 'إرسال الطلب')) }}</span>
@@ -444,6 +445,7 @@ useAppSeo({
 
 const { submitRequest } = useConsultation()
 
+const wizardRef = ref<HTMLElement | null>(null)
 const currentStep = ref(1)
 const stepDir = ref<'forward' | 'back'>('forward')
 const isSubmitting = ref(false)
@@ -476,11 +478,23 @@ const stepTransitionName = computed(() => {
   return isRTL.value ? 'step-rtl-back' : 'step-ltr-back'
 })
 
+function scrollWizardIntoView() {
+  if (!import.meta.client) return
+  const el = wizardRef.value
+  if (!el) return
+  const top = el.getBoundingClientRect().top
+  if (top < 96 || top > window.innerHeight * 0.5) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' })
+  }
+}
+
 function goToStep(next: number) {
   if (next < 1 || next > 3 || next === currentStep.value) return
   if (!canJumpToStep(next)) return
   stepDir.value = next > currentStep.value ? 'forward' : 'back'
   currentStep.value = next
+  scrollWizardIntoView()
 }
 
 function syncCustomQuantity() {
@@ -582,6 +596,7 @@ async function handleSubmit() {
       createdAt: new Date().toISOString()
     })
     submitted.value = true
+    scrollWizardIntoView()
   } finally {
     isSubmitting.value = false
   }
@@ -599,10 +614,20 @@ function resetForm() {
   form.deadline = ''
   form.attachmentName = ''
   form.mockupRequested = false
+  scrollWizardIntoView()
 }
 </script>
 
 <style scoped>
+.step-btn {
+  background: transparent;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
 .connector-fill {
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;

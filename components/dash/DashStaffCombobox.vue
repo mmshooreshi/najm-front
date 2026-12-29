@@ -22,6 +22,13 @@
       </svg>
     </button>
 
+    <!-- Mobile Backdrop -->
+    <div
+      v-if="open"
+      class="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[1px] sm:hidden"
+      @click="open = false"
+    />
+
     <Transition
       enter-active-class="transition duration-150 ease-out"
       enter-from-class="opacity-0 scale-95 -translate-y-1"
@@ -32,19 +39,26 @@
     >
       <div
         v-if="open"
-        class="absolute right-0 z-50 w-64 rounded-2xl bg-white border border-slate-200/90 shadow-2xl overflow-hidden"
-        :class="dropUp ? 'bottom-full mb-2' : 'top-full mt-2'"
+        class="fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-0 sm:w-64 rounded-2xl bg-white border border-slate-200/90 shadow-2xl overflow-hidden"
+        :class="dropUp ? 'sm:bottom-full sm:mb-2' : 'sm:top-full sm:mt-2'"
       >
-        <div class="p-2 border-b border-slate-100 bg-slate-50/70">
+        <div class="p-2.5 sm:p-2 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2">
           <input
             ref="searchRef"
             v-model="search"
             type="text"
             placeholder="جستجوی نام یا سمت..."
-            class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-[11px] focus:border-najmgreen focus:outline-none"
+            class="flex-1 min-w-0 h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[11px] focus:border-najmgreen focus:outline-none"
           />
+          <button
+            type="button"
+            class="sm:hidden h-9 px-2.5 rounded-lg bg-slate-200/70 text-slate-700 text-xs font-bold shrink-0"
+            @click="open = false"
+          >
+            بستن
+          </button>
         </div>
-        <div class="max-h-60 overflow-y-auto p-1.5 space-y-0.5">
+        <div class="max-h-[55dvh] sm:max-h-60 overflow-y-auto p-1.5 space-y-0.5">
           <button
             v-if="allowClear"
             type="button"

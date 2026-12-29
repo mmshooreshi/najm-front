@@ -24,9 +24,10 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const savedUi = await applyAndSaveContent(slug, language, changes)
+    const savedUi = await applyAndSaveContent(slug, language, changes, note, { draft: true })
     return {
       ok: true,
+      draft: true,
       saved: changes.length,
       slug,
       language,

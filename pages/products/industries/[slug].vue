@@ -154,11 +154,51 @@ const fallbackIndustry = {
   }
 }
 
+const industrySlugTitles: Record<string, { fa: string; en: string; ar: string }> = {
+  'food-beverage-restaurant': {
+    fa: 'صناعات غذایی، رستوران‌ها و نوشیدنی',
+    en: 'Food, Beverage & Restaurants',
+    ar: 'الصناعات الغذائية والمطاعم'
+  },
+  'food-beverage': {
+    fa: 'صنایع غذایی و نوشیدنی',
+    en: 'Food & Beverage Packaging',
+    ar: 'تغليف الأغذية والمشروبات'
+  },
+  'pharma-health-medical': {
+    fa: 'صنایع دارویی، بهداشتی و تجهیزات پزشکی',
+    en: 'Pharmaceuticals & Medical Devices',
+    ar: 'الصناعات الدوائية والطبية'
+  },
+  pharma: {
+    fa: 'صنایع دارویی و مکمل‌ها',
+    en: 'Pharmaceutical Packaging',
+    ar: 'التغليف الدوائي'
+  },
+  'cosmetics-beauty-perfume': {
+    fa: 'محصولات آرایشی، بهداشتی و عطر و ادکلن',
+    en: 'Cosmetics, Beauty & Perfumes',
+    ar: 'مستحضرات التجميل والعطور'
+  },
+  cosmetics: {
+    fa: 'بسته‌بندی محصولات آرایشی و بهداشتی',
+    en: 'Cosmetics & Skincare Packaging',
+    ar: 'تغليف مستحضرات التجميل'
+  },
+  'saffron-dry-fruits': {
+    fa: 'زعفران، خشکبار و آجیل صادراتی',
+    en: 'Saffron, Dried Fruits & Export Nuts',
+    ar: 'الزعفران والمكسرات للتصدير'
+  }
+}
+
 const industry = computed(() => {
+  const mappedTitle = industrySlugTitles[slug.value]?.[currentLangCode.value as 'fa' | 'en' | 'ar']
+    || industrySlugTitles[slug.value]?.fa
   return {
     ...fallbackIndustry,
     ...(ui.value || {}),
-    title: ui.value?.title || slug.value.replace(/-/g, ' ') || fallbackIndustry.title
+    title: ui.value?.title || mappedTitle || fallbackIndustry.title
   }
 })
 

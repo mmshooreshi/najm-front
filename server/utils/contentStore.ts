@@ -354,34 +354,40 @@ export async function applyAndSaveContent(
   slug: string,
   language: string,
   changes: { path: string; value: any }[],
-  note?: string
+  note?: string,
+  options?: { draft?: boolean }
 ): Promise<Record<string, any>> {
   const langLower = language.toLowerCase()
   const langUpper = language.toUpperCase()
+  const isDraft = Boolean(options?.draft)
+  const storageSlug = isDraft ? `__draft__${slug}` : slug
 
   let currentUi: Record<string, any> | null = null
 
   // Always read authoritative latest uiData from PocketBase first (avoid stale serverless /tmp files)
-  try {
-    const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
-      headers: { Authorization: PB_SUPERUSER_TOKEN },
-      query: { filter: `slug="${slug}"` },
-      timeout: 5000
-    }).catch(() => null)
+  for (const lookupSlug of isDraft ? [storageSlug, slug] : [slug]) {
+    try {
+      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+        headers: { Authorization: PB_SUPERUSER_TOKEN },
+        query: { filter: `slug="${lookupSlug}"` },
+        timeout: 5000
+      }).catch(() => null)
 
-    if (res?.items?.[0]?.uiData) {
-      let pbUi = res.items[0].uiData
-      if (typeof pbUi === 'string') {
-        try { pbUi = JSON.parse(pbUi) } catch {}
+      if (res?.items?.[0]?.uiData) {
+        let pbUi = res.items[0].uiData
+        if (typeof pbUi === 'string') {
+          try { pbUi = JSON.parse(pbUi) } catch {}
+        }
+        if (pbUi && typeof pbUi === 'object' && Object.keys(pbUi).length > 0) {
+          currentUi = pbUi
+          break
+        }
       }
-      if (pbUi && typeof pbUi === 'object' && Object.keys(pbUi).length > 0) {
-        currentUi = pbUi
-      }
-    }
-  } catch {}
+    } catch {}
+  }
 
   if (!currentUi) {
-    currentUi = readLocalContent(slug)
+    currentUi = readLocalContent(storageSlug) || readLocalContent(slug)
   }
 
   if (!currentUi || Object.keys(currentUi).length === 0) {
@@ -424,17 +430,19 @@ export async function applyAndSaveContent(
   }
 
   // 2. Write to local file
-  writeLocalContent(slug, currentUi)
+  writeLocalContent(storageSlug, currentUi)
 
   // 3. CRITICAL: Await PocketBase sync and verify persistence so false saves never occur
-  const pbSuccess = await syncContentToPocketBase(slug, currentUi)
+  const pbSuccess = await syncContentToPocketBase(storageSlug, currentUi)
   if (!pbSuccess) {
-    throw new Error(`Failed to persist changes for "${slug}" to PocketBase database. Please verify connection.`)
+    throw new Error(`Failed to persist changes for "${storageSlug}" to PocketBase database. Please verify connection.`)
   }
 
-  // 4. On-demand cache invalidation and instant pre-warming
-  await purgeServerPageCache(slug)
-  warmupServerPageCache(slug)
+  // 4. On-demand cache invalidation and instant pre-warming (only for published live pages)
+  if (!isDraft) {
+    await purgeServerPageCache(slug)
+    warmupServerPageCache(slug)
+  }
 
   return currentUi
 }

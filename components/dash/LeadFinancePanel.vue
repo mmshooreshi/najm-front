@@ -1,5 +1,5 @@
 <template>
-  <div v-if="req?._canViewFinance && req?.finance?.active" class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3 text-xs font-d4">
+  <div v-if="req?._canViewFinance && req?.finance?.active" class="p-3 sm:p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3 text-xs font-d4 overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 font-bold text-emerald-950">
         <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
@@ -35,20 +35,20 @@
       </div>
       <div>
         <label class="block text-[10px] font-semibold text-slate-600 mb-1">بیعانه دریافتی (اختیاری)</label>
-        <div class="flex gap-1.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
           <input
             v-model.number="draft.depositAmount"
             type="number"
             min="0"
             :disabled="!req._canEditFinance"
             placeholder="مبلغ"
-            class="w-1/2 h-9 px-2 rounded-xl bg-white border border-slate-200 text-xs font-mono disabled:opacity-60"
+            class="w-full min-w-0 h-9 px-2.5 rounded-xl bg-white border border-slate-200 text-base sm:text-xs font-mono disabled:opacity-60"
           />
           <input
             v-model="draft.depositDate"
             type="date"
             :disabled="!req._canEditFinance"
-            class="w-1/2 h-9 px-2 rounded-xl bg-white border border-slate-200 text-[10px] font-mono disabled:opacity-60"
+            class="w-full min-w-0 max-w-full h-9 px-2.5 rounded-xl bg-white border border-slate-200 text-base sm:text-[10px] font-mono disabled:opacity-60 appearance-none"
           />
         </div>
       </div>
@@ -73,11 +73,11 @@
         >حذف</button>
       </div>
 
-      <div v-if="req._canEditFinance" class="flex flex-wrap gap-1.5 pt-1">
-        <input v-model.number="newPayment.amount" type="number" min="0" placeholder="مبلغ پرداختی جدید" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-[11px] font-mono flex-1 min-w-[110px]" />
-        <input v-model="newPayment.date" type="date" class="h-8 px-2 rounded-lg bg-white border border-slate-200 text-[10px] font-mono" />
-        <input v-model="newPayment.note" type="text" placeholder="توضیح (مثال: چک / واریز)" class="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-[11px] flex-1 min-w-[120px]" />
-        <button type="button" class="h-8 px-3 rounded-lg bg-emerald-700 text-white text-[11px] font-bold hover:bg-emerald-800" @click="addPayment">+ ثبت پرداخت</button>
+      <div v-if="req._canEditFinance" class="grid grid-cols-1 sm:flex sm:flex-wrap gap-1.5 pt-1">
+        <input v-model.number="newPayment.amount" type="number" min="0" placeholder="مبلغ پرداختی جدید" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[11px] font-mono w-full sm:flex-1 sm:min-w-[110px] min-w-0" />
+        <input v-model="newPayment.date" type="date" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[10px] font-mono w-full sm:w-auto min-w-0 appearance-none" />
+        <input v-model="newPayment.note" type="text" placeholder="توضیح (مثال: چک / واریز)" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[11px] w-full sm:flex-1 sm:min-w-[120px] min-w-0" />
+        <button type="button" class="h-9 sm:h-8 px-3 rounded-lg bg-emerald-700 text-white text-xs sm:text-[11px] font-bold hover:bg-emerald-800 w-full sm:w-auto cursor-pointer" @click="addPayment">+ ثبت پرداخت</button>
       </div>
     </div>
 

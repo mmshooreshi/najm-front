@@ -341,7 +341,7 @@ const localizedShortcuts = computed(() => {
       { name: 'Corporate Letterhead', desc: 'Official letterhead & business envelopes', url: '/products/printing/letterhead', icon: 'mdi:file-document-outline' },
       { name: '5-Color Offset Printing', desc: 'High-speed Heidelberg sheetfed services', url: '/services/printing-and-packaging', icon: 'mdi:printer' },
       { name: 'Download Full Catalog', desc: 'Technical PDF guides & die-line templates', url: '/catalog', icon: 'mdi:download' },
-      { name: 'Factory Tour & Contact', desc: 'Direct phone, location & instant quote form', url: '/contact', icon: 'mdi:phone' }
+      { name: 'Factory Tour & Contact', desc: 'Direct phone, factory address & consultation form', url: '/contact', icon: 'mdi:phone' }
     ]
   } else if (lang === 'AR') {
     return [

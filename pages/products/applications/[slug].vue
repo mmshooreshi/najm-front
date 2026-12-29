@@ -149,11 +149,37 @@ const fallbackApplication = {
   }
 }
 
+const applicationSlugTitles: Record<string, { fa: string; en: string; ar: string }> = {
+  'office-packaging': {
+    fa: 'پکیج سازمانی و ست اداری یکپارچه',
+    en: 'Corporate Identity & Office Suite',
+    ar: 'باقة الهوية المؤسسية والمكتبية'
+  },
+  'exhibition-bundle': {
+    fa: 'پکیج نمایشگاهی و رویدادهای تجاری',
+    en: 'Trade Show & Event Marketing Package',
+    ar: 'باقة المعارض والفعاليات التسويقية'
+  },
+  'retail-launch': {
+    fa: 'پکیج لانچ محصول در فروشگاه‌های زنجیره‌ای',
+    en: 'Retail Store Product Launch Bundle',
+    ar: 'باقة إطلاق المنتجات في منافذ البيع'
+  },
+  'luxury-packaging': {
+    fa: 'بسته‌بندی لوکس و هاردباکس اختصاصی',
+    en: 'Luxury Rigid & Presentation Packaging',
+    ar: 'التغليف الفاخر والعلب الصلبة'
+  }
+}
+
 const appData = computed(() => {
+  const langKey = (language.value || 'FA').toLowerCase() as 'fa' | 'en' | 'ar'
+  const mappedTitle = applicationSlugTitles[slug.value]?.[langKey]
+    || applicationSlugTitles[slug.value]?.fa
   return {
     ...fallbackApplication,
     ...(ui.value || {}),
-    title: ui.value?.title || slug.value.replace(/-/g, ' ') || fallbackApplication.title
+    title: ui.value?.title || mappedTitle || fallbackApplication.title
   }
 })
 

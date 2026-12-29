@@ -1,7 +1,7 @@
 <template>
-  <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4 text-xs font-d4">
+  <div class="p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-3.5 sm:space-y-4 text-xs font-d4 overflow-hidden">
     <!-- Top Visual 4-Phase Stepper -->
-    <div class="flex items-center gap-1.5 sm:gap-2">
+    <div class="flex items-center gap-1 sm:gap-2">
       <div
         v-for="(grp, idx) in WORKFLOW_GROUPS"
         :key="grp.id"
@@ -12,7 +12,7 @@
           :class="idx < activeGroupIdx ? 'bg-najmgreen' : (idx === activeGroupIdx ? grp.dot : 'bg-slate-200')"
         ></div>
         <span
-          class="text-[10px] truncate"
+          class="text-[9px] sm:text-[10px] truncate"
           :class="idx === activeGroupIdx ? 'font-extrabold text-slate-900' : (idx < activeGroupIdx ? 'text-emerald-700 font-semibold' : 'text-slate-400')"
         >
           {{ grp.shortLabel }}
@@ -55,7 +55,7 @@
       <button
         v-if="req.status !== 'cancelled' && req.status !== 'delivered'"
         type="button"
-        class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition cursor-pointer mr-auto"
+        class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition cursor-pointer sm:mr-auto"
         @click="onStageChange('cancelled')"
       >
         انصراف
@@ -116,7 +116,7 @@
         <input
           type="date"
           :value="req.followUpDate || ''"
-          class="w-full h-10 px-3 rounded-xl bg-white border text-xs font-mono transition"
+          class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl bg-white border text-base sm:text-xs font-mono transition appearance-none"
           :class="overdue ? 'border-rose-400 bg-rose-50/70 text-rose-700' : 'border-slate-200 hover:border-slate-300'"
           @change="$emit('patch', { followUpDate: ($event.target as HTMLInputElement).value || null })"
         />
