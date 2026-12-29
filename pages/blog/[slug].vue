@@ -49,8 +49,15 @@
         />
       </div>
 
-      <!-- Editorial Paragraphs -->
-      <div class="bg-white rounded-3xl p-6 sm:p-12 shadow-xs border border-najmborder/40 space-y-8 text-right leading-relaxed text-sm sm:text-base text-gray-700">
+      <!-- Editorial Body -->
+      <div
+        v-if="currentPost.content"
+        class="blog-rich-content bg-white rounded-3xl p-6 sm:p-12 shadow-xs border border-najmborder/40 text-right leading-loose text-sm sm:text-base text-gray-700"
+        v-html="currentPost.content"
+      />
+
+      <!-- Legacy 3-Section Editorial Paragraphs -->
+      <div v-else class="bg-white rounded-3xl p-6 sm:p-12 shadow-xs border border-najmborder/40 space-y-8 text-right leading-relaxed text-sm sm:text-base text-gray-700">
         <p class="text-base sm:text-lg font-bold text-gray-900 leading-relaxed text-d4 border-r-4 border-najmgreen pr-4 break-words" v-editable="'excerpt'">
           {{ currentPost.excerpt }}
         </p>
@@ -177,12 +184,44 @@ const DUPLICATE_BLOG_SLUGS = new Set([
 ])
 
 useAppSeo({
-  title: computed(() => currentPost.value.title),
-  description: computed(() => currentPost.value.excerpt),
+  title: computed(() => currentPost.value.seoTitle || currentPost.value.title),
+  description: computed(() => currentPost.value.seoDescription || currentPost.value.excerpt),
   image: computed(() => currentPost.value.image),
   type: 'article',
   noindex: DUPLICATE_BLOG_SLUGS.has(slug.value),
   slug: computed(() => `blog/${slug.value}`)
 })
 </script>
+
+<style scoped>
+.blog-rich-content :deep(h2) {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+.blog-rich-content :deep(h2:first-child) {
+  margin-top: 0;
+}
+.blog-rich-content :deep(p) {
+  margin-bottom: 1rem;
+  color: #374151;
+  line-height: 2;
+}
+.blog-rich-content :deep(strong) {
+  color: #111827;
+  font-weight: 700;
+}
+.blog-rich-content :deep(a) {
+  color: #014439;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.blog-rich-content :deep(a:hover) {
+  color: #065f46;
+}
+</style>
 

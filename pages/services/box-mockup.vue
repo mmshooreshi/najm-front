@@ -51,7 +51,7 @@
         <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
           <div class="text-xs font-extrabold text-amber-800 flex items-center gap-1.5">
             <Icon name="mdi:information-outline" class="w-4 h-4" />
-            <span>{{ tr('نکته دربارهٔ ماکت ای‌فلوت و بدون چاپ', 'E-Flute & Unprinted Note', 'ملاحظة حول ماكيت E-Flute وغير المطبوع') }}</span>
+            <span>{{ tr('نکته دربارهٔ ماکت کارتن‌های لمینتی', 'Laminated Carton Mockup Note', 'ملاحظة حول ماكيت الكراتين المبطنة') }}</span>
           </div>
           <p class="text-xs sm:text-sm text-gray-700 leading-relaxed" v-editable="'efluteNote'">
             {{ pageData.efluteNote }}
@@ -297,9 +297,9 @@ const heroMockupAlt = computed(() =>
 
 const windowBoxCaption = computed(() =>
   tr(
-    'ماکت دست‌ساز جعبهٔ پنجره‌دار',
-    'Handmade white window box mockup',
-    'نموذج أبيض يدوي لعلبة ذات نافذة'
+    'ماکت سفید جعبهٔ پنجره‌دار',
+    'White window box mockup',
+    'نموذج أبيض لعلبة ذات نافذة'
   )
 )
 

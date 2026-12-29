@@ -236,14 +236,19 @@ export const sitemapRoutes: SitemapRoute[] = [
     "changefreq": "monthly"
   },
   {
+    "path": "/blog/cardboard-box-production-price",
+    "priority": "0.8",
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/blog/why-build-box-mockup-before-printing",
+    "priority": "0.8",
+    "changefreq": "monthly"
+  },
+  {
     "path": "/news",
     "priority": "0.8",
     "changefreq": "weekly"
-  },
-  {
-    "path": "/news/tehran-pack-print-expo-2026",
-    "priority": "0.75",
-    "changefreq": "monthly"
   }
 ]
 

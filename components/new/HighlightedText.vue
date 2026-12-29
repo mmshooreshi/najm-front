@@ -1,7 +1,7 @@
 <!-- components/new/HighlightedText.vue -->
 <template>
   <div class="min-h-[120px] sm:min-h-[144px] flex items-center justify-center w-full px-4">
-    <h1 class="sr-only">یه راهکار خلاقانه برای چاپ و بسته‌بندی مورد نیاز شما | مجتمع چاپ و بسته‌بندی نجم</h1>
+    <h1 class="sr-only">{{ localizedH1 }}</h1>
     <HighlightedMotion
       :key="language"
       :initialDelay="0.06"
@@ -23,7 +23,15 @@ import { inject, computed } from 'vue'
 import HighlightedMotion from '@/components/Main/HighlightedMotion.vue'
 import { useLocale } from '@/composables/useLocale'
 
-const { language, isRTL } = useLocale()
+const { language, isRTL, tr } = useLocale()
+
+const localizedH1 = computed(() =>
+  tr(
+    'یه راهکار خلاقانه برای چاپ و بسته‌بندی مورد نیاز شما | مجتمع چاپ و بسته‌بندی نجم',
+    'Creative Industrial Offset Printing & Custom Packaging Solutions | Najm Printing Complex',
+    'حلول إبداعية للطباعة الأوفست الصناعية والتغليف المخصص | مجمع نجم للطباعة والتغليف'
+  )
+)
 
 const defaultHighlights = [
   { label: '', sentence: 'یه راهکار خلاقانه برای ' },

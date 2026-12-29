@@ -33,6 +33,7 @@ export default defineNuxtConfig({
         },
         { name: 'theme-color', content: '#115247' },
         { name: 'author', content: 'مجتمع چاپ و بسته‌بندی نجم' },
+        { name: 'enamad', content: '9605208' },
 
         // Open Graph (for social media)
         { property: 'og:site_name', content: 'مجتمع چاپ و بسته‌بندی نجم' },

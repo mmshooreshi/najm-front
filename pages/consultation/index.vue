@@ -553,7 +553,7 @@ watch([quantitiesList, timeSlotsList], ([qList, tList]) => {
 
 const trustBadges = computed(() => ui.value?.trustBadges || [
   { icon: 'mdi:clock-fast', title: tr('مشاوره تخصصی در ساعات کاری', 'Expert Consultation', 'استشارة هندسية متخصصة') },
-  { icon: 'mdi:package-variant-closed-check', title: tr('امکان ساخت ماکت دست‌ساز', 'Handmade Structural Mockup', 'إمكانية صنع نموذج أولي') },
+  { icon: 'mdi:package-variant-closed-check', title: tr('امکان ساخت ماکت', 'Structural Box Mockup', 'إمكانية صنع نموذج أولي') },
   { icon: 'mdi:shield-check-outline', title: tr('کنترل کیفیت دقیق چاپ افست', 'Offset Quality Control', 'رقابة جودة طباعة الأوفست') }
 ])
 

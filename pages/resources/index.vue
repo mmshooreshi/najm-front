@@ -88,18 +88,19 @@
 
         <div class="flex items-center gap-3 pt-5 border-t border-gray-100 mt-5">
           <NuxtLink
-            :to="`/resources/${item.slug}`"
+            :to="localePath(`/resources/${item.slug}`)"
             class="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-800 text-xs font-bold text-center transition font-d4"
           >
-            {{ isRTL ? 'مشاهده جزئیات' : 'View Details' }}
+            {{ activeLang === 'en' ? 'View Details' : activeLang === 'ar' ? 'عرض التفاصيل' : 'مشاهده جزئیات' }}
           </NuxtLink>
           <a
-            :href="item.downloadUrl || '#'"
+            v-if="hasDownloadFile(item)"
+            :href="item.downloadUrl"
             download
             class="py-2.5 px-4 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-xs font-d4 cursor-pointer"
           >
             <Icon name="mdi:download" class="w-4 h-4" />
-            <span>{{ isRTL ? 'دانلود' : 'Download' }}</span>
+            <span>{{ activeLang === 'en' ? 'Download' : activeLang === 'ar' ? 'تحميل' : 'دانلود' }}</span>
           </a>
         </div>
       </article>
@@ -118,7 +119,7 @@ definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, localePath } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const { ui, allUi } = usePageUI('resources')
@@ -201,6 +202,11 @@ function getItemTitle(item: any): string {
 
 function getItemCategory(item: any): string {
   return item.locales?.[activeLang.value]?.categoryLabel || item.categoryLabel || item.category || ''
+}
+
+function hasDownloadFile(item: any): boolean {
+  const url = String(item?.downloadUrl || '').trim()
+  return Boolean(url && url !== '#' && !url.startsWith('#'))
 }
 
 function getItemDescription(item: any): string {
