@@ -443,6 +443,13 @@ export function useAppSeo(options: SeoOptions = {}) {
             contactType: 'management',
             areaServed: ['IR'],
             availableLanguage: ['Persian']
+          },
+          {
+            '@type': 'ContactPoint',
+            telephone: '+98 990 340 0074',
+            contactType: 'customer service',
+            areaServed: ['IR'],
+            availableLanguage: ['Persian']
           }
         ],
         knowsAbout: computed(() => {
