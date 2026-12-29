@@ -216,6 +216,7 @@ export function buildAggregatedAnalyticsReport(options: {
   until?: string
   includeExcluded?: boolean
   excludeAdmin?: boolean
+  withComparison?: boolean
 }) {
   const range = resolveTehranReportRange({
     preset: options.preset,
@@ -343,6 +344,33 @@ export function buildAggregatedAnalyticsReport(options: {
   const totalSessions = overview.total_sessions
   const hasData = totalSessions > 0 || allEvents.length > 0
 
+  let comparison: any = null
+  if (options.withComparison) {
+    const spanMs = Math.max(60_000, new Date(range.until).getTime() - new Date(range.since).getTime())
+    const prevSince = new Date(new Date(range.since).getTime() - spanMs - 1).toISOString()
+    const prevUntil = new Date(new Date(range.since).getTime() - 1).toISOString()
+    const prevOverview = getTrafficStatsOverview({
+      includeExcluded,
+      excludeAdmin,
+      since: prevSince,
+      until: prevUntil
+    })
+    const pctDelta = (cur: number, prev: number) => {
+      if (prev === 0) return cur > 0 ? 100 : 0
+      return Math.round(((cur - prev) / prev) * 1000) / 10
+    }
+    comparison = {
+      prev_since: prevSince,
+      prev_until: prevUntil,
+      prev_unique_visitors: prevOverview.unique_visitors,
+      prev_sessions: prevOverview.total_sessions,
+      prev_pageviews: prevOverview.total_pageviews,
+      unique_visitors_delta_pct: pctDelta(overview.unique_visitors, prevOverview.unique_visitors),
+      sessions_delta_pct: pctDelta(overview.total_sessions, prevOverview.total_sessions),
+      pageviews_delta_pct: pctDelta(overview.total_pageviews, prevOverview.total_pageviews)
+    }
+  }
+
   return {
     meta: {
       schema_version: '1.0',
@@ -353,6 +381,7 @@ export function buildAggregatedAnalyticsReport(options: {
       range,
       has_data: hasData
     },
+    comparison,
     overview: {
       unique_visitors: hasData ? overview.unique_visitors : null,
       sessions: hasData ? overview.total_sessions : null,
@@ -441,7 +470,7 @@ export function reportToCsv(report: ReturnType<typeof buildAggregatedAnalyticsRe
     rows.push(['slowest_page', p.url, String(p.ttfb_median_ms ?? ''), `lcp_median=${p.lcp_median_ms ?? ''};samples=${p.sample_count}`])
   }
 
-  return rows
+  return '\uFEFF' + rows
     .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
     .join('\n')
 }

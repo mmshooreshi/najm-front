@@ -43,7 +43,8 @@ export default defineEventHandler(async (event) => {
     since: q.since ? String(q.since) : undefined,
     until: q.until ? String(q.until) : undefined,
     includeExcluded: q.include_excluded === '1' || q.include_excluded === 'true',
-    excludeAdmin: q.exclude_admin !== '0' && q.exclude_admin !== 'false'
+    excludeAdmin: q.exclude_admin !== '0' && q.exclude_admin !== 'false',
+    withComparison: q.compare !== '0'
   })
 
   setHeader(event, 'Cache-Control', 'no-store')

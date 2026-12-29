@@ -269,6 +269,16 @@
           <AdminIcon name="link" class="w-4 h-4 shrink-0" />
           <span>سلامت سئو</span>
         </button>
+
+        <button
+          type="button"
+          @click="switchTab('reports')"
+          class="px-3 py-2.5 font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap border-b-2 shrink-0"
+          :class="activeTab === 'reports' ? 'border-najmgreen text-najmgreen' : 'border-transparent text-slate-500 hover:text-slate-900'"
+        >
+          <AdminIcon name="chart" class="w-4 h-4 shrink-0" />
+          <span>گزارش‌ساز و تحلیل عمیق</span>
+        </button>
       </div>
     </div>
 
@@ -833,6 +843,14 @@
       />
     </template>
 
+    <!-- TAB: REPORTS & DEEP ANALYTICS -->
+    <template v-if="activeTab === 'reports'">
+      <DashTelemetryAnalyticsReportStudio
+        :exclude-admin="excludeAdmin"
+        :include-excluded="showExcludedVisitors"
+      />
+    </template>
+
     <!-- TAB 4.5: FUNNEL, RETENTION & WEB VITALS (PostHog Parity) -->
     <template v-if="activeTab === 'funnel'">
       <div class="space-y-6">
@@ -1165,7 +1183,7 @@ definePageMeta({
   layout: 'dash'
 })
 
-const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitors' | 'funnel' | 'seo'>('overview')
+const activeTab = ref<'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitors' | 'funnel' | 'seo' | 'reports'>('overview')
 const visitorsList = ref<UniqueVisitorSummary[]>([])
 const visitorsLoading = ref(false)
 const syncHealth = ref<{ mode?: string; pendingRetryCount?: number; lastHydrateAt?: number; lastSyncAt?: number } | null>(null)
@@ -1467,7 +1485,7 @@ const liveStats = ref<LiveRealTimeStats>({
   timestamp: ''
 })
 
-function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitors' | 'funnel' | 'seo') {
+function switchTab(tab: 'overview' | 'heatmaps' | 'journeys' | 'live' | 'visitors' | 'funnel' | 'seo' | 'reports') {
   activeTab.value = tab
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('najm_traffic_tab', tab)
