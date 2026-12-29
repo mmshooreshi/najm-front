@@ -169,6 +169,11 @@ const applicationSlugTitles: Record<string, { fa: string; en: string; ar: string
     fa: 'بسته‌بندی لوکس و هاردباکس اختصاصی',
     en: 'Luxury Rigid & Presentation Packaging',
     ar: 'التغليف الفاخر والعلب الصلبة'
+  },
+  'shipping-cartons': {
+    fa: 'کارتن‌های پستی، حمل و ارسال ایمن',
+    en: 'Shipping & E-Commerce Cartons',
+    ar: 'كراتين الشحن والتغليف البريدي'
   }
 }
 

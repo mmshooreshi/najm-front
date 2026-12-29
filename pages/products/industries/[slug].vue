@@ -175,6 +175,11 @@ const industrySlugTitles: Record<string, { fa: string; en: string; ar: string }>
     en: 'Pharmaceutical Packaging',
     ar: 'التغليف الدوائي'
   },
+  pharmaceutical: {
+    fa: 'صنایع دارویی و تجهیزات پزشکی',
+    en: 'Pharmaceutical & Medical Packaging',
+    ar: 'التغليف الدوائي والطبي'
+  },
   'cosmetics-beauty-perfume': {
     fa: 'محصولات آرایشی، بهداشتی و عطر و ادکلن',
     en: 'Cosmetics, Beauty & Perfumes',
