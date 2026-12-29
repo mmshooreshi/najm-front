@@ -2,7 +2,7 @@
 import { defineEventHandler } from 'h3'
 import { getAllLeads } from '~/server/utils/leadsStore'
 import { resolveVerifiedActor } from '~/server/utils/adminAuth'
-import { canSeeAllLeads, canViewFinance, stripFinanceForActor } from '~/utils/crmWorkflow'
+import { canSeeAllLeads, canViewFinance, getLeadAllAssigneeIds, stripFinanceForActor } from '~/utils/crmWorkflow'
 
 export default defineEventHandler(async (event) => {
   const actor = resolveVerifiedActor(event)
@@ -13,8 +13,7 @@ export default defineEventHandler(async (event) => {
   const visible = canSeeAllLeads(actorId, isSuper)
     ? all
     : all.filter((lead) => {
-        if (lead.assignedTo === actorId) return true
-        if (Array.isArray(lead.assignedToIds) && lead.assignedToIds.includes(actorId)) return true
+        if (getLeadAllAssigneeIds(lead).includes(actorId)) return true
         if (lead.orderTakerId === actorId || lead.deliveryAssigneeId === actorId) return true
         if (canViewFinance(actorId, isSuper, lead?.finance?.status)) return true
         return false

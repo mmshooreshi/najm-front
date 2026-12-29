@@ -5,7 +5,9 @@ import { dispatchBotMessage } from '~/server/utils/botGateway'
 import { resolveVerifiedActor } from '~/server/utils/adminAuth'
 import {
   MAIN_STAGE_LABELS,
+  MAIN_STAGE_MAP,
   FINANCE_STAGE_LABELS,
+  type LeadTrack,
   canConfirmOrder,
   canEditFinance,
   getStageAutoAssignees,
@@ -123,10 +125,65 @@ export default defineEventHandler(async (event) => {
     pushAudit('main', 'status', MAIN_STAGE_LABELS[current.status] || current.status, MAIN_STAGE_LABELS[nextStatus] || nextStatus, body.cancelReason || body.notes)
   }
 
-  // Handle manual forward/handoff
-  if (body.forwardTo) {
-    const toId = String(body.forwardTo)
-    const toName = getStaffDisplayName(toId)
+  // Multi-assignee (co-owners working simultaneously)
+  if (Array.isArray(body.assignees)) {
+    const ids = Array.from(new Set(body.assignees.map((x: any) => String(x || '').trim()).filter(Boolean))) as string[]
+    if (ids.length) {
+      patch.assignedTo = ids[0]
+      patch.assignedToName = getStaffDisplayName(ids[0])
+      patch.assignedToIds = ids
+      const prevNames = (Array.isArray(current.assignedToIds) ? current.assignedToIds : [current.assignedTo]).filter(Boolean).map(getStaffDisplayName).join('، ')
+      pushAudit('assign', 'assignees', prevNames, ids.map(getStaffDisplayName).join('، '))
+    }
+  }
+  delete patch.assignees
+
+  // Parallel tracks (stages running at the same time)
+  let tracks: LeadTrack[] = Array.isArray(current.tracks) ? [...current.tracks] : []
+  let tracksChanged = false
+  const effJobType = body.jobType || current.jobType || null
+  const effOrderTaker = body.orderTakerId || current.orderTakerId || null
+  if (body.addTrack?.stage) {
+    const stage = String(body.addTrack.stage) as MainWorkflowStage
+    if (MAIN_STAGE_MAP[stage]?.restrictedToConfirm && !canConfirmOrder(actorId, isSuper)) {
+      throw createError({ statusCode: 403, statusMessage: 'شروع «سفارش تأیید شد» فقط برای آقای وجدانی و مدیر کل مجاز است.' })
+    }
+    const mainNow = patch.status || current.status
+    if (MAIN_STAGE_MAP[stage] && stage !== mainNow && stage !== 'cancelled' && !tracks.some((t) => t.stage === stage)) {
+      const given = Array.isArray(body.addTrack.assigneeIds) ? body.addTrack.assigneeIds.map(String).filter(Boolean) : []
+      const assigneeIds = given.length ? given : getStageAutoAssignees(stage, effJobType, effOrderTaker).assignees
+      tracks.push({ id: `tr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, stage, assigneeIds, startedAt: now.toISOString(), startedByName: actorName, timeLabel })
+      tracksChanged = true
+      pushAudit('main', 'track', '', `${MAIN_STAGE_LABELS[stage]} (همزمان)`, assigneeIds.map(getStaffDisplayName).join('، '))
+    }
+  }
+  if (body.completeTrack) {
+    const t = tracks.find((x) => x.id === body.completeTrack)
+    if (t) {
+      tracks = tracks.filter((x) => x.id !== t.id)
+      tracksChanged = true
+      pushAudit('main', 'track', `${MAIN_STAGE_LABELS[t.stage] || t.stage} (همزمان)`, 'انجام شد')
+    }
+  }
+  if (body.updateTrack?.id && Array.isArray(body.updateTrack.assigneeIds)) {
+    tracks = tracks.map((x) => x.id === body.updateTrack.id ? { ...x, assigneeIds: body.updateTrack.assigneeIds.map(String).filter(Boolean) } : x)
+    tracksChanged = true
+  }
+  if (patch.status && patch.status !== current.status) {
+    const before = tracks.length
+    tracks = patch.status === 'cancelled' || patch.status === 'delivered' ? [] : tracks.filter((t) => t.stage !== patch.status)
+    if (tracks.length !== before) tracksChanged = true
+  }
+  delete patch.addTrack
+  delete patch.completeTrack
+  delete patch.updateTrack
+  if (tracksChanged) patch.tracks = tracks
+
+  // Handle manual forward/handoff (single id or array of ids)
+  if (body.forwardTo && (!Array.isArray(body.forwardTo) || body.forwardTo.length)) {
+    const toIds = (Array.isArray(body.forwardTo) ? body.forwardTo : [body.forwardTo]).map(String).filter(Boolean) as string[]
+    const toId = toIds[0]
+    const toName = toIds.map(getStaffDisplayName).join(' و ')
     const handoffNote = String(body.handoffNote || body.notes || '').trim()
     const history = Array.isArray(current.handoffHistory) ? [...current.handoffHistory] : []
     history.push({
@@ -134,14 +191,15 @@ export default defineEventHandler(async (event) => {
       fromId: actorId,
       fromName: actorName,
       toId,
+      toIds,
       toName,
       note: handoffNote,
       ts: now.toISOString(),
       timeLabel
     })
     patch.assignedTo = toId
-    patch.assignedToName = toName
-    patch.assignedToIds = [toId]
+    patch.assignedToName = getStaffDisplayName(toId)
+    patch.assignedToIds = toIds
     patch.handoffHistory = history
     if (handoffNote) patch.notes = handoffNote
     pushAudit('assign', 'assignedTo', current.assignedToName || '', toName, handoffNote)
@@ -164,10 +222,13 @@ export default defineEventHandler(async (event) => {
   patch.auditLog = auditLog.slice(0, 120)
   const ok = await updateLeadStatus(id, patch)
 
-  if (ok && (body.forwardTo || (body.status && body.status !== current.status))) {
-    const label = body.forwardTo
-      ? `ارجاع به ${getStaffDisplayName(String(body.forwardTo))}`
-      : (MAIN_STAGE_LABELS[body.status] || body.status)
+  if (ok && (body.forwardTo || body.addTrack?.stage || (body.status && body.status !== current.status))) {
+    const fwd = Array.isArray(body.forwardTo) ? body.forwardTo : (body.forwardTo ? [body.forwardTo] : [])
+    const label = fwd.length
+      ? `ارجاع به ${fwd.map((x: any) => getStaffDisplayName(String(x))).join(' و ')}`
+      : body.addTrack?.stage
+        ? `شروع همزمان: ${MAIN_STAGE_LABELS[body.addTrack.stage] || body.addTrack.stage}`
+        : (MAIN_STAGE_LABELS[body.status] || body.status)
     const customer = `${current.name || 'مشتری'}${current.company ? ` (${current.company})` : ''}`
     await dispatchBotMessage('status_change', `\u200F▪ <b>به‌روزرسانی پرونده</b>\n┌ مشتری: <b>${customer}</b>\n└ ${label} (توسط ${actorName})`).catch(() => {})
   }

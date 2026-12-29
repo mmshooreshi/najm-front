@@ -244,13 +244,6 @@
           "ltr": true
         },
         {
-          "id": "whatsapp",
-          "name": "واتساپ و سفارشات",
-          "value": "۰۹۹۰۳۴۰۰۰۷۴",
-          "slug": "tel:+989903400074",
-          "ltr": true
-        },
-        {
           "id": "address",
           "name": "نشانی کارخانه",
           "value": "بزرگراه فتح، نبش کوچه تلفن‌خانه، پلاک ۱۶۶",
@@ -510,13 +503,6 @@
           "name": "Mobile & Consultation",
           "value": "+98 933 320 4203",
           "slug": "tel:+989333204203",
-          "ltr": true
-        },
-        {
-          "id": "whatsapp",
-          "name": "WhatsApp & Orders",
-          "value": "+98 990 340 0074",
-          "slug": "tel:+989903400074",
           "ltr": true
         },
         {
@@ -784,13 +770,6 @@
           "name": "الجوال والاستشارات",
           "value": "+98 933 320 4203",
           "slug": "tel:+989333204203",
-          "ltr": true
-        },
-        {
-          "id": "whatsapp",
-          "name": "الواتساب والطلبات",
-          "value": "+98 990 340 0074",
-          "slug": "tel:+989903400074",
           "ltr": true
         },
         {

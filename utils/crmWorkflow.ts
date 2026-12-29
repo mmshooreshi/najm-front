@@ -308,3 +308,52 @@ export function stripFinanceForActor(lead: any, actorId: string, isSuperAdmin: b
     _canViewFinance: false
   }
 }
+
+// ── Parallel tracks & multi-assignee helpers ─────────────────────────────
+export interface LeadTrack {
+  id: string
+  stage: MainWorkflowStage
+  assigneeIds: string[]
+  startedAt: string
+  startedByName?: string
+  timeLabel?: string
+}
+
+/** Every staff id currently responsible for a lead (primary + co-owners + parallel tracks). */
+export function getLeadAllAssigneeIds(lead: any): string[] {
+  const ids = new Set<string>()
+  if (lead?.assignedTo) ids.add(String(lead.assignedTo))
+  if (Array.isArray(lead?.assignedToIds)) lead.assignedToIds.forEach((id: any) => id && ids.add(String(id)))
+  if (Array.isArray(lead?.tracks)) {
+    for (const t of lead.tracks) {
+      if (Array.isArray(t?.assigneeIds)) t.assigneeIds.forEach((id: any) => id && ids.add(String(id)))
+    }
+  }
+  return Array.from(ids)
+}
+
+const AVATAR_PALETTE = [
+  'bg-sky-100 text-sky-800',
+  'bg-violet-100 text-violet-800',
+  'bg-amber-100 text-amber-900',
+  'bg-rose-100 text-rose-800',
+  'bg-teal-100 text-teal-800',
+  'bg-indigo-100 text-indigo-800',
+  'bg-lime-100 text-lime-800',
+  'bg-fuchsia-100 text-fuchsia-800'
+]
+
+export function staffAvatarClass(id?: string | null): string {
+  if (!id) return 'bg-slate-100 text-slate-600'
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  return AVATAR_PALETTE[h % AVATAR_PALETTE.length]
+}
+
+export function staffBareName(id?: string | null): string {
+  return getShortStaffName(id).replace(/^(آقای|خانم|مهندس)\s+/, '')
+}
+
+export function staffInitial(id?: string | null): string {
+  return staffBareName(id).charAt(0) || '؟'
+}

@@ -141,6 +141,7 @@ export function normalizeLeads(leads: any[]): any[] {
       cancelReason: l.cancelReason || '',
       finance,
       auditLog: Array.isArray(l.auditLog) ? l.auditLog : [],
+      tracks: Array.isArray(l.tracks) ? l.tracks : [],
       stage: l.stage || (mockup ? 'triage' : 'sales'),
       handoffHistory,
       reviewedBy

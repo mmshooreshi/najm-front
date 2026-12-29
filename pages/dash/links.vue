@@ -611,7 +611,7 @@ const masterPages = ref<PageRecord[]>([
     isPillar: true,
     depth: 0,
     chars: 3240,
-    text: 'مجتمع چاپ و بسته‌بندی نجم؛ طراحی و تولید انواع جعبه‌های مقوایی، هاردباکس صادراتی و چاپ افست ۵ رنگ هایدلبرگ با بیش از دو دهه تجربه در تهران بزرگراه فتح. خطوط تولید مدرن دایکات بوبست، لیتوگرافی CTP و خدمات سلفون و طلاکوب صنعتی.',
+    text: 'مجتمع چاپ و بسته‌بندی نجم؛ طراحی و تولید انواع جعبه‌های مقوایی، هاردباکس صادراتی و چاپ افست ۵ رنگ هایدلبرگ با بیش از یک دهه تجربه در تهران بزرگراه فتح. خطوط تولید مدرن دایکات و لترپرس، لیتوگرافی CTP و خدمات سلفون و طلاکوب صنعتی.',
     inlinks: [
       { fromPath: '/about', anchor: 'خانه نجم' },
       { fromPath: '/contact', anchor: 'صفحه اصلی' },
@@ -1104,11 +1104,11 @@ const masterPages = ref<PageRecord[]>([
     siloName: 'اطلاعات شرکت',
     depth: 1,
     chars: 2840,
-    text: 'مشاهده خطوط کامل چاپ افست ورقی هایدلبرگ اسپید مستر، لیتوگرافی دیجیتال پلیت CTP، دایکات اتوماتیک بوبست و جعبه‌چسبانی پرسرعت.',
+    text: 'مشاهده خطوط کامل چاپ افست ورقی هایدلبرگ اسپید مستر و رولند ۷۰۰، لیتوگرافی دیجیتال پلیت CTP، لترپرس و دایکات صنعتی و جعبه‌چسبانی پرسرعت.',
     inlinks: [
       { fromPath: '/', anchor: 'امکانات و خطوط تولید' },
       { fromPath: '/about', anchor: 'تجهیزات کارخانه' },
-      { fromPath: '/services', anchor: 'خطوط تولید بوبست' }
+      { fromPath: '/services', anchor: 'خطوط تولید و تجهیزات چاپ' }
     ],
     outlinks: [
       { toPath: '/about' },
@@ -1201,7 +1201,7 @@ const masterPages = ref<PageRecord[]>([
     outlinks: [
       { toPath: 'https://maps.app.goo.gl/z4fFFJ4UwzQSuiEDA', isExternal: true },
       { toPath: 'tel:+982166797911', isExternal: true },
-      { toPath: 'https://wa.me/989903400074', isExternal: true }
+      { toPath: 'https://wa.me/989333204203', isExternal: true }
     ]
   },
 

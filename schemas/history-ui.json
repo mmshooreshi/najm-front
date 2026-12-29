@@ -1,0 +1,26 @@
+{
+  "fa": {
+    "stats": "از ۱۳۹۳ تا امروز • مسیر رشد مجتمع چاپ نجم",
+    "title": "تاریخچه و مسیر تکامل چاپ و بسته‌بندی نجم",
+    "subtitle": "داستان تبدیل یک کارگاه چاپ دقیق به یکی از مجهزترین مجتمع‌های چاپ افست و بسته‌بندی تخصصی کشور با اتکا به کیفیت، صداقت و فناوری روز دنیا.",
+    "ctaTitle": "پروژه چاپ یا بسته‌بندی بعدی خود را با ما آغاز کنید",
+    "ctaDescription": "کارشناسان ما آماده ارائه مشاوره فنی در انتخاب متریال و بهینه‌سازی فرم‌های چاپی هستند.",
+    "ctaBtn": "تماس و استعلام پروژه"
+  },
+  "en": {
+    "stats": "Since 2014 (1393) • Najm Printing Growth Journey",
+    "title": "History & Evolution of Najm Printing & Packaging",
+    "subtitle": "How Najm grew from a dedicated sheetfed press workshop into a specialized industrial offset printing and packaging complex.",
+    "ctaTitle": "Start Your Next Packaging & Print Project With Us",
+    "ctaDescription": "Our technical engineers are ready to consult on structural design, materials, and print optimization.",
+    "ctaBtn": "Contact & Project Inquiries"
+  },
+  "ar": {
+    "stats": "منذ ٢٠١٤ (١٣٩٣) • مسيرة نمو مجمع نجم للطباعة",
+    "title": "تاريخ ومسيرة تطور مجمع نجم للطباعة والتغليف",
+    "subtitle": "قصة تطور ورشة طباعة دقيقة إلى واحد من أبرز المجمعات الصناعية للطباعة الأوفست والتغليف المتخصص.",
+    "ctaTitle": "ابدأ مشروعك القادم للطباعة والتغليف معنا",
+    "ctaDescription": "مهندسونا مستعدون لتقديم الاستشارة الفنية لاختيار الخامات وتحسين قوالب الطباعة.",
+    "ctaBtn": "تواصل وطلب عرض سعر"
+  }
+}

@@ -439,8 +439,8 @@ export function useAppSeo(options: SeoOptions = {}) {
           },
           {
             '@type': 'ContactPoint',
-            telephone: '+98 990 340 0074',
-            contactType: 'customer service',
+            telephone: '+98 912 596 0029',
+            contactType: 'management',
             areaServed: ['IR'],
             availableLanguage: ['Persian']
           }

@@ -762,7 +762,7 @@ function loadFromStore() {
   seoState.image = overrides.image || 'https://chapenajm.com/social-image.png'
   seoState.aeoSummary = overrides.aeoSummary || ''
   seoState.aeoFacts = Array.isArray(overrides.aeoFacts) ? [...overrides.aeoFacts] : [
-    'تأسیس مجتمع چاپ و بسته‌بندی نجم در سال ۱۳۷۸ با بیش از ۲۵ سال تجربه صنعتی پیوسته',
+    'تأسیس مجتمع چاپ و بسته‌بندی نجم در سال ۱۳۹۳ با بیش از یک دهه تجربه صنعتی پیوسته',
     'مجهز به خطوط چاپ افست ورقی ۵ رنگ هایدلبرگ Speedmaster 74 و ماشین‌آلات لیتوگرافی حرارتی CTP',
     'تولید انواع جعبه‌های دارویی، بهداشتی، مقوایی ایندربرد، کرافت و هاردباکس‌های لوکس مگنتی',
     'ساخت ماکت سفید و بدون چاپ برای جعبه‌های معمولی در همان روز و برای جعبه‌های خاص دو تا سه روز کاری'
