@@ -1,7 +1,14 @@
 // utils/crmWorkflow.ts
 // Single source of truth for Najm Print two-menu CRM workflow, UI metadata & RBAC rules.
 
-export type JobType = 'print_only' | 'print_and_postpress'
+export type JobType = 'print_only' | 'print_and_postpress' | 'no_print'
+
+/** Stage list for a job type: print-only hides post-press, no-print (plain box) hides printing. */
+export function stagesForJobType<T extends { postPressOnly?: boolean; printOnly?: boolean }>(opts: T[], jobType?: JobType | null): T[] {
+  if (jobType === 'print_only') return opts.filter((o) => !o.postPressOnly)
+  if (jobType === 'no_print') return opts.filter((o) => !o.printOnly)
+  return opts
+}
 
 export type WorkflowGroupId = 'lead' | 'mockup' | 'production' | 'delivery'
 
@@ -70,6 +77,7 @@ export interface StageOptionMeta {
   dot: string
   pillClass: string
   postPressOnly?: boolean
+  printOnly?: boolean
   restrictedToConfirm?: boolean
 }
 
@@ -91,7 +99,7 @@ export const MAIN_STAGE_OPTIONS: StageOptionMeta[] = [
   { value: 'proforma_sent', label: '۸. پیش‌فاکتور ارسال شد', shortLabel: 'پیش‌فاکتور', group: 'mockup', dot: 'bg-cyan-500', pillClass: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
   { value: 'order_confirmed', label: '۹. سفارش تأیید شد', shortLabel: 'تأیید سفارش', group: 'production', dot: 'bg-emerald-600', pillClass: 'bg-emerald-100 text-emerald-900 border-emerald-300', restrictedToConfirm: true },
   { value: 'design_in_progress', label: '۱۰. در حال طراحی یا اصلاح فایل', shortLabel: 'طراحی فایل', group: 'production', dot: 'bg-fuchsia-500', pillClass: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200' },
-  { value: 'printing', label: '۱۱. در حال چاپ', shortLabel: 'در حال چاپ', group: 'production', dot: 'bg-blue-600', pillClass: 'bg-blue-50 text-blue-800 border-blue-200' },
+  { value: 'printing', label: '۱۱. در حال چاپ', shortLabel: 'در حال چاپ', group: 'production', dot: 'bg-blue-600', pillClass: 'bg-blue-50 text-blue-800 border-blue-200', printOnly: true },
   { value: 'sent_to_postpress', label: '۱۲. ارسال به پساچاپ', shortLabel: 'ارسال پساچاپ', group: 'production', dot: 'bg-orange-500', pillClass: 'bg-orange-50 text-orange-800 border-orange-200', postPressOnly: true },
   { value: 'postpress', label: '۱۳. در حال پساچاپ', shortLabel: 'در حال پساچاپ', group: 'production', dot: 'bg-amber-600', pillClass: 'bg-amber-50 text-amber-900 border-amber-200', postPressOnly: true },
   { value: 'ready_for_delivery', label: '۱۴. آماده تحویل', shortLabel: 'آماده تحویل', group: 'delivery', dot: 'bg-teal-600', pillClass: 'bg-teal-50 text-teal-800 border-teal-200' },
@@ -181,7 +189,7 @@ export function getStageAutoAssignees(
     case 'postpress':
       return { assignees: ['rahmani'], primary: 'rahmani', notifyFinance: false }
     case 'ready_for_delivery': {
-      if (jobType === 'print_and_postpress') {
+      if (jobType === 'print_and_postpress' || jobType === 'no_print') {
         const target = orderTakerId || 'rahmanpour'
         return {
           assignees: Array.from(new Set([target, 'hasanpour'])),
@@ -229,7 +237,7 @@ export function getNextWorkflowStep(
     waiting_customer_approval: 'proforma_sent',
     proforma_sent: 'order_confirmed',
     order_confirmed: 'design_in_progress',
-    design_in_progress: 'printing',
+    design_in_progress: jobType === 'no_print' ? 'sent_to_postpress' : 'printing',
     printing: jobType === 'print_only' ? 'ready_for_delivery' : 'sent_to_postpress',
     sent_to_postpress: 'postpress',
     postpress: 'ready_for_delivery',

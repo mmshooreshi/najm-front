@@ -75,7 +75,7 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from 'vue'
 import DashPopover from '~/components/dash/DashPopover.vue'
-import { WORKFLOW_GROUPS, MAIN_STAGE_OPTIONS, MAIN_STAGE_MAP, getStageAssigneeHint, canConfirmOrder, type JobType, type StageOptionMeta } from '~/utils/crmWorkflow'
+import { WORKFLOW_GROUPS, MAIN_STAGE_OPTIONS, MAIN_STAGE_MAP, getStageAssigneeHint, canConfirmOrder, stagesForJobType, type JobType, type StageOptionMeta } from '~/utils/crmWorkflow'
 
 const props = withDefaults(defineProps<{
   modelValue: string
@@ -108,7 +108,7 @@ function canParallel(opt: StageOptionMeta) {
 
 const groups = computed(() => {
   const q = search.value.trim().toLowerCase()
-  const base = props.jobType === 'print_only' ? MAIN_STAGE_OPTIONS.filter((o) => !o.postPressOnly) : MAIN_STAGE_OPTIONS
+  const base = stagesForJobType(MAIN_STAGE_OPTIONS, props.jobType)
   return WORKFLOW_GROUPS.map((g) => ({
     ...g,
     items: base.filter((o) => o.group === g.id && (!q || o.label.includes(q) || hint(o.value).includes(q)))

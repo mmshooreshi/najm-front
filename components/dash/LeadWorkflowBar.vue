@@ -20,14 +20,23 @@
     </div>
 
     <div class="grid grid-cols-2 gap-x-2.5 gap-y-2">
-      <div class="fld">
+      <div class="fld col-span-2">
         <span>مرحله فعلی</span>
         <DashStageCombobox :model-value="req.status" allow-parallel :active-tracks="trackStages" :job-type="req.jobType" :order-taker-id="req.orderTakerId" :actor-id="actorId" :is-super-admin="isSuperAdmin" @select="setStage" @parallel="(s: string) => emit('patch', { addTrack: { stage: s } })" />
       </div>
-      <div class="fld">
-        <span>نوع کار</span>
-        <div class="h-9 p-0.5 rounded-lg bg-slate-100 grid grid-cols-2 gap-0.5">
-          <button v-for="o in JOB_TYPES" :key="o.v" type="button" class="border-0 rounded-md text-[11px] font-bold cursor-pointer" :class="req.jobType === o.v ? 'bg-white text-slate-900 shadow-sm' : 'bg-transparent text-slate-500 hover:text-slate-800'" @click="emit('patch', { jobType: o.v })">{{ o.l }}</button>
+      <div class="fld col-span-2">
+        <span>نوع کار <span class="font-normal text-slate-400">— کلیک دوباره برای برداشتن</span></span>
+        <div class="h-9 p-0.5 rounded-lg bg-slate-100 grid grid-cols-3 gap-0.5">
+          <button
+            v-for="o in JOB_TYPES"
+            :key="o.v"
+            type="button"
+            :title="o.t"
+            :aria-pressed="req.jobType === o.v"
+            class="border-0 rounded-md text-[11px] font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-najmgreen/30"
+            :class="req.jobType === o.v ? 'bg-white text-slate-900 shadow-sm' : 'bg-transparent text-slate-500 hover:text-slate-800'"
+            @click="emit('patch', { jobType: req.jobType === o.v ? null : o.v })"
+          >{{ o.l }}</button>
         </div>
       </div>
       <div class="fld col-span-2">
@@ -87,7 +96,11 @@ import { WORKFLOW_GROUPS, MAIN_STAGE_MAP, getNextWorkflowStep, isLeadFollowUpOve
 const props = defineProps<{ req: any; actorId?: string; isSuperAdmin?: boolean }>()
 const emit = defineEmits<{ (e: 'patch', payload: any): void }>()
 
-const JOB_TYPES = [{ v: 'print_only', l: 'فقط چاپ' }, { v: 'print_and_postpress', l: 'چاپ + پساچاپ' }]
+const JOB_TYPES = [
+  { v: 'no_print', l: 'بدون چاپ', t: 'فقط ساخت جعبه / پساچاپ — مرحله چاپ حذف می‌شود' },
+  { v: 'print_only', l: 'فقط چاپ', t: 'بدون پساچاپ — از چاپ مستقیم به تحویل' },
+  { v: 'print_and_postpress', l: 'چاپ + پساچاپ', t: 'چاپ و ساخت جعبه' }
+]
 const dateRef = ref<HTMLInputElement | null>(null)
 
 const phase = computed(() => WORKFLOW_GROUPS.findIndex((g) => g.id === (MAIN_STAGE_MAP[props.req.status]?.group || 'lead')))
