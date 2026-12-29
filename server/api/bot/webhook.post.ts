@@ -3,6 +3,11 @@ import { defineEventHandler, readBody } from 'h3'
 import { getAllLeads, updateLead } from '~/server/utils/leadsStore'
 import { readBotConfigAsync, sendMessengerReply } from '~/server/utils/botGateway'
 import {
+  extractChatFromUpdate,
+  recordBotInteraction,
+  type BotChatRecord
+} from '~/server/utils/botDirectory'
+import {
   addExcludedFingerprint,
   getExcludedFingerprints,
   getUniqueUserDetail,
@@ -94,10 +99,87 @@ async function toggleUserSelfExclusion(shortId: string) {
   return true
 }
 
+function isOwnerOrLinked(actor: any): boolean {
+  return Boolean(actor?.isPrimaryBotChat || actor?.isLinkedAdmin)
+}
+
+function buildPendingAccessMessage(chatId: string | number, displayName: string, username?: string) {
+  return {
+    text: rtlDoc([
+      `🔒 ${b('درخواست دسترسی شما ثبت شد')}`,
+      HR,
+      `سلام ${b(escHtml(displayName || 'کاربر گرامی'))}،`,
+      'حساب تلگرام شما در حال حاضر منتظر تأیید مدیریت است و تا پیش از فعال‌سازی، دسترسی به آمار و اطلاعات داخلی ندارید.',
+      '',
+      `🆔 شناسه عددی شما: ${code(String(chatId))}`,
+      ...(username ? [`👤 نام کاربری: ${code(`@${username}`)}`] : []),
+      '',
+      italic('پیام شما در داشبورد مدیریت ثبت شده است؛ پس از تأیید دسترسی یا اتصال ایمیل ادمین، می‌توانید از ربات استفاده کنید.')
+    ]),
+    replyMarkup: {
+      inline_keyboard: [[{ text: '🔄 بررسی مجدد وضعیت دسترسی', callback_data: 'cmd:check_access' }]]
+    }
+  }
+}
+
+function buildDeniedSectionMessage(sectionLabel: string) {
+  return {
+    text: rtlDoc([
+      `⛔ ${b('دسترسی محدود شده است')}`,
+      HR,
+      `شما مجوز مشاهده بخش «${b(sectionLabel)}» را ندارید.`,
+      italic('در صورت نیاز، از مدیریت بخواهید این مجوز را در صفحه ربات داشبورد برای شما فعال کند.')
+    ]),
+    replyMarkup: {
+      inline_keyboard: [[{ text: '🏠 بازگشت به منوی اصلی', callback_data: 'cmd:help' }]]
+    }
+  }
+}
+
+function canUsePermission(
+  chatRecord: BotChatRecord | null,
+  actor: any,
+  perm: 'stats' | 'leads' | 'leadActions' | 'users' | 'mail'
+): boolean {
+  if (actor?.isPrimaryBotChat || actor?.isSuperAdmin) return true
+  if (perm === 'mail') {
+    return Boolean(actor?.allowedMailboxes?.length > 0 && (!chatRecord || chatRecord.permissions.mail !== false))
+  }
+  if (!chatRecord) return Boolean(actor?.isLinkedAdmin)
+  if (chatRecord.access !== 'approved') return false
+  return Boolean(chatRecord.permissions?.[perm])
+}
+
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event).catch(() => null)
     const cfg = await readBotConfigAsync()
+    const extracted = extractChatFromUpdate(body)
+    const incomingChatId = extracted.chat?.id
+
+    // Resolve actor early so we can strictly authorize AND accurately record the event
+    const actor = incomingChatId !== undefined ? await resolveTelegramActor(incomingChatId, cfg) : null
+    const incomingPlatform = incomingChatId !== undefined ? detectPlatform(cfg, incomingChatId) : 'telegram'
+
+    // Track EVERY interaction in persistent bot-directory (awaited for Vercel serverless!)
+    let chatRecord: BotChatRecord | null = null
+    if (incomingChatId !== undefined && extracted.chat) {
+      const autoApprove = isOwnerOrLinked(actor)
+      chatRecord = await recordBotInteraction({
+        platform: incomingPlatform,
+        chat: extracted.chat,
+        from: extracted.from,
+        kind: extracted.kind,
+        text: extracted.text,
+        autoApprove,
+        allowed: autoApprove
+      }).catch(() => null)
+    }
+
+    const isAuthorized = Boolean(
+      isOwnerOrLinked(actor) || (chatRecord && chatRecord.access === 'approved')
+    )
+    const isBlocked = Boolean(chatRecord && chatRecord.access === 'blocked' && !actor?.isPrimaryBotChat)
 
     // 1) Handle slash commands & forced replies
     const message = body?.message
@@ -108,8 +190,27 @@ export default defineEventHandler(async (event) => {
       const arg = parts.slice(1).join(' ').trim()
       const cmd = rawCmd.toLowerCase()
       const chatId = message.chat.id
-      const platform = detectPlatform(cfg, chatId)
-      const actor = await resolveTelegramActor(chatId, cfg)
+      const platform = incomingPlatform
+      const currentActor = actor || (await resolveTelegramActor(chatId, cfg))
+
+      if (isBlocked) {
+        return { ok: true, blocked: true }
+      }
+
+      if (!isAuthorized) {
+        if (cmd === '/id' || cmd === '/whoami') {
+          const { text, replyMarkup } = await buildWhoamiReport(currentActor)
+          await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
+          return { ok: true, command: 'id', pending: true }
+        }
+        const pending = buildPendingAccessMessage(
+          chatId,
+          chatRecord?.title || message.from?.first_name || 'کاربر گرامی',
+          chatRecord?.username || message.from?.username
+        )
+        await sendMessengerReply(platform, chatId, pending.text, pending.replyMarkup, undefined, cfg)
+        return { ok: true, pending: true }
+      }
 
       // Handle forced reply to custom range or mail quick reply
       const replyText = String(message.reply_to_message?.text || '')
@@ -194,69 +295,129 @@ export default defineEventHandler(async (event) => {
       }
 
       if (cmd === '/stats') {
+        if (!canUsePermission(chatRecord, currentActor, 'stats')) {
+          const d = buildDeniedSectionMessage('آمار سایت')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'stats' }
+        }
         const range = parseTimeRangeInput(arg, '24h')
         const { text, replyMarkup } = await buildStatsReport(range)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'stats', range }
       }
       if (cmd === '/h') {
+        if (!canUsePermission(chatRecord, currentActor, 'stats')) {
+          const d = buildDeniedSectionMessage('آمار سایت')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'stats' }
+        }
         const range = parseTimeRangeInput(arg || '1h', '1h')
         const { text, replyMarkup } = await buildStatsReport(range)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'h', range }
       }
       if (cmd === '/7d') {
+        if (!canUsePermission(chatRecord, currentActor, 'stats')) {
+          const d = buildDeniedSectionMessage('آمار سایت')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'stats' }
+        }
         const { text, replyMarkup } = await buildStatsReport('7d')
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: '7d' }
       }
       if (cmd === '/all') {
+        if (!canUsePermission(chatRecord, currentActor, 'stats')) {
+          const d = buildDeniedSectionMessage('آمار سایت')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'stats' }
+        }
         const { text, replyMarkup } = await buildStatsReport('all')
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'all' }
       }
       if (cmd === '/live') {
+        if (!canUsePermission(chatRecord, currentActor, 'stats')) {
+          const d = buildDeniedSectionMessage('کاربران آنلاین')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'stats' }
+        }
         const mins = Number(arg) || 15
         const { text, replyMarkup } = await buildLiveReport(mins)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'live' }
       }
       if (cmd === '/funnel') {
+        if (!canUsePermission(chatRecord, currentActor, 'stats')) {
+          const d = buildDeniedSectionMessage('قیف تبدیل')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'stats' }
+        }
         const range = parseTimeRangeInput(arg, 'all')
         const { text, replyMarkup } = await buildFunnelReport(range)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'funnel', range }
       }
       if (cmd === '/pages') {
+        if (!canUsePermission(chatRecord, currentActor, 'stats')) {
+          const d = buildDeniedSectionMessage('صفحات پربازدید')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'stats' }
+        }
         const range = arg ? parseTimeRangeInput(arg, 'all') : 'all'
         const { text, replyMarkup } = await buildPagesReport(range, 'all', 0)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'pages' }
       }
       if (cmd === '/users') {
+        if (!canUsePermission(chatRecord, currentActor, 'users')) {
+          const d = buildDeniedSectionMessage('بازدیدکنندگان')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'users' }
+        }
         const range = arg ? parseTimeRangeInput(arg, 'all') : 'all'
         const { text, replyMarkup } = await buildUsersListReport('real', range, 0)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'users' }
       }
       if (cmd === '/self') {
+        if (!canUsePermission(chatRecord, currentActor, 'users')) {
+          const d = buildDeniedSectionMessage('آمار تیم')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'users' }
+        }
         const range = arg ? parseTimeRangeInput(arg, 'all') : 'all'
         const { text, replyMarkup } = await buildUsersListReport('self', range, 0)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'self' }
       }
       if (cmd.startsWith('/u_') || cmd.startsWith('/user_')) {
+        if (!canUsePermission(chatRecord, currentActor, 'users')) {
+          const d = buildDeniedSectionMessage('جزئیات کاربر')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'users' }
+        }
         const shortId = rawCmd.replace(/^\/u(?:ser)?_/i, '')
         const { text, replyMarkup } = await buildUserDossierReport(shortId)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'user_detail', shortId }
       }
       if (cmd === '/leads') {
+        if (!canUsePermission(chatRecord, currentActor, 'leads')) {
+          const d = buildDeniedSectionMessage('استعلام‌ها')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'leads' }
+        }
         const { text, replyMarkup } = await buildLeadsReport(0, 'priority')
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
         return { ok: true, command: 'leads' }
       }
       if (cmd.startsWith('/l_') || cmd.startsWith('/lead_')) {
+        if (!canUsePermission(chatRecord, currentActor, 'leads')) {
+          const d = buildDeniedSectionMessage('پرونده استعلام')
+          await sendMessengerReply(platform, chatId, d.text, d.replyMarkup, undefined, cfg)
+          return { ok: false, forbidden: 'leads' }
+        }
         const token = rawCmd.replace(/^\/l(?:ead)?_/i, '')
         const { text, replyMarkup } = await buildLeadDossierReport(token)
         await sendMessengerReply(platform, chatId, text, replyMarkup, undefined, cfg)
@@ -314,7 +475,59 @@ export default defineEventHandler(async (event) => {
 
     if (dataStr.startsWith('cmd:') && chatId) {
       const cmd = dataStr.slice(4)
-      const actor = await resolveTelegramActor(chatId, cfg)
+      const cbActor = actor || (await resolveTelegramActor(chatId, cfg))
+
+      if (isBlocked) {
+        await answerCb('دسترسی شما مسدود شده است.')
+        return { ok: false, blocked: true }
+      }
+
+      if (cmd === 'check_access') {
+        if (isAuthorized) {
+          const [, home] = await Promise.all([
+            answerCb('دسترسی شما فعال است!'),
+            buildHomeWelcome(cbActor)
+          ])
+          await sendMessengerReply(platform, chatId, home.text, home.replyMarkup, msgId, cfg)
+          return { ok: true, command: 'check_access_ok' }
+        }
+        await answerCb('هنوز منتظر تأیید مدیریت هستید.')
+        return { ok: true, command: 'check_access_pending' }
+      }
+
+      if (!isAuthorized) {
+        await answerCb('دسترسی شما هنوز تأیید نشده است.')
+        const pending = buildPendingAccessMessage(
+          chatId,
+          chatRecord?.title || callback.from?.first_name || 'کاربر گرامی',
+          chatRecord?.username || callback.from?.username
+        )
+        await sendMessengerReply(platform, chatId, pending.text, pending.replyMarkup, msgId, cfg)
+        return { ok: false, pending: true }
+      }
+
+      // Per-section permission enforcement for inline buttons
+      const needsStats = cmd === 'stats' || cmd === '7d' || cmd === 'all' || cmd.startsWith('stats:') || cmd === 'live' || cmd.startsWith('live:') || cmd === 'funnel' || cmd.startsWith('funnel:') || cmd === 'pages' || cmd.startsWith('pages:') || cmd.startsWith('customrange:')
+      const needsUsers = cmd.startsWith('users:') || cmd.startsWith('user:') || cmd.startsWith('excl:')
+      const needsLeads = cmd === 'leads' || cmd.startsWith('leads:') || cmd.startsWith('lead:')
+      const needsMail = cmd === 'mail' || cmd.startsWith('mail:')
+
+      if (needsStats && !canUsePermission(chatRecord, cbActor, 'stats')) {
+        await answerCb('دسترسی به آمار سایت محدود شده است.')
+        return { ok: false, forbidden: 'stats' }
+      }
+      if (needsUsers && !canUsePermission(chatRecord, cbActor, 'users')) {
+        await answerCb('دسترسی به لیست بازدیدکنندگان محدود شده است.')
+        return { ok: false, forbidden: 'users' }
+      }
+      if (needsLeads && !canUsePermission(chatRecord, cbActor, 'leads')) {
+        await answerCb('دسترسی به استعلام‌ها محدود شده است.')
+        return { ok: false, forbidden: 'leads' }
+      }
+      if (needsMail && !canUsePermission(chatRecord, cbActor, 'mail')) {
+        await answerCb('دسترسی به ایمیل فعال نیست.')
+        return { ok: false, forbidden: 'mail' }
+      }
 
       if (cmd.startsWith('customrange:')) {
         const target = cmd.split(':')[1] === 'funnel' ? 'funnel' : 'stats'
@@ -379,12 +592,12 @@ export default defineEventHandler(async (event) => {
         }
         if (cmd === 'mail' || cmd.startsWith('mail:')) {
           const [, mbStr = '0', folder = 'inbox', pageStr = '0'] = cmd.split(':')
-          return buildMailListReport(actor, Number(mbStr) || 0, folder, Number(pageStr) || 0)
+          return buildMailListReport(cbActor, Number(mbStr) || 0, folder, Number(pageStr) || 0)
         }
         if (cmd === 'id') {
-          return buildWhoamiReport(actor)
+          return buildWhoamiReport(cbActor)
         }
-        return buildHomeWelcome(actor)
+        return buildHomeWelcome(cbActor)
       }
 
       const [, report] = await Promise.all([
@@ -397,22 +610,31 @@ export default defineEventHandler(async (event) => {
     }
 
     if (dataStr.startsWith('mact:') && chatId) {
+      const mActor = actor || (await resolveTelegramActor(chatId, cfg))
+      if (!isAuthorized || !canUsePermission(chatRecord, mActor, 'mail')) {
+        await answerCb('دسترسی به عملیات ایمیل ندارید.')
+        return { ok: false, forbidden: 'mail' }
+      }
       const [, mbStr = '0', folder = 'inbox', emailId = '', action = 'read'] = dataStr.split(':')
       const mbIdx = Number(mbStr) || 0
-      const actor = await resolveTelegramActor(chatId, cfg)
-      const res = await performTelegramMailAction(actor, mbIdx, folder, emailId, action as any)
+      const res = await performTelegramMailAction(mActor, mbIdx, folder, emailId, action as any)
       await answerCb(res.message)
       if (res.ok) {
         const nextReport =
           action === 'archive' || action === 'trash'
-            ? await buildMailListReport(actor, mbIdx, folder, 0)
-            : await buildMailDetailReport(actor, mbIdx, emailId, folder)
+            ? await buildMailListReport(mActor, mbIdx, folder, 0)
+            : await buildMailDetailReport(mActor, mbIdx, emailId, folder)
         await sendMessengerReply(platform, chatId, nextReport.text, nextReport.replyMarkup, msgId, cfg)
       }
       return { ok: res.ok, action }
     }
 
     if (dataStr.startsWith('mreply:') && chatId) {
+      const mActor = actor || (await resolveTelegramActor(chatId, cfg))
+      if (!isAuthorized || !canUsePermission(chatRecord, mActor, 'mail')) {
+        await answerCb('دسترسی به پاسخ ایمیل ندارید.')
+        return { ok: false, forbidden: 'mail' }
+      }
       const [, mbStr = '0', folder = 'inbox', emailId = ''] = dataStr.split(':')
       await answerCb('متن پاسخ را بنویسید')
       await sendMessengerReply(
@@ -433,6 +655,11 @@ export default defineEventHandler(async (event) => {
 
     if (!dataStr.startsWith('lead:')) {
       return { ok: true, ignored: true }
+    }
+
+    if (!isAuthorized || !canUsePermission(chatRecord, actor, 'leadActions')) {
+      await answerCb('دسترسی تغییر وضعیت استعلام ندارید.')
+      return { ok: false, forbidden: 'leadActions' }
     }
 
     const [, leadId, nextStatus] = dataStr.split(':')

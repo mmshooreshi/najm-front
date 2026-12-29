@@ -42,6 +42,31 @@
 
     <!-- SECTION 1: BOT SETUP STUDIO -->
     <template v-if="activeSection === 'bots'">
+      <!-- Guided 3-Step Quick Onboarding Banner -->
+      <div class="rounded-2xl bg-gradient-to-l from-emerald-50 via-white to-sky-50 border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">۱</span>
+          <div>
+            <div class="font-bold text-slate-900">اتصال توکن و ثبت وب‌هوک</div>
+            <p class="text-slate-500 mt-0.5">توکن ربات را ذخیره کنید و روی «ثبت خودکار وب‌هوک» بزنید.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">۲</span>
+          <div>
+            <div class="font-bold text-slate-900">ارسال /start توسط همکار</div>
+            <p class="text-slate-500 mt-0.5">هر کس استارت بزند بلافاصله پایین ثبت می‌شود ولی تا تأیید شما دسترسی ندارد.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">۳</span>
+          <div>
+            <div class="font-bold text-slate-900">تأیید و اتصال ایمیل ادمین</div>
+            <p class="text-slate-500 mt-0.5">در کارت کاربر، روی «تأیید» بزنید و در صورت نیاز ایمیل ادمینش را متصل کنید.</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Platform Connection & Auto-Discovery -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-sm">
         <!-- Bale Card -->
@@ -104,14 +129,28 @@
             {{ discovered.bale.webhookWarning }}
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              @click="registerWebhook('bale')"
-              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] cursor-pointer"
-            >
-              ثبت خودکار وب‌هوک
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                @click="registerWebhook('bale')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer transition"
+              >
+                ثبت خودکار وب‌هوک
+              </button>
+              <span
+                v-if="webhooks.bale?.url"
+                class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold"
+              >
+                ● وب‌هوک متصل
+              </span>
+              <span
+                v-else
+                class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold"
+              >
+                ○ وب‌هوک ثبت نشده
+              </span>
+            </div>
             <span class="text-[11px] text-slate-400 font-mono" dir="ltr">/api/bot/webhook</span>
           </div>
         </div>
@@ -176,18 +215,43 @@
             {{ discovered.telegram.webhookWarning }}
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              @click="registerWebhook('telegram')"
-              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] cursor-pointer"
-            >
-              ثبت خودکار وب‌هوک
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                @click="registerWebhook('telegram')"
+                class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] cursor-pointer transition"
+              >
+                ثبت خودکار وب‌هوک
+              </button>
+              <span
+                v-if="webhooks.telegram?.url"
+                class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold"
+              >
+                ● وب‌هوک متصل
+              </span>
+              <span
+                v-else
+                class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold"
+              >
+                ○ وب‌هوک ثبت نشده
+              </span>
+            </div>
             <span class="text-[11px] text-slate-400 font-mono" dir="ltr">/api/bot/webhook</span>
+          </div>
+          <div v-if="webhooks.telegram?.lastErrorMessage" class="text-[11px] text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200" dir="ltr">
+            {{ webhooks.telegram.lastErrorMessage }}
           </div>
         </div>
       </div>
+
+      <!-- Persistent Bot Users, Stats, Access Control & Admin Email Linking -->
+      <DashBotChatsManager
+        ref="chatsManagerRef"
+        @changed="loadBotConfig"
+        @webhooks-loaded="onWebhooksLoaded"
+        @toast="onChildToast"
+      />
 
       <!-- Multi-Target Recipients & Manual Add -->
       <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4 text-xs">
@@ -700,6 +764,17 @@ const discovered = reactive<Record<'bale' | 'telegram', { loading: boolean; erro
   telegram: { loading: false, error: '', webhookWarning: '', botInfo: null, chats: [] }
 })
 
+const chatsManagerRef = ref<any>(null)
+const webhooks = ref<{ telegram: any; bale: any }>({ telegram: null, bale: null })
+
+function onWebhooksLoaded(wh: any) {
+  webhooks.value = wh || { telegram: null, bale: null }
+}
+
+function onChildToast(text: string, isError = false) {
+  window.dispatchEvent(new CustomEvent('toast', { detail: { type: isError ? 'error' : 'success', text } }))
+}
+
 const newTarget = ref<{ platform: 'bale' | 'telegram'; label: string; chatId: string }>({
   platform: 'bale',
   label: '',
@@ -751,8 +826,12 @@ async function runDiscover(platform: 'bale' | 'telegram') {
       state.botInfo = res.botInfo
       state.chats = res.chats || []
       state.webhookWarning = res.webhookWarning || ''
+      if (res.webhookInfo) {
+        webhooks.value = { ...webhooks.value, [platform]: res.webhookInfo }
+      }
+      chatsManagerRef.value?.loadChats?.()
       if (state.chats.length === 0 && !state.webhookWarning) {
-        state.webhookWarning = 'چت تازه‌ای در getUpdates نبود؛ یک پیام به ربات یا گروه بفرستید و دوباره بزنید.'
+        state.webhookWarning = 'هنوز چتی ثبت نشده؛ کافی است یک پیام یا /start به ربات ارسال کنید تا بلافاصله در لیست زیر ظاهر شود.'
       }
     } else {
       state.error = res?.error || 'بررسی توکن ناموفق بود.'
@@ -846,6 +925,7 @@ async function registerWebhook(platform: 'bale' | 'telegram') {
     })
     if (res?.ok) {
       window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: `وب‌هوک ${platform === 'bale' ? 'بله' : 'تلگرام'} ثبت شد.` } }))
+      chatsManagerRef.value?.loadChats?.()
     } else {
       window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'error', text: res?.error || 'ثبت وب‌هوک ناموفق بود.' } }))
     }

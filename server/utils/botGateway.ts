@@ -572,6 +572,26 @@ export async function sendDirectBotMessage(platform: 'bale' | 'telegram', chatId
   return res
 }
 
+export async function getBotWebhookInfo(platform: 'bale' | 'telegram', tokenOverride?: string) {
+  const cfg = await readBotConfigAsync()
+  const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
+  const token = tokenOverride || (platform === 'bale' ? cfg.bale.botToken : cfg.telegram.botToken)
+  if (!token) return null
+  try {
+    const res: any = await $fetch(`${baseUrl}/bot${token}/getWebhookInfo`, { timeout: 5000 })
+    const info = res?.result || {}
+    return {
+      url: String(info.url || ''),
+      hasCustomCertificate: Boolean(info.has_custom_certificate),
+      pendingUpdateCount: Number(info.pending_update_count) || 0,
+      lastErrorDate: info.last_error_date ? new Date(info.last_error_date * 1000).toISOString() : null,
+      lastErrorMessage: info.last_error_message ? String(info.last_error_message) : null
+    }
+  } catch {
+    return null
+  }
+}
+
 export async function discoverBotChats(platform: 'bale' | 'telegram', tokenOverride?: string) {
   const cfg = await readBotConfigAsync()
   const baseUrl = platform === 'bale' ? 'https://tapi.bale.ai' : 'https://api.telegram.org'
@@ -581,38 +601,64 @@ export async function discoverBotChats(platform: 'bale' | 'telegram', tokenOverr
   }
 
   try {
-    const meRes: any = await $fetch(`${baseUrl}/bot${token}/getMe`, { timeout: 5000 })
+    const [meRes, webhookInfo] = await Promise.all([
+      $fetch<any>(`${baseUrl}/bot${token}/getMe`, { timeout: 5000 }),
+      getBotWebhookInfo(platform, token)
+    ])
     const botInfo = meRes?.result || null
 
-    let updates: any[] = []
-    let webhookWarning = ''
-    try {
-      const updRes: any = await $fetch(`${baseUrl}/bot${token}/getUpdates?limit=30`, { timeout: 5000 })
-      updates = Array.isArray(updRes?.result) ? updRes.result : []
-    } catch {
-      webhookWarning = 'اگر وب‌هوک فعال باشد، getUpdates ممکن است خالی باشد؛ کافی است یک پیام به ربات یا گروه بفرستید.'
-    }
+    const chatsMap = new Map<string, { chatId: string; title: string; type: string; username?: string; source?: string; access?: string; messageCount?: number }>()
 
-    const chatsMap = new Map<string, { chatId: string; title: string; type: string; username?: string }>()
-    for (const u of updates) {
-      const chat = u?.message?.chat || u?.channel_post?.chat || u?.callback_query?.message?.chat || u?.my_chat_member?.chat
-      if (chat?.id !== undefined) {
-        const idStr = String(chat.id)
-        if (!chatsMap.has(idStr)) {
-          const title = chat.title || [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.username || idStr
-          chatsMap.set(idStr, {
-            chatId: idStr,
-            title,
-            type: chat.type || 'private',
-            username: chat.username
+    // 1) Load permanently captured chats from webhook directory (never misses chats!)
+    try {
+      const { readBotDirectoryAsync } = await import('~/server/utils/botDirectory')
+      const dir = await readBotDirectoryAsync(true)
+      for (const c of dir.chats) {
+        if (c.platform === platform && c.chatId) {
+          chatsMap.set(String(c.chatId), {
+            chatId: String(c.chatId),
+            title: c.title,
+            type: c.type || 'private',
+            username: c.username,
+            source: 'webhook',
+            access: c.access,
+            messageCount: c.messageCount
           })
         }
+      }
+    } catch {}
+
+    // 2) Only try getUpdates if no webhook is active
+    let webhookWarning = ''
+    if (!webhookInfo?.url) {
+      try {
+        const updRes: any = await $fetch(`${baseUrl}/bot${token}/getUpdates?limit=50`, { timeout: 5000 })
+        const updates = Array.isArray(updRes?.result) ? updRes.result : []
+        for (const u of updates) {
+          const chat = u?.message?.chat || u?.channel_post?.chat || u?.callback_query?.message?.chat || u?.my_chat_member?.chat
+          if (chat?.id !== undefined) {
+            const idStr = String(chat.id)
+            if (!chatsMap.has(idStr)) {
+              const title = chat.title || [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.username || idStr
+              chatsMap.set(idStr, {
+                chatId: idStr,
+                title,
+                type: chat.type || 'private',
+                username: chat.username,
+                source: 'getUpdates'
+              })
+            }
+          }
+        }
+      } catch {
+        webhookWarning = 'دریافت getUpdates ناموفق بود؛ از لیست وب‌هوک بالا استفاده کنید.'
       }
     }
 
     return {
       ok: true,
       botInfo,
+      webhookInfo,
       chats: Array.from(chatsMap.values()),
       webhookWarning
     }
