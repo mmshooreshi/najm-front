@@ -65,17 +65,7 @@
       </div>
       <div class="fld">
         <span :class="overdue ? '!text-rose-600' : ''">پیگیری بعدی{{ overdue ? ' — گذشته!' : '' }}</span>
-        <div class="relative">
-          <button type="button" class="w-full h-9 px-2.5 rounded-lg border bg-white text-right flex items-center gap-1.5 cursor-pointer" :class="overdue ? 'border-rose-300 text-rose-700' : 'border-slate-200 hover:border-slate-300 text-slate-800'" @click="openDate">
-            <AdminIcon name="calendar" class="w-3.5 h-3.5 text-slate-400" />
-            <span :class="req.followUpDate ? 'font-semibold' : 'text-slate-400'">{{ req.followUpDate ? jalali(req.followUpDate) : 'تعیین نشده' }}</span>
-          </button>
-          <input ref="dateRef" type="date" tabindex="-1" class="absolute inset-0 opacity-0 pointer-events-none" :value="req.followUpDate || ''" @change="emit('patch', { followUpDate: ($event.target as HTMLInputElement).value || null })" />
-        </div>
-      </div>
-      <div class="col-span-2 flex flex-wrap gap-1 -mt-0.5">
-        <button v-for="q in quickDates" :key="q.l" type="button" class="chip" :class="req.followUpDate === q.iso ? '!bg-najmgreen !text-white' : ''" @click="emit('patch', { followUpDate: q.iso })">{{ q.l }}</button>
-        <button v-if="req.followUpDate" type="button" class="chip !text-rose-600" @click="emit('patch', { followUpDate: null })">حذف</button>
+        <DashJalaliDatePicker :model-value="req.followUpDate" :danger="overdue" placeholder="تعیین نشده" @update:model-value="(v) => emit('patch', { followUpDate: v })" />
       </div>
       <div v-if="req.status === 'ready_for_delivery' || req.deliveryAssigneeId" class="fld col-span-2">
         <span>مسئول تحویل</span>
@@ -86,11 +76,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import AdminIcon from '~/components/admin/AdminIcon.vue'
 import DashStageCombobox from '~/components/dash/DashStageCombobox.vue'
 import DashStaffCombobox from '~/components/dash/DashStaffCombobox.vue'
 import DashAssigneePicker from '~/components/dash/DashAssigneePicker.vue'
+import DashJalaliDatePicker from '~/components/dash/DashJalaliDatePicker.vue'
 import { WORKFLOW_GROUPS, MAIN_STAGE_MAP, getNextWorkflowStep, isLeadFollowUpOverdue } from '~/utils/crmWorkflow'
 
 const props = defineProps<{ req: any; actorId?: string; isSuperAdmin?: boolean }>()
@@ -101,7 +92,6 @@ const JOB_TYPES = [
   { v: 'print_only', l: 'فقط چاپ', t: 'بدون پساچاپ — از چاپ مستقیم به تحویل' },
   { v: 'print_and_postpress', l: 'چاپ + پساچاپ', t: 'چاپ و ساخت جعبه' }
 ]
-const dateRef = ref<HTMLInputElement | null>(null)
 
 const phase = computed(() => WORKFLOW_GROUPS.findIndex((g) => g.id === (MAIN_STAGE_MAP[props.req.status]?.group || 'lead')))
 const next = computed(() => getNextWorkflowStep(props.req.status, props.req.jobType, props.req.orderTakerId))
@@ -110,15 +100,6 @@ const trackStages = computed(() => (props.req.tracks || []).map((t: any) => t.st
 const owners = computed<string[]>(() => (props.req.assignedToIds?.length ? props.req.assignedToIds : [props.req.assignedTo]).filter(Boolean))
 const overdue = computed(() => isLeadFollowUpOverdue(props.req.followUpDate, props.req.archived))
 
-const iso = (days: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date(Date.now() + days * 864e5))
-const quickDates = computed(() => [{ l: 'امروز', iso: iso(0) }, { l: 'فردا', iso: iso(1) }, { l: '۳ روز بعد', iso: iso(3) }, { l: 'هفته بعد', iso: iso(7) }])
-function jalali(d: string) {
-  try { return new Intl.DateTimeFormat('fa-IR', { weekday: 'short', month: 'long', day: 'numeric' }).format(new Date(`${d}T12:00:00`)) } catch { return d }
-}
-function openDate() {
-  const el = dateRef.value as any
-  if (el?.showPicker) el.showPicker(); else el?.click()
-}
 function setStage(next: string) {
   if (next === 'cancelled') {
     const reason = window.prompt('دلیل انصراف را وارد کنید:')

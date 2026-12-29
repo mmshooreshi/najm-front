@@ -104,6 +104,11 @@ export default defineEventHandler(async (event) => {
     pushAudit('followup', 'notes', '', '', body.notes.trim())
   }
 
+  // Missed-call attempts history
+  if (typeof body.callAttempts === 'number' && body.callAttempts > (Number(current.callAttempts) || 0)) {
+    pushAudit('followup', 'call', '', `تماس بی‌پاسخ (بار ${new Intl.NumberFormat('fa-IR').format(body.callAttempts)})`)
+  }
+
   // Handle main workflow stage transition + automatic routing
   if (body.status && body.status !== current.status) {
     const nextStatus = body.status as MainWorkflowStage

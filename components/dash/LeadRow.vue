@@ -2,7 +2,7 @@
 <template>
   <div
     class="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1.5fr)_auto_auto] items-center gap-x-4 gap-y-2 pr-4 pl-2 py-2 cursor-pointer"
-    @click="$emit('toggle')"
+    @click="(e: MouseEvent) => $emit('open', e)"
   >
     <span class="absolute right-0 top-2 bottom-2 w-[3px] rounded-l-full" :class="stageMeta.dot" />
 
@@ -89,9 +89,14 @@
       </div>
       <div class="flex items-center gap-1">
         <slot name="actions" />
-        <span class="w-6 h-7 flex items-center justify-center text-slate-400 transition-transform duration-150" :class="expanded ? 'rotate-180 text-slate-700' : ''">
-          <AdminIcon name="chevron-down" class="w-3.5 h-3.5" />
-        </span>
+        <button
+          type="button"
+          class="w-7 h-7 rounded-lg border-0 bg-transparent flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+          :title="expanded ? 'بستن نمایش سریع' : 'نمایش سریع بدون خروج از فهرست'"
+          @click.stop="$emit('toggle')"
+        >
+          <AdminIcon name="chevron-down" class="w-3.5 h-3.5 transition-transform duration-150" :class="expanded ? 'rotate-180 text-slate-700' : ''" />
+        </button>
       </div>
     </div>
   </div>
@@ -116,6 +121,7 @@ const props = defineProps<{
 }>()
 defineEmits<{
   (e: 'toggle'): void
+  (e: 'open', ev: MouseEvent): void
   (e: 'stage' | 'parallel' | 'complete-track', v: string): void
   (e: 'assignees', v: string[]): void
 }>()

@@ -1,4 +1,4 @@
-<!-- pages/dash/requests.vue -->
+<!-- pages/dash/requests/index.vue -->
 <template>
   <div class="space-y-3 font-d4 text-slate-900">
     <!-- Compact toolbar -->
@@ -100,6 +100,7 @@
           :rel-time="getRelativeTimeText(req)"
           :category-label="formatCategory(req.category, req)"
           @toggle="expandedId = expandedId === req.id ? null : req.id"
+          @open="(e: MouseEvent) => openLead(req.id, e)"
           @stage="(v: string) => quickRowStageSelect(req, v)"
           @parallel="(v: string) => patchLeadFields(req, { addTrack: { stage: v } })"
           @complete-track="(id: string) => patchLeadFields(req, { completeTrack: id })"
@@ -122,7 +123,10 @@
           class="px-4 pb-4 pt-2 grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-5 lg:gap-6 border-t border-slate-100 cursor-default"
         >
           <section class="min-w-0">
-            <h4 class="mb-2 text-[11px] font-bold text-slate-400">مشخصات</h4>
+            <h4 class="mb-2 text-[11px] font-bold text-slate-400 flex items-center">
+              مشخصات
+              <NuxtLink :to="`/dash/requests/${req.id}`" class="mr-auto text-najmgreen font-bold hover:underline">صفحه کامل پرونده ←</NuxtLink>
+            </h4>
             <DashLeadInfoList :req="req" :category-label="formatCategory(req.category, req)" />
           </section>
           <section class="min-w-0">
@@ -323,107 +327,7 @@
       </div>
     </div>
 
-    <!-- SMS Follow-Up Modal / Drawer -->
-    <div
-      v-if="smsModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
-      @click.self="smsModalOpen = false"
-    >
-      <div class="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-white border border-slate-200 p-4 sm:p-6 shadow-xl space-y-5 text-slate-900">
-        <!-- Header -->
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-              <AdminIcon name="mail" class="w-4 h-4" />
-            </div>
-            <div>
-              <h3 class="text-sm font-bold font-d4 text-slate-900">
-                ارسال پیامک به {{ activeSmsLead?.name || 'مشتری' }}
-              </h3>
-              <p class="text-[11px] text-slate-500 font-mono" dir="ltr">
-                {{ activeSmsLead?.phone }}
-              </p>
-            </div>
-          </div>
-          <button @click="smsModalOpen = false" class="text-slate-500 hover:text-slate-900 p-1 cursor-pointer">
-            <AdminIcon name="x" class="w-4 h-4" />
-          </button>
-        </div>
-
-        <!-- Template Selector -->
-        <div class="space-y-3 text-xs">
-          <div class="space-y-1.5">
-            <label class="font-bold text-slate-700 font-d4 block">انتخاب الگوی پیامک آماده:</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button
-                type="button"
-                v-for="tpl in smsTemplates"
-                :key="tpl.id"
-                @click="selectSmsTemplate(tpl.id)"
-                class="p-2.5 rounded-xl border text-right font-d4 transition-all cursor-pointer text-xs"
-                :class="selectedSmsTemplateId === tpl.id ? 'bg-purple-50 border-purple-300 text-slate-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-900'"
-              >
-                <div class="font-bold">{{ tpl.title }}</div>
-                <div class="text-[10px] text-slate-500 truncate pt-0.5">{{ tpl.desc }}</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- SMS Textarea Editable -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="font-bold text-slate-700 font-d4">متن پیامک قابل ویرایش:</label>
-              <span class="text-[10px] text-slate-500 font-mono">{{ smsText.length }} کاراکتر</span>
-            </div>
-            <textarea
-              v-model="smsText"
-              rows="5"
-              class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 leading-relaxed focus:border-purple-500 focus:outline-none"
-            ></textarea>
-          </div>
-        </div>
-
-        <!-- Practical 1-Click Fast Dispatch Options -->
-        <div class="space-y-3 pt-2 border-t border-slate-200">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <!-- 1-Click Native Mobile SMS -->
-            <a
-              :href="nativeSmsHref"
-              @click="recordNativeSms"
-              class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-md font-d4 flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <AdminIcon name="chat" class="w-3.5 h-3.5" />
-              <span>باز کردن در پیامک موبایل</span>
-            </a>
-
-            <!-- Copy Text Button -->
-            <button
-              type="button"
-              @click="copyText(smsText, 'متن پیامک با موفقیت کپی شد')"
-              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-200 font-d4 flex items-center gap-1.5 cursor-pointer"
-            >
-              <AdminIcon name="copy" class="w-3.5 h-3.5" />
-              <span>کپی متن پیامک</span>
-            </button>
-
-            <!-- Send via System API -->
-            <button
-              type="button"
-              @click="sendSystemSms"
-              :disabled="sendingSms"
-              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-purple-700 font-semibold text-xs border border-purple-200 font-d4 flex items-center gap-1.5 cursor-pointer"
-            >
-              <AdminIcon name="mail" class="w-3.5 h-3.5" :class="sendingSms ? 'animate-spin' : ''" />
-              <span>{{ sendingSms ? 'در حال ارسال...' : 'ثبت و ارسال سیستمی' }}</span>
-            </button>
-          </div>
-
-          <p class="text-[10px] text-slate-500 font-d4 text-center">
-            نکته: با زدن دکمه «باز کردن در پیامک»، متن فوق مستقیماً در نرم‌افزار پیامک تلفن همراه شما باز می‌شود.
-          </p>
-        </div>
-      </div>
-    </div>
+    <DashLeadSmsModal v-model:open="smsModalOpen" :lead="activeSmsLead" :template="selectedSmsTemplateId" />
   </div>
 </template>
 
@@ -533,8 +437,8 @@ async function submitInPersonProject() {
     if (activeTab.value === 'archived' || activeTab.value === 'called_no_answer') {
       activeTab.value = 'all'
     }
-    expandedId.value = createdLead.id
     createProjectModalOpen.value = false
+    navigateTo(`/dash/requests/${createdLead.id}`)
     window.dispatchEvent(new CustomEvent('toast', {
       detail: { type: 'success', text: 'پروژه حضوری ثبت شد؛ می‌توانید از همین‌جا پیگیری یا ارجاع دهید.' }
     }))
@@ -551,26 +455,6 @@ async function submitInPersonProject() {
 const smsModalOpen = ref(false)
 const activeSmsLead = ref<any>(null)
 const selectedSmsTemplateId = ref('missed_call')
-const smsText = ref('')
-const sendingSms = ref(false)
-
-const smsTemplates = [
-  {
-    id: 'missed_call',
-    title: 'عدم پاسخگویی تماس 📵',
-    desc: 'پیگیری تماس و اعلام آمادگی'
-  },
-  {
-    id: 'quote_ready',
-    title: 'صدور پیش‌فاکتور 📄',
-    desc: 'اطلاع‌رسانی آماده‌شدن قیمت'
-  },
-  {
-    id: 'mockup_ready',
-    title: 'ماکت ۳D و تیغ 📦',
-    desc: 'آماده‌سازی فایل فنی قالب'
-  }
-]
 
 // Counters (active non-archived vs archived)
 const activeRequestsCount = computed(() => requests.value.filter(r => !r.archived).length)
@@ -703,8 +587,14 @@ function quickRowStageSelect(req: any, next: string) {
 }
 
 function openLeadFromCalendar(id: string) {
-  viewMode.value = 'list'
-  expandedId.value = id
+  navigateTo(`/dash/requests/${id}`)
+}
+
+function openLead(id: string, e?: MouseEvent) {
+  if (window.getSelection()?.toString()) return // allow copying text from a row
+  const url = `/dash/requests/${id}`
+  if (e && (e.metaKey || e.ctrlKey || e.button === 1)) window.open(url, '_blank')
+  else navigateTo(url)
 }
 
 // Filtered & smart-sorted Requests
@@ -1016,91 +906,11 @@ async function saveNotes(req: any) {
   }
 }
 
-// SMS Drawer / Modal Logic
+// SMS sheet
 function openSmsModal(req: any, templateId = 'missed_call') {
   activeSmsLead.value = req
   selectedSmsTemplateId.value = templateId
-  selectSmsTemplate(templateId)
   smsModalOpen.value = true
-}
-
-function selectSmsTemplate(tplId: string) {
-  selectedSmsTemplateId.value = tplId
-  const name = activeSmsLead.value?.name || 'مشتری گرامی'
-
-  if (tplId === 'missed_call') {
-    // Exact template requested by Reihane
-    smsText.value = `سلام وقت بخیر
-از مجتمع چاپ و بسته‌بندی نجم تماس گرفتم خدمتتون جهت پیگیری سفارشتون. هر زمان تمایل داشتید تماس بگیرید در خدمتتون هستیم.
-با تشکر
-📞 ۰۲۱۶۶۷۹۷۹۱۱
-📱 ۰۹۹۰۳۴۰۰۰۷۴`
-  } else if (tplId === 'quote_ready') {
-    smsText.value = `${name} عزیز، پیش‌فاکتور استعلام سفارش شما در مجتمع چاپ و بسته‌بندی نجم صادر گردید. جهت دریافت فایل یا هماهنگی نهایی با شماره ۰۲۱۶۶۷۹۷۹۱۱ یا واتس‌اپ ۰۹۹۰۳۴۰۰۰۷۴ در تماس باشید.`
-  } else if (tplId === 'mockup_ready') {
-    smsText.value = `${name} عزیز، ماکت سه‌بعدی و فایل قالب تیغ بسته‌بندی شما آماده بررسی است. کارشناسان ما آماده پاسخگویی و اعمال تغییرات هستند. مجتمع چاپ نجم ۰۲۱۶۶۷۹۷۹۱۱`
-  }
-}
-
-const nativeSmsHref = computed(() => {
-  const phone = (activeSmsLead.value?.phone || '').replace(/\s+/g, '')
-  return `sms:${phone}?body=${encodeURIComponent(smsText.value)}`
-})
-
-async function recordNativeSms() {
-  if (!activeSmsLead.value) return
-  const lead = activeSmsLead.value
-  lead.smsSentCount = (lead.smsSentCount || 0) + 1
-
-  await $fetch(`/api/admin/requests/${lead.id}`, {
-    method: 'PATCH',
-    body: { smsSentCount: lead.smsSentCount }
-  }).catch(() => null)
-
-  window.dispatchEvent(new CustomEvent('toast', {
-    detail: { type: 'success', text: 'پیامک در اپلیکیشن باز شد و در سیستم ثبت گردید.' }
-  }))
-}
-
-async function sendSystemSms() {
-  if (!activeSmsLead.value) return
-  sendingSms.value = true
-  try {
-    const res: any = await $fetch('/api/admin/requests/sms', {
-      method: 'POST',
-      body: {
-        leadId: activeSmsLead.value.id,
-        phone: activeSmsLead.value.phone,
-        name: activeSmsLead.value.name,
-        message: smsText.value,
-        templateTitle: smsTemplates.find(t => t.id === selectedSmsTemplateId.value)?.title
-      }
-    })
-
-    activeSmsLead.value.smsSentCount = (activeSmsLead.value.smsSentCount || 0) + 1
-    smsModalOpen.value = false
-
-    window.dispatchEvent(new CustomEvent('toast', {
-      detail: { type: 'success', text: res.message || 'پیامک در سامانه ثبت گردید.' }
-    }))
-  } catch (err: any) {
-    window.dispatchEvent(new CustomEvent('toast', {
-      detail: { type: 'error', text: err?.data?.error || 'خطا در ارسال پیامک' }
-    }))
-  } finally {
-    sendingSms.value = false
-  }
-}
-
-function copyText(str: string, successMsg: string) {
-  if (!str) return
-  if (navigator?.clipboard?.writeText) {
-    navigator.clipboard.writeText(str).then(() => {
-      window.dispatchEvent(new CustomEvent('toast', {
-        detail: { type: 'success', text: successMsg }
-      }))
-    }).catch(() => {})
-  }
 }
 
 async function deleteRequest(id: string) {

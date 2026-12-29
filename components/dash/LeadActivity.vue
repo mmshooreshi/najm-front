@@ -26,7 +26,7 @@
       </div>
     </div>
 
-    <div v-if="items.length" class="relative pr-3">
+    <div v-if="!hideTimeline && items.length" class="relative pr-3">
       <span class="absolute right-[3px] top-1 bottom-1 w-px bg-slate-200" aria-hidden="true" />
       <ol class="space-y-2">
       <li v-for="it in shown" :key="it.id" class="relative">
@@ -40,10 +40,10 @@
       </li>
       </ol>
     </div>
-    <button v-if="items.length > LIMIT" type="button" class="bg-transparent border-0 text-[11px] font-semibold text-slate-500 hover:text-slate-900 cursor-pointer" @click="all = !all">
+    <button v-if="!hideTimeline && items.length > LIMIT" type="button" class="bg-transparent border-0 text-[11px] font-semibold text-slate-500 hover:text-slate-900 cursor-pointer" @click="all = !all">
       {{ all ? 'نمایش کمتر' : `نمایش همه (${fa(items.length)})` }}
     </button>
-    <p v-if="!items.length" class="text-[11px] text-slate-400">هنوز فعالیتی ثبت نشده است.</p>
+    <p v-if="!hideTimeline && !items.length" class="text-[11px] text-slate-400">هنوز فعالیتی ثبت نشده است.</p>
   </div>
 </template>
 
@@ -52,7 +52,7 @@ import { ref, computed } from 'vue'
 import DashAssigneePicker from '~/components/dash/DashAssigneePicker.vue'
 import { staffBareName } from '~/utils/crmWorkflow'
 
-const props = defineProps<{ req: any; busy?: boolean }>()
+const props = defineProps<{ req: any; busy?: boolean; hideTimeline?: boolean }>()
 const emit = defineEmits<{ (e: 'note', text: string): void; (e: 'forward', ids: string[], note: string): void }>()
 
 const LIMIT = 6
