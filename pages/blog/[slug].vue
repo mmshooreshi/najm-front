@@ -57,35 +57,35 @@
       />
 
       <!-- Legacy 3-Section Editorial Paragraphs -->
-      <div v-else class="bg-white rounded-3xl p-6 sm:p-12 shadow-xs border border-najmborder/40 space-y-8 text-right leading-relaxed text-sm sm:text-base text-gray-700">
-        <p class="text-base sm:text-lg font-bold text-gray-900 leading-relaxed text-d4 border-r-4 border-najmgreen pr-4 break-words" v-editable="'excerpt'">
+      <div v-else class="bg-white rounded-3xl p-6 sm:p-12 shadow-xs border border-najmborder/40 space-y-8 leading-relaxed text-sm sm:text-base text-gray-700" :class="isRTL ? 'text-right' : 'text-left'">
+        <p class="text-base sm:text-lg font-bold text-gray-900 leading-relaxed text-d4 break-words" :class="isRTL ? 'border-r-4 border-najmgreen pr-4' : 'border-l-4 border-najmgreen pl-4'" v-editable="'excerpt'">
           {{ currentPost.excerpt }}
         </p>
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-gray-900 text-d4 break-words" v-editable="'section1Title'">
-            {{ currentPost.section1Title || '۱. اهمیت انتخاب متریال متناسب با کاربرد نهایی' }}
+            {{ currentPost.section1Title }}
           </h2>
           <p class="text-xs sm:text-sm text-gray-600 leading-loose break-words" v-editable="'section1Body'">
-            {{ currentPost.section1Body || 'در صنعت چاپ و بسته‌بندی مدرن، انتخاب اشتباه نوع مقوا می‌تواند هزینه‌های گزافی را در خطوط پرکنی اتوماتیک، مقاومت کارتن در چیدمان پالت یا رفتار متریال در شرایط دمایی و رطوبتی مختلف به همراه داشته باشد. مقوای ایندربرد (FBB) با ساختار چند لایه خمیر شیمیایی و مکانیکی، بالاترین سفتی (Stiffness) و دانسیته را نسبت به وزن خود ارائه می‌دهد.' }}
+            {{ currentPost.section1Body }}
           </p>
         </section>
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-gray-900 text-d4 break-words" v-editable="'section2Title'">
-            {{ currentPost.section2Title || '۲. رفتارهای فنی در تیغ‌زنی، خط‌تا و چسب لاک‌باتم' }}
+            {{ currentPost.section2Title }}
           </h2>
           <p class="text-xs sm:text-sm text-gray-600 leading-loose break-words" v-editable="'section2Body'">
-            {{ currentPost.section2Body || 'خط‌تا (Creasing) بدون شکستگی الیاف نیازمند کالیبراسیون دقیق کانال ماتریس دایکات متناسب با ضخامت میکرونی مقوا است. در خطوط جعبه‌چسبانی با سرعت ۵۰,۰۰۰ جعبه در ساعت، سرعت جذب چسب و انعطاف زبانه‌ها نقشی حیاتی در جلوگیری از توقف خطوط تولید بازی می‌کند.' }}
+            {{ currentPost.section2Body }}
           </p>
         </section>
 
         <section class="space-y-4">
           <h2 class="text-xl font-bold text-gray-900 text-d4 break-words" v-editable="'section3Title'">
-            {{ currentPost.section3Title || '۳. توصیه‌های مهندسی چاپ مجتمع نجم' }}
+            {{ currentPost.section3Title }}
           </h2>
           <p class="text-xs sm:text-sm text-gray-600 leading-loose break-words" v-editable="'section3Body'">
-            {{ currentPost.section3Body || 'پیش از نهایی‌سازی سفارشات در تیراژهای بالا، همواره ساخت ماکت سه‌بعدی بدون چاپ و تست پرکنی فیزیکی با محصول واقعی پیشنهاد می‌شود. کارشناسان ما در مجتمع نجم آماده‌اند تا فرمولاسیون دقیق گرماژ و ابعاد را متناسب با نیاز برند شما تنظیم نمایند.' }}
+            {{ currentPost.section3Body }}
           </p>
         </section>
       </div>
@@ -94,20 +94,20 @@
       <ContextualFlowLinks :current-slug="slug" type="blog" />
 
       <!-- Author Bio & CTAs -->
-      <div class="bg-najmgreen text-white rounded-3xl p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6 text-right">
+      <div class="bg-najmgreen text-white rounded-3xl p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6" :class="isRTL ? 'text-right' : 'text-left'">
         <div class="space-y-2">
           <h3 class="text-lg font-bold text-d4 break-words" v-editable="'ctaTitle'">
-            {{ currentPost.ctaTitle || 'نیاز به مشاوره فنی در انتخاب متریال پروژه دارید؟' }}
+            {{ currentPost.ctaTitle }}
           </h3>
           <p class="text-xs text-emerald-100 break-words" v-editable="'ctaDesc'">
-            {{ currentPost.ctaDesc || 'تیم مهندسی بسته‌بندی نجم آماده پاسخگویی به پرسش‌های فنی و ارسال سمپل‌باکس است.' }}
+            {{ currentPost.ctaDesc }}
           </p>
         </div>
         <NuxtLink
-          :to="localePath('/contact')"
+          :to="localePath('/consultation')"
           class="px-6 py-3 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition whitespace-nowrap shadow-xs text-d4"
         >
-          <span v-editable="'ctaBtn'">{{ currentPost.ctaBtn || 'درخواست مشاوره رایگان' }}</span>
+          <span v-editable="'ctaBtn'">{{ currentPost.ctaBtn }}</span>
         </NuxtLink>
       </div>
     </main>
@@ -143,15 +143,67 @@ const remoteMatchedPost = computed(() => {
   return items.find((p: any) => p.slug === slug.value || p.id === slug.value) || null
 })
 
-const fallbackPost = {
-  title: 'مقایسه جامع مقوای ایندربرد و پشت طوسی در بسته‌بندی دارویی و بهداشتی',
-  excerpt: 'بررسی تفاوت‌های بهداشتی، گرماژ، سفتی و رفتار مقوا در برابر رطوبت و تیغ دایکات در خطوط بسته‌بندی تمام‌اتوماتیک.',
-  categoryLabel: 'متریال و مقوا',
-  image: '/videos/09.webp',
-  date: '۲۵ اردیبهشت ۱۴۰۴',
-  readTime: '۶ دقیقه',
-  author: 'واحد مهندسی متریال نجم'
-}
+const fallbackByLang = computed(() => {
+  const lang = (language.value || 'FA').toLowerCase() as 'fa' | 'en' | 'ar'
+  if (lang === 'en') {
+    return {
+      title: 'FBB (Inderboard) vs. Greyboard in Pharmaceutical & Cosmetic Packaging',
+      excerpt: 'Comparing hygiene, stiffness, grammage, moisture behavior, and die-cutting performance of Folding Box Board (FBB) and duplex greyboard.',
+      categoryLabel: 'Paperboard & Materials',
+      image: '/videos/09.webp',
+      date: 'May 2025',
+      readTime: '6 min',
+      author: 'Najm Materials Engineering',
+      section1Title: '1. Matching Paperboard Stock to End-Use Requirements',
+      section1Body: 'Choosing the right paperboard directly affects shelf durability, automated filling performance, and product safety. Virgin Folding Box Board (FBB / Inderboard) offers high stiffness-to-weight ratio and clean hygienic white backing, making it the preferred choice for pharmaceutical, cosmetic, and direct food packaging.',
+      section2Title: '2. Die-Cutting, Creasing & Folding Behavior',
+      section2Body: 'Clean creasing without fiber cracking depends on calibrating creasing matrix channels to the exact caliper of the board. Virgin multi-ply FBB fibers flex cleanly along score lines, whereas recycled greyboard is often selected for rigid outer boxes or heavier dry goods where lower unit board cost matters.',
+      section3Title: '3. Practical Recommendation Before Production',
+      section3Body: 'Before committing to tooling and offset printing, building a white unprinted structural mockup lets you test product fit, locking strength, and folding behavior directly with your real product.',
+      ctaTitle: 'Need Help Selecting the Right Paperboard?',
+      ctaDesc: 'Share your product dimensions and target run volume so our team can recommend the right board and grammage.',
+      ctaBtn: 'Request Consultation'
+    }
+  }
+  if (lang === 'ar') {
+    return {
+      title: 'مقارنة شاملة بين كرتون الإندربورد وذو الظهر الرمادي في التغليف الدوائي والتجميلي',
+      excerpt: 'دراسة الفروق الصحية، الجراماج، الصلابة وسلوك الكرتون أمام الرطوبة وخطوط التكسير والطي.',
+      categoryLabel: 'الخامات والكرتون',
+      image: '/videos/09.webp',
+      date: 'مايو ٢٠٢٥',
+      readTime: '٦ دقائق',
+      author: 'فريق هندسة الخامات - نجم',
+      section1Title: '١. أهمية اختيار نوع الكرتون المناسب للاستخدام النهائي',
+      section1Body: 'يؤثر اختيار الكرتون مباشرة على متانة العبوة وسلامة المنتج وأدائها في خطوط التعبئة والتخزين. يتميز كرتون الإندربورد (FBB) المصنوع من ألياف نقية بصلابة عالية مقارنة بوزنه ولون خلفي أبيض صحي، مما يجعله الخيار الأنسب لتغليف الأدوية ومستحضرات التجميل والأغذية.',
+      section2Title: '٢. السلوك الفني في التكسير والطي واللصق',
+      section2Body: 'يتطلب الطي النظيف دون تشقق الألياف معايرة دقيقة لقناة الطي بما يتناسب مع سماكة الكرتون. بينما يُستخدم الكرتون ذو الظهر الرمادي غالباً للعبوات الخارجية أو المنتجات الجافة التي تتطلب تكلفة أقل.',
+      section3Title: '٣. توصية عملية قبل بدء الإنتاج',
+      section3Body: 'قبل اعتماد القالب والطباعة، يساعد تجهيز ماكيت أبيض غير مطبوع على فحص مقاس المنتج وثبات الإغلاق وسهولة الطي عملياً.',
+      ctaTitle: 'هل تحتاجون إلى استشارة في اختيار نوع الكرتون؟',
+      ctaDesc: 'أرسلوا أبعاد المنتج والكمية التقريبية ليقترح فريقنا الخامة والجراماج الأنسب.',
+      ctaBtn: 'طلب استشارة فنية'
+    }
+  }
+  return {
+    title: 'مقایسه جامع مقوای ایندربرد و پشت طوسی در بسته‌بندی دارویی و بهداشتی',
+    excerpt: 'بررسی تفاوت‌های بهداشتی، گرماژ، سفتی و رفتار مقوا در برابر رطوبت و تیغ دایکات در خطوط بسته‌بندی تمام‌اتوماتیک.',
+    categoryLabel: 'متریال و مقوا',
+    image: '/videos/09.webp',
+    date: '۲۵ اردیبهشت ۱۴۰۴',
+    readTime: '۶ دقیقه',
+    author: 'واحد مهندسی متریال نجم',
+    section1Title: '۱. اهمیت انتخاب متریال متناسب با کاربرد نهایی',
+    section1Body: 'در صنعت چاپ و بسته‌بندی مدرن، انتخاب اشتباه نوع مقوا می‌تواند هزینه‌های گزافی را در خطوط پرکنی اتوماتیک، مقاومت کارتن در چیدمان پالت یا رفتار متریال در شرایط دمایی و رطوبتی مختلف به همراه داشته باشد. مقوای ایندربرد (FBB) با ساختار چند لایه خمیر شیمیایی و مکانیکی، بالاترین سفتی (Stiffness) و دانسیته را نسبت به وزن خود ارائه می‌دهد.',
+    section2Title: '۲. رفتارهای فنی در تیغ‌زنی، خط‌تا و چسب لاک‌باتم',
+    section2Body: 'خط‌تا (Creasing) بدون شکستگی الیاف نیازمند کالیبراسیون دقیق کانال ماتریس دایکات متناسب با ضخامت میکرونی مقوا است. سرعت جذب چسب و انعطاف زبانه‌ها نقشی حیاتی در کیفیت مونتاژ و استحکام جعبه بازی می‌کند.',
+    section3Title: '۳. توصیه‌های مهندسی چاپ مجتمع نجم',
+    section3Body: 'پیش از نهایی‌سازی سفارشات، ساخت ماکت سفید و بدون چاپ و تست فیزیکی با محصول واقعی پیشنهاد می‌شود. کارشناسان ما در مجتمع نجم آماده‌اند تا گرماژ و ابعاد متناسب با نیاز برند شما را بررسی کنند.',
+    ctaTitle: 'نیاز به مشاوره فنی در انتخاب متریال پروژه دارید؟',
+    ctaDesc: 'تیم مهندسی بسته‌بندی نجم آماده پاسخگویی به پرسش‌های فنی و بررسی مشخصات سفارش شماست.',
+    ctaBtn: 'درخواست مشاوره و استعلام'
+  }
+})
 
 const KNOWN_FALLBACK_SLUGS = new Set(['inboard-vs-greyboard-packaging'])
 
@@ -181,9 +233,20 @@ if (!hasRealPost.value || (isFaOnlyPost.value && isNonFaRoute.value)) {
 }
 
 const currentPost = computed(() => {
+  const lang = (language.value || 'FA').toLowerCase() as 'fa' | 'en' | 'ar'
+  const fb = fallbackByLang.value
   const remote = remoteMatchedPost.value || {}
+  if (lang !== 'fa') {
+    const remoteLoc = remote.locales?.[lang]
+    const hasValidLoc = remoteLoc && remoteLoc.title
+    return {
+      ...fb,
+      image: remote.image || fb.image,
+      ...(hasValidLoc ? remoteLoc : {})
+    }
+  }
   return {
-    ...fallbackPost,
+    ...fb,
     ...remote,
     ...(ui.value || {})
   }

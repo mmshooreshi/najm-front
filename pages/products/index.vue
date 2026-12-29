@@ -173,8 +173,8 @@
                 <span class="font-bold text-slate-800 truncate">{{ prod.material }}</span>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-400">{{ tr('حداقل سفارش:', 'Min Order:', 'الحد الأدنى:') }}</span>
-                <span class="font-bold text-najmgreen">{{ prod.minQty }}</span>
+                <span class="text-slate-400">{{ tr('تیراژ:', 'Run Volume:', 'الكمية:') }}</span>
+                <span class="font-bold text-najmgreen">{{ tr('بدون حداقل تیراژ', 'No minimum order', 'بدون حد أدنى') }}</span>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-slate-400">{{ tr('زمان تحویل:', 'Lead Time:', 'وقت التسليم:') }}</span>
@@ -194,7 +194,7 @@
             <NuxtLink
               :to="localePath('/contact')"
               class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shrink-0"
-              :title="tr('درخواست استعلام قیمت فوری', 'Quick Quote', 'طلب تسعير فوري')"
+              :title="tr('درخواست استعلام قیمت', 'Request Quote', 'طلب تسعير')"
             >
               <Icon name="mdi:phone-outline" class="w-4 h-4" />
             </NuxtLink>
@@ -234,8 +234,8 @@
               <div class="font-bold text-gray-800 text-d4">{{ prod.material }}</div>
             </div>
             <div class="flex sm:block items-center justify-between px-2 sm:px-0">
-              <div class="text-[11px] sm:text-[10px] text-gray-400">{{ tr('حداقل تیراژ', 'Min Run', 'الحد الأدنى للطلب') }}</div>
-              <div class="font-bold text-najmgreen text-d4">{{ prod.minQty }}</div>
+              <div class="text-[11px] sm:text-[10px] text-gray-400">{{ tr('تیراژ سفارش', 'Run Volume', 'الكمية') }}</div>
+              <div class="font-bold text-najmgreen text-d4">{{ tr('بدون حداقل تیراژ', 'No minimum order', 'بدون حد أدنى') }}</div>
             </div>
             <div class="flex sm:block items-center justify-between px-2 sm:px-0">
               <div class="text-[11px] sm:text-[10px] text-gray-400">{{ tr('زمان تحویل', 'Lead Time', 'مدة التسليم') }}</div>
@@ -306,6 +306,7 @@
 import { ref, computed } from 'vue'
 import { useDynamicProducts } from '~/composables/useDynamicData'
 import { usePageUI } from '~/composables/ui/usePageUI'
+import { PRODUCTS_EN_AR } from '~/utils/productsCatalogLocalized'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
 import DashSelect from '~/components/dash/DashSelect.vue'
@@ -347,33 +348,67 @@ useAppSeo({
   ]
 })
 
-const fallbackProductsUI = {
-  badge: 'کاتالوگ محصولات و خدمات اختصاصی',
-  title: 'محصولات چاپ، ساخت جعبه و بسته‌بندی',
-  description: 'از جعبه‌های دارویی و بهداشتی استاندارد تا هاردباکس‌های لوکس مگنتی، ساک‌های دستی و اوراق تجاری؛ تمامی محصولات با بالاترین دقت رنگی، متریال درجه‌یک و خطوط تولید تمام‌اتوماتیک تولید می‌شوند.',
-  searchPlaceholder: 'جستجوی نام محصول، متریال یا نوع جعبه...',
-  downloadCatalogBtn: 'دانلود کاتالوگ PDF',
-  quoteBtn: 'استعلام تیراژ'
-}
+const fallbackProductsUI = computed(() => {
+  const lang = (language.value || 'FA').toLowerCase()
+  if (lang === 'en') {
+    return {
+      badge: 'Industrial Printing & Packaging Catalog',
+      title: 'Custom Boxes, Rigid Packaging & Offset Print',
+      description: 'From pharmaceutical and retail folding cartons to luxury magnetic rigid boxes, carrier bags, and commercial print — engineered and produced in-house at Najm Printing.',
+      searchPlaceholder: 'Search product, material, or box type...',
+      downloadCatalogBtn: 'View Catalog',
+      quoteBtn: 'Request Quote'
+    }
+  }
+  if (lang === 'ar') {
+    return {
+      badge: 'كتالوج منتجات الطباعة والتغليف',
+      title: 'منتجات الطباعة وصناعة العلب والتغليف',
+      description: 'من العلب الكرتونية الدوائية والغذائية إلى علب الهاردبوكس الفاخرة وأكياس التسوق والمطبوعات التجارية بدقة الأوفست في مجمع نجم.',
+      searchPlaceholder: 'ابحث عن اسم المنتج، الخامة أو نوع العلبة...',
+      downloadCatalogBtn: 'عرض الكتالوج',
+      quoteBtn: 'طلب تسعير'
+    }
+  }
+  return {
+    badge: 'کاتالوگ محصولات و خدمات اختصاصی',
+    title: 'محصولات چاپ، ساخت جعبه و بسته‌بندی',
+    description: 'از جعبه‌های دارویی و بهداشتی استاندارد تا هاردباکس‌های لوکس مگنتی، ساک‌های دستی و اوراق تجاری؛ تمامی محصولات با دقت رنگی بالا و متریال درجه‌یک تولید می‌شوند.',
+    searchPlaceholder: 'جستجوی نام محصول، متریال یا نوع جعبه...',
+    downloadCatalogBtn: 'مشاهده کاتالوگ',
+    quoteBtn: 'استعلام تیراژ'
+  }
+})
 
 const uiContent = computed(() => {
+  const lang = (language.value || 'FA').toLowerCase()
+  const fb = fallbackProductsUI.value
+  const u = ui.value || {}
+  const hasPersian = (v: any) => typeof v === 'string' && /[\u0600-\u06FF]/.test(v)
+  const hasPersianOnly = (v: any) => typeof v === 'string' && /[پچژگکی]|بسته‌بندی|کاتالوگ محصولات|استعلام/.test(v)
+  const isWrongLang = (v: any) => (lang === 'en' && hasPersian(v)) || (lang === 'ar' && hasPersianOnly(v))
+  const pick = (v: any, f: string) => (!v || typeof v !== 'string' || isWrongLang(v) ? f : v)
   return {
-    ...fallbackProductsUI,
-    ...(ui.value || {})
+    badge: pick(u.badge, fb.badge),
+    title: pick(u.title, fb.title),
+    description: pick(u.description, fb.description),
+    searchPlaceholder: pick(u.searchPlaceholder, fb.searchPlaceholder),
+    downloadCatalogBtn: pick(u.downloadCatalogBtn, fb.downloadCatalogBtn),
+    quoteBtn: pick(u.quoteBtn, fb.quoteBtn)
   }
 })
 
 const { products: remoteProducts } = useDynamicProducts(selectedCategory, searchQuery, sortBy)
 
-const categories = [
-  { id: 'all', label: 'همه محصولات' },
-  { id: 'boxes', label: 'جعبه و بسته‌بندی مقوایی' },
-  { id: 'hardbox', label: 'هاردباکس و جعبه لوکس' },
-  { id: 'shopping-bags', label: 'ساک دستی کاغذی' },
-  { id: 'catalogs', label: 'کاتالوگ و بروشور صنعتی' },
-  { id: 'stationery', label: 'ست اداری و اوراق تجاری' },
-  { id: 'labels', label: 'لیبل و بسته‌بندی خاص' }
-]
+const categories = computed(() => [
+  { id: 'all', label: tr('همه محصولات', 'All Products', 'جميع المنتجات') },
+  { id: 'boxes', label: tr('جعبه و بسته‌بندی مقوایی', 'Folding Cartons', 'العلب الكرتونية') },
+  { id: 'hardbox', label: tr('هاردباکس و جعبه لوکس', 'Luxury Rigid Boxes', 'الهاردبوكس والعلب الفاخرة') },
+  { id: 'shopping-bags', label: tr('ساک دستی کاغذی', 'Paper Shopping Bags', 'أكياس التسوق الورقية') },
+  { id: 'catalogs', label: tr('کاتالوگ و بروشور صنعتی', 'Catalogs & Brochures', 'الكتالوجات والبروشورات') },
+  { id: 'stationery', label: tr('ست اداری و اوراق تجاری', 'Corporate Stationery', 'المطبوعات المكتبية') },
+  { id: 'labels', label: tr('لیبل و بسته‌بندی خاص', 'Labels & Specialty', 'الملصقات والتغليف الخاص') }
+])
 
 interface ProductItem {
   id: number
@@ -566,7 +601,14 @@ const productList: ProductItem[] = [
 ]
 
 const filteredProducts = computed(() => {
-  let list = [...productList]
+  const lang = (language.value || 'FA').toLowerCase() as 'fa' | 'en' | 'ar'
+  let list = productList.map((p) => {
+    if (lang === 'en' || lang === 'ar') {
+      const patch = PRODUCTS_EN_AR[p.id]?.[lang]
+      if (patch) return { ...p, ...patch }
+    }
+    return p
+  })
 
   // Category filter
   if (selectedCategory.value !== 'all') {

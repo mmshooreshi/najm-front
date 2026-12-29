@@ -82,14 +82,14 @@
             </h3>
 
             <div class="flex flex-wrap gap-1.5 pt-0.5">
-              <span class="px-2 py-0.5 rounded-md bg-gray-100 text-[10px] text-gray-700 font-d4">
+              <span v-if="activeLang === 'fa' && item.paperType" class="px-2 py-0.5 rounded-md bg-gray-100 text-[10px] text-gray-700 font-d4">
                 {{ item.paperType }}
               </span>
-              <span v-if="item.binding" class="px-2 py-0.5 rounded-md bg-purple-50 text-[10px] text-purple-700 font-d4 border border-purple-200">
+              <span v-if="activeLang === 'fa' && item.binding" class="px-2 py-0.5 rounded-md bg-purple-50 text-[10px] text-purple-700 font-d4 border border-purple-200">
                 {{ item.binding }}
               </span>
-              <span class="px-2 py-0.5 rounded-md bg-gray-100 text-[10px] font-mono text-gray-500">
-                {{ tr('تیراژ:', 'Min:', 'الكمية:') }} {{ item.minQty }}
+              <span class="px-2 py-0.5 rounded-md bg-gray-100 text-[10px] text-gray-600 font-d4">
+                {{ tr('بدون حداقل تیراژ', 'No minimum order', 'بدون حد أدنى للطلب') }}
               </span>
             </div>
 

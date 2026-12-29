@@ -44,7 +44,7 @@
 
           <div class="space-y-4">
             <!-- Article Image -->
-            <NuxtLink :to="`/blog/${post.slug}`" class="block aspect-[16/10] overflow-hidden bg-gray-100 relative">
+            <NuxtLink :to="localePath(`/blog/${post.slug}`)" class="block aspect-[16/10] overflow-hidden bg-gray-100 relative">
               <img
                 :src="post.image"
                 :alt="post.title"
@@ -61,11 +61,11 @@
               <div class="flex items-center gap-2 text-[11px] text-gray-400">
                 <span v-editable="`posts.${pIdx}.date`">{{ post.date }}</span>
                 <span>•</span>
-                <span>{{ isRTL ? 'زمان مطالعه:' : 'Read Time:' }} <span v-editable="`posts.${pIdx}.readTime`">{{ post.readTime }}</span></span>
+                <span>{{ tr('زمان مطالعه:', 'Read Time:', 'وقت القراءة:') }} <span v-editable="`posts.${pIdx}.readTime`">{{ post.readTime }}</span></span>
               </div>
 
               <h2 class="text-sm sm:text-base lg:text-lg font-bold text-gray-900 text-d4 group-hover:text-najmgreen transition-colors leading-snug break-words" v-editable="`posts.${pIdx}.title`">
-                <NuxtLink :to="`/blog/${post.slug}`">
+                <NuxtLink :to="localePath(`/blog/${post.slug}`)">
                   {{ post.title }}
                 </NuxtLink>
               </h2>
@@ -78,11 +78,11 @@
 
           <!-- Card Footer -->
           <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 flex items-center justify-between border-t border-gray-100 text-xs font-bold text-najmgreen text-d4">
-            <NuxtLink :to="`/blog/${post.slug}`" class="hover:underline flex items-center gap-1">
-              <span>{{ isRTL ? 'مطالعه کامل مقاله' : 'Read Full Article' }}</span>
+            <NuxtLink :to="localePath(`/blog/${post.slug}`)" class="hover:underline flex items-center gap-1">
+              <span>{{ tr('مطالعه کامل مقاله', 'Read Full Article', 'قراءة المقال كاملاً') }}</span>
               <Icon :name="isRTL ? 'mdi:arrow-left' : 'mdi:arrow-right'" class="w-4 h-4" />
             </NuxtLink>
-            <span class="text-gray-400 font-normal text-[11px]">{{ isRTL ? 'نویسنده:' : 'Author:' }} <span v-editable="`posts.${pIdx}.author`">{{ post.author }}</span></span>
+            <span class="text-gray-400 font-normal text-[11px]">{{ tr('نویسنده:', 'Author:', 'الكاتب:') }} <span v-editable="`posts.${pIdx}.author`">{{ post.author }}</span></span>
           </div>
         </article>
 
@@ -100,7 +100,7 @@ import { useDynamicPosts } from '~/composables/useDynamicData'
 import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
 
-const { language, isRTL, tr } = useLocale()
+const { language, isRTL, localePath, tr } = useLocale()
 
 definePageMeta({
   name: 'وبلاگ و مقالات آموزشی - چاپ نجم',
@@ -111,8 +111,8 @@ const { ui, allUi } = usePageUI('blog')
 useAdminEditable('blog', allUi)
 
 useAppSeo({
-  title: 'وبلاگ تخصصی و دانشنامه چاپ و بسته‌بندی نجم',
-  description: 'جدیدترین مقالات، راهنماهای انتخاب متریال مقوا، تکنیک‌های پیشرفته پس از چاپ، مقایسه‌های فنی و استانداردهای طراحی بسته‌بندی صادراتی.',
+  title: computed(() => tr('وبلاگ تخصصی و دانشنامه چاپ و بسته‌بندی نجم', 'Najm Printing & Packaging Technical Blog', 'المدونة التخصصية لمجمع نجم للطباعة والتغليف')),
+  description: computed(() => tr('جدیدترین مقالات، راهنماهای انتخاب متریال مقوا، تکنیک‌های پیشرفته پس از چاپ، مقایسه‌های فنی و استانداردهای طراحی بسته‌بندی صادراتی.', 'Technical guides on paperboard selection, offset printing, post-press finishing, and structural packaging engineering.', 'مقالات وأدلة فنية حول اختيار الكرتون والطباعة الأوفست والتشطيب بعد الطباعة وهندسة التغليف.')),
   type: 'website',
   slug: 'blog'
 })
@@ -172,18 +172,82 @@ const FA_ONLY_BLOG_SLUGS = new Set([
   'why-build-box-mockup-before-printing'
 ])
 
+const localizedPostMeta: Record<string, { en: any; ar: any }> = {
+  'inboard-vs-greyboard-packaging': {
+    en: {
+      title: 'FBB (Inderboard) vs. Greyboard in Pharmaceutical & Cosmetic Packaging',
+      excerpt: 'Which paperboard fits your product best? A practical comparison of hygiene, stiffness, grammage, moisture behavior, and die-cutting accuracy.',
+      categoryLabel: 'Paperboard & Materials',
+      date: 'May 2025',
+      readTime: '6 min',
+      author: 'Najm Materials Team'
+    },
+    ar: {
+      title: 'مقارنة شاملة بين كرتون الإندربورد وذو الظهر الرمادي في التغليف الدوائي والتجميلي',
+      excerpt: 'أي نوع كرتون يناسب منتجك؟ مقارنة عملية في السلامة الصحية، الجراماج، الصلابة، وسلوك الكرتون أمام الرطوبة والتكسير.',
+      categoryLabel: 'الخامات والكرتون',
+      date: 'مايو ٢٠٢٥',
+      readTime: '٦ دقائق',
+      author: 'فريق خامات نجم'
+    }
+  },
+  'luxury-hardbox-finishing-guide': {
+    en: {
+      title: 'Guide to Soft-Touch Lamination, Spot UV & Hot Foil on Rigid Boxes',
+      excerpt: 'How to combine post-press finishes effectively on luxury hardboxes while avoiding foil-to-lamination registration issues.',
+      categoryLabel: 'Print & Finishing',
+      date: 'May 2025',
+      readTime: '8 min',
+      author: 'Najm R&D Team'
+    },
+    ar: {
+      title: 'دليل اختيار السلوفان المخملي واليوفي الموضعي والبصمة الحرارية للهاردبوكس',
+      excerpt: 'كيف نجمع بين لمسات ما بعد الطباعة لرفع قيمة العلامة التجارية مع تجنب أخطاء تطابق البصمة والسلوفان.',
+      categoryLabel: 'تقنيات الطباعة',
+      date: 'مايو ٢٠٢٥',
+      readTime: '٨ دقائق',
+      author: 'فريق البحث والتطوير'
+    }
+  },
+  'offset-vs-digital-printing-guide': {
+    en: {
+      title: 'Sheetfed Offset vs. Digital Printing for Commercial & Industrial Runs',
+      excerpt: 'Understanding the economic break-even point between offset and digital printing across volume, color consistency, and sheet size.',
+      categoryLabel: 'Print & Finishing',
+      date: 'April 2025',
+      readTime: '5 min',
+      author: 'Najm Offset Press Team'
+    },
+    ar: {
+      title: 'الفرق بين طباعة الأوفست والطباعة الرقمية في الكميات التجارية والصناعية',
+      excerpt: 'تحليل نقطة التعادل الاقتصادي بين الأوفست والرقمي بناءً على الكمية وثبات اللون ومقاس الورق.',
+      categoryLabel: 'تقنيات الطباعة',
+      date: 'أبريل ٢٠٢٥',
+      readTime: '٥ دقائق',
+      author: 'فريق خطوط الأوفست'
+    }
+  }
+}
+
 const postsList = computed(() => {
   const raw = ui.value?.posts?.length
     ? ui.value.posts
     : (remotePosts.value?.length ? remotePosts.value : fallbackPosts)
-  const isNonFa = language.value === 'EN' || language.value === 'AR'
-  return raw.filter((p: any) =>
-    p &&
-    p.published !== false &&
-    !(isNonFa && FA_ONLY_BLOG_SLUGS.has(p.slug)) &&
-    !/^(test|sample|demo)\b/i.test(p.title || '') &&
-    !/آزمایشی/.test(p.title || '')
-  )
+  const lang = (language.value || 'FA').toLowerCase() as 'fa' | 'en' | 'ar'
+  const isNonFa = lang === 'en' || lang === 'ar'
+  return raw
+    .filter((p: any) =>
+      p &&
+      p.published !== false &&
+      !(isNonFa && FA_ONLY_BLOG_SLUGS.has(p.slug)) &&
+      !/^(test|sample|demo)\b/i.test(p.title || '') &&
+      !/آزمایشی/.test(p.title || '')
+    )
+    .map((p: any) => {
+      if (!isNonFa) return p
+      const locOverride = p.locales?.[lang]?.title ? p.locales[lang] : localizedPostMeta[p.slug]?.[lang]
+      return locOverride ? { ...p, ...locOverride } : p
+    })
 })
 
 const filteredPosts = computed(() => {
