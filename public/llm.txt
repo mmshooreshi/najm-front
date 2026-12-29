@@ -46,7 +46,7 @@
 - [CTP Lithography & Laser Plates](https://chapenajm.com/services/lithography-and-plates): Direct thermal platesetting and color profile calibration.
 - [Sheetfed Offset Printing](https://chapenajm.com/services/printing-and-packaging): Multi-color industrial offset printing and spot varnish.
 - [Post-Press Finishing & Converting](https://chapenajm.com/services/finishing-services): Die-cutting, embossing, hot foil stamping, soft-touch velvet lamination, and carton gluing.
-- [Warehousing & Logistics](https://chapenajm.com/services/storage-and-warehousing): Climate-controlled board storage, palletized packaging, and nationwide dispatch.
+- [Warehousing & Logistics](https://chapenajm.com/services/storage-and-warehousing): Board storage, palletized packaging, and nationwide dispatch.
 
 ---
 
