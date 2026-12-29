@@ -206,7 +206,11 @@ function getItemTitle(item: any): string {
 }
 
 function getItemCategory(item: any): string {
-  return item.locales?.[activeLang.value]?.categoryLabel || item.categoryLabel || item.category || ''
+  const fromCat = categories.value.find((c) => c.key === item.category)?.label
+  if (activeLang.value !== 'fa') {
+    return item.locales?.[activeLang.value]?.categoryLabel || fromCat || item.category || ''
+  }
+  return item.locales?.[activeLang.value]?.categoryLabel || item.categoryLabel || fromCat || item.category || ''
 }
 
 function getItemDescription(item: any): string {
