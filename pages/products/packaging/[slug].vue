@@ -535,6 +535,20 @@ const hasLocalizedRemoteOverride = computed(() => {
   return remoteKeys.length > 0 && language.value === 'FA'
 })
 
+const knownPackagingSlug = computed(() => {
+  const s = slug.value
+  if (!s) return false
+  return Boolean(packagingSlugPresets.FA[s] || fallbackSlugAliases[s])
+})
+
+if (!knownPackagingSlug.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Packaging Product Not Found',
+    fatal: true
+  })
+}
+
 const product = computed(() => {
   const lang = (language.value || 'FA').toUpperCase()
   const presetKey = packagingSlugPresets[lang]?.[slug.value]

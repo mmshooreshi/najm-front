@@ -34,9 +34,9 @@
     "hero": {
       "eyebrow": "Industrial Print & Converting Services",
       "title": "Advanced Offset Printing & Automated Packaging",
-      "subtitle": "Powered by Heidelberg 5-color presses with closed-loop spectrophotometric color control",
-      "description": "Our multi-format offset presses handle sheets up to 70x100cm, delivering micron-level registration and consistent high-fidelity color reproduction for multimillion runs.",
-      "highlights": ["5-Color In-Line Offset Printing", "Closed-Loop Spectrophotometry", "500,000 Sheets Daily Capacity"]
+      "subtitle": "Powered by Heidelberg 5-color presses with continuous color monitoring",
+      "description": "Our multi-format offset presses handle sheets up to 70x100cm, delivering crisp registration and consistent color reproduction across commercial and packaging runs.",
+      "highlights": ["5-Color In-Line Offset Printing", "Continuous Color Monitoring", "Multi-Format Sheetfed Capacity"]
     },
     "serviceIncludes": {
       "title": "Press Capabilities & Technical Features",
@@ -67,7 +67,7 @@
       "title": "طباعة أوفست متطورة وتغليف آلي",
       "subtitle": "ماكينات هايدلبرغ 5 ألوان مع أنظمة إدارة الألوان والتحكم الطيفي المتقدمة",
       "description": "توفر خطوط طباعة الأوفست في نجم قدرة طباعة بقياسات تصل إلى 70×100 سم مع دعم الأحبار النباتية و UV، لضمان أعلى ثبات لوني في الكميات الكبرى.",
-      "highlights": ["طباعة أوفست 5 ألوان متزامنة", "مطابقة طيفية دقيقة للألوان", "طاقة إنتاجية 500,000 ورقة يومياً"]
+      "highlights": ["طباعة أوفست 5 ألوان متزامنة", "مراقبة مستمرة لجودة الألوان", "مرونة في مقاسات الطباعة"]
     },
     "serviceIncludes": {
       "title": "إمكانيات ومواصفات خطوط الطباعة",

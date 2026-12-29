@@ -61,6 +61,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAppSeo } from '~/composables/useAppSeo'
+import { usePageUI } from '~/composables/ui/usePageUI'
 import ContextualFlowLinks from '~/components/seo/ContextualFlowLinks.vue'
 
 definePageMeta({
@@ -70,16 +71,38 @@ definePageMeta({
 
 const route = useRoute()
 const slug = computed(() => (route.params.slug as string) || '')
+const { ui } = usePageUI(`news-${slug.value}`)
 
-const currentNews = computed(() => {
-  return {
+const KNOWN_NEWS_SLUGS: Record<string, any> = {
+  'tehran-pack-print-expo-1404': {
     title: 'حضور پرشور مجتمع چاپ نجم در سی‌امین نمایشگاه بین‌المللی چاپ و بسته‌بندی تهران',
     excerpt: 'رونمایی از جدیدترین ساختارهای هاردباکس‌های مگنتی هوشمند، جعبه‌های فودگرید بهداشتی و سامانه آنلاین استعلام سفارشات در سالن اصلی.',
     category: 'رویداد و نمایشگاه',
     image: '/images/about/staff.png',
     date: '۲۸ اردیبهشت ۱۴۰۴'
   }
+}
+
+const currentNews = computed(() => {
+  if (ui.value && ui.value.title) {
+    return {
+      title: ui.value.title,
+      excerpt: ui.value.excerpt || '',
+      category: ui.value.category || 'رویداد و خبر',
+      image: ui.value.image || '/images/about/staff.png',
+      date: ui.value.date || ''
+    }
+  }
+  return KNOWN_NEWS_SLUGS[slug.value] || null
 })
+
+if (!currentNews.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'News Article Not Found',
+    fatal: true
+  })
+}
 
 useAppSeo({
   title: computed(() => currentNews.value.title),

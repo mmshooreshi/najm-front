@@ -378,6 +378,47 @@ export function hashPasswordLocal(password: string): string {
   return `${salt}:${derived}`
 }
 
+export function resolveVerifiedActor(event: H3Event): { id: string; email: string; role: string; isSuperAdmin: boolean; name: string } | null {
+  const sessRaw = getCookie(event, SESSION_COOKIE)
+  if (sessRaw) {
+    const sess = decodeSignedToken<AdminSessionPayload>(sessRaw)
+    if (sess && (!sess.exp || sess.exp > Date.now())) {
+      const impRaw = getCookie(event, IMPERSONATE_COOKIE)
+      const profile = readProfileCookie(event)
+      if (impRaw && sess.isSuperAdmin) {
+        const imp = decodeSignedToken<any>(impRaw)
+        if (imp?.id) {
+          return {
+            id: String(imp.id),
+            email: String(imp.email || ''),
+            role: String(imp.role || 'sales'),
+            isSuperAdmin: false,
+            name: String(imp.name || profile?.name || imp.id)
+          }
+        }
+      }
+      return {
+        id: String(sess.id),
+        email: String(sess.email || ''),
+        role: String(sess.role || 'owner'),
+        isSuperAdmin: Boolean(sess.isSuperAdmin),
+        name: String(profile?.name || sess.id)
+      }
+    }
+  }
+  const profile = readProfileCookie(event)
+  if (import.meta.dev && profile?.id) {
+    return {
+      id: String(profile.id),
+      email: String(profile.email || ''),
+      role: String(profile.role || 'owner'),
+      isSuperAdmin: Boolean(profile.isSuperAdmin),
+      name: String(profile.name || profile.id)
+    }
+  }
+  return null
+}
+
 export function verifyPasswordLocal(password: string, stored?: string | null): boolean {
   if (!stored || !stored.includes(':')) return false
   const [salt, key] = stored.split(':')

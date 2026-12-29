@@ -21,7 +21,7 @@
 - [Machinery & Facilities](https://chapenajm.com/facilities): Detailed breakdown of prepress, offset pressrooms, finishing lines, and warehouse capacity.
 - [Company History & Timeline](https://chapenajm.com/history): Evolution of Najm Printing & Packaging Complex from 2014 (1393) to today.
 - [Contact Us](https://chapenajm.com/contact): Direct phone lines, email addresses, Tehran factory location with map, and quick quote inquiry form.
-- [Technical Consultation & Mockup](https://chapenajm.com/consultation): 3-step interactive consultation wizard to choose structure, volume, and request free physical mockups.
+- [Technical Consultation & Mockup](https://chapenajm.com/consultation): 3-step interactive consultation wizard to choose structure, volume, and request a physical mockup (free for orders that proceed to print; reviewed and coordinated first).
 - [FAQ & Knowledge Base](https://chapenajm.com/faq): Answers to print-ready file formats, 3-5mm bleed setup, proofing workflows, and logistics.
 
 ---
@@ -45,7 +45,7 @@
 - [CTP Lithography & Laser Plates](https://chapenajm.com/services/lithography-and-plates): Direct thermal platesetting and color profile calibration.
 - [Sheetfed Offset Printing](https://chapenajm.com/services/printing-and-packaging): Multi-color industrial offset printing and spot varnish.
 - [Post-Press Finishing & Converting](https://chapenajm.com/services/finishing-services): Die-cutting, embossing, hot foil stamping, soft-touch velvet lamination, and carton gluing.
-- [Warehousing & Logistics](https://chapenajm.com/services/storage-and-warehousing): Climate-controlled board storage, palletized packaging, and nationwide dispatch.
+- [Warehousing & Logistics](https://chapenajm.com/services/storage-and-warehousing): Board storage, palletized packaging, and nationwide dispatch.
 
 ---
 

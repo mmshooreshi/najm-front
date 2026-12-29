@@ -4,7 +4,7 @@
     <!-- Hero Header -->
     <header class="pt-6 sm:pt-12 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center space-y-3 sm:space-y-4">
       <span class="inline-block px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 text-d4">
-        {{ ui?.stats || 'روایت ۲۵ سال تعالی صنعتی (۱۹۹۹ — ۲۰۲۶)' }}
+        {{ ui?.stats || 'از ۱۳۹۳ تا امروز • مسیر رشد مجتمع چاپ نجم' }}
       </span>
       <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight text-d4">
         {{ ui?.title || 'تاریخچه و مسیر تکامل چاپ و بسته‌بندی نجم' }}
@@ -17,136 +17,78 @@
     <!-- Timeline Journey (Mobile-First Responsive Timeline) -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="relative border-r-2 border-najmgreen/20 pr-4 sm:pr-10 mr-2 sm:mr-8 space-y-12 sm:space-y-16">
-        <!-- Milestone 1: 1999 -->
-        <article class="relative group">
-          <!-- Timeline Pin -->
-          <div class="absolute -right-[23px] sm:-right-[49px] top-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-3 sm:border-4 border-najmgreen flex items-center justify-center shadow-xs">
-            <div class="w-1.5 h-1.5 rounded-full bg-najmgreen"></div>
-          </div>
-
-          <div class="space-y-2.5 text-right">
-            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">
-                ۱۹۹۹ (۱۳۷۸)
-              </span>
-              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">گام نخست • تاسیس کارگاه لیتوگرافی</span>
-            </div>
-            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">
-              آغاز مسیر با تمرکز بر تفکیک دقیق رنگ و آماده‌سازی زینک
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
-              مجموعه نجم با هدف ارائه خدمات پیش از چاپ با بالاترین دقت تفکیک رنگ در بازار چاپ تهران تاسیس شد. وسواس در آماده‌سازی زینک‌های بدون خطا، نخستین پیوند اعتماد میان نجم و ناشران و برندهای معتبر را رقم زد.
-            </p>
-          </div>
-        </article>
-
-        <!-- Milestone 2: 2005 -->
+        <!-- Milestone 1: 1393 -->
         <article class="relative group">
           <div class="absolute -right-[23px] sm:-right-[49px] top-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-3 sm:border-4 border-najmgreen flex items-center justify-center shadow-xs">
             <div class="w-1.5 h-1.5 rounded-full bg-najmgreen"></div>
           </div>
-
           <div class="space-y-2.5 text-right">
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">
-                ۲۰۰۵ (۱۳۸۴)
-              </span>
-              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">ورود به صنعت چاپ ورقی</span>
+              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">۱۳۹۳</span>
+              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">شروع فعالیت</span>
             </div>
-            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">
-              تجهیز نخستین خطوط چاپ افست ۴ رنگ و سلفون‌کشی حرارتی
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
-              با افزایش تقاضا، مجتمع به سایت صنعتی جدید نقل مکان کرد و نخستین ماشین چاپ ۴ رنگ هایدلبرگ به همراه خطوط سلفون‌کشی حرارتی راه‌اندازی شد تا فرآیند تولید از طراحی تا چاپ زیر یک سقف انجام پذیرد.
-            </p>
+            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">تأسیس با یک دستگاه دو ورقی و دستگاه صحافی</h2>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">آغاز فعالیت رسمی مجتمع چاپ نجم با یک دستگاه چاپ افست دو ورقی و دستگاه صحافی.</p>
           </div>
         </article>
 
-        <!-- Milestone 3: 2012 -->
+        <!-- Milestone 2: 1395 -->
         <article class="relative group">
           <div class="absolute -right-[23px] sm:-right-[49px] top-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-3 sm:border-4 border-najmgreen flex items-center justify-center shadow-xs">
             <div class="w-1.5 h-1.5 rounded-full bg-najmgreen"></div>
           </div>
-
           <div class="space-y-2.5 text-right">
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">
-                ۲۰۱۲ (۱۳۹۱)
-              </span>
-              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">انقلاب دیجیتال CTP</span>
+              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">۱۳۹۵</span>
+              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">توسعه خط چاپ</span>
             </div>
-            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">
-              راه‌اندازی سیستم خروجی مستقیم به پلیت (Heidelberg CTP Suprasetter)
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
-              حذف کامل فیلم‌های لیتوگرافی سنتی و جایگزینی با پیشرفته‌ترین تکنولوژی لیزری حرارتی بدون شیمیایی، خطای انتقال ترام را به صفر رساند و کیفیت وضوح تصاویر را به ۲۵۴۰DPI ارتقا داد.
-            </p>
+            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">افزودن دستگاه دو ورقی دوم</h2>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">افزایش ظرفیت تولید چاپ افست ورقی با نصب دستگاه دو ورقی دوم.</p>
           </div>
         </article>
 
-        <!-- Milestone 4: 2017 -->
+        <!-- Milestone 3: 1396 -->
         <article class="relative group">
           <div class="absolute -right-[23px] sm:-right-[49px] top-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-3 sm:border-4 border-najmgreen flex items-center justify-center shadow-xs">
             <div class="w-1.5 h-1.5 rounded-full bg-najmgreen"></div>
           </div>
-
           <div class="space-y-2.5 text-right">
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">
-                ۲۰۱۷ (۱۳۹۶)
-              </span>
-              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">بسته‌بندی لوکس و هاردباکس</span>
+              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">۱۳۹۶</span>
+              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">خدمات تکمیلی</span>
             </div>
-            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">
-              افتتاح خطوط اختصاصی جعبه‌های سخت (Hardbox) و لترپرس
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
-              با تجهیز کارگاه تخصصی ساخت هاردباکس‌های مگنتی و کشویی و راه‌اندازی خطوط لترپرس، نجم به یکی از پیشگامان تولید بسته‌بندی‌های صادراتی زعفران، عطر، شکلات و صنایع لوکس بدل شد.
-            </p>
+            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">راه‌اندازی دستگاه سلفون</h2>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">تکمیل زنجیره پس از چاپ با افزودن دستگاه سلفون‌کشی داخل مجتمع.</p>
           </div>
         </article>
 
-        <!-- Milestone 5: 2021 -->
+        <!-- Milestone 4: 1397 -->
         <article class="relative group">
           <div class="absolute -right-[23px] sm:-right-[49px] top-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-3 sm:border-4 border-najmgreen flex items-center justify-center shadow-xs">
             <div class="w-1.5 h-1.5 rounded-full bg-najmgreen"></div>
           </div>
-
           <div class="space-y-2.5 text-right">
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">
-                ۲۰۲۱ (۱۴۰۰)
-              </span>
-              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">چاپ افست ۵ رنگ پیشرفته</span>
+              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-najmgreen text-white text-[11px] sm:text-xs font-bold font-mono">۱۳۹۷</span>
+              <span class="text-[11px] sm:text-xs text-gray-500 font-bold text-d4">افزایش مقیاس</span>
             </div>
-            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">
-              نصب Heidelberg Speedmaster XL با کنترل رنگ آنلاین Prinect
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
-              خط ۵ رنگ با قابلیت چاپ همزمان رنگ‌های پنتون و ورنی محافظ به ناوگان افزوده شد تا ظرفیت تولید و دقت رنگی مجموعه به سطحی صنعتی و رقابتی ارتقا یابد.
-            </p>
+            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">افزودن دستگاه چهار و نیم ورقی</h2>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">تجهیز مجتمع به دستگاه چاپ افست چهار و نیم ورقی برای پروژه‌های با ابعاد و تیراژ بالاتر.</p>
           </div>
         </article>
 
-        <!-- Milestone 6: 2026 Today -->
+        <!-- Milestone 5: 1405 -->
         <article class="relative group">
           <div class="absolute -right-[23px] sm:-right-[49px] top-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-najmgreen border-3 sm:border-4 border-emerald-200 flex items-center justify-center shadow-md">
             <div class="w-2 h-2 rounded-full bg-white animate-ping"></div>
           </div>
-
           <div class="space-y-2.5 text-right">
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-bold font-mono">
-                ۲۰۲۶ (امروز)
-              </span>
-              <span class="text-[11px] sm:text-xs text-emerald-800 font-bold text-d4">چشم‌انداز پایدار و نوآوری دیجیتال</span>
+              <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-bold font-mono">۱۴۰۵</span>
+              <span class="text-[11px] sm:text-xs text-emerald-800 font-bold text-d4">امروز</span>
             </div>
-            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">
-              سامانه هوشمند استعلام، متریال بازیافت‌پذیر سبز و حضور در بازارهای منطقه‌ای
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
-              امروز مجتمع چاپ و بسته‌بندی نجم به عنوان یک شریک تجاری معتمد، با بهره‌گیری از زیرساخت دیجیتال، مقواهای فودگرید بهداشتی و مرکب‌های سازگار با محیط‌زیست، مسیر خود را به سوی رهبری نوآوری در صنعت چاپ منطقه ادامه می‌دهد.
-            </p>
+            <h2 class="text-base sm:text-2xl font-bold text-gray-900 text-d4">ادامه کار با بهترین کیفیت چاپ</h2>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">ادامه فعالیت مجتمع چاپ و بسته‌بندی نجم با تمرکز بر کیفیت، نظارت دقیق و پاسخگویی مستمر به مشتریان.</p>
           </div>
         </article>
       </div>
@@ -177,7 +119,7 @@ import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
 
 definePageMeta({
-  name: 'تاریخچه ۲۵ ساله - مجتمع چاپ نجم',
+  name: 'تاریخچه مجتمع چاپ نجم',
   layout: 'default'
 })
 
@@ -187,7 +129,7 @@ const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const { ui } = usePageUI('history')
 
 useAppSeo({
-  title: computed(() => ui.value?.title || 'تاریخچه ۲۵ ساله و مسیر تکامل چاپ و بسته‌بندی نجم'),
+  title: computed(() => ui.value?.title || 'تاریخچه و مسیر تکامل چاپ و بسته‌بندی نجم'),
   description: computed(() => ui.value?.subtitle || 'داستان تبدیل یک کارگاه لیتوگرافی دقیق به یکی از مجهزترین مجتمع‌های چاپ افست و بسته‌بندی تخصصی کشور.'),
   type: 'about',
   slug: 'history'

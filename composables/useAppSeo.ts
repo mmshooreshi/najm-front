@@ -201,7 +201,7 @@ export function useAppSeo(options: SeoOptions = {}) {
       return [
         {
           question: 'What is the minimum order quantity (MOQ) for custom packaging at Najm Complex?',
-          answer: 'The MOQ is 1,000 units for standard folding carton boxes (Ivory board, Kraft, food-grade) and 500 units for luxury rigid boxes.'
+          answer: 'We have no minimum order quantity; unit cost decreases as order volume increases.'
         },
         {
           question: 'What printing and finishing machinery operates in Najm facilities?',
@@ -209,7 +209,7 @@ export function useAppSeo(options: SeoOptions = {}) {
         },
         {
           question: 'What is the turnaround time for sample prototyping and delivery?',
-          answer: 'Complimentary structural dummy prototypes are ready the same day for standard boxes and 2–3 days for complex boxes. Delivery time varies depending on run volume and box type, and your order is delivered as quickly as possible.'
+          answer: 'Physical mockups are free for orders that proceed to print; requests are reviewed and coordinated first. Delivery time varies depending on run volume and box type.'
         },
         {
           question: 'Do you manufacture certified sanitary and pharmaceutical packaging?',
@@ -221,7 +221,7 @@ export function useAppSeo(options: SeoOptions = {}) {
       return [
         {
           question: 'ما هو الحد الأدنى لكمية الطلب (MOQ) لإنتاج العلب في مجمع نجم؟',
-          answer: 'الحد الأدنى لعلب الكرتون القابلة للطي (إنفربورد، كرافت، صحي) هو ۱,۰۰۰ قطعة، ولعلب الهاردبوكس الفاخرة ۵۰۰ قطعة.'
+          answer: 'لا يوجد حد أدنى للطلب؛ ترتفع تكلفة القطعة عند الطلب بكميات قليلة.'
         },
         {
           question: 'ما هي الآلات وخطوط الطباعة المتوفرة في مصنع مجمع نجم؟',
@@ -229,7 +229,7 @@ export function useAppSeo(options: SeoOptions = {}) {
         },
         {
           question: 'كم يستغرق تجهيز النموذج الأولي وتسليم الطلب النهائي؟',
-          answer: 'يتم تجهيز النموذج الأولي (الماكيت) للعلب العادية في نفس اليوم وللعلب الخاصة خلال يومين إلى ٣ أيام. تختلف مدة التسليم حسب الكمية ونوع العلبة، ويتم تسليم طلبك في أسرع وقت ممكن.'
+          answer: 'تصنيع الماكيت مجاني للطلبات التي تصل إلى مرحلة الطباعة؛ يتم مراجعة الطلب والتنسيق معك أولاً. تختلف مدة التسليم حسب الكمية ونوع العلبة.'
         },
         {
           question: 'هل تصنعون عبوات صحية معتمدة للأدوية والمواد الغذائية؟',
@@ -240,7 +240,7 @@ export function useAppSeo(options: SeoOptions = {}) {
     return [
       {
         question: 'حداقل تیراژ سفارش تولید جعبه و بسته‌بندی در مجتمع نجم چقدر است؟',
-        answer: 'حداقل تیراژ برای انواع جعبه‌های مقوایی (ایندربرد، کرافت، بهداشتی) ۱,۰۰۰ عدد و برای هاردباکس‌های لوکس و مگنتی ۵۰۰ عدد می‌باشد.'
+        answer: 'حداقل تیراژ نداریم؛ هرچه تیراژ بالاتر باشد، قیمت هر عدد کمتر می‌شود.'
       },
       {
         question: 'چه ماشین‌آلات و خطوط چاپی در چاپ نجم مستقر هستند؟',

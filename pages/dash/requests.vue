@@ -316,9 +316,15 @@
             </div>
           </div>
 
+          <!-- Two-Menu Workflow & Audit Bar -->
+          <DashLeadWorkflowBar :req="req" @patch="(payload: any) => patchLeadFields(req, payload)" />
+
+          <!-- Financial Sub-Menu (RBAC Gated) -->
+          <DashLeadFinancePanel :req="req" @save="(fin: any) => patchLeadFields(req, { finance: fin })" />
+
           <div class="flex flex-col sm:flex-row gap-2">
             <input
-              v-model="req.notes"
+              v-model="req._draftNotes"
               type="text"
               placeholder="یادداشت داخلی تیم فروش (مثلاً: پیش‌فاکتور ارسال شد)..."
               @keyup.enter="saveNotes(req)"
@@ -860,7 +866,7 @@ const handoffTargetOptions = [
   { value: 'berahmandpour', label: 'آقای برهمندپور (ساخت ماکت و صحافی)' },
   { value: 'rahmanpour', label: 'آقای رحمان‌پور (مدیر سفارشات)' },
   { value: 'keleidary', label: 'خانم کلیدری (طراحی و فایل)' },
-  { value: 'saeed-dt', label: 'سعید درویش‌توانگر (مدیر تولید)' },
+  { value: 'saeed-dt', label: 'سعید درویش‌توانگر (مدیر مجتمع)' },
   { value: 'rahmani', label: 'آقای رحمانی (ناظر چاپ و پساچاپ)' },
   { value: 'chahi', label: 'مهندس چاهی (مدیر فنی)' },
   { value: 'hasanpour', label: 'خانم حسن‌پور (امور مالی)' }
@@ -1149,6 +1155,26 @@ async function onStatusSelect(req: any, newStatus: string) {
     }))
   } finally {
     if (savingStatusId.value === req.id) savingStatusId.value = null
+  }
+}
+
+async function patchLeadFields(req: any, payload: Record<string, any>) {
+  try {
+    const res: any = await $fetch(`/api/admin/requests/${req.id}`, {
+      method: 'PATCH',
+      body: payload
+    })
+    if (res?.lead) {
+      Object.assign(req, res.lead, { _draftNotes: res.lead.notes || '' })
+    }
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'success', text: res?.message || 'پرونده با موفقیت به‌روزرسانی شد.' }
+    }))
+    window.dispatchEvent(new CustomEvent('dash-badges-refresh'))
+  } catch (err: any) {
+    window.dispatchEvent(new CustomEvent('toast', {
+      detail: { type: 'error', text: err?.data?.statusMessage || 'خطا در به‌روزرسانی پرونده' }
+    }))
   }
 }
 

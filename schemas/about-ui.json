@@ -13,8 +13,8 @@
       { "id": "aboutus", "label": "بازدید و مشاوره" }
     ],
     "metrics": [
-      { "value": "+۲۵ سال", "label": "سابقه مستمر" },
-      { "value": "+۱۵M", "label": "تیراژ سالانه" },
+      { "value": "از ۱۳۹۳", "label": "سابقه فعالیت رسمی" },
+      { "value": "چاپ و بسته‌بندی", "label": "خدمات یکپارچه زیر یک سقف" },
       { "value": "کنترل رنگ", "label": "نظارت مستمر بر کیفیت" }
     ],
     "teamBadge": "هیئت مدیره",
@@ -71,13 +71,14 @@
     ],
     "timelineTitle": "مسیر تکامل و پیشرفت تکنولوژی نجم",
     "timeline": [
-      { "year": "۱۳۷۸", "title": "تاسیس و راه‌اندازی کارگاه افست", "desc": "شروع فعالیت با یک دستگاه چاپ ۲ رنگ و تمرکز بر کارهای تجاری." },
-      { "year": "۱۳۸۸", "title": "توسعه خطوط بسته‌بندی جعبه‌های دارویی", "desc": "افزایش خطوط ۵ رنگ هایدلبرگ و ورود به صنعت سلامت و داروسازی." },
-      { "year": "۱۳۹۶", "title": "احداث واحد تخصصی هاردباکس", "desc": "راه‌اندازی خطوط اتوماتیک جعبه‌های سخت و مقوای فشرده لوکس." },
-      { "year": "۱۴۰۴", "title": "استقرار استاندارد‌های چاپ سبز و هوشمند", "desc": "به‌کارگیری مرکب‌های گیاهی، خطوط تمام اتوماتیک بازرسی چشمی و سیستم‌های مدیریت یکپارچه." }
+      { "year": "۱۳۹۳", "title": "تأسیس مجتمع چاپ نجم", "desc": "شروع فعالیت با یک دستگاه دو ورقی و دستگاه صحافی." },
+      { "year": "۱۳۹۵", "title": "افزودن دستگاه دو ورقی دوم", "desc": "توسعه ظرفیت چاپ افست ورقی." },
+      { "year": "۱۳۹۶", "title": "راه‌اندازی دستگاه سلفون", "desc": "تکمیل خدمات تکمیلی پس از چاپ." },
+      { "year": "۱۳۹۷", "title": "افزودن دستگاه چهار و نیم ورقی", "desc": "تجهیز خط چاپ چهار و نیم ورقی." },
+      { "year": "۱۴۰۵", "title": "ادامه کار با بهترین کیفیت چاپ", "desc": "ادامه فعالیت با تمرکز بر کیفیت و پاسخگویی مستمر به مشتریان." }
     ],
     "ctaTitle": "آماده‌اید بسته‌بندی محصول خود را به سطح بالاتری ببرید؟",
-    "ctaDescription": "با مهندسان ساختار و کارشناسان رنگ نجم مشورت کنید و نمونه اولیه فیزیکی رایگان دریافت نمایید.",
+    "ctaDescription": "ساخت ماکت برای سفارش‌هایی که به چاپ برسند، بدون هزینه است. درخواست شما ابتدا بررسی و با شما هماهنگ می‌شود.",
     "ctaBtn": "درخواست مشاوره و استعلام فنی",
     "ctaCatalogBtn": "دانلود کاتالوگ جامع"
   },
@@ -95,8 +96,8 @@
       { "id": "aboutus", "label": "Tour & Consultation" }
     ],
     "metrics": [
-      { "value": "+25 Years", "label": "Continuous Experience" },
-      { "value": "+15M", "label": "Annual Run Volume" },
+      { "value": "Est. 2014", "label": "Official Founding" },
+      { "value": "End-to-End", "label": "Integrated Print & Packaging" },
       { "value": "Color QC", "label": "Inline Color Monitoring" }
     ],
     "teamBadge": "Board of Directors",
@@ -153,13 +154,14 @@
     ],
     "timelineTitle": "Najm Technological Evolution",
     "timeline": [
-      { "year": "1999", "title": "Founding of Offset Printing Workshop", "desc": "Operations commenced with two-color offset machinery focusing on commercial print." },
-      { "year": "2009", "title": "Expansion into Pharmaceutical Packaging", "desc": "Integration of 5-color Heidelberg presses and entering cleanroom health packaging." },
-      { "year": "2017", "title": "Dedicated Rigid Box Facility Commissioned", "desc": "Installation of automated luxury rigid box wrapping and grooving lines." },
-      { "year": "2026", "title": "Smart Factory & Green Printing Standards", "desc": "Adoption of vegetable-based soy inks, automated vision inspection, and digital workflows." }
+      { "year": "2014", "title": "Founding of Najm Printing Complex", "desc": "Operations began with a B2 offset press and binding machine." },
+      { "year": "2016", "title": "Second B2 Offset Press", "desc": "Expanded sheetfed offset printing capacity." },
+      { "year": "2017", "title": "Thermal Lamination Line", "desc": "Added in-house lamination for post-press finishing." },
+      { "year": "2018", "title": "B1 Four-Color Offset Press", "desc": "Installed a larger-format press for higher volumes." },
+      { "year": "2026", "title": "Continued Quality Focus", "desc": "Delivering consistent print quality and responsive service." }
     ],
     "ctaTitle": "Ready to elevate your product packaging to the next level?",
-    "ctaDescription": "Consult with Najm structural engineers and color specialists to receive your free physical prototype.",
+    "ctaDescription": "Mockups are free for orders that proceed to print. Your request is reviewed and coordinated with you first.",
     "ctaBtn": "Request Technical Consultation",
     "ctaCatalogBtn": "Download Full Catalog"
   },
@@ -177,8 +179,8 @@
       { "id": "aboutus", "label": "الزيارة والاستشارة" }
     ],
     "metrics": [
-      { "value": "+25 عاماً", "label": "خبرة متواصلة" },
-      { "value": "+15M", "label": "إنتاج سنوي" },
+      { "value": "منذ 2014", "label": "التأسيس الرسمي" },
+      { "value": "طباعة وتغليف", "label": "خدمات متكاملة تحت سقف واحد" },
       { "value": "ضبط الألوان", "label": "مراقبة جودة مستمرة" }
     ],
     "teamBadge": "مجلس الإدارة",
@@ -235,13 +237,14 @@
     ],
     "timelineTitle": "مسيرة تطور ونمو تكنولوجيا نجم",
     "timeline": [
-      { "year": "1999", "title": "تأسيس ورشة طباعة الأوفست", "desc": "انطلاق العمل بماكينات لونين والتركيز على المطبوعات التجارية." },
-      { "year": "2009", "title": "التوسع نحو علب الأدوية والرعاية الصحية", "desc": "إضافة ماكينات هايدلبرغ 5 ألوان ودخول قطاع التغليف الصحي المعتمد." },
-      { "year": "2017", "title": "تدشين وحدة العلب الصلبة (هاردبوكس)", "desc": "تشغيل خطوط الإنتاج الآلي للصناديق الفاخرة والكرتون المقوى." },
-      { "year": "2026", "title": "تطبيق معايير الطباعة الخضراء الذكية", "desc": "اعتماد الأحبار النباتية وأنظمة الفحص البصري الآلي وإدارة الجودة الرقمية." }
+      { "year": "2014", "title": "تأسيس مجمع نجم للطباعة", "desc": "انطلاق العمل بماكينة طباعة أوفست وماكينة تجليد." },
+      { "year": "2016", "title": "إضافة ماكينة أوفست ثانية", "desc": "توسيع القدرة الإنتاجية لطباعة الأوفست." },
+      { "year": "2017", "title": "تشغيل ماكينة السلفان", "desc": "استكمال خدمات التشطيب ما بعد الطباعة داخل المجمع." },
+      { "year": "2018", "title": "إضافة ماكينة أوفست قياس كبير", "desc": "تجهيز خط الطباعة للمشاريع والكميات الأكبر." },
+      { "year": "2026", "title": "مواصلة العمل بأعلى جودة", "desc": "الاستمرار في تقديم طباعة متقنة وخدمة متابعة مستمرة للعملاء." }
     ],
     "ctaTitle": "هل أنت مستعد للارتقاء بتغليف منتجاتك إلى مستوى أعلى؟",
-    "ctaDescription": "استشر مهندسي هياكل التغليف وخبراء الألوان في نجم واحصل على نموذج أولي مجاناً.",
+    "ctaDescription": "تصنيع الماكيت مجاني للطلبات التي تصل إلى مرحلة الطباعة. يتم مراجعة طلبك والتنسيق معك أولاً.",
     "ctaBtn": "طلب استشارة واستعلام فني",
     "ctaCatalogBtn": "تحميل الكتالوج الشامل"
   }

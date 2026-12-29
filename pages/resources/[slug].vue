@@ -56,6 +56,7 @@
         </div>
 
         <a
+          v-if="resolvedDownloadUrl"
           :href="resolvedDownloadUrl"
           download
           class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-xs whitespace-nowrap text-d4"
@@ -63,6 +64,13 @@
           <Icon name="mdi:download" class="w-4 h-4" />
           <span>{{ tr(`دانلود مستقیم فایل (${currentResource.fileSize})`, `Direct Download (${currentResource.fileSize})`, `تحميل مباشر (${currentResource.fileSize})`) }}</span>
         </a>
+        <span
+          v-else
+          class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gray-100 text-gray-500 font-semibold text-xs flex items-center justify-center gap-2 whitespace-nowrap text-d4"
+        >
+          <Icon name="mdi:clock-outline" class="w-4 h-4" />
+          <span>{{ tr('فایل به‌زودی بارگذاری می‌شود', 'File coming soon', 'الملف قريباً') }}</span>
+        </span>
       </div>
 
       <!-- Guidelines Details -->
@@ -166,12 +174,12 @@ const currentResource = computed(() => {
 })
 
 const resolvedDownloadUrl = computed(() => {
-  const raw = currentResource.value.downloadUrl
-  if (raw && raw !== '#') return raw
-  if (slug.value.includes('cmyk') || slug.value.includes('color')) {
+  const raw = (currentResource.value.downloadUrl || '').trim()
+  if (raw && raw !== '#' && !raw.startsWith('/images/') && !raw.startsWith('/videos/')) return raw
+  if (slug.value === 'guide-cmyk-color-profile' || slug.value.includes('cmyk')) {
     return '/downloads/cmyk-color-guide-najm.pdf'
   }
-  return '/downloads/cmyk-color-guide-najm.pdf'
+  return ''
 })
 
 useAppSeo({

@@ -40,7 +40,7 @@ export const initialSeedProducts = [
     title: 'جعبه دارویی ایندربرد با خط بریل و لبه قفلی',
     category: 'folding_carton',
     categoryLabel: 'جعبه مقوایی و ایندربرد',
-    description: 'تولید شده تحت استانداردهای بهداشتی GMP با خط تا و دایکات فوق‌العاده دقیق برای خطوط بسته‌بندی اتوماتیک دارویی.',
+    description: 'تولید شده از مقوای ایندربرد بهداشتی با خط تا و دایکات دقیق برای خطوط بسته‌بندی اتوماتیک دارویی.',
     image: '/videos/09.webp',
     gallery: ['/videos/09.webp', '/videos/05.webp', '/videos/21.webp'],
     dielineFile: '/pdf/pharma-box-dieline.pdf',
@@ -50,9 +50,9 @@ export const initialSeedProducts = [
     minQty: '۱۰,۰۰۰ عدد',
     leadTime: '۵ الی ۷ روز کاری',
     locales: {
-      fa: { title: 'جعبه دارویی ایندربرد با خط بریل و لبه قفلی', description: 'تولید شده تحت استانداردهای بهداشتی GMP با خط تا و دایکات فوق‌العاده دقیق برای خطوط بسته‌بندی اتوماتیک دارویی.', application: 'داروهای انسانی، مکمل‌های غذایی و قطره‌های چشمی' },
-      en: { title: 'Pharmaceutical SBS Folding Carton with Braille', description: 'Manufactured under strict GMP standards with precision die-cutting and tactile Braille embossing for automated packaging lines.', application: 'Pharmaceuticals, Health Supplements & Drops' },
-      ar: { title: 'علبة أدوية كرتونية مع كتابة برايل للمكفوفين', description: 'مصنوعة من ورق كرتون صحي مخصص للصناعات الدوائية متوافق مع معايير GMP العالمية.', application: 'الأدوية والمكملات الغذائية والمستحضرات الطبية' }
+      fa: { title: 'جعبه دارویی ایندربرد با خط بریل و لبه قفلی', description: 'تولید شده از مقوای ایندربرد بهداشتی با خط تا و دایکات دقیق برای خطوط بسته‌بندی اتوماتیک دارویی.', application: 'داروهای انسانی، مکمل‌های غذایی و قطره‌های چشمی' },
+      en: { title: 'Pharmaceutical SBS Folding Carton with Braille', description: 'Manufactured with sanitary SBS paperboard, precision die-cutting, and tactile Braille embossing for automated packaging lines.', application: 'Pharmaceuticals, Health Supplements & Drops' },
+      ar: { title: 'علبة أدوية كرتونية مع كتابة برايل للمكفوفين', description: 'مصنوعة من ورق كرتون صحي مخصص للصناعات الدوائية مع قص وطباعة بارزة دقيقة.', application: 'الأدوية والمكملات الغذائية والمستحضرات الطبية' }
     }
   },
   {

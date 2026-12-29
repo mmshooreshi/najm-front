@@ -1,13 +1,63 @@
 // server/api/posts/index.get.ts
-import { defineEventHandler, getQuery } from 'h3'
+import { defineEventHandler, getQuery, getCookie } from 'h3'
 
 let postsCache: { items: any[]; expiresAt: number } | null = null
 const POSTS_CACHE_TTL_MS = 30_000
+
+export function invalidatePostsCache() {
+  postsCache = null
+}
+
+const DEFAULT_FALLBACK_POSTS = [
+  {
+    id: 'art-inboard-vs-greyboard',
+    slug: 'inboard-vs-greyboard-packaging',
+    title: 'مقایسه جامع مقوای ایندربرد و پشت طوسی در بسته‌بندی دارویی و بهداشتی',
+    excerpt: 'کدام مقوا برای بسته‌بندی محصولات شما مناسب‌تر است؟ بررسی تفاوت‌های بهداشتی، گرماژ، سفتی و رفتار مقوا در برابر رطوبت و تیغ دایکات.',
+    content: '',
+    category: 'materials',
+    categoryLabel: 'متریال و مقوا',
+    image: '/videos/09.webp',
+    date: '۲۵ اردیبهشت ۱۴۰۴',
+    readTime: '۶ دقیقه',
+    published: true,
+    author: 'مهندسی متریال نجم'
+  },
+  {
+    id: 'art-luxury-hardbox',
+    slug: 'luxury-hardbox-finishing-guide',
+    title: 'راهنمای انتخاب سلفون مخملی، یووی موضعی و طلاکوب در ساخت هاردباکس',
+    excerpt: 'چگونه با ترکیب جلوه‌های ویژه پس از چاپ، ارزش ادراک‌شده برند را ارتقا دهیم؟ نکات کلیدی برای جلوگیری از خطای هم‌پوشانی طلا و سلفون.',
+    content: '',
+    category: 'finishing',
+    categoryLabel: 'تکنیک‌های چاپ',
+    image: '/videos/01.webp',
+    date: '۱۸ اردیبهشت ۱۴۰۴',
+    readTime: '۸ دقیقه',
+    published: true,
+    author: 'تیم تحقیق و توسعه'
+  },
+  {
+    id: 'art-offset-vs-digital',
+    slug: 'offset-vs-digital-printing-guide',
+    title: 'تفاوت چاپ افست ورقی و چاپ دیجیتال در تیراژهای صنعتی و تجاری',
+    excerpt: 'تحلیل دقیق نقطه سربی (Break-even Point) اقتصادی در انتخاب میان افست و دیجیتال بر اساس تیراژ، سرعت، ثبات رنگ و سایز فرم.',
+    content: '',
+    category: 'finishing',
+    categoryLabel: 'تکنیک‌های چاپ',
+    image: '/images/sections/printing/Free_Stationery_Mockup_psd-960x640.jpg',
+    date: '۱۰ اردیبهشت ۱۴۰۴',
+    readTime: '۵ دقیقه',
+    published: true,
+    author: 'سرپرست خطوط افست'
+  }
+]
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const category = query.category as string | undefined
   const search = query.search as string | undefined
+  const includeDrafts = query.includeDrafts === '1' && Boolean(getCookie(event, 'pb_admin'))
 
   const runtimeConfig = useRuntimeConfig()
   const pbUrl = (runtimeConfig.public?.pbUrl || process.env.PB_URL || 'http://188.212.98.234:8090').replace(/\/+$/, '')
@@ -49,9 +99,15 @@ export default defineEventHandler(async (event) => {
               author: 'تیم فنی چاپ نجم'
             }
           })
-          .filter((i: any) => i.published !== false && !/^(test|sample|demo)\b/i.test(i.title || '') && !/آزمایشی/.test(i.title || ''))
-        postsCache = { items: baseItems, expiresAt: Date.now() + POSTS_CACHE_TTL_MS }
+          .filter((i: any) => (includeDrafts || i.published !== false) && !/^(test|sample|demo)\b/i.test(i.title || '') && !/آزمایشی/.test(i.title || ''))
+        if (!includeDrafts) {
+          postsCache = { items: baseItems, expiresAt: Date.now() + POSTS_CACHE_TTL_MS }
+        }
       }
+    }
+
+    if (!baseItems || baseItems.length === 0) {
+      baseItems = DEFAULT_FALLBACK_POSTS
     }
 
     if (baseItems && baseItems.length > 0) {

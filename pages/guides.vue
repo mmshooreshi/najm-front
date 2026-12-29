@@ -83,7 +83,8 @@
               {{ tr('مطالعه مقاله', 'Read Guide', 'قراءة الدليل') }}
             </NuxtLink>
             <a
-              :href="guide.pdfUrl || '#'"
+              v-if="guide.pdfUrl && guide.pdfUrl !== '#'"
+              :href="guide.pdfUrl"
               download
               class="px-5 py-2.5 rounded-xl bg-najmgreen text-white hover:bg-emerald-700 text-xs font-bold text-center flex items-center justify-center gap-1 transition flex-1 sm:w-full shadow-xs whitespace-nowrap font-d4 cursor-pointer"
             >

@@ -109,6 +109,7 @@ import { useRoute } from 'vue-router'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
+import { useAppSeo } from '~/composables/useAppSeo'
 
 definePageMeta({
   layout: 'default'
@@ -159,5 +160,12 @@ const industry = computed(() => {
     ...(ui.value || {}),
     title: ui.value?.title || slug.value.replace(/-/g, ' ') || fallbackIndustry.title
   }
+})
+
+useAppSeo({
+  title: computed(() => industry.value.title),
+  description: computed(() => industry.value.description),
+  type: 'website',
+  slug: computed(() => `products/industries/${slug.value}`)
 })
 </script>

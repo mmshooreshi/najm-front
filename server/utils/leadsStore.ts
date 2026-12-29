@@ -37,7 +37,9 @@ const STAFF_SHORT_NAMES: Record<string, string> = {
   rahmani: 'آقای رحمانی',
   chahi: 'مهندس چاهی',
   hasanpour: 'خانم حسن‌پور',
-  masoud: 'مسعود درویش‌توانگر'
+  masoud: 'مسعود درویش‌توانگر',
+  shooreshi: 'محمدمهدی شورشی',
+  'h.safari': 'هومن صفری'
 }
 
 export function getStaffDisplayName(id?: string | null): string {
@@ -102,9 +104,22 @@ export function normalizeLeads(leads: any[]): any[] {
     const handoffHistory = Array.isArray(l.handoffHistory) ? l.handoffHistory : []
     const reviewedBy = Array.isArray(l.reviewedBy) ? l.reviewedBy : []
 
+    const assignedToIds = Array.isArray(l.assignedToIds) && l.assignedToIds.length
+      ? l.assignedToIds
+      : [assignedTo]
+    const finance = l.finance && typeof l.finance === 'object'
+      ? {
+          active: Boolean(l.finance.active),
+          status: l.finance.status || 'none',
+          totalAmount: typeof l.finance.totalAmount === 'number' ? l.finance.totalAmount : null,
+          deposit: l.finance.deposit && typeof l.finance.deposit === 'object' ? l.finance.deposit : null,
+          payments: Array.isArray(l.finance.payments) ? l.finance.payments : []
+        }
+      : { active: l.status === 'order_confirmed' || l.status === 'completed', status: 'none', totalAmount: null, deposit: null, payments: [] }
+
     return {
       ...l,
-      status: l.status || 'new',
+      status: l.status === 'completed' ? 'order_confirmed' : (l.status || 'new'),
       created: createdDate || 'امروز',
       createdAt,
       createdTime,
@@ -116,6 +131,16 @@ export function normalizeLeads(leads: any[]): any[] {
       lastSmsAt: l.lastSmsAt || null,
       assignedTo,
       assignedToName,
+      assignedToIds,
+      jobType: l.jobType || null,
+      orderTakerId: l.orderTakerId || l.createdBy || null,
+      orderTakerName: l.orderTakerName || l.createdByName || '',
+      deliveryAssigneeId: l.deliveryAssigneeId || null,
+      deliveryAssigneeName: l.deliveryAssigneeName || '',
+      followUpDate: l.followUpDate || null,
+      cancelReason: l.cancelReason || '',
+      finance,
+      auditLog: Array.isArray(l.auditLog) ? l.auditLog : [],
       stage: l.stage || (mockup ? 'triage' : 'sales'),
       handoffHistory,
       reviewedBy

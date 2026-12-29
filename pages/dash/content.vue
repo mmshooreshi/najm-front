@@ -9,7 +9,7 @@
       </div>
 
       <NuxtLink
-        :to="`/${activePage.slug === 'home' ? '' : activePage.slug}?edit=true`"
+        :to="`${slugToPublicPath(activePage.slug)}?edit=true`"
         target="_blank"
         class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition cursor-pointer self-start"
       >
@@ -118,7 +118,7 @@
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-400">
               <span>پیش‌نمایش زنده در نتایج گوگل (SERP Preview)</span>
-              <span class="font-mono truncate max-w-full" dir="ltr">https://chapenajm.com{{ activeLang === 'fa' ? '' : `/${activeLang}` }}{{ activeSlug === 'home' ? '' : `/${activeSlug}` }}</span>
+              <span class="font-mono truncate max-w-full" dir="ltr">https://chapenajm.com{{ activeLang === 'fa' ? '' : `/${activeLang}` }}{{ slugToPublicPath(activeSlug) === '/' ? '' : slugToPublicPath(activeSlug) }}</span>
             </div>
             <div class="text-base font-bold text-[#1a0dab] leading-snug truncate" :dir="activeLang === 'en' ? 'ltr' : 'rtl'">
               {{ getField('seo.title') || activePage.title + ' | مجتمع چاپ و بسته‌بندی نجم' }}
@@ -453,6 +453,15 @@ const seoScore = computed(() => {
   return Math.round((passed / seoChecklist.value.length) * 100)
 })
 
+function slugToPublicPath(slug: string): string {
+  const customMap: Record<string, string> = {
+    home: '/',
+    'services-box-mockup': '/services/box-mockup',
+    'products-packaging-boxes': '/products/packaging/boxes'
+  }
+  return customMap[slug] || `/${slug}`
+}
+
 function getFieldGroup(key: string): string {
   const root = key.split('.')[0]
   const map: Record<string, string> = {
@@ -463,10 +472,24 @@ function getFieldGroup(key: string): string {
     sceneFacilities: 'امکانات و تجهیزات',
     accordion: 'مراحل کار (آکاردئون)',
     faq: 'پرسش‌های متداول',
+    faqs: 'پرسش‌های متداول',
     headerNav: 'منوی بالای سایت',
     phones: 'شماره‌های تماس',
     team: 'فهرست مدیران و مسئولان',
-    hours: 'ساعات کاری'
+    hours: 'ساعات کاری',
+    eyebrow: 'برچسب بالای تیتر',
+    heroTitle: 'تیتر اصلی صفحه',
+    intro: 'متن معرفی',
+    turnaround: 'زمان‌بندی و شرایط',
+    efluteNote: 'یادداشت فنی ایفلوت',
+    ctaLabel: 'متن دکمه اقدام',
+    whyTitle: 'عنوان مزایا',
+    whyItems: 'موارد مزایا',
+    caseTitle: 'عنوان نمونه واقعی',
+    caseBody: 'توضیح نمونه واقعی',
+    whiteDisclaimer: 'توضیح ماکت سفید',
+    stepsTitle: 'عنوان مراحل',
+    steps: 'مراحل انجام کار'
   }
   return map[root] || root
 }
@@ -492,7 +515,7 @@ const filteredContentFields = computed(() => {
 })
 
 const pageAnalytics = computed(() => {
-  const targetUrl = activeSlug.value === 'home' ? '/' : `/${activeSlug.value}`
+  const targetUrl = slugToPublicPath(activeSlug.value)
   const list = trafficData.value?.page_interactions || []
   const found = list.find((p: any) => p.url === targetUrl || p.url === `${targetUrl}/`)
   const views = found?.views || 0

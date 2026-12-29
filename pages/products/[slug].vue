@@ -155,6 +155,14 @@ const matchedProduct = computed(() => {
   return items.find((p: any) => p.slug === slug.value || p.id === slug.value)
 })
 
+if (!matchedProduct.value && slug.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Product Not Found',
+    fatal: true
+  })
+}
+
 const currentProduct = computed(() => {
   if (matchedProduct.value) {
     const p = matchedProduct.value

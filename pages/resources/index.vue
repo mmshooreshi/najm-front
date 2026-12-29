@@ -124,13 +124,6 @@ const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const { ui, allUi } = usePageUI('resources')
 useAdminEditable('resources', allUi)
 
-useAppSeo({
-  title: computed(() => localizedHeader.value.title),
-  description: computed(() => localizedHeader.value.description),
-  type: 'resource',
-  slug: 'resources'
-})
-
 const { data: resourcesData, pending: loading } = await useAsyncData(
   'resources-index',
   () => $fetch<any>('/api/resources'),
@@ -165,6 +158,13 @@ const localizedHeader = computed(() => {
     title: ui.value?.title || 'کاتالوگ‌ها، قالب‌های تیغ و راهنماهای طراحی',
     description: ui.value?.description || 'تمامی فایل‌های مورد نیاز طراحان، مدیران محصول و تولید، شامل استانداردهای رنگ، قالب‌های تیغ و کاتالوگ‌های جامع محصولات به صورت مستقیم قابل دانلود است.'
   }
+})
+
+useAppSeo({
+  title: computed(() => localizedHeader.value.title),
+  description: computed(() => localizedHeader.value.description),
+  type: 'resource',
+  slug: 'resources'
 })
 
 const categories = computed(() => {

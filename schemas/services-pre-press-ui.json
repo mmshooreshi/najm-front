@@ -1,0 +1,26 @@
+{
+  "fa": {
+    "hero": {
+      "eyebrow": "خدمات تخصصی پیش از چاپ",
+      "title": "خدمات پیش از چاپ",
+      "subtitle": "بررسی فایل، فرم‌بندی، تفکیک رنگ و آماده‌سازی دقیق زینک پیش از ورود به خط چاپ",
+      "description": "در واحد پیش از چاپ مجتمع نجم، فایل‌های ارسالی مشتریان از نظر رزولوشن، رنگ‌بندی CMYK، لبه‌های برش (Bleed)، خطوط تا و دایکات بررسی و برای چاپ دقیق افست آماده می‌شوند."
+    }
+  },
+  "en": {
+    "hero": {
+      "eyebrow": "Pre-Press Engineering",
+      "title": "Pre-Press Services",
+      "subtitle": "File preflight, imposition, color separation, and thermal plate preparation",
+      "description": "Our pre-press team verifies resolution, CMYK color profiles, bleed margins, and die-lines to ensure accurate offset printing results."
+    }
+  },
+  "ar": {
+    "hero": {
+      "eyebrow": "هندسة ما قبل الطباعة",
+      "title": "خدمات ما قبل الطباعة",
+      "subtitle": "فحص الملفات وتجهيز الفرمات وفصل الألوان وإعداد صفائح الزنك بدقة عالية",
+      "description": "يقوم قسم ما قبل الطباعة في مجمع نجم بفحص الدقة وألوان CMYK وهوامش القص وخطوط التكسير لضمان أفضل نتيجة طباعة."
+    }
+  }
+}

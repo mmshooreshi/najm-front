@@ -104,6 +104,7 @@ import { useRoute } from 'vue-router'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
+import { useAppSeo } from '~/composables/useAppSeo'
 
 definePageMeta({
   layout: 'default'
@@ -154,5 +155,12 @@ const appData = computed(() => {
     ...(ui.value || {}),
     title: ui.value?.title || slug.value.replace(/-/g, ' ') || fallbackApplication.title
   }
+})
+
+useAppSeo({
+  title: computed(() => appData.value.title),
+  description: computed(() => appData.value.description),
+  type: 'website',
+  slug: computed(() => `products/applications/${slug.value}`)
 })
 </script>

@@ -54,7 +54,14 @@ export default defineEventHandler(async (event) => {
   }
 
   const savedLead = await createLead(payload)
-  await notifyNewLead(savedLead).catch(() => {})
+  try {
+    const botResult = await notifyNewLead(savedLead)
+    if (!botResult?.ok) {
+      console.warn('[consultation/submit] notifyNewLead did not deliver:', JSON.stringify(botResult?.results || []))
+    }
+  } catch (err) {
+    console.error('[consultation/submit] notifyNewLead failed:', err)
+  }
 
   return {
     ok: true,

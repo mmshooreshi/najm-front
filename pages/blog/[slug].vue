@@ -130,6 +130,12 @@ const pageSlug = computed(() => `blog-${slug.value}`)
 const { ui, allUi } = usePageUI(pageSlug.value)
 useAdminEditable(pageSlug.value, allUi)
 
+const { data: postsRes } = await useFetch<any>('/api/posts', { key: `blog-post-${slug.value}` })
+const remoteMatchedPost = computed(() => {
+  const items = postsRes.value?.items || []
+  return items.find((p: any) => p.slug === slug.value || p.id === slug.value) || null
+})
+
 const fallbackPost = {
   title: 'مقایسه جامع مقوای ایندربرد و پشت طوسی در بسته‌بندی دارویی و بهداشتی',
   excerpt: 'بررسی تفاوت‌های بهداشتی، گرماژ، سفتی و رفتار مقوا در برابر رطوبت و تیغ دایکات در خطوط بسته‌بندی تمام‌اتوماتیک.',
@@ -140,9 +146,27 @@ const fallbackPost = {
   author: 'واحد مهندسی متریال نجم'
 }
 
+const KNOWN_FALLBACK_SLUGS = new Set(['inboard-vs-greyboard-packaging'])
+
+const hasRealPost = computed(() => {
+  if (remoteMatchedPost.value) return true
+  if (ui.value && ui.value.title && String(ui.value.title).trim().length > 0) return true
+  return KNOWN_FALLBACK_SLUGS.has(slug.value)
+})
+
+if (!hasRealPost.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Article Not Found',
+    fatal: true
+  })
+}
+
 const currentPost = computed(() => {
+  const remote = remoteMatchedPost.value || {}
   return {
     ...fallbackPost,
+    ...remote,
     ...(ui.value || {})
   }
 })

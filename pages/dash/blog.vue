@@ -442,7 +442,7 @@ async function loadData() {
   if (!blogHydrated.value) loading.value = true
   try {
     const [postsRes, mediaRes]: any = await Promise.all([
-      $fetch('/api/posts').catch(() => ({ items: [] })),
+      $fetch('/api/posts?includeDrafts=1').catch(() => ({ items: [] })),
       $fetch('/api/admin/media').catch(() => ({ items: [] }))
     ])
     if (postsRes?.items) articles.value = postsRes.items

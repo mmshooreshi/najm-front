@@ -357,14 +357,29 @@ const fallbackPrintingByLang: Record<string, Omit<PrintingPreset, 'name' | 'badg
   }
 }
 
+const PRINTING_SLUG_ALIASES: Record<string, string> = {
+  catalogs: 'brochures-catalogs'
+}
+
+const resolvedSlug = computed(() => PRINTING_SLUG_ALIASES[slug.value] || slug.value)
+
+if (!printingTitlesByLang.FA[resolvedSlug.value]) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Printing Product Not Found',
+    fatal: true
+  })
+}
+
 const product = computed(() => {
   const lang = (language.value || 'FA').toUpperCase()
   const base = fallbackPrintingByLang[lang] || fallbackPrintingByLang.FA
-  const titleEntry = printingTitlesByLang[lang]?.[slug.value]
-    || printingTitlesByLang.FA[slug.value]
+  const targetSlug = resolvedSlug.value
+  const titleEntry = printingTitlesByLang[lang]?.[targetSlug]
+    || printingTitlesByLang.FA[targetSlug]
     || printingTitlesByLang[lang]?.letterhead
     || printingTitlesByLang.FA.letterhead
-  const media = printingMediaBySlug[slug.value] || printingMediaBySlug.letterhead
+  const media = printingMediaBySlug[targetSlug] || printingMediaBySlug.letterhead
   const remote = language.value === 'FA' && ui.value ? ui.value : {}
 
   return {

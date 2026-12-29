@@ -66,7 +66,7 @@ export interface BotGatewayConfig {
   templates: BotPresetTemplate[]
 }
 
-const PB_SERVER_URL = process.env.PB_URL || 'http://188.212.98.234:8090'
+const PB_SERVER_URL = process.env.PB_URL || 'http://65.108.80.205:8090'
 const PB_SUPERUSER_TOKEN =
   process.env.PB_SUPERUSER_TOKEN ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
@@ -283,6 +283,15 @@ export async function writeBotConfigAsync(cfg: Partial<BotGatewayConfig>): Promi
         body: { uiData: next, title: 'Bot Gateway Config' },
         timeout: 4000
       })
+      for (const dup of (res?.items || []).slice(1)) {
+        if (dup?.id) {
+          await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${dup.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: PB_SUPERUSER_TOKEN },
+            timeout: 3000
+          }).catch(() => {})
+        }
+      }
     } else {
       await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
         method: 'POST',

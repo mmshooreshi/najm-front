@@ -77,13 +77,6 @@ definePageMeta({
 const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
-useAppSeo({
-  title: computed(() => localizedHeader.value.title),
-  description: computed(() => localizedHeader.value.description),
-  type: 'website',
-  slug: 'products/applications'
-})
-
 const activeLang = computed(() => {
   const l = (language.value || 'fa').toLowerCase()
   return (l === 'en' || l === 'ar' ? l : 'fa') as 'fa' | 'en' | 'ar'
@@ -109,6 +102,13 @@ const localizedHeader = computed(() => {
     title: 'مجموعه‌های یکپارچه چاپ، بسته‌بندی و هویت بصری',
     description: 'پکیج‌های مهندسی‌شده شامل جعبه‌های محصول، ساک‌های خرید، فولدر و هدایای تبلیغاتی برای رویدادها و توسعه بازار.'
   }
+})
+
+useAppSeo({
+  title: computed(() => localizedHeader.value.title),
+  description: computed(() => localizedHeader.value.description),
+  type: 'website',
+  slug: 'products/applications'
 })
 
 const applicationsList = computed(() => {

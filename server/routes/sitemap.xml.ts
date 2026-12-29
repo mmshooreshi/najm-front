@@ -8,7 +8,7 @@ interface SitemapRoute {
   lastmod?: string
 }
 
-const routes: SitemapRoute[] = [
+export const sitemapRoutes: SitemapRoute[] = [
   {
     "path": "",
     "priority": "1.0",
@@ -76,13 +76,28 @@ const routes: SitemapRoute[] = [
     "changefreq": "weekly"
   },
   {
+    "path": "/products/packaging/hard-box",
+    "priority": "0.85",
+    "changefreq": "weekly"
+  },
+  {
+    "path": "/products/packaging/shopping-bags",
+    "priority": "0.85",
+    "changefreq": "weekly"
+  },
+  {
     "path": "/products/printing",
     "priority": "0.9",
     "changefreq": "weekly"
   },
   {
-    "path": "/products/printing/catalogs",
+    "path": "/products/printing/brochures-catalogs",
     "priority": "0.85",
+    "changefreq": "weekly"
+  },
+  {
+    "path": "/products/printing/folders",
+    "priority": "0.8",
     "changefreq": "weekly"
   },
   {
@@ -229,11 +244,6 @@ const routes: SitemapRoute[] = [
     "path": "/news/tehran-pack-print-expo-2026",
     "priority": "0.75",
     "changefreq": "monthly"
-  },
-  {
-    "path": "/news/heidelberg-new-press-installation",
-    "priority": "0.75",
-    "changefreq": "monthly"
   }
 ]
 
@@ -253,7 +263,7 @@ export default defineEventHandler((event) => {
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
   xml += '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 
-  for (const r of routes) {
+  for (const r of sitemapRoutes) {
     const cleanPath = r.path
     const faUrl = `${baseUrl}${cleanPath}`
     const enUrl = `${baseUrl}/en${cleanPath}`

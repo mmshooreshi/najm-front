@@ -79,8 +79,8 @@
                 <div class="text-xs text-gray-500 break-words" v-editable="'metrics.0.label'">{{ ui?.metrics?.[0]?.label || 'تجربهٔ مدیران' }}</div>
               </div>
               <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
-                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.1.value'">{{ ui?.metrics?.[1]?.value || '+۱۵M' }}</div>
-                <div class="text-xs text-gray-500 break-words" v-editable="'metrics.1.label'">{{ ui?.metrics?.[1]?.label || 'تیراژ سالانه' }}</div>
+                <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.1.value'">{{ ui?.metrics?.[1]?.value || 'چاپ و بسته‌بندی' }}</div>
+                <div class="text-xs text-gray-500 break-words" v-editable="'metrics.1.label'">{{ ui?.metrics?.[1]?.label || 'خدمات یکپارچه زیر یک سقف' }}</div>
               </div>
               <div class="flex sm:block items-center justify-between sm:space-y-1 px-4 py-2.5 sm:p-0 rounded-2xl bg-white/80 sm:bg-transparent border sm:border-0 border-gray-100">
                 <div class="text-base sm:text-2xl lg:text-3xl font-extrabold text-najmgreen text-d4 break-words" v-editable="'metrics.2.value'">{{ ui?.metrics?.[2]?.value || 'کنترل رنگ' }}</div>

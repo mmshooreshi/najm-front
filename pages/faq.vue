@@ -78,10 +78,10 @@
       <div class="bg-white rounded-3xl p-6 sm:p-10 border border-najmborder/40 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-center sm:text-right">
         <div class="space-y-1">
           <h3 class="text-sm sm:text-base font-bold text-gray-900 text-d4 break-words" v-editable="'supportCtaTitle'">
-            {{ ui?.supportCtaTitle || 'پاسخ سوال خود را نیافتید؟' }}
+            {{ ui?.supportCtaTitle || tr('پاسخ سوال خود را نیافتید؟', "Couldn't find your answer?", 'لم تجد إجابة عن سؤالك؟') }}
           </h3>
           <p class="text-xs text-gray-500 break-words" v-editable="'supportCtaDesc'">
-            {{ ui?.supportCtaDesc || 'کارشناسان فنی مجتمع چاپ نجم در تمامی روزهای کاری آماده پاسخگویی به شما هستند.' }}
+            {{ ui?.supportCtaDesc || tr('کارشناسان فنی مجتمع چاپ نجم در تمامی روزهای کاری آماده پاسخگویی به شما هستند.', 'Our technical team is ready to help during all working days.', 'فريقنا الفني جاهز للإجابة عن استفساراتكم خلال أيام العمل الرسمية.') }}
           </p>
         </div>
         <NuxtLink
@@ -133,7 +133,7 @@ const faqsList = computed(() => ui.value?.faqs || [
     id: 1,
     category: 'ordering',
     question: 'حداقل تیراژ سفارش برای جعبه‌های مقوایی و هاردباکس چقدر است؟',
-    answer: 'برای جعبه‌های مقوایی افست (ایندربرد و پشت طوسی)، حداقل تیراژ اقتصادی ۱,۰۰۰ عدد و برای هاردباکس‌های سخت دست‌ساز و اتوماتیک حداقل تیراژ ۵۰۰ عدد می‌باشد.'
+    answer: 'حداقل تیراژ نداریم؛ هرچه تیراژ بالاتر باشد، قیمت هر عدد کمتر می‌شود.'
   },
   {
     id: 2,

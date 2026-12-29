@@ -1,5 +1,6 @@
 // server/api/admin/blog/save.post.ts
 import { defineEventHandler, readBody, getCookie, createError } from 'h3'
+import { invalidatePostsCache } from '../../posts/index.get'
 
 const PB_SERVER_URL = process.env.PB_URL || 'http://188.212.98.234:8090'
 const PB_SUPERUSER_TOKEN =
@@ -40,6 +41,7 @@ export default defineEventHandler(async (event) => {
       body: pbPayload,
       timeout: 8000
     })
+    invalidatePostsCache()
     return { success: true, item: res }
   }
 
@@ -49,5 +51,6 @@ export default defineEventHandler(async (event) => {
     body: pbPayload,
     timeout: 8000
   })
+  invalidatePostsCache()
   return { success: true, item: res }
 })

@@ -1,5 +1,6 @@
 // server/api/admin/blog/delete.post.ts
 import { defineEventHandler, readBody, createError } from 'h3'
+import { invalidatePostsCache } from '../../posts/index.get'
 
 const PB_SERVER_URL = process.env.PB_URL || 'http://188.212.98.234:8090'
 const PB_SUPERUSER_TOKEN = process.env.PB_SUPERUSER_TOKEN || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
@@ -21,6 +22,7 @@ export default defineEventHandler(async (event) => {
         body: { status: 'archived' },
         timeout: 6000
       })
+      invalidatePostsCache()
       return { success: true, action: 'archived', item: res }
     } else {
       // Hard delete
@@ -29,6 +31,7 @@ export default defineEventHandler(async (event) => {
         headers: { Authorization: PB_SUPERUSER_TOKEN },
         timeout: 6000
       })
+      invalidatePostsCache()
       return { success: true, action: 'deleted', id }
     }
   } catch (err: any) {

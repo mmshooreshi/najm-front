@@ -16,7 +16,7 @@ const initialSeedResources = [
     fileFormat: 'PDF',
     fileSize: '14.2 MB',
     icon: 'mdi:book-open-page-variant-outline',
-    downloadUrl: '/images/sections/footer/trust.png',
+    downloadUrl: '',
     order: 1,
     locales: {
       fa: {
@@ -47,7 +47,7 @@ const initialSeedResources = [
     fileFormat: 'PDF',
     fileSize: '18.5 MB',
     icon: 'mdi:package-variant-closed',
-    downloadUrl: '/videos/01.webp',
+    downloadUrl: '',
     order: 2,
     locales: {
       fa: {
@@ -78,7 +78,7 @@ const initialSeedResources = [
     fileFormat: 'PDF',
     fileSize: '3.8 MB',
     icon: 'mdi:palette-swatch-outline',
-    downloadUrl: '/videos/07.webp',
+    downloadUrl: '/downloads/cmyk-color-guide-najm.pdf',
     order: 3,
     locales: {
       fa: {
@@ -109,7 +109,7 @@ const initialSeedResources = [
     fileFormat: 'PDF',
     fileSize: '2.1 MB',
     icon: 'mdi:ruler-square',
-    downloadUrl: '/videos/09.webp',
+    downloadUrl: '',
     order: 4,
     locales: {
       fa: {
@@ -140,7 +140,7 @@ const initialSeedResources = [
     fileFormat: 'AI / PDF',
     fileSize: '5.4 MB',
     icon: 'mdi:vector-square',
-    downloadUrl: '/images/products/1.png',
+    downloadUrl: '',
     order: 5,
     locales: {
       fa: {
@@ -171,7 +171,7 @@ const initialSeedResources = [
     fileFormat: 'AI / PDF',
     fileSize: '6.1 MB',
     icon: 'mdi:cube-outline',
-    downloadUrl: '/images/products/2.png',
+    downloadUrl: '',
     order: 6,
     locales: {
       fa: {

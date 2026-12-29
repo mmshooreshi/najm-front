@@ -77,13 +77,6 @@ definePageMeta({
 const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
-useAppSeo({
-  title: computed(() => localizedHeader.value.title),
-  description: computed(() => localizedHeader.value.description),
-  type: 'website',
-  slug: 'products/industries'
-})
-
 const activeLang = computed(() => {
   const l = (language.value || 'fa').toLowerCase()
   return (l === 'en' || l === 'ar' ? l : 'fa') as 'fa' | 'en' | 'ar'
@@ -109,6 +102,13 @@ const localizedHeader = computed(() => {
     title: 'بسته‌بندی و چاپ تخصصی برای صنایع پیشرو',
     description: 'مهندسی ساختار جعبه و کارتن با رعایت استانداردهای بهداشتی، خطوط پرکنی اتوماتیک و مقاومت فیزیکی بالا برای صنایع دارویی، غذایی، آرایشی و صادراتی.'
   }
+})
+
+useAppSeo({
+  title: computed(() => localizedHeader.value.title),
+  description: computed(() => localizedHeader.value.description),
+  type: 'website',
+  slug: 'products/industries'
 })
 
 const industriesList = computed(() => {

@@ -59,7 +59,7 @@ export const DASH_ROLES: Record<DashRoleId, DashRoleProfile> = {
     description: 'آمار بازدید و ترافیک، مقالات وبلاگ، صفحات و لینک‌های سئو',
     defaultRoute: '/dash/traffic',
     canVisualEdit: true,
-    allowedRoutes: ['/dash', '/dash/mail', '/dash/traffic', '/dash/blog', '/dash/content', '/dash/links']
+    allowedRoutes: ['/dash', '/dash/requests', '/dash/mail', '/dash/traffic', '/dash/blog', '/dash/content', '/dash/links']
   },
   design: {
     id: 'design',
@@ -99,14 +99,14 @@ export const NAJM_STAFF_DIRECTORY: DashStaffMember[] = [
   { id: 'masoud', name: 'مسعود درویش‌توانگر', title: 'مدیریت چاپخانه', role: 'owner', phone: '۰۹۱۲۶۱۳۹۳۷۴' },
   { id: 'shooreshi', name: 'محمدمهدی شورشی', title: 'مدیریت کل و توسعه', role: 'owner', phone: 'تلفن ثابت' },
   { id: 'h.safari', name: 'هومن صفری', title: 'مدیریت کل', role: 'owner', phone: 'تلفن ثابت' },
-  { id: 'saeed-dt', name: 'سعید درویش‌توانگر', title: 'مدیر تولید', role: 'production', phone: 'تلفن ثابت' },
+  { id: 'saeed-dt', name: 'سعید درویش‌توانگر', title: 'مدیر مجتمع', role: 'production', phone: '۰۹۱۲۵۹۶۰۰۲۹' },
   { id: 'chahi', name: 'مهندس چاهی', title: 'مدیر فنی', role: 'production', phone: 'تلفن ثابت' },
   { id: 'vojdani', name: 'سعید وجدانی', title: 'مدیر اجرایی', role: 'marketing', phone: '۰۹۱۲۵۳۰۸۷۶۹' },
   { id: 'rahmanpour', name: 'آقای رحمان‌پور', title: 'مدیر سفارشات', role: 'sales', phone: '۰۹۳۳۳۲۰۴۲۰۳' },
   { id: 'piri', name: 'خانم پیری', title: 'هماهنگی سفارش مشتری و تحویل به سالن چاپ', role: 'sales', phone: 'تلفن ثابت' },
   { id: 'keleidary', name: 'خانم کلیدری', title: 'مسئول واحد طراحی و اصلاح فایل‌های مشتری', role: 'design', phone: 'تلفن ثابت' },
   { id: 'rahmani', name: 'آقای رحمانی', title: 'ناظر چاپ و مدیر پساچاپ', role: 'production', phone: 'تلفن ثابت' },
-  { id: 'berahmandpour', name: 'آقای برهمندپور', title: 'ساخت ماکت و صحافی', role: 'production', phone: '۰۹۳۵۸۹۴۱۳۳۵' },
+  { id: 'berahmandpour', name: 'آقای برهمندپور', title: 'ساخت ماکت و صحافی', role: 'production', phone: 'تلفن ثابت' },
   { id: 'hasanpour', name: 'خانم حسن‌پور', title: 'مسئول امور مالی', role: 'finance', phone: 'تلفن ثابت' }
 ]
 

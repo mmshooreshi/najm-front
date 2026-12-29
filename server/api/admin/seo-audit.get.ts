@@ -1,5 +1,6 @@
 // server/api/admin/seo-audit.get.ts
 import { defineEventHandler } from 'h3'
+import { sitemapRoutes } from '../../routes/sitemap.xml'
 import { requireBackupAuth, pbAdminFetch } from '~/server/utils/backupClient'
 
 const PUBLIC_CONTENT_SLUGS = new Set([
@@ -72,7 +73,7 @@ export default defineEventHandler(async (event) => {
       trilingualCount,
       productsCount: productsRes?.totalItems ?? (productsRes?.items?.length || 0),
       blogCount: blogRes?.totalItems ?? (blogRes?.items?.length || 0),
-      sitemapUrls: 144,
+      sitemapUrls: sitemapRoutes.length * 3,
       robotsHealthy: true,
       schemaTypes: ['Organization', 'LocalBusiness', 'WebSite', 'Product', 'Service', 'Article', 'FAQPage']
     },

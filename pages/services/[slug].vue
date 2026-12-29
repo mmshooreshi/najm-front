@@ -293,7 +293,8 @@ const { language, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const fallbackServiceTitlesFa: Record<string, string> = {
-  'design-and-layout': 'طراحی، ماکت‌سازی و فرم‌بندی',
+  'pre-press': 'خدمات پیش از چاپ',
+  'design-and-layout': 'طراحی و فرم‌بندی فایل چاپ',
   'lithography-and-plates': 'لیتوگرافی و زینک حرارتی CTP',
   'printing-and-packaging': 'چاپ افست و چاپ بسته‌بندی',
   'finishing-services': 'خدمات تکمیلی، سلفون، طلاکوب و دایکات',
@@ -301,7 +302,8 @@ const fallbackServiceTitlesFa: Record<string, string> = {
 }
 
 const fallbackServiceTitlesEn: Record<string, string> = {
-  'design-and-layout': 'Design, Prototyping & Layout',
+  'pre-press': 'Pre-Press Services',
+  'design-and-layout': 'Design & Print Layout',
   'lithography-and-plates': 'CTP Lithography & Laser Plates',
   'printing-and-packaging': 'Offset Printing & Packaging',
   'finishing-services': 'Post-Press, Foiling, Lamination & Die-Cutting',
@@ -309,7 +311,8 @@ const fallbackServiceTitlesEn: Record<string, string> = {
 }
 
 const fallbackServiceTitlesAr: Record<string, string> = {
-  'design-and-layout': 'التصميم وهندسة الهياكل',
+  'pre-press': 'خدمات ما قبل الطباعة',
+  'design-and-layout': 'التصميم وتنسيق ملفات الطباعة',
   'lithography-and-plates': 'الليثوغرافيا الرقمية وصفائح CTP',
   'printing-and-packaging': 'طباعة الأوفست والتغليف',
   'finishing-services': 'خدمات ما بعد الطباعة والسلفنة والتذهيب',
@@ -331,7 +334,7 @@ const hero = computed(() => {
     eyebrow: isEn ? 'Najm Technical Printing & Packaging' : (isAr ? 'خدمات مطبعة وتغليف نجم' : 'خدمات تخصصی چاپ و بسته‌بندی نجم'),
     title: fallbackTitle.value,
     subtitle: isEn ? 'Industrial excellence with advanced Heidelberg presses & converting lines' : (isAr ? 'جودة صناعية فائقة مع أحدث ماكينات هايدلبرغ' : 'بالاترین کیفیت تولید با خطوط مدرن هایدلبرگ و تجهیزات پس از چاپ'),
-    description: isEn ? 'Comprehensive pre-press, offset printing and luxury post-press finishing executed to ISO color standards.' : (isAr ? 'خدمات شاملة لما قبل الطباعة والأوفست والتشطيب وفق المعايير العالمية.' : 'ارائه کلیه خدمات پیش از چاپ، چاپ و پس از چاپ با رعایت استانداردهای کیفی بین‌المللی و دقت میکرونی.'),
+    description: isEn ? 'Comprehensive pre-press, offset printing and post-press finishing with consistent quality control.' : (isAr ? 'خدمات شاملة لما قبل الطباعة والأوفست والتشطيب وفق المعايير العالمية.' : 'ارائه کلیه خدمات پیش از چاپ، چاپ و پس از چاپ با رعایت استانداردهای کیفی بین‌المللی و دقت میکرونی.'),
     highlights: isEn ? ['Rapid Turnaround', 'Certified Color Stability', 'Free Technical Consulting'] : (isAr ? ['سرعة التسليم', 'ثبات لوني معتمد', 'استشارة فنية مجانية'] : ['سرعت در تحویل', 'تضمین ثبات رنگ', 'مشاوره فنی رایگان']),
     topImage: null,
     secondaryImage: null
