@@ -2261,6 +2261,13 @@ function markInteractionSeen(msg: any) {
     if (folderEntry) {
       folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
     }
+    syncSidebarUnread()
+    // Persist per-user read state on server (PocketBase for shared/system, JMAP for personal)
+    // so reading info@ NEVER marks it read for other admins, and NEVER resets on reload/other devices!
+    $fetch('/api/admin/mail/action', {
+      method: 'POST',
+      body: { mailbox: activeMailbox.value, id: msg.id, action: 'read' }
+    }).catch(() => {})
   }
 }
 
@@ -2409,19 +2416,17 @@ async function runMailAction(msg: any, action: 'read' | 'unread' | 'flag' | 'unf
 
   if (!silent) setMsgBusy(msg.id, action)
 
-  // Optimistic instant feedback (scoped per user locally for read/unread so shared mailboxes never interfere)
+  // Optimistic instant feedback + persist to server (PocketBase per-user for shared/system, JMAP for personal)
   if (action === 'read') {
     setLocalSeenState(activeMailbox.value, msg.id, true)
     if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
     msg.unread = false
-    if (!silent) setMsgBusy(msg.id, null)
-    return
+    syncSidebarUnread()
   } else if (action === 'unread') {
     setLocalSeenState(activeMailbox.value, msg.id, false)
     if (!msg.unread && folderEntry) folderEntry.unread = (folderEntry.unread || 0) + 1
     msg.unread = true
-    if (!silent) setMsgBusy(msg.id, null)
-    return
+    syncSidebarUnread()
   } else if (isMoveOrDelete) {
     if (msg.unread && folderEntry) folderEntry.unread = Math.max(0, (folderEntry.unread || 0) - 1)
     if (folderEntry) folderEntry.total = Math.max(0, (folderEntry.total || 0) - 1)

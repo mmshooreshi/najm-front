@@ -3,6 +3,7 @@ import type { H3Event } from 'h3'
 import { readProfileCookie } from '~/server/utils/adminAuth'
 import { readAdminDirectory } from '~/server/utils/adminStore'
 import { readMailConfigAsync, type MailSystemConfig } from '~/server/utils/mailClient'
+import { SHARED_MAILBOXES, SYSTEM_MAILBOXES } from '~/server/utils/mailReadState'
 
 export function resolveAllowedMailboxesForAdmin(
   adminEntry: {
@@ -16,35 +17,40 @@ export function resolveAllowedMailboxesForAdmin(
   session?: { isSuperAdmin?: boolean; role?: string | null; m?: Record<string, string[]> } | null
 ): string[] {
   const allowedSet = new Set<string>()
+  const isSuper =
+    Boolean(session?.isSuperAdmin) ||
+    Boolean(adminEntry?.isSuperAdmin) ||
+    session?.role === 'owner' ||
+    adminEntry?.role === 'owner'
 
-  // 1) Personal mailbox of the active admin
+  // 1) Personal mailbox: ONLY this admin's own mailbox (strict privacy — never exposed to others or super admins)
   const personal = (adminEntry?.mailboxAddress || '').trim().toLowerCase()
   if (personal) {
     allowedSet.add(personal)
   }
 
-  // 2) Shared sales/info mailboxes only for super admins or anyone explicitly granted access
+  // 2) Shared team mailboxes (info@, sales@): super admins OR explicitly granted / sales / requests view
   const hasRequestsPerm =
     Array.isArray(session?.m?.requests) ? session!.m!.requests.includes('view') : false
   const canSharedMail =
-    Boolean(session?.isSuperAdmin) ||
-    Boolean(adminEntry?.isSuperAdmin) ||
+    isSuper ||
     Boolean(adminEntry?.sharedMailAccess) ||
-    session?.role === 'owner' ||
     session?.role === 'sales' ||
-    adminEntry?.role === 'owner' ||
     adminEntry?.role === 'sales' ||
     hasRequestsPerm ||
     Boolean(adminEntry?.permissions?.modules?.requests?.view)
 
   if (canSharedMail) {
-    allowedSet.add('info@chapenajm.com')
-    allowedSet.add('sales@chapenajm.com')
+    for (const mb of SHARED_MAILBOXES) allowedSet.add(mb)
   }
 
-  // Fallback if admin had no personal mailbox and no shared access
-  if (allowedSet.size === 0 && cfg.primaryEmail) {
-    allowedSet.add(cfg.primaryEmail.trim().toLowerCase())
+  // 3) System mailboxes (noreply@, postmaster@): super admins ONLY
+  if (isSuper) {
+    for (const mb of SYSTEM_MAILBOXES) {
+      if ((cfg.mailboxes || []).some((m) => m.trim().toLowerCase() === mb)) {
+        allowedSet.add(mb)
+      }
+    }
   }
 
   return Array.from(allowedSet)
@@ -53,11 +59,13 @@ export function resolveAllowedMailboxesForAdmin(
 export async function getScopedMailContext(event: H3Event): Promise<{
   cfg: MailSystemConfig
   allowedMailboxes: string[]
+  adminKey: string
+  isSuperAdmin: boolean
 }> {
   const cfg = await readMailConfigAsync()
   const session = readProfileCookie(event)
   if (!session) {
-    return { cfg, allowedMailboxes: [] }
+    return { cfg, allowedMailboxes: [], adminKey: 'default', isSuperAdmin: false }
   }
 
   const dir = await readAdminDirectory().catch(() => ({ updatedAt: '', admins: [] }))
@@ -65,9 +73,15 @@ export async function getScopedMailContext(event: H3Event): Promise<{
   const adminEntry = dir.admins.find(
     (a) => a.id === session.id || a.email.trim().toLowerCase() === normEmail
   )
+  const isSuperAdmin = Boolean(
+    session.isSuperAdmin || adminEntry?.isSuperAdmin || session.role === 'owner' || adminEntry?.role === 'owner'
+  )
+  const adminKey = String(adminEntry?.email || session.email || session.id || 'default').trim().toLowerCase()
 
   return {
     cfg,
-    allowedMailboxes: resolveAllowedMailboxesForAdmin(adminEntry, cfg, session)
+    allowedMailboxes: resolveAllowedMailboxesForAdmin(adminEntry, cfg, session),
+    adminKey,
+    isSuperAdmin
   }
 }

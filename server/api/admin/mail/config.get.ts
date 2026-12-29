@@ -8,11 +8,12 @@ export default defineEventHandler(async (event) => {
   if (!token && !isDev) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
 
   const { cfg, allowedMailboxes } = await getScopedMailContext(event)
-  const visibleMailboxes = allowedMailboxes.length > 0 ? allowedMailboxes : cfg.mailboxes
+  // Strict isolation: NEVER fall back to cfg.mailboxes (prevents leaking other people's personal mailboxes)
+  const visibleMailboxes = allowedMailboxes
 
   const safeMailboxConfigs: Record<string, { hasPassword: boolean; displayName: string; signature: string }> = {}
   for (const [mb, ov] of Object.entries(cfg.mailboxConfigs || {})) {
-    if (visibleMailboxes.length > 0 && !visibleMailboxes.includes(mb.trim().toLowerCase())) continue
+    if (!visibleMailboxes.includes(mb.trim().toLowerCase())) continue
     safeMailboxConfigs[mb] = {
       hasPassword: Boolean(ov?.password),
       displayName: ov?.displayName || '',
@@ -23,7 +24,7 @@ export default defineEventHandler(async (event) => {
     ok: true,
     config: {
       ...cfg,
-      primaryEmail: visibleMailboxes[0] || cfg.primaryEmail,
+      primaryEmail: visibleMailboxes[0] || '',
       mailboxes: visibleMailboxes,
       hasPassword: Boolean(cfg.password),
       password: '',
