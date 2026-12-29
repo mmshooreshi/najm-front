@@ -68,7 +68,7 @@ const pillsEn: PillItem[] = [
   { label: 'Heidelberg 5-Color Offset', href: '/services/printing-and-packaging', title: 'High-precision industrial sheetfed offset printing' },
   { label: 'Foil Stamping & UV Varnishing', href: '/services/finishing-services', title: 'Hot foil, spot UV, and automated lamination' },
   { label: 'Industrial Machinery & Plant', href: '/facilities', title: 'Offset presses, converting lines and thermal CTP platesetters' },
-  { label: 'Free Prototyping & Consultation', href: '/consultation', title: 'Grammage selection and 48h physical dummy' },
+  { label: 'Consultation & Box Mockup', href: '/consultation', title: 'Structural box mockup and paperboard consultation' },
   { label: 'Vector Dielines & Resources', href: '/resources', title: 'Download vector dielines and technical print guides' },
   { label: 'Frequently Asked Questions', href: '/faq', title: 'MOQ, turnaround time, and artwork specifications' },
   { label: 'Technical Blog & Guides', href: '/blog', title: 'Packaging engineering and printing tutorials' },

@@ -238,12 +238,14 @@ export const sitemapRoutes: SitemapRoute[] = [
   {
     "path": "/blog/cardboard-box-production-price",
     "priority": "0.8",
-    "changefreq": "monthly"
+    "changefreq": "monthly",
+    "faOnly": true
   },
   {
     "path": "/blog/why-build-box-mockup-before-printing",
     "priority": "0.8",
-    "changefreq": "monthly"
+    "changefreq": "monthly",
+    "faOnly": true
   },
   {
     "path": "/news",
@@ -268,12 +270,24 @@ export default defineEventHandler((event) => {
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
   xml += '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 
-  for (const r of sitemapRoutes) {
+  for (const r of sitemapRoutes as Array<{ path: string; priority: string; changefreq: string; lastmod?: string; faOnly?: boolean }>) {
     const cleanPath = r.path
     const faUrl = `${baseUrl}${cleanPath}`
     const enUrl = `${baseUrl}/en${cleanPath}`
     const arUrl = `${baseUrl}/ar${cleanPath}`
     const lastmod = r.lastmod || defaultLastMod
+
+    if (r.faOnly) {
+      xml += '  <url>\n'
+      xml += `    <loc>${faUrl}</loc>\n`
+      xml += `    <xhtml:link rel="alternate" hreflang="fa" href="${faUrl}" />\n`
+      xml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${faUrl}" />\n`
+      xml += `    <lastmod>${lastmod}</lastmod>\n`
+      xml += `    <changefreq>${r.changefreq}</changefreq>\n`
+      xml += `    <priority>${r.priority}</priority>\n`
+      xml += '  </url>\n'
+      continue
+    }
 
     const alternates = `    <xhtml:link rel="alternate" hreflang="fa" href="${faUrl}" />\n` +
       `    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />\n` +

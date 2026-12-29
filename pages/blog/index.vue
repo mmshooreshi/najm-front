@@ -100,7 +100,7 @@ import { useDynamicPosts } from '~/composables/useDynamicData'
 import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
 
-const { isRTL, tr } = useLocale()
+const { language, isRTL, tr } = useLocale()
 
 definePageMeta({
   name: 'وبلاگ و مقالات آموزشی - چاپ نجم',
@@ -167,11 +167,23 @@ const fallbackPosts = [
   }
 ]
 
+const FA_ONLY_BLOG_SLUGS = new Set([
+  'cardboard-box-production-price',
+  'why-build-box-mockup-before-printing'
+])
+
 const postsList = computed(() => {
   const raw = ui.value?.posts?.length
     ? ui.value.posts
     : (remotePosts.value?.length ? remotePosts.value : fallbackPosts)
-  return raw.filter((p: any) => p && p.published !== false && !/^(test|sample|demo)\b/i.test(p.title || '') && !/آزمایشی/.test(p.title || ''))
+  const isNonFa = language.value === 'EN' || language.value === 'AR'
+  return raw.filter((p: any) =>
+    p &&
+    p.published !== false &&
+    !(isNonFa && FA_ONLY_BLOG_SLUGS.has(p.slug)) &&
+    !/^(test|sample|demo)\b/i.test(p.title || '') &&
+    !/آزمایشی/.test(p.title || '')
+  )
 })
 
 const filteredPosts = computed(() => {

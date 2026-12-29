@@ -13,6 +13,7 @@ export interface SeoOptions {
   type?: 'website' | 'article' | 'product' | 'service' | 'faq' | 'resource' | 'about' | 'contact'
   slug?: string | Ref<string> | ComputedRef<string>
   noindex?: boolean
+  faOnly?: boolean
   extraSchemas?: any[] | Ref<any[]> | ComputedRef<any[]>
   faqItems?: Array<{ question: string; answer: string }> | Ref<any> | ComputedRef<any>
   breadcrumbs?: Array<{ name: string; url: string }> | Ref<any> | ComputedRef<any>
@@ -809,8 +810,12 @@ export function useAppSeo(options: SeoOptions = {}) {
       link: [
         { rel: 'canonical', href: canonicalUrl.value },
         { rel: 'alternate', hreflang: 'fa', href: faUrl.value },
-        { rel: 'alternate', hreflang: 'en', href: enUrl.value },
-        { rel: 'alternate', hreflang: 'ar', href: arUrl.value },
+        ...(options.faOnly
+          ? []
+          : [
+              { rel: 'alternate', hreflang: 'en', href: enUrl.value },
+              { rel: 'alternate', hreflang: 'ar', href: arUrl.value }
+            ]),
         { rel: 'alternate', hreflang: 'x-default', href: faUrl.value },
         // AI Engine & LLM Knowledge File Link
         { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'LLM Knowledge File' }

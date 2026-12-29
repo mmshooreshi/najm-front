@@ -123,7 +123,7 @@ import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
 import ContextualFlowLinks from '~/components/seo/ContextualFlowLinks.vue'
 
-const { isRTL, localePath, tr } = useLocale()
+const { language, isRTL, localePath, tr } = useLocale()
 
 definePageMeta({
   name: 'مقاله تخصصی وبلاگ - چاپ نجم',
@@ -161,7 +161,18 @@ const hasRealPost = computed(() => {
   return KNOWN_FALLBACK_SLUGS.has(slug.value)
 })
 
-if (!hasRealPost.value) {
+const FA_ONLY_BLOG_SLUGS = new Set([
+  'cardboard-box-production-price',
+  'why-build-box-mockup-before-printing'
+])
+
+const isFaOnlyPost = computed(() => FA_ONLY_BLOG_SLUGS.has(slug.value))
+const isNonFaRoute = computed(() => {
+  const p = route.path || ''
+  return p.startsWith('/en/') || p.startsWith('/ar/') || language.value === 'EN' || language.value === 'AR'
+})
+
+if (!hasRealPost.value || (isFaOnlyPost.value && isNonFaRoute.value)) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Article Not Found',
@@ -189,6 +200,7 @@ useAppSeo({
   image: computed(() => currentPost.value.image),
   type: 'article',
   noindex: DUPLICATE_BLOG_SLUGS.has(slug.value),
+  faOnly: isFaOnlyPost.value,
   slug: computed(() => `blog/${slug.value}`)
 })
 </script>

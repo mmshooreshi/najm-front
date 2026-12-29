@@ -3,11 +3,11 @@
   <div :dir="isRTL ? 'rtl' : 'ltr'" class="min-h-[100svh] pt-6 sm:pt-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-12">
     <!-- Breadcrumb -->
     <nav class="flex items-center gap-2 text-xs text-gray-500 flex-wrap">
-      <NuxtLink to="/" class="hover:text-najmgreen">خانه</NuxtLink>
+      <NuxtLink :to="localePath('/')" class="hover:text-najmgreen">{{ tr('خانه', 'Home', 'الرئيسية') }}</NuxtLink>
       <span>/</span>
-      <NuxtLink to="/products" class="hover:text-najmgreen">محصولات</NuxtLink>
+      <NuxtLink :to="localePath('/products')" class="hover:text-najmgreen">{{ tr('محصولات', 'Products', 'المنتجات') }}</NuxtLink>
       <span>/</span>
-      <span class="text-gray-400">کاربردها و پکیج‌ها</span>
+      <span class="text-gray-400">{{ tr('کاربردها و پکیج‌ها', 'Applications & Packages', 'التطبيقات والباقات') }}</span>
       <span>/</span>
       <span class="text-gray-900 font-semibold break-words" v-editable="'title'">{{ appData.title }}</span>
     </nav>
@@ -19,7 +19,7 @@
           class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-najmgreen/10 text-najmgreen border border-najmgreen/20 text-d4 break-words"
           v-editable="'badge'"
         >
-          {{ appData.badge || 'پکیج کاربردی و هدفمند' }}
+          {{ appData.badge }}
         </span>
         <h1
           class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight text-d4 leading-tight break-words"
@@ -43,7 +43,7 @@
         :class="isRTL ? 'text-right' : 'text-left'"
         v-editable="'itemsTitle'"
       >
-        {{ appData.itemsTitle || 'اقلام موجود در این پکیج' }}
+        {{ appData.itemsTitle }}
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         <div
@@ -63,15 +63,15 @@
               {{ item.desc }}
             </p>
             <div class="p-3 bg-najmgrey/50 border border-najmborder/40 rounded-xl text-xs text-gray-700 font-medium break-words" v-editable="`items.${idx}.feature`">
-              ویژگی / Spec: {{ item.feature }}
+              {{ tr('ویژگی:', 'Spec:', 'المواصفة:') }} {{ item.feature }}
             </div>
           </div>
           <div class="pt-6 mt-4 border-t border-gray-100">
             <NuxtLink
-              to="/contact"
+              :to="localePath('/contact')"
               class="w-full block py-2.5 rounded-xl bg-najmgrey hover:bg-najmgreen hover:text-white text-gray-800 text-xs font-bold text-center transition"
             >
-              سفارش این آیتم / Order
+              {{ tr('استعلام این آیتم', 'Inquire About This Item', 'استعلام عن هذا المنتج') }}
             </NuxtLink>
           </div>
         </div>
@@ -82,17 +82,17 @@
     <div class="bg-najmgreen text-white rounded-3xl p-6 sm:p-12 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
       <div class="space-y-2 max-w-xl" :class="isRTL ? 'text-right' : 'text-left'">
         <h3 class="text-xl sm:text-2xl font-bold text-d4 break-words" v-editable="'cta.title'">
-          {{ appData.cta?.title || 'نیاز به سفارشی‌سازی اقلام این پکیج دارید؟' }}
+          {{ appData.cta?.title }}
         </h3>
         <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed break-words" v-editable="'cta.description'">
-          {{ appData.cta?.description || 'شما می‌توانید متریال، ابعاد، پوشش‌های چاپی و تیراژ هر یک از اقلام را مطابق با بودجه و هویت بصری سازمان خود تغییر دهید.' }}
+          {{ appData.cta?.description }}
         </p>
       </div>
       <NuxtLink
-        to="/contact"
+        :to="localePath('/contact')"
         class="px-7 py-3 rounded-2xl bg-white text-najmgreen font-bold text-xs hover:bg-emerald-50 transition shadow-xs whitespace-nowrap"
       >
-        <span v-editable="'cta.button'">{{ appData.cta?.button || 'درخواست پکیج اختصاصی' }}</span>
+        <span v-editable="'cta.button'">{{ appData.cta?.button }}</span>
       </NuxtLink>
     </div>
   </div>
@@ -105,12 +105,13 @@ import { usePageUI } from '~/composables/ui/usePageUI'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
 import { useAppSeo } from '~/composables/useAppSeo'
+import { APPLICATION_CATALOG } from '~/utils/applicationsCatalog'
 
 definePageMeta({
   layout: 'default'
 })
 
-const { language } = useLocale()
+const { language, currentLangCode, localePath, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 const route = useRoute()
@@ -119,35 +120,6 @@ const pageSlug = computed(() => `products-applications-${slug.value}`)
 
 const { ui, allUi } = usePageUI(pageSlug.value)
 useAdminEditable(pageSlug.value, allUi)
-
-const fallbackApplication = {
-  badge: 'پکیج کاربردی و هدفمند',
-  title: 'پکیج سازمانی و اداری یکپارچه',
-  description: 'مجموعه کامل اوراق اداری، پاکت‌ها، فولدرها و سررسیدهای یکپارچه برای تقویت هویت برند سازمانی با بالاترین ثبات رنگی.',
-  itemsTitle: 'اقلام موجود در این پکیج',
-  items: [
-    {
-      name: 'ست اداری کامل (سربرگ، پاکت، کارت ویزیت)',
-      desc: 'چاپ با پنتون رنگ سازمانی بر روی کاغذهای تحریر یا کتان خارجی با کیفیت بالا.',
-      feature: 'هماهنگی ۱۰۰٪ رنگی در تمامی اقلام'
-    },
-    {
-      name: 'فولدر شرکتی و پوشه اسناد (Folders)',
-      desc: 'فولدرهای مقوایی با جیب اختصاصی قرارگیری CD، بروشور و جای کارت ویزیت.',
-      feature: 'سلفون مات و طلاکوب لوگو'
-    },
-    {
-      name: 'دفتر یادداشت و سررسید سازمانی',
-      desc: 'صحافی فنر دوبل یا جلد سخت سلفونی با درج لوگو در تمامی صفحات داخلی.',
-      feature: 'کاغذ تحریر ۷۰ و ۸۰ گرم'
-    }
-  ],
-  cta: {
-    title: 'نیاز به سفارشی‌سازی اقلام این پکیج دارید؟',
-    description: 'شما می‌توانید متریال، ابعاد، پوشش‌های چاپی و تیراژ هر یک از اقلام را مطابق با بودجه و هویت بصری سازمان خود تغییر دهید.',
-    button: 'درخواست پکیج اختصاصی'
-  }
-}
 
 const applicationSlugTitles: Record<string, { fa: string; en: string; ar: string }> = {
   'office-packaging': {
@@ -178,13 +150,30 @@ const applicationSlugTitles: Record<string, { fa: string; en: string; ar: string
 }
 
 const appData = computed(() => {
-  const langKey = (language.value || 'FA').toLowerCase() as 'fa' | 'en' | 'ar'
-  const mappedTitle = applicationSlugTitles[slug.value]?.[langKey]
-    || applicationSlugTitles[slug.value]?.fa
+  const lang = (currentLangCode.value === 'en' || currentLangCode.value === 'ar' ? currentLangCode.value : 'fa') as 'fa' | 'en' | 'ar'
+  const catalogEntry = APPLICATION_CATALOG[slug.value]?.[lang] || APPLICATION_CATALOG['luxury-packaging'][lang]
+  const mappedTitle = applicationSlugTitles[slug.value]?.[lang] || catalogEntry.title
+  const u = ui.value || {}
+  const hasPersian = (v: any) => typeof v === 'string' && /[\u0600-\u06FF]/.test(v)
+  const hasPersianOnly = (v: any) => typeof v === 'string' && /[پچژگکی]|بسته‌بندی|پکیج|سربرگ|فولدر|سررسید|اداری/.test(v)
+  const isWrongLang = (v: any) => (lang === 'en' && hasPersian(v)) || (lang === 'ar' && hasPersianOnly(v))
+  const pickStr = (v: any, fallback: string) => (!v || typeof v !== 'string' || isWrongLang(v) ? fallback : v)
+  const rawItems = Array.isArray(u.items) && u.items.length > 0 ? u.items : null
+  const items = rawItems && !rawItems.some((it: any) => isWrongLang(it?.name) || isWrongLang(it?.desc))
+    ? rawItems
+    : catalogEntry.items
+  const rawCta = u.cta && typeof u.cta === 'object' ? u.cta : {}
   return {
-    ...fallbackApplication,
-    ...(ui.value || {}),
-    title: ui.value?.title || mappedTitle || fallbackApplication.title
+    badge: pickStr(u.badge, catalogEntry.badge),
+    title: pickStr(u.title, mappedTitle),
+    description: pickStr(u.description, catalogEntry.description),
+    itemsTitle: pickStr(u.itemsTitle, catalogEntry.itemsTitle),
+    items,
+    cta: {
+      title: pickStr(rawCta.title, catalogEntry.cta.title),
+      description: pickStr(rawCta.description, catalogEntry.cta.description),
+      button: pickStr(rawCta.button, catalogEntry.cta.button)
+    }
   }
 })
 
