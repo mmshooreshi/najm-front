@@ -1,143 +1,75 @@
 <!-- pages/dash/requests.vue -->
 <template>
-  <div class="space-y-4 font-d4 text-slate-900">
-    <!-- Compact Header + Refresh -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900">مدیریت استعلام‌ها و لیدهای مشتریان</h2>
-        <p class="text-xs text-slate-500 mt-0.5">پیگیری سریع تماس‌ها، ثبت تماس بی‌پاسخ، پیامک و یادداشت تیم فروش</p>
-      </div>
+  <div class="space-y-3 font-d4 text-slate-900">
+    <!-- Compact toolbar -->
+    <div class="flex flex-col xl:flex-row xl:items-center gap-2">
+      <nav class="flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-100 overflow-x-auto custom-scrollbar text-xs shrink-0">
+        <button
+          v-for="t in tabs"
+          :key="t.id"
+          type="button"
+          class="border-0 h-7 px-2.5 rounded-md font-semibold whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition-colors"
+          :class="activeTab === t.id ? 'bg-white text-slate-900 shadow-sm' : 'bg-transparent text-slate-500 hover:text-slate-900'"
+          @click="activeTab = t.id"
+        >
+          <span v-if="t.dot" class="w-1.5 h-1.5 rounded-full" :class="t.dot" />
+          {{ t.label }}
+          <span class="text-[10px] tabular-nums" :class="activeTab === t.id ? 'text-slate-500' : 'text-slate-400'">{{ fa(t.count) }}</span>
+        </button>
+      </nav>
 
-      <div class="flex flex-wrap items-center gap-2 self-start">
-        <button
-          type="button"
-          @click="openCreateProjectModal"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition cursor-pointer"
-        >
-          <AdminIcon name="plus" class="w-3.5 h-3.5" />
-          <span>تشکیل پروژه حضوری</span>
-        </button>
-
-        <!-- List / Calendar View Toggle -->
-        <div class="p-1 rounded-xl bg-slate-100 border border-slate-200 flex items-center gap-0.5 text-xs">
-          <button
-            type="button"
-            class="h-7 px-3 rounded-lg font-bold transition cursor-pointer"
-            :class="viewMode === 'list' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
-            @click="viewMode = 'list'"
-          >
-            لیست
-          </button>
-          <button
-            type="button"
-            class="h-7 px-3 rounded-lg font-bold transition cursor-pointer"
-            :class="viewMode === 'calendar' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
-            @click="viewMode = 'calendar'"
-          >
-            تقویم
-          </button>
-        </div>
-
-        <button
-          type="button"
-          @click="loadRequests"
-          :disabled="loading"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer"
-        >
-          <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" />
-          <span>بروزرسانی</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Unified Filter & Search Bar -->
-    <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-1 overflow-x-auto p-1 rounded-xl bg-slate-100/80 custom-scrollbar">
-        <button
-          type="button"
-          @click="activeTab = 'mine'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1.5"
-          :class="activeTab === 'mine' ? 'bg-najmgreen text-white shadow-2xs' : 'text-emerald-800 hover:bg-white/70'"
-        >
-          <span>ارجاع به من ({{ myAssignedCount }})</span>
-        </button>
-        <button
-          type="button"
-          @click="activeTab = 'all'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
-        >
-          همه ({{ activeRequestsCount }})
-        </button>
-        <button
-          type="button"
-          @click="activeTab = 'group:lead'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'group:lead' ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
-        >
-          فروش ({{ groupCount('lead') }})
-        </button>
-        <button
-          type="button"
-          @click="activeTab = 'group:mockup'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'group:mockup' ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
-        >
-          ماکت ({{ groupCount('mockup') }})
-        </button>
-        <button
-          type="button"
-          @click="activeTab = 'group:production'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'group:production' ? 'bg-white text-amber-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
-        >
-          تولید ({{ groupCount('production') }})
-        </button>
-        <button
-          type="button"
-          @click="activeTab = 'group:delivery'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'group:delivery' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
-        >
-          تحویل ({{ groupCount('delivery') }})
-        </button>
-        <button
-          type="button"
-          @click="activeTab = 'archived'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'archived' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
-        >
-          آرشیو ({{ archivedCount }})
-        </button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="relative flex-1 min-w-0 sm:min-w-[200px]">
+      <div class="flex items-center gap-1.5 xl:mr-auto min-w-0">
+        <div class="relative flex-1 xl:w-60 xl:flex-none min-w-0">
+          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="جستجوی نام، شماره، شرکت یا محصول..."
-            class="w-full h-9 pr-8 pl-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
-          />
-          <AdminIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
-        </div>
-
-        <div class="w-full sm:w-48 shrink-0">
-          <DashSelect
-            v-model="dateFilter"
-            size="sm"
-            :options="[
-              { value: 'all', label: 'همه تاریخ‌ها' },
-              { value: 'today', label: `ثبت امروز (${todayCount})` },
-              { value: 'unanswered_urgent', label: `پیگیری فوری (${urgentFollowUpCount})` }
-            ]"
+            placeholder="جستجو: نام، شماره، شرکت، محصول…"
+            class="w-full h-8 pr-8 pl-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs placeholder-slate-400 focus:outline-none focus:border-najmgreen/60 focus:ring-2 focus:ring-najmgreen/15"
           />
         </div>
+        <button
+          v-for="f in quickFilters"
+          :key="f.id"
+          type="button"
+          class="h-8 px-2.5 rounded-lg border text-xs font-semibold whitespace-nowrap flex items-center gap-1 cursor-pointer transition-colors"
+          :class="dateFilter === f.id ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'"
+          @click="dateFilter = dateFilter === f.id ? 'all' : f.id"
+        >
+          {{ f.label }} <span class="tabular-nums opacity-60">{{ fa(f.count) }}</span>
+        </button>
+        <div class="h-8 p-0.5 rounded-lg bg-slate-100 flex items-center gap-0.5 shrink-0">
+          <button
+            v-for="v in [{ id: 'list', l: 'لیست' }, { id: 'calendar', l: 'تقویم' }]"
+            :key="v.id"
+            type="button"
+            class="border-0 h-7 px-2.5 rounded-md text-xs font-semibold cursor-pointer transition-colors"
+            :class="viewMode === v.id ? 'bg-white text-slate-900 shadow-sm' : 'bg-transparent text-slate-500 hover:text-slate-900'"
+            @click="viewMode = v.id as any"
+          >{{ v.l }}</button>
+        </div>
+        <button
+          type="button"
+          :disabled="loading"
+          title="بروزرسانی"
+          class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-300 flex items-center justify-center cursor-pointer"
+          @click="loadRequests"
+        >
+          <AdminIcon name="refresh" class="w-3.5 h-3.5" :class="loading ? 'animate-spin' : ''" />
+        </button>
+        <button
+          type="button"
+          class="h-8 px-3 shrink-0 rounded-lg bg-[#014439] hover:bg-[#03604f] text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+          @click="openCreateProjectModal"
+        >
+          <AdminIcon name="plus" class="w-3.5 h-3.5" />
+          <span class="hidden sm:inline">پروژه حضوری</span>
+        </button>
       </div>
     </div>
 
     <!-- Clean High-Density Lead List -->
-    <div v-if="loading" class="p-14 text-center text-slate-500 text-xs bg-white rounded-2xl border border-slate-200">
+    <div v-if="loading" class="py-10 text-center text-slate-400 text-xs bg-white rounded-xl border border-slate-200">
       در حال بارگذاری استعلام‌ها...
     </div>
 
@@ -147,347 +79,72 @@
       @select-lead="openLeadFromCalendar"
     />
 
-    <div v-else-if="filteredRequests.length === 0" class="p-14 text-center text-slate-500 text-xs bg-white rounded-2xl border border-slate-200">
+    <div v-else-if="filteredRequests.length === 0" class="py-10 text-center text-slate-400 text-xs bg-white rounded-xl border border-slate-200">
       درخواستی با این فیلتر یافت نشد.
     </div>
 
-    <div v-else class="space-y-2.5">
+    <div v-else class="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden">
       <div
         v-for="req in filteredRequests"
         :key="req.id"
-        @click="expandedId = expandedId === req.id ? null : req.id"
-        class="rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-colors duration-150 cursor-pointer group relative"
-        :class="[
-          expandedId === req.id ? 'border-slate-300 shadow-sm z-20' : '',
-          openMenuCardId === req.id ? 'z-40' : 'z-0',
-          justUpdatedId === req.id ? 'bg-emerald-50/40 border-emerald-200' : ''
-        ]"
+        class="transition-colors duration-150"
+        :class="justUpdatedId === req.id ? 'bg-emerald-50/70' : expandedId === req.id ? 'bg-slate-50/70' : 'hover:bg-slate-50/70'"
       >
-        <div class="p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0 flex-1">
-            <div
-              class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-transform group-hover:scale-105"
-              :class="req.status === 'new' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : req.status === 'called_no_answer' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'"
-            >
-              {{ (req.name || 'م').charAt(0) }}
-            </div>
-
-            <div class="min-w-0 space-y-1 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-bold text-slate-900 group-hover:text-najmgreen transition-colors">{{ req.name || 'کاربر سایت' }}</span>
-                <span v-if="req.company" class="text-xs text-slate-500">({{ req.company }})</span>
-                <span v-if="req.source === 'in_person' || req.referer === 'مراجعه حضوری'" class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[10px] font-bold">
-                  حضوری
-                </span>
-                <span v-if="req.mockupRequested" class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/70 text-[10px] font-bold">
-                  درخواست ماکت
-                </span>
-                <span
-                  v-if="req.assignedToName"
-                  class="px-2 py-0.5 rounded-md text-[10px] font-bold border"
-                  :class="req.assignedTo === 'vojdani'
-                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : req.assignedTo === 'berahmandpour'
-                      ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
-                      : 'bg-sky-50 text-sky-800 border-sky-200'"
-                >
-                  نزد: {{ req.assignedToName }}
-                </span>
-                <span
-                  v-if="getLastHandoffBadge(req)"
-                  class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[10px] font-bold"
-                  :title="getLastHandoffBadge(req)?.note || ''"
-                >
-                  {{ getLastHandoffBadge(req)?.label }}
-                </span>
-                <span
-                  v-if="req.reviewedBy?.length && !getLastHandoffBadge(req)"
-                  class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold"
-                >
-                  دیده شده: {{ req.reviewedBy[req.reviewedBy.length - 1].name }}
-                </span>
-                <span v-if="req.archived" class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold">
-                  آرشیوشده
-                </span>
-                <span class="text-[11px] text-slate-400">{{ getRelativeTimeText(req) }}</span>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                <a :href="`tel:${req.phone}`" @click.stop class="font-mono font-bold text-najmgreen hover:underline" dir="ltr">
-                  {{ req.phone }}
-                </a>
-                <span class="font-medium text-slate-800">{{ formatCategory(req.category, req) }}</span>
-                <span class="font-mono text-slate-500">{{ req.quantity || 'تیراژ نامشخص' }}</span>
-                <span v-if="req.timeSlot" class="text-slate-500">{{ req.timeSlot }}</span>
-                <span class="text-[11px] text-slate-400 font-mono">{{ req.created || formatDateTime(req.createdAt) }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0 w-full lg:w-auto" @click.stop>
-            <div class="w-full sm:w-44 shrink-0 relative flex items-center gap-1" @click="openMenuCardId = req.id" @focusout="closeMenuCard">
-              <div class="flex-1 min-w-0">
-                <DashStageCombobox
-                  :model-value="req.status"
-                  compact
-                  align-left
-                  :job-type="req.jobType"
-                  :order-taker-id="req.orderTakerId"
-                  :actor-id="currentActorId"
-                  :is-super-admin="isSuperAdmin"
-                  @select="(val: string) => quickRowStageSelect(req, val)"
-                />
-              </div>
-              <button
-                v-if="rowNextStep(req)"
-                type="button"
-                class="h-9 w-8 rounded-xl bg-emerald-50 hover:bg-najmgreen text-najmgreen hover:text-white border border-emerald-200 text-xs font-bold flex items-center justify-center shrink-0 transition cursor-pointer"
-                :title="`مرحله بعد: ${rowNextStep(req)?.shortLabel}`"
-                @click.stop="quickRowStageSelect(req, rowNextStep(req)!.stage)"
-              >
-                ←
-              </button>
-              <span
-                v-if="savingStatusId === req.id"
-                class="absolute -left-2 -top-2 w-4 h-4 rounded-full bg-white border border-emerald-300 flex items-center justify-center shadow-xs pointer-events-none"
-                title="در حال ذخیره..."
-              >
-                <span class="w-2.5 h-2.5 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
-              </span>
-            </div>
-
-            <a
-              :href="`tel:${req.phone}`"
-              class="h-9 sm:h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-800 hover:scale-[1.03] active:scale-[0.98] text-white text-[11px] font-bold flex items-center transition"
-            >
-              تماس
-            </a>
-
-            <button
-              type="button"
-              @click="recordMissedCall(req)"
-              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:border-rose-200 text-slate-700 hover:text-rose-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
-            >
-              بی‌پاسخ
-            </button>
-
-            <button
-              type="button"
-              @click="openSmsModal(req)"
-              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-700 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
-            >
-              پیامک
-            </button>
-
-            <a
-              :href="getWhatsAppUrl(req)"
-              target="_blank"
-              rel="noopener"
-              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 border border-slate-200 text-[11px] font-bold flex items-center transition hover:scale-[1.03] active:scale-[0.98]"
-            >
-              واتساپ
-            </a>
-
-            <template v-if="deleteConfirmId === req.id">
-              <button
-                type="button"
-                @click="deleteRequest(req.id)"
-                class="h-9 sm:h-8 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition cursor-pointer active:scale-[0.98]"
-                title="تأیید حذف همیشگی این درخواست"
-              >
-                تأیید حذف
-              </button>
-              <button
-                type="button"
-                @click="deleteConfirmId = null"
-                class="h-9 sm:h-8 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
-                title="انصراف"
-              >
-                انصراف
-              </button>
-            </template>
-            <button
-              v-else
-              type="button"
-              @click="deleteConfirmId = req.id"
-              class="h-9 sm:h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-500 border border-slate-200 text-[11px] font-bold transition cursor-pointer hover:scale-[1.03] active:scale-[0.98]"
-              title="حذف کامل درخواست از سیستم"
-            >
-              حذف
-            </button>
-
-            <span
-              class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 group-hover:text-najmgreen transition-transform duration-200"
-              :class="expandedId === req.id ? 'rotate-180 text-najmgreen' : ''"
-              title="کلیک برای باز/بسته کردن جزئیات"
-            >
-              ▾
-            </span>
-          </div>
-        </div>
-
-        <!-- Expandable Rich Details -->
-        <div v-if="expandedId === req.id" @click.stop class="px-3 sm:px-5 pb-4 sm:pb-5 pt-3 sm:pt-4 border-t border-slate-100 bg-slate-50/80 rounded-b-2xl space-y-4 text-xs cursor-default">
-          <div v-if="req.description" class="p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 leading-relaxed">
-            <span class="font-bold text-slate-900">توضیحات مشتری: </span>{{ req.description }}
-          </div>
-
-          <!-- Structured Info Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
-              <div class="text-[11px] text-slate-400">محصول و تیراژ</div>
-              <div class="font-bold text-slate-900">{{ formatCategory(req.category, req) }}</div>
-              <div class="text-slate-600 font-mono">{{ req.quantity || 'تیراژ نامشخص' }}</div>
-              <div v-if="req.dimensions" class="text-[11px] text-slate-500">ابعاد: {{ req.dimensions }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
-              <div class="text-[11px] text-slate-400">زمان مناسب و ماکت</div>
-              <div class="font-bold text-slate-900">{{ req.timeSlot || 'تعیین نشده' }}</div>
-              <div class="text-slate-600">ماکت سه‌بعدی: <strong>{{ req.mockupRequested ? 'بله' : 'خیر' }}</strong></div>
-              <div v-if="req.deadline" class="text-[11px] text-slate-500">تحویل مدنظر: {{ req.deadline }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
-              <div class="text-[11px] text-slate-400">منبع ورود و مسیر کاربر</div>
-              <div class="font-bold text-slate-900 truncate" dir="ltr">{{ req.referer || 'ورود مستقیم' }}</div>
-              <div class="text-slate-600 truncate">{{ req.journey || 'صفحه اصلی' }} · {{ req.timeOnSite || '—' }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
-              <div class="text-[11px] text-slate-400">سوابق پیگیری و دستگاه</div>
-              <div class="font-bold text-slate-900">تلاش تماس: {{ req.callAttempts || 0 }} بار · پیامک: {{ req.smsLogs?.length || 0 }}</div>
-              <div class="text-slate-600 truncate" dir="ltr">{{ req.device || req.userAgent || 'نامشخص' }}</div>
-            </div>
-          </div>
-
-          <!-- Two-Menu Workflow & Audit Bar -->
-          <DashLeadWorkflowBar
-            :req="req"
-            :actor-id="currentActorId"
-            :is-super-admin="isSuperAdmin"
-            @patch="(payload: any) => patchLeadFields(req, payload)"
-          />
-
-          <!-- Financial Sub-Menu (RBAC Gated) -->
-          <DashLeadFinancePanel :req="req" @save="(fin: any) => patchLeadFields(req, { finance: fin })" />
-
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input
-              v-model="req._draftNotes"
-              type="text"
-              placeholder="یادداشت داخلی تیم فروش (مثلاً: پیش‌فاکتور ارسال شد)..."
-              @keyup.enter="saveNotes(req)"
-              class="flex-1 h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-base sm:text-xs focus:border-najmgreen focus:outline-none"
+        <DashLeadRow
+          :req="req"
+          :actor-id="currentActorId"
+          :is-super-admin="isSuperAdmin"
+          :expanded="expandedId === req.id"
+          :saving="savingStatusId === req.id"
+          :mine="isAssignedToMe(req)"
+          :rel-time="getRelativeTimeText(req)"
+          :category-label="formatCategory(req.category, req)"
+          @toggle="expandedId = expandedId === req.id ? null : req.id"
+          @stage="(v: string) => quickRowStageSelect(req, v)"
+          @parallel="(v: string) => patchLeadFields(req, { addTrack: { stage: v } })"
+          @complete-track="(id: string) => patchLeadFields(req, { completeTrack: id })"
+          @assignees="(ids: string[]) => patchLeadFields(req, { assignees: ids })"
+        >
+          <template #actions>
+            <DashLeadRowActions
+              :req="req"
+              :whatsapp="getWhatsAppUrl(req)"
+              @missed="recordMissedCall(req)"
+              @sms="openSmsModal(req)"
+              @archive="toggleArchiveLead(req)"
+              @delete="deleteRequest(req.id)"
             />
-            <button
-              type="button"
-              @click="saveNotes(req)"
-              class="h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 hover:scale-[1.02] text-white font-bold text-xs cursor-pointer transition"
-            >
-              ذخیره یادداشت
-            </button>
-            <button
-              type="button"
-              @click="toggleArchiveLead(req)"
-              class="h-10 px-4 rounded-xl border font-bold text-xs cursor-pointer transition hover:scale-[1.02]"
-              :class="req.archived ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'"
-            >
-              {{ req.archived ? 'خارج کردن از آرشیو' : 'آرشیو درخواست' }}
-            </button>
-            <template v-if="deleteConfirmId === req.id">
-              <button
-                type="button"
-                @click="deleteRequest(req.id)"
-                class="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition"
-              >
-                تأیید حذف کامل
-              </button>
-              <button
-                type="button"
-                @click="deleteConfirmId = null"
-                class="h-10 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs cursor-pointer transition"
-              >
-                انصراف
-              </button>
-            </template>
-            <button
-              v-else
-              type="button"
-              @click="deleteConfirmId = req.id"
-              class="h-10 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer transition hover:scale-[1.02]"
-            >
-              حذف کامل
-            </button>
-          </div>
+          </template>
+        </DashLeadRow>
 
-          <!-- Workflow Routing & Handoff History -->
-          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-slate-900">گردش کار و ارجاع سفارش</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
-                  مسئول فعلی: {{ req.assignedToName || 'آقای رحمان‌پور' }}
-                </span>
-              </div>
-
-              <button
-                v-if="req.mockupRequested && req.assignedTo === 'vojdani'"
-                type="button"
-                @click="forwardLead(req, 'berahmandpour')"
-                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer transition self-start"
-              >
-                بررسی شد ← ارجاع به آقای برهمندپور (ماکت)
-              </button>
-              <button
-                v-else-if="req.assignedTo === 'berahmandpour'"
-                type="button"
-                @click="forwardLead(req, 'vojdani', 'ماکت آماده شد — ارجاع به آقای وجدانی برای پیگیری مشتری')"
-                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer transition self-start"
-              >
-                ماکت آماده شد ← بازگشت به آقای وجدانی
-              </button>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-2">
-              <div class="sm:w-56 shrink-0">
-                <DashSelect
-                  :model-value="req._forwardTarget || req.assignedTo || 'vojdani'"
-                  size="sm"
-                  :options="handoffTargetOptions"
-                  @change="(val: string) => { req._forwardTarget = val }"
-                />
-              </div>
-              <input
-                v-model="req._handoffNote"
-                type="text"
-                placeholder="یادداشت ارجاع (مثلاً: نیاز مشتری بررسی شد، ابعاد ۱۵×۱۰، لطفاً ماکت زده شود)..."
-                @keyup.enter="forwardLead(req, req._forwardTarget || req.assignedTo || 'vojdani')"
-                class="flex-1 h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:border-najmgreen focus:outline-none"
-              />
-              <button
-                type="button"
-                @click="forwardLead(req, req._forwardTarget || req.assignedTo || 'vojdani')"
-                class="h-9 px-3.5 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer transition shrink-0"
-              >
-                ثبت یادداشت و ارجاع
-              </button>
-            </div>
-
-            <div v-if="req.handoffHistory?.length" class="space-y-1.5 pt-2 border-t border-slate-100">
-              <div class="text-[11px] font-bold text-slate-500">تاریخچه بررسی و ارجاع:</div>
-              <div
-                v-for="ho in [...req.handoffHistory].reverse()"
-                :key="ho.id || ho.ts"
-                class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px]"
-              >
-                <div class="space-y-0.5 min-w-0">
-                  <div class="font-bold text-slate-800">
-                    {{ ho.fromName === 'سیستم' ? 'ارجاع خودکار سیستم' : `${ho.fromName} دید و ارجاع داد` }}
-                    <span class="text-najmgreen">← {{ ho.toName }}</span>
-                  </div>
-                  <div v-if="ho.note" class="text-slate-600 leading-relaxed">{{ ho.note }}</div>
-                </div>
-                <span class="text-[10px] text-slate-400 shrink-0">{{ ho.timeLabel || formatDateTime(ho.ts) }}</span>
-              </div>
-            </div>
+        <div
+          v-if="expandedId === req.id"
+          class="px-4 pb-4 pt-2 grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-5 lg:gap-6 border-t border-slate-100 cursor-default"
+        >
+          <section class="min-w-0">
+            <h4 class="mb-2 text-[11px] font-bold text-slate-400">مشخصات</h4>
+            <DashLeadInfoList :req="req" :category-label="formatCategory(req.category, req)" />
+          </section>
+          <section class="min-w-0">
+            <h4 class="mb-2 text-[11px] font-bold text-slate-400">گردش کار</h4>
+            <DashLeadWorkflowBar
+              :req="req"
+              :actor-id="currentActorId"
+              :is-super-admin="isSuperAdmin"
+              @patch="(payload: any) => patchLeadFields(req, payload)"
+            />
+          </section>
+          <section class="min-w-0">
+            <h4 class="mb-2 text-[11px] font-bold text-slate-400">یادداشت، ارجاع و تاریخچه</h4>
+            <DashLeadActivity
+              :req="req"
+              :busy="savingStatusId === req.id"
+              @note="(t: string) => patchLeadFields(req, { notes: t })"
+              @forward="(ids: string[], note: string) => forwardLead(req, ids, note)"
+            />
+          </section>
+          <div v-if="req._canViewFinance && req.finance?.active" class="lg:col-span-3">
+            <DashLeadFinancePanel :req="req" @save="(fin: any) => patchLeadFields(req, { finance: fin })" />
           </div>
         </div>
       </div>
@@ -779,7 +436,9 @@ import { useDashboardState, useDashboardHydrated } from '~/composables/useDashbo
 import { useDashRole } from '~/composables/useDashRole'
 import {
   MAIN_STAGE_MAP,
-  getNextWorkflowStep,
+  WORKFLOW_GROUPS,
+  getLeadAllAssigneeIds,
+  staffBareName,
   isLeadFollowUpOverdue,
   type WorkflowGroupId
 } from '~/utils/crmWorkflow'
@@ -944,28 +603,32 @@ function getLastHandoffBadge(req: any): { label: string; note: string } | null {
   }
 }
 
-async function forwardLead(req: any, targetId: string, presetNote?: string) {
-  const note = String(presetNote || req._handoffNote || req.notes || '').trim()
+async function forwardLead(req: any, targets: string | string[], presetNote?: string) {
+  const ids = Array.isArray(targets) ? targets : [targets]
+  if (!ids.length) return
+  const note = String(presetNote || '').trim()
+  savingStatusId.value = req.id
   try {
     const res = await $fetch<any>(`/api/admin/requests/${req.id}`, {
       method: 'PATCH',
       body: {
-        forwardTo: targetId,
+        forwardTo: ids,
         handoffNote: note
       }
     })
     if (res?.lead) {
-      Object.assign(req, res.lead)
+      Object.assign(req, res.lead, { _draftNotes: res.lead.notes || '' })
     }
-    req._handoffNote = ''
-    req._forwardTarget = targetId
     window.dispatchEvent(new CustomEvent('toast', {
-      detail: { type: 'success', text: `درخواست با موفقیت به ${req.assignedToName} ارجاع داده شد.` }
+      detail: { type: 'success', text: `ارجاع به ${ids.map(staffBareName).join(' و ')} ثبت شد.` }
     }))
+    window.dispatchEvent(new CustomEvent('dash-badges-refresh'))
   } catch {
     window.dispatchEvent(new CustomEvent('toast', {
       detail: { type: 'error', text: 'خطا در ارجاع درخواست.' }
     }))
+  } finally {
+    if (savingStatusId.value === req.id) savingStatusId.value = null
   }
 }
 
@@ -1005,18 +668,28 @@ function isToday(req: any): boolean {
 function isAssignedToMe(r: any): boolean {
   const me = currentActorId.value
   if (!me || r.archived) return false
-  if (r.assignedTo === me || r.orderTakerId === me || r.deliveryAssigneeId === me) return true
-  return Array.isArray(r.assignedToIds) && r.assignedToIds.includes(me)
+  if (r.orderTakerId === me || r.deliveryAssigneeId === me) return true
+  return getLeadAllAssigneeIds(r).includes(me)
 }
+
+const fa = (n: number | string) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+
+const tabs = computed(() => [
+  { id: 'mine', label: 'ارجاع به من', count: myAssignedCount.value, dot: 'bg-najmgreen' },
+  { id: 'all', label: 'همه', count: activeRequestsCount.value, dot: '' },
+  ...WORKFLOW_GROUPS.map((g) => ({ id: `group:${g.id}`, label: g.shortLabel, count: groupCount(g.id), dot: g.dot })),
+  { id: 'archived', label: 'آرشیو', count: archivedCount.value, dot: '' }
+])
+
+const quickFilters = computed(() => [
+  { id: 'today', label: 'ثبت امروز', count: todayCount.value },
+  { id: 'unanswered_urgent', label: 'فوری', count: urgentFollowUpCount.value }
+])
 
 const myAssignedCount = computed(() => requests.value.filter(isAssignedToMe).length)
 
 function groupCount(groupId: WorkflowGroupId): number {
   return requests.value.filter((r) => !r.archived && (MAIN_STAGE_MAP[r.status]?.group || 'lead') === groupId).length
-}
-
-function rowNextStep(req: any) {
-  return getNextWorkflowStep(req?.status, req?.jobType, req?.orderTakerId)
 }
 
 function quickRowStageSelect(req: any, next: string) {
@@ -1229,10 +902,6 @@ function getWhatsAppUrl(req: any): string {
 
 const savingStatusId = ref<string | null>(null)
 const justUpdatedId = ref<string | null>(null)
-const openMenuCardId = ref<string | null>(null)
-function closeMenuCard() {
-  setTimeout(() => { openMenuCardId.value = null }, 120)
-}
 
 // Status Updates with loading indicator, card color flash & server confirmation toast
 async function onStatusSelect(req: any, newStatus: string) {
@@ -1266,6 +935,7 @@ async function onStatusSelect(req: any, newStatus: string) {
 }
 
 async function patchLeadFields(req: any, payload: Record<string, any>) {
+  savingStatusId.value = req.id
   try {
     const res: any = await $fetch(`/api/admin/requests/${req.id}`, {
       method: 'PATCH',
@@ -1274,6 +944,8 @@ async function patchLeadFields(req: any, payload: Record<string, any>) {
     if (res?.lead) {
       Object.assign(req, res.lead, { _draftNotes: res.lead.notes || '' })
     }
+    justUpdatedId.value = req.id
+    setTimeout(() => { if (justUpdatedId.value === req.id) justUpdatedId.value = null }, 900)
     window.dispatchEvent(new CustomEvent('toast', {
       detail: { type: 'success', text: res?.message || 'پرونده با موفقیت به‌روزرسانی شد.' }
     }))
@@ -1282,6 +954,8 @@ async function patchLeadFields(req: any, payload: Record<string, any>) {
     window.dispatchEvent(new CustomEvent('toast', {
       detail: { type: 'error', text: err?.data?.statusMessage || 'خطا در به‌روزرسانی پرونده' }
     }))
+  } finally {
+    if (savingStatusId.value === req.id) savingStatusId.value = null
   }
 }
 

@@ -1,204 +1,142 @@
 <template>
-  <div ref="rootRef" class="relative font-d4" @click.stop>
+  <div class="font-d4 min-w-0">
     <button
+      ref="anchorRef"
       type="button"
       :class="[
-        'w-full flex items-center justify-between gap-2 rounded-xl border transition cursor-pointer select-none',
-        compact ? 'h-9 px-2.5 text-[11px]' : 'h-10 px-3 text-xs',
-        currentMeta?.pillClass || 'bg-white text-slate-700 border-slate-200',
-        open ? 'ring-2 ring-najmgreen/20 border-najmgreen/50' : 'hover:border-slate-300'
+        'w-full flex items-center justify-between gap-1.5 rounded-lg border font-bold transition-[box-shadow] cursor-pointer select-none',
+        compact ? 'h-7 px-2 text-[11px]' : 'h-9 px-2.5 text-xs',
+        currentMeta.pillClass,
+        open ? 'ring-2 ring-najmgreen/25' : 'hover:ring-1 hover:ring-slate-300'
       ]"
-      @click="toggle"
+      :aria-expanded="open"
+      @click.stop="toggle"
     >
       <span class="flex items-center gap-1.5 min-w-0">
-        <span class="w-2 h-2 rounded-full shrink-0" :class="currentMeta?.dot || 'bg-slate-400'"></span>
-        <span class="font-bold truncate">{{ compact ? (currentMeta?.shortLabel || currentMeta?.label) : (currentMeta?.label || 'انتخاب مرحله') }}</span>
+        <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="currentMeta.dot" />
+        <span class="truncate">{{ compact ? currentMeta.shortLabel : currentMeta.label }}</span>
       </span>
-      <svg class="w-3.5 h-3.5 shrink-0 opacity-60 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 20 20" fill="currentColor">
-        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-      </svg>
+      <svg class="w-3 h-3 shrink-0 opacity-50" viewBox="0 0 20 20" fill="currentColor"><path d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" /></svg>
     </button>
 
-    <!-- Mobile Backdrop -->
-    <div
-      v-if="open"
-      class="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[1px] sm:hidden"
-      @click="open = false"
-    />
-
-    <Transition
-      enter-active-class="transition duration-150 ease-out"
-      enter-from-class="opacity-0 scale-95 -translate-y-1"
-      enter-to-class="opacity-100 scale-100 translate-y-0"
-      leave-active-class="transition duration-100 ease-in"
-      leave-from-class="opacity-100 scale-100"
-      leave-to-class="opacity-0 scale-95"
-    >
-      <div
-        v-if="open"
-        :class="[
-          'fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:bottom-auto sm:absolute sm:w-80 rounded-2xl bg-white border border-slate-200/90 shadow-2xl overflow-hidden',
-          alignLeft ? 'sm:left-0' : 'sm:right-0',
-          dropUp ? 'sm:bottom-full sm:mb-2' : 'sm:top-full sm:mt-2'
-        ]"
-      >
-        <div class="p-2.5 sm:p-2 border-b border-slate-100 bg-slate-50/70 flex items-center gap-2">
-          <input
-            ref="searchRef"
-            v-model="search"
-            type="text"
-            placeholder="جستجوی مرحله یا مسئول..."
-            class="flex-1 min-w-0 h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[11px] text-slate-800 placeholder-slate-400 focus:border-najmgreen focus:outline-none"
-          />
-          <button
-            type="button"
-            class="sm:hidden h-9 px-2.5 rounded-lg bg-slate-200/70 text-slate-700 text-xs font-bold shrink-0"
-            @click="open = false"
+    <DashPopover v-model:open="open" :anchor="anchorRef" :width="300" :max-height="380">
+      <div class="p-2 border-b border-slate-100 shrink-0">
+        <input
+          ref="searchRef"
+          v-model="search"
+          type="text"
+          placeholder="جستجوی مرحله یا مسئول…"
+          class="w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-base sm:text-xs placeholder-slate-400 focus:bg-white focus:border-najmgreen focus:outline-none"
+          @keydown.down.prevent="move(1)"
+          @keydown.up.prevent="move(-1)"
+          @keydown.enter.prevent="flat[cursor] && pick(flat[cursor])"
+        />
+        <p v-if="allowParallel" class="mt-1.5 px-0.5 text-[10px] text-slate-400">کلیک = انتقال مرحله · «همزمان» = شروع موازی بدون بستن مرحله فعلی</p>
+      </div>
+      <div class="overflow-y-auto p-1 min-h-0">
+        <template v-for="grp in groups" :key="grp.id">
+          <div class="px-2 pt-2 pb-1 text-[10px] font-bold text-slate-400">{{ grp.label }}</div>
+          <div
+            v-for="opt in grp.items"
+            :key="opt.value"
+            class="flex items-center gap-1 rounded-lg"
+            :class="flat[cursor]?.value === opt.value ? 'bg-slate-100' : ''"
+            @mouseenter="cursor = flat.indexOf(opt)"
           >
-            بستن
-          </button>
-        </div>
-
-        <div class="max-h-[60dvh] sm:max-h-72 overflow-y-auto p-1.5 space-y-2">
-          <div v-for="grp in filteredGroups" :key="grp.id" class="space-y-0.5">
-            <div class="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-extrabold text-slate-400">
-              <span class="w-1.5 h-1.5 rounded-full" :class="grp.dot"></span>
-              <span>{{ grp.label }}</span>
-            </div>
-
             <button
-              v-for="opt in grp.items"
-              :key="opt.value"
               type="button"
               :disabled="isLocked(opt)"
-              :class="[
-                'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-right transition text-[11px]',
-                opt.value === modelValue ? 'bg-emerald-50/90 text-emerald-950 font-bold' : 'text-slate-700 hover:bg-slate-50',
-                isLocked(opt) ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
-              ]"
-              @click="selectStage(opt)"
+              class="bg-transparent border-0 flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 text-right text-xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              @click="pick(opt)"
             >
-              <span class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full shrink-0" :class="opt.dot"></span>
-                <span class="truncate">{{ opt.label }}</span>
-              </span>
-
-              <span class="flex items-center gap-1 shrink-0">
-                <span
-                  v-if="assigneeHint(opt.value)"
-                  class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[9px] font-semibold"
-                >
-                  {{ assigneeHint(opt.value) }}
-                </span>
-                <span v-if="isLocked(opt)" class="text-[10px]" title="فقط آقای وجدانی و مدیر کل">🔒</span>
-                <span v-else-if="opt.value === modelValue" class="text-emerald-600 font-bold text-xs">✓</span>
-              </span>
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="opt.dot" />
+              <span class="truncate" :class="opt.value === modelValue ? 'font-bold text-slate-900' : 'text-slate-700'">{{ opt.shortLabel }}</span>
+              <span v-if="activeTracks.includes(opt.value)" class="text-[10px] font-bold text-violet-600">در جریان</span>
+              <span class="mr-auto text-[10px] text-slate-400 truncate">{{ hint(opt.value) }}</span>
+              <span v-if="isLocked(opt)" class="text-[10px]" title="فقط آقای وجدانی و مدیر کل">🔒</span>
+              <svg v-else-if="opt.value === modelValue" class="w-3.5 h-3.5 text-najmgreen shrink-0" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.4L8 12.58l7.3-7.3a1 1 0 011.4 0z" /></svg>
             </button>
+            <button
+              v-if="allowParallel && canParallel(opt)"
+              type="button"
+              class="shrink-0 ml-1 h-6 px-1.5 rounded-md border border-violet-200 bg-white text-violet-700 text-[10px] font-bold hover:bg-violet-50 cursor-pointer focus:opacity-100"
+              :class="flat[cursor]?.value === opt.value ? '' : 'sm:opacity-0'"
+              title="شروع این مرحله به‌صورت همزمان"
+              @click="pickParallel(opt)"
+            >+ همزمان</button>
           </div>
-
-          <div v-if="!filteredGroups.length" class="py-4 text-center text-[11px] text-slate-400">
-            مرحله‌ای با این عبارت پیدا نشد.
-          </div>
-        </div>
+        </template>
+        <div v-if="!groups.length" class="py-6 text-center text-xs text-slate-400">مرحله‌ای پیدا نشد.</div>
       </div>
-    </Transition>
+    </DashPopover>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import {
-  WORKFLOW_GROUPS,
-  MAIN_STAGE_OPTIONS,
-  MAIN_STAGE_MAP,
-  getStageAssigneeHint,
-  canConfirmOrder,
-  type JobType,
-  type StageOptionMeta
-} from '~/utils/crmWorkflow'
+import { ref, computed, nextTick, watch } from 'vue'
+import DashPopover from '~/components/dash/DashPopover.vue'
+import { WORKFLOW_GROUPS, MAIN_STAGE_OPTIONS, MAIN_STAGE_MAP, getStageAssigneeHint, canConfirmOrder, type JobType, type StageOptionMeta } from '~/utils/crmWorkflow'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   modelValue: string
   jobType?: JobType | null
   orderTakerId?: string | null
   compact?: boolean
-  alignLeft?: boolean
   actorId?: string
   isSuperAdmin?: boolean
-}>()
+  allowParallel?: boolean
+  activeTracks?: string[]
+}>(), { activeTracks: () => [] })
 
-const emit = defineEmits<{ (e: 'update:modelValue', value: string): void; (e: 'select', value: string): void }>()
+const emit = defineEmits<{ (e: 'select', v: string): void; (e: 'parallel', v: string): void }>()
 
-const rootRef = ref<HTMLElement | null>(null)
+const anchorRef = ref<HTMLElement | null>(null)
 const searchRef = ref<HTMLInputElement | null>(null)
 const open = ref(false)
-const dropUp = ref(false)
 const search = ref('')
+const cursor = ref(-1)
 
 const currentMeta = computed(() => MAIN_STAGE_MAP[props.modelValue] || MAIN_STAGE_MAP.new)
+const hint = (s: string) => getStageAssigneeHint(s as any, props.jobType, props.orderTakerId)
 
-function assigneeHint(stage: string): string {
-  return getStageAssigneeHint(stage as any, props.jobType, props.orderTakerId)
+function isLocked(opt: StageOptionMeta) {
+  return Boolean(opt.restrictedToConfirm) && !canConfirmOrder(props.actorId || '', Boolean(props.isSuperAdmin))
+}
+function canParallel(opt: StageOptionMeta) {
+  return opt.value !== props.modelValue && opt.value !== 'cancelled' && !props.activeTracks.includes(opt.value) && !isLocked(opt)
 }
 
-function isLocked(opt: StageOptionMeta): boolean {
-  if (!opt.restrictedToConfirm) return false
-  if (!props.actorId && props.isSuperAdmin === undefined) return false
-  return !canConfirmOrder(props.actorId || '', Boolean(props.isSuperAdmin))
-}
-
-const filteredGroups = computed(() => {
+const groups = computed(() => {
   const q = search.value.trim().toLowerCase()
-  const baseOptions = props.jobType === 'print_only'
-    ? MAIN_STAGE_OPTIONS.filter((o) => !o.postPressOnly)
-    : MAIN_STAGE_OPTIONS
-
+  const base = props.jobType === 'print_only' ? MAIN_STAGE_OPTIONS.filter((o) => !o.postPressOnly) : MAIN_STAGE_OPTIONS
   return WORKFLOW_GROUPS.map((g) => ({
     ...g,
-    items: baseOptions.filter((o) => {
-      if (o.group !== g.id) return false
-      if (!q) return true
-      const hint = assigneeHint(o.value).toLowerCase()
-      return o.label.toLowerCase().includes(q) || o.shortLabel.toLowerCase().includes(q) || hint.includes(q)
-    })
-  })).filter((g) => g.items.length > 0)
+    items: base.filter((o) => o.group === g.id && (!q || o.label.includes(q) || hint(o.value).includes(q)))
+  })).filter((g) => g.items.length)
 })
+const flat = computed(() => groups.value.flatMap((g) => g.items))
+
+function move(d: number) {
+  const n = flat.value.length
+  if (n) cursor.value = (cursor.value + d + n) % n
+}
+watch(search, () => { cursor.value = flat.value.length ? 0 : -1 })
 
 async function toggle() {
   open.value = !open.value
-  if (open.value) {
-    search.value = ''
-    const rect = rootRef.value?.getBoundingClientRect()
-    dropUp.value = rect ? window.innerHeight - rect.bottom < 320 && rect.top > 300 : false
-    await nextTick()
-    searchRef.value?.focus()
-  }
+  if (!open.value) return
+  search.value = ''
+  cursor.value = flat.value.findIndex((o) => o.value === props.modelValue)
+  await nextTick()
+  if (window.innerWidth >= 640) searchRef.value?.focus()
 }
-
-function selectStage(opt: StageOptionMeta) {
+function pick(opt: StageOptionMeta) {
   if (isLocked(opt)) return
   open.value = false
-  emit('update:modelValue', opt.value)
-  emit('select', opt.value)
+  if (opt.value !== props.modelValue) emit('select', opt.value)
 }
-
-function onDocClick(e: MouseEvent) {
-  if (open.value && rootRef.value && !rootRef.value.contains(e.target as Node)) {
-    open.value = false
-  }
+function pickParallel(opt: StageOptionMeta) {
+  open.value = false
+  emit('parallel', opt.value)
 }
-
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') open.value = false
-}
-
-onMounted(() => {
-  document.addEventListener('click', onDocClick)
-  document.addEventListener('keydown', onKey)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', onDocClick)
-  document.removeEventListener('keydown', onKey)
-})
 </script>

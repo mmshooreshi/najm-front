@@ -99,6 +99,11 @@ export default defineEventHandler(async (event) => {
     pushAudit('followup', 'followUpDate', current.followUpDate || '', body.followUpDate || '')
   }
 
+  // Internal note history (manual notes only; handoff notes are logged with the handoff)
+  if (typeof body.notes === 'string' && !body.forwardTo && body.notes.trim() && body.notes !== current.notes) {
+    pushAudit('followup', 'notes', '', '', body.notes.trim())
+  }
+
   // Handle main workflow stage transition + automatic routing
   if (body.status && body.status !== current.status) {
     const nextStatus = body.status as MainWorkflowStage
@@ -206,6 +211,8 @@ export default defineEventHandler(async (event) => {
     delete patch.forwardTo
     delete patch.handoffNote
   }
+  delete patch.forwardTo
+  delete patch.handoffNote
 
   // Auto-archive rule: cancelled OR (delivered AND settled)
   const finalStatus = patch.status || current.status
