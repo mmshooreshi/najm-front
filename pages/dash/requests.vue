@@ -18,6 +18,26 @@
           <span>تشکیل پروژه حضوری</span>
         </button>
 
+        <!-- List / Calendar View Toggle -->
+        <div class="p-1 rounded-xl bg-slate-100 border border-slate-200 flex items-center gap-0.5 text-xs">
+          <button
+            type="button"
+            class="h-7 px-3 rounded-lg font-bold transition cursor-pointer"
+            :class="viewMode === 'list' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
+            @click="viewMode = 'list'"
+          >
+            لیست
+          </button>
+          <button
+            type="button"
+            class="h-7 px-3 rounded-lg font-bold transition cursor-pointer"
+            :class="viewMode === 'calendar' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'"
+            @click="viewMode = 'calendar'"
+          >
+            تقویم
+          </button>
+        </div>
+
         <button
           type="button"
           @click="loadRequests"
@@ -35,6 +55,14 @@
       <div class="flex items-center gap-1 overflow-x-auto p-1 rounded-xl bg-slate-100/80 custom-scrollbar">
         <button
           type="button"
+          @click="activeTab = 'mine'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1.5"
+          :class="activeTab === 'mine' ? 'bg-najmgreen text-white shadow-2xs' : 'text-emerald-800 hover:bg-white/70'"
+        >
+          <span>ارجاع به من ({{ myAssignedCount }})</span>
+        </button>
+        <button
+          type="button"
           @click="activeTab = 'all'"
           class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
           :class="activeTab === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
@@ -43,36 +71,35 @@
         </button>
         <button
           type="button"
-          @click="activeTab = 'new'"
-          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1.5"
-          :class="activeTab === 'new' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+          @click="activeTab = 'group:lead'"
+          class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
+          :class="activeTab === 'group:lead' ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
         >
-          <span v-if="newCount > 0" class="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          <span>جدید ({{ newCount }})</span>
+          فروش ({{ groupCount('lead') }})
         </button>
         <button
           type="button"
-          @click="activeTab = 'called_no_answer'"
+          @click="activeTab = 'group:mockup'"
           class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'called_no_answer' ? 'bg-white text-rose-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+          :class="activeTab === 'group:mockup' ? 'bg-white text-violet-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
         >
-          بی‌پاسخ ({{ noAnswerCount }})
+          ماکت ({{ groupCount('mockup') }})
         </button>
         <button
           type="button"
-          @click="activeTab = 'contacted'"
+          @click="activeTab = 'group:production'"
           class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'contacted' ? 'bg-white text-amber-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+          :class="activeTab === 'group:production' ? 'bg-white text-amber-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
         >
-          در حال پیگیری ({{ contactedCount }})
+          تولید ({{ groupCount('production') }})
         </button>
         <button
           type="button"
-          @click="activeTab = 'completed'"
+          @click="activeTab = 'group:delivery'"
           class="px-3 py-1.5 rounded-lg font-bold transition cursor-pointer whitespace-nowrap"
-          :class="activeTab === 'completed' ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+          :class="activeTab === 'group:delivery' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
         >
-          تکمیل ({{ completedCount }})
+          تحویل ({{ groupCount('delivery') }})
         </button>
         <button
           type="button"
@@ -113,6 +140,12 @@
     <div v-if="loading" class="p-14 text-center text-slate-500 text-xs bg-white rounded-2xl border border-slate-200">
       در حال بارگذاری استعلام‌ها...
     </div>
+
+    <DashLeadCalendarView
+      v-else-if="viewMode === 'calendar'"
+      :leads="filteredRequests"
+      @select-lead="openLeadFromCalendar"
+    />
 
     <div v-else-if="filteredRequests.length === 0" class="p-14 text-center text-slate-500 text-xs bg-white rounded-2xl border border-slate-200">
       درخواستی با این فیلتر یافت نشد.
@@ -192,19 +225,28 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 shrink-0" @click.stop>
-            <div class="w-40 shrink-0 relative" @click="openMenuCardId = req.id" @focusout="closeMenuCard">
-              <DashSelect
-                :model-value="req.status"
-                size="sm"
-                :options="[
-                  { value: 'new', label: 'جدید' },
-                  { value: 'called_no_answer', label: 'تماس بی‌پاسخ' },
-                  { value: 'contacted', label: 'در حال پیگیری' },
-                  { value: 'completed', label: 'تکمیل / پیش‌فاکتور' },
-                  { value: 'cancelled', label: 'انصراف' }
-                ]"
-                @change="(val: string) => onStatusSelect(req, val)"
-              />
+            <div class="w-40 sm:w-44 shrink-0 relative flex items-center gap-1" @click="openMenuCardId = req.id" @focusout="closeMenuCard">
+              <div class="flex-1 min-w-0">
+                <DashStageCombobox
+                  :model-value="req.status"
+                  compact
+                  align-left
+                  :job-type="req.jobType"
+                  :order-taker-id="req.orderTakerId"
+                  :actor-id="currentActorId"
+                  :is-super-admin="isSuperAdmin"
+                  @select="(val: string) => quickRowStageSelect(req, val)"
+                />
+              </div>
+              <button
+                v-if="rowNextStep(req)"
+                type="button"
+                class="h-9 w-8 rounded-xl bg-emerald-50 hover:bg-najmgreen text-najmgreen hover:text-white border border-emerald-200 text-xs font-bold flex items-center justify-center shrink-0 transition cursor-pointer"
+                :title="`مرحله بعد: ${rowNextStep(req)?.shortLabel}`"
+                @click.stop="quickRowStageSelect(req, rowNextStep(req)!.stage)"
+              >
+                ←
+              </button>
               <span
                 v-if="savingStatusId === req.id"
                 class="absolute -left-2 -top-2 w-4 h-4 rounded-full bg-white border border-emerald-300 flex items-center justify-center shadow-xs pointer-events-none"
@@ -317,7 +359,12 @@
           </div>
 
           <!-- Two-Menu Workflow & Audit Bar -->
-          <DashLeadWorkflowBar :req="req" @patch="(payload: any) => patchLeadFields(req, payload)" />
+          <DashLeadWorkflowBar
+            :req="req"
+            :actor-id="currentActorId"
+            :is-super-admin="isSuperAdmin"
+            @patch="(payload: any) => patchLeadFields(req, payload)"
+          />
 
           <!-- Financial Sub-Menu (RBAC Gated) -->
           <DashLeadFinancePanel :req="req" @save="(fin: any) => patchLeadFields(req, { finance: fin })" />
@@ -729,10 +776,21 @@ import AdminIcon from '~/components/admin/AdminIcon.vue'
 
 import DashSelect from '~/components/dash/DashSelect.vue'
 import { useDashboardState, useDashboardHydrated } from '~/composables/useDashboardCache'
+import { useDashRole } from '~/composables/useDashRole'
+import {
+  MAIN_STAGE_MAP,
+  getNextWorkflowStep,
+  isLeadFollowUpOverdue,
+  type WorkflowGroupId
+} from '~/utils/crmWorkflow'
 
 definePageMeta({
   layout: 'dash'
 })
+
+const { userProfile, isSuperAdmin } = useDashRole()
+const currentActorId = computed(() => userProfile.value?.id || '')
+const viewMode = useDashboardState<'list' | 'calendar'>('dash-requests-view', () => 'list')
 
 const reqHydrated = useDashboardHydrated('dash-requests')
 const loading = ref(!reqHydrated.value)
@@ -943,15 +1001,55 @@ function isToday(req: any): boolean {
   return d.toDateString() === today.toDateString()
 }
 
-// Filtered Requests
+// Counters & smart group helpers
+function isAssignedToMe(r: any): boolean {
+  const me = currentActorId.value
+  if (!me || r.archived) return false
+  if (r.assignedTo === me || r.orderTakerId === me || r.deliveryAssigneeId === me) return true
+  return Array.isArray(r.assignedToIds) && r.assignedToIds.includes(me)
+}
+
+const myAssignedCount = computed(() => requests.value.filter(isAssignedToMe).length)
+
+function groupCount(groupId: WorkflowGroupId): number {
+  return requests.value.filter((r) => !r.archived && (MAIN_STAGE_MAP[r.status]?.group || 'lead') === groupId).length
+}
+
+function rowNextStep(req: any) {
+  return getNextWorkflowStep(req?.status, req?.jobType, req?.orderTakerId)
+}
+
+function quickRowStageSelect(req: any, next: string) {
+  if (next === 'cancelled') {
+    const reason = window.prompt('دلیل انصراف را وارد کنید:')
+    if (!reason || !reason.trim()) return
+    patchLeadFields(req, { status: 'cancelled', cancelReason: reason.trim() })
+    return
+  }
+  patchLeadFields(req, { status: next })
+}
+
+function openLeadFromCalendar(id: string) {
+  viewMode.value = 'list'
+  expandedId.value = id
+}
+
+// Filtered & smart-sorted Requests
 const filteredRequests = computed(() => {
-  return requests.value.filter(r => {
+  const list = requests.value.filter(r => {
     // Archive filter
     if (activeTab.value === 'archived') {
       if (!r.archived) return false
     } else {
       if (r.archived) return false
-      if (activeTab.value !== 'all' && r.status !== activeTab.value) return false
+      if (activeTab.value === 'mine') {
+        if (!isAssignedToMe(r)) return false
+      } else if (activeTab.value.startsWith('group:')) {
+        const g = activeTab.value.slice(6)
+        if ((MAIN_STAGE_MAP[r.status]?.group || 'lead') !== g) return false
+      } else if (activeTab.value !== 'all' && r.status !== activeTab.value) {
+        return false
+      }
     }
 
     // Date filter
@@ -973,6 +1071,15 @@ const filteredRequests = computed(() => {
     }
 
     return true
+  })
+  return list.sort((a: any, b: any) => {
+    const aOver = isLeadFollowUpOverdue(a.followUpDate, a.archived) ? 1 : 0
+    const bOver = isLeadFollowUpOverdue(b.followUpDate, b.archived) ? 1 : 0
+    if (aOver !== bOver) return bOver - aOver
+    const aMine = isAssignedToMe(a) ? 1 : 0
+    const bMine = isAssignedToMe(b) ? 1 : 0
+    if (aMine !== bMine) return bMine - aMine
+    return 0
   })
 })
 

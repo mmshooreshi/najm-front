@@ -21,6 +21,8 @@ const DEFAULT_FALLBACK_POSTS = [
     date: '۲۵ اردیبهشت ۱۴۰۴',
     readTime: '۶ دقیقه',
     published: true,
+    isFallback: true,
+    noindex: false,
     author: 'مهندسی متریال نجم'
   },
   {
@@ -35,6 +37,8 @@ const DEFAULT_FALLBACK_POSTS = [
     date: '۱۸ اردیبهشت ۱۴۰۴',
     readTime: '۸ دقیقه',
     published: true,
+    isFallback: true,
+    noindex: true,
     author: 'تیم تحقیق و توسعه'
   },
   {
@@ -49,6 +53,8 @@ const DEFAULT_FALLBACK_POSTS = [
     date: '۱۰ اردیبهشت ۱۴۰۴',
     readTime: '۵ دقیقه',
     published: true,
+    isFallback: true,
+    noindex: true,
     author: 'سرپرست خطوط افست'
   }
 ]

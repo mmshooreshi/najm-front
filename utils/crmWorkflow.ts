@@ -1,7 +1,9 @@
 // utils/crmWorkflow.ts
-// Single source of truth for Najm Print two-menu CRM workflow & RBAC rules.
+// Single source of truth for Najm Print two-menu CRM workflow, UI metadata & RBAC rules.
 
 export type JobType = 'print_only' | 'print_and_postpress'
+
+export type WorkflowGroupId = 'lead' | 'mockup' | 'production' | 'delivery'
 
 export type MainWorkflowStage =
   | 'new'
@@ -60,23 +62,41 @@ export interface WorkflowAuditEntry {
   note?: string
 }
 
-export const MAIN_STAGE_OPTIONS: Array<{ value: MainWorkflowStage; label: string; postPressOnly?: boolean }> = [
-  { value: 'new', label: '۱. جدید' },
-  { value: 'called_no_answer', label: '۲. تماس بی‌پاسخ' },
-  { value: 'contacted', label: '۳. در حال پیگیری' },
-  { value: 'waiting_customer_info', label: '۴. منتظر اطلاعات یا فایل مشتری' },
-  { value: 'mockup_in_progress', label: '۵. در حال ساخت ماکت' },
-  { value: 'mockup_done', label: '۶. ماکت ساخته شد' },
-  { value: 'waiting_customer_approval', label: '۷. منتظر تأیید مشتری' },
-  { value: 'proforma_sent', label: '۸. پیش‌فاکتور ارسال شد' },
-  { value: 'order_confirmed', label: '۹. سفارش تأیید شد' },
-  { value: 'design_in_progress', label: '۱۰. در حال طراحی یا اصلاح فایل' },
-  { value: 'printing', label: '۱۱. در حال چاپ' },
-  { value: 'sent_to_postpress', label: '۱۲. ارسال به پساچاپ', postPressOnly: true },
-  { value: 'postpress', label: '۱۳. در حال پساچاپ', postPressOnly: true },
-  { value: 'ready_for_delivery', label: '۱۴. آماده تحویل' },
-  { value: 'delivered', label: '۱۵. تحویل شد' },
-  { value: 'cancelled', label: '۱۶. انصراف' }
+export interface StageOptionMeta {
+  value: MainWorkflowStage
+  label: string
+  shortLabel: string
+  group: WorkflowGroupId
+  dot: string
+  pillClass: string
+  postPressOnly?: boolean
+  restrictedToConfirm?: boolean
+}
+
+export const WORKFLOW_GROUPS: Array<{ id: WorkflowGroupId; label: string; shortLabel: string; dot: string }> = [
+  { id: 'lead', label: 'پیگیری اولیه و فروش', shortLabel: 'فروش', dot: 'bg-sky-500' },
+  { id: 'mockup', label: 'ماکت و پیش‌فاکتور', shortLabel: 'ماکت', dot: 'bg-violet-500' },
+  { id: 'production', label: 'تأیید و خط تولید', shortLabel: 'تولید', dot: 'bg-amber-500' },
+  { id: 'delivery', label: 'تحویل و پایان', shortLabel: 'تحویل', dot: 'bg-emerald-500' }
+]
+
+export const MAIN_STAGE_OPTIONS: StageOptionMeta[] = [
+  { value: 'new', label: '۱. جدید', shortLabel: 'جدید', group: 'lead', dot: 'bg-emerald-500', pillClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  { value: 'called_no_answer', label: '۲. تماس بی‌پاسخ', shortLabel: 'بی‌پاسخ', group: 'lead', dot: 'bg-rose-500', pillClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { value: 'contacted', label: '۳. در حال پیگیری', shortLabel: 'در حال پیگیری', group: 'lead', dot: 'bg-sky-500', pillClass: 'bg-sky-50 text-sky-800 border-sky-200' },
+  { value: 'waiting_customer_info', label: '۴. منتظر اطلاعات یا فایل مشتری', shortLabel: 'منتظر مشتری', group: 'lead', dot: 'bg-amber-500', pillClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  { value: 'mockup_in_progress', label: '۵. در حال ساخت ماکت', shortLabel: 'ساخت ماکت', group: 'mockup', dot: 'bg-violet-500', pillClass: 'bg-violet-50 text-violet-800 border-violet-200' },
+  { value: 'mockup_done', label: '۶. ماکت ساخته شد', shortLabel: 'ماکت آماده', group: 'mockup', dot: 'bg-indigo-500', pillClass: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+  { value: 'waiting_customer_approval', label: '۷. منتظر تأیید مشتری', shortLabel: 'تأیید مشتری', group: 'mockup', dot: 'bg-amber-500', pillClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  { value: 'proforma_sent', label: '۸. پیش‌فاکتور ارسال شد', shortLabel: 'پیش‌فاکتور', group: 'mockup', dot: 'bg-cyan-500', pillClass: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+  { value: 'order_confirmed', label: '۹. سفارش تأیید شد', shortLabel: 'تأیید سفارش', group: 'production', dot: 'bg-emerald-600', pillClass: 'bg-emerald-100 text-emerald-900 border-emerald-300', restrictedToConfirm: true },
+  { value: 'design_in_progress', label: '۱۰. در حال طراحی یا اصلاح فایل', shortLabel: 'طراحی فایل', group: 'production', dot: 'bg-fuchsia-500', pillClass: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200' },
+  { value: 'printing', label: '۱۱. در حال چاپ', shortLabel: 'در حال چاپ', group: 'production', dot: 'bg-blue-600', pillClass: 'bg-blue-50 text-blue-800 border-blue-200' },
+  { value: 'sent_to_postpress', label: '۱۲. ارسال به پساچاپ', shortLabel: 'ارسال پساچاپ', group: 'production', dot: 'bg-orange-500', pillClass: 'bg-orange-50 text-orange-800 border-orange-200', postPressOnly: true },
+  { value: 'postpress', label: '۱۳. در حال پساچاپ', shortLabel: 'در حال پساچاپ', group: 'production', dot: 'bg-amber-600', pillClass: 'bg-amber-50 text-amber-900 border-amber-200', postPressOnly: true },
+  { value: 'ready_for_delivery', label: '۱۴. آماده تحویل', shortLabel: 'آماده تحویل', group: 'delivery', dot: 'bg-teal-600', pillClass: 'bg-teal-50 text-teal-800 border-teal-200' },
+  { value: 'delivered', label: '۱۵. تحویل شد', shortLabel: 'تحویل شد', group: 'delivery', dot: 'bg-emerald-600', pillClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  { value: 'cancelled', label: '۱۶. انصراف', shortLabel: 'انصراف', group: 'delivery', dot: 'bg-slate-400', pillClass: 'bg-slate-100 text-slate-600 border-slate-200' }
 ]
 
 export const FINANCE_STAGE_OPTIONS: Array<{ value: FinanceWorkflowStage; label: string }> = [
@@ -89,6 +109,10 @@ export const FINANCE_STAGE_OPTIONS: Array<{ value: FinanceWorkflowStage; label: 
   { value: 'settled', label: '۵. تسویه شد' }
 ]
 
+export const MAIN_STAGE_MAP: Record<string, StageOptionMeta> = Object.fromEntries(
+  MAIN_STAGE_OPTIONS.map((o) => [o.value, o])
+)
+
 export const MAIN_STAGE_LABELS: Record<string, string> = Object.fromEntries(
   MAIN_STAGE_OPTIONS.map((o) => [o.value, o.label])
 )
@@ -96,6 +120,26 @@ export const MAIN_STAGE_LABELS: Record<string, string> = Object.fromEntries(
 export const FINANCE_STAGE_LABELS: Record<string, string> = Object.fromEntries(
   FINANCE_STAGE_OPTIONS.map((o) => [o.value, o.label])
 )
+
+export const STAFF_LABEL_MAP: Record<string, string> = {
+  vojdani: 'آقای وجدانی',
+  berahmandpour: 'آقای برهمندپور',
+  rahmanpour: 'آقای رحمان‌پور',
+  piri: 'خانم پیری',
+  keleidary: 'خانم کلیدری',
+  'saeed-dt': 'آقای سعید توانگر',
+  rahmani: 'آقای رحمانی',
+  chahi: 'مهندس چاهی',
+  hasanpour: 'خانم حسن‌پور',
+  masoud: 'مهندس مسعود توانگر',
+  shooreshi: 'آقای شورشی',
+  'h.safari': 'آقای صفری'
+}
+
+export function getShortStaffName(id?: string | null): string {
+  if (!id) return ''
+  return STAFF_LABEL_MAP[id] || id
+}
 
 const FINANCE_READONLY_AFTER_INVOICE: ReadonlySet<FinanceWorkflowStage> = new Set([
   'invoice_issued',
@@ -155,6 +199,50 @@ export function getStageAutoAssignees(
     }
     default:
       return { assignees: [], primary: null, notifyFinance: false }
+  }
+}
+
+export function getStageAssigneeHint(
+  stage: MainWorkflowStage,
+  jobType?: JobType | null,
+  orderTakerId?: string | null
+): string {
+  const r = getStageAutoAssignees(stage, jobType, orderTakerId)
+  if (!r.assignees.length) return ''
+  const names = r.assignees.slice(0, 2).map(getShortStaffName)
+  return r.assignees.length > 2 ? `${names.join('، ')} + مالی` : names.join(' و ')
+}
+
+export function getNextWorkflowStep(
+  current: string,
+  jobType?: JobType | null,
+  orderTakerId?: string | null
+): { stage: MainWorkflowStage; shortLabel: string; assigneeHint: string } | null {
+  const s = mapLegacyStatus(current)
+  const flow: Record<string, MainWorkflowStage | null> = {
+    new: 'contacted',
+    called_no_answer: 'contacted',
+    contacted: 'waiting_customer_info',
+    waiting_customer_info: 'proforma_sent',
+    mockup_in_progress: 'mockup_done',
+    mockup_done: 'waiting_customer_approval',
+    waiting_customer_approval: 'proforma_sent',
+    proforma_sent: 'order_confirmed',
+    order_confirmed: 'design_in_progress',
+    design_in_progress: 'printing',
+    printing: jobType === 'print_only' ? 'ready_for_delivery' : 'sent_to_postpress',
+    sent_to_postpress: 'postpress',
+    postpress: 'ready_for_delivery',
+    ready_for_delivery: 'delivered',
+    delivered: null,
+    cancelled: null
+  }
+  const next = flow[s]
+  if (!next) return null
+  return {
+    stage: next,
+    shortLabel: MAIN_STAGE_MAP[next]?.shortLabel || next,
+    assigneeHint: getStageAssigneeHint(next, jobType, orderTakerId)
   }
 }
 

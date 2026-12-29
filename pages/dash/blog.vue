@@ -13,11 +13,21 @@
         <button
           type="button"
           @click="openArticleStudio(null)"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-900/15 transition-all font-d4 cursor-pointer self-start"
+          class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-najmgreen hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-900/15 transition-all font-d4 cursor-pointer"
         >
           <AdminIcon name="plus" class="w-4 h-4" />
           <span>نگارش مقاله و خبر جدید</span>
         </button>
+      </div>
+
+      <!-- Honest SEO / E-E-A-T Health Banner -->
+      <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-50/80 border border-amber-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 font-d4">
+        <div class="space-y-0.5 leading-relaxed">
+          <div class="font-bold">هشدار کیفیت محتوا و سئو (گوگل به محتوای تکراری و کم‌عمق حساس است)</div>
+          <p class="text-[11px] text-amber-800/90">
+            مقالات فعلی با تصویر موقت یا بدون متن کامل نمایش داده می‌شوند و دو مورد با برچسب <b class="font-mono">noindex</b> از ایندکس گوگل خارج شده‌اند. برای رتبه واقعی، از عکس واقعی کارخانه، داده فنی اختصاصی و متن کامل استفاده کنید.
+          </p>
+        </div>
       </div>
 
       <!-- Filters & Search Bar -->
@@ -57,70 +67,114 @@
         مقاله‌ای در این دسته‌بندی یافت نشد.
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
         <div
           v-for="art in filteredArticles"
           :key="art.id"
-          class="rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-emerald-300 hover:shadow-xl transition-all group"
+          class="rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-emerald-300 hover:shadow-lg transition-all group"
         >
           <!-- Article Image -->
-          <div class="relative h-48 bg-slate-50 flex items-center justify-center overflow-hidden">
+          <a
+            :href="`/blog/${art.slug}`"
+            target="_blank"
+            rel="noopener"
+            class="relative h-44 sm:h-48 bg-slate-100 flex items-center justify-center overflow-hidden block"
+          >
             <img
               :src="art.image"
               :alt="art.title"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
 
-            <div class="absolute top-3 right-3 flex items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-50 border border-slate-200 text-emerald-700 backdrop-blur-md font-d4">
+            <div class="absolute top-3 right-3 flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/90 border border-slate-200 text-emerald-800 backdrop-blur-md font-d4">
                 {{ art.categoryLabel || art.category }}
               </span>
-            </div>
-
-            <!-- Status Badge -->
-            <div class="absolute bottom-2 right-2">
               <span
-                class="px-2 py-0.5 rounded-md text-[10px] font-bold font-d4 backdrop-blur-md"
-                :class="art.published ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-amber-100 text-amber-700 border border-amber-200'"
+                v-if="art.noindex"
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white font-mono"
+                title="این مقاله در حال حاضر در گوگل ایندکس نمی‌شود"
               >
-                {{ art.published ? 'منتشر شده ✔' : 'پیش‌نویس ⏳' }}
+                noindex
               </span>
             </div>
-          </div>
+
+            <!-- Status & Quality Badges -->
+            <div class="absolute bottom-2 right-2 left-2 flex flex-wrap items-center justify-between gap-1">
+              <span
+                class="px-2 py-0.5 rounded-md text-[10px] font-bold font-d4 backdrop-blur-md"
+                :class="art.published ? 'bg-emerald-100/95 text-emerald-800 border border-emerald-200' : 'bg-amber-100/95 text-amber-800 border border-amber-200'"
+              >
+                {{ art.published ? 'منتشر شده' : 'پیش‌نویس' }}
+              </span>
+              <span
+                v-if="isPlaceholderImage(art.image)"
+                class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/75 text-white font-d4"
+              >
+                تصویر موقت
+              </span>
+            </div>
+          </a>
 
           <!-- Content -->
-          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
             <div class="space-y-2">
-              <div class="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+              <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-500 font-mono">
                 <span>{{ art.date }}</span>
                 <span>&middot;</span>
-                <span>زمان مطالعه: {{ art.readTime || '۵ دقیقه' }}</span>
+                <span>{{ art.readTime || '۵ دقیقه' }}</span>
+                <span v-if="!art.content || !art.content.trim()" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-d4 font-bold">
+                  بدون متن کامل
+                </span>
               </div>
 
-              <h3 class="text-sm font-bold text-slate-900 font-d4 leading-relaxed line-clamp-2">
+              <a
+                :href="`/blog/${art.slug}`"
+                target="_blank"
+                rel="noopener"
+                class="block text-sm font-bold text-slate-900 hover:text-najmgreen font-d4 leading-relaxed line-clamp-2 transition-colors"
+              >
                 {{ art.title }}
-              </h3>
+              </a>
 
               <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                 {{ art.excerpt }}
               </p>
             </div>
 
-            <!-- Actions -->
-            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between">
+            <!-- Actions (Mobile-Friendly Touch Targets) -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 @click="openArticleStudio(art)"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold font-d4 flex items-center gap-1.5 transition-all cursor-pointer"
+                class="h-9 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold font-d4 flex items-center gap-1.5 transition cursor-pointer"
               >
                 <AdminIcon name="edit" class="w-3.5 h-3.5" />
-                <span>ویرایش مقاله</span>
+                <span>ویرایش</span>
+              </button>
+
+              <a
+                :href="`/blog/${art.slug}`"
+                target="_blank"
+                rel="noopener"
+                class="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold font-d4 flex items-center gap-1 transition"
+              >
+                <span>مشاهده ↗</span>
+              </a>
+
+              <button
+                type="button"
+                @click="copyArticleUrl(art.slug)"
+                class="h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold font-d4 transition cursor-pointer"
+                title="کپی لینک مقاله"
+              >
+                کپی لینک
               </button>
 
               <button
                 type="button"
                 @click="deleteArticle(art.id)"
-                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+                class="h-9 w-9 rounded-xl text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer flex items-center justify-center mr-auto"
                 title="حذف مقاله"
               >
                 <AdminIcon name="trash" class="w-3.5 h-3.5" />
@@ -321,11 +375,27 @@ const articles = useDashboardState<any[]>('dash-blog-articles', () => [])
 
 const categories = [
   { id: 'all', label: 'همه مقالات' },
-  { id: 'technical', label: 'راهنمای فنی چاپ' },
-  { id: 'news', label: 'اخبار کارخانه' },
+  { id: 'materials', label: 'متریال و مقوا' },
+  { id: 'finishing', label: 'تکنیک‌های چاپ' },
+  { id: 'technical', label: 'راهنمای فنی' },
   { id: 'design', label: 'طراحی بسته‌بندی' },
-  { id: 'standards', label: 'استانداردها' }
+  { id: 'news', label: 'اخبار کارخانه' }
 ]
+
+function isPlaceholderImage(src?: string): boolean {
+  if (!src) return true
+  return src.startsWith('/videos/') || src.includes('Free_Stationery_Mockup')
+}
+
+async function copyArticleUrl(slug: string) {
+  const url = `${window.location.origin}/blog/${slug}`
+  try {
+    await navigator.clipboard.writeText(url)
+    window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', text: 'لینک مقاله کپی شد.' } }))
+  } catch {
+    window.prompt('لینک مقاله:', url)
+  }
+}
 
 const editingArticle = reactive<any>({
   id: '',
