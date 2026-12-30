@@ -708,10 +708,31 @@
                 تفکیک زمان فعال/بیکار/تب دیگر برای بازدیدهای جدید ثبت می‌شود.
               </div>
 
-              <!-- Context Chips -->
+              <!-- Context Chips (Unified Chronological Attribution — never contradicts) -->
               <div v-if="selectedSummary" class="flex flex-wrap items-center gap-1.5 text-[10px]">
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">
-                  ورود: {{ sourceLabel(selectedSummary.source_type) }}
+                <template v-if="attributionSummary.hasMultiSource">
+                  <span
+                    class="px-2 py-0.5 rounded-md font-bold"
+                    :class="sourceBadgeTone(attributionSummary.firstSource)"
+                    :title="attributionSummary.firstRef || ''"
+                  >
+                    اولین ورود: {{ attributionSummary.firstLabel }}
+                  </span>
+                  <span
+                    class="px-2 py-0.5 rounded-md font-bold"
+                    :class="sourceBadgeTone(attributionSummary.latestSource)"
+                    :title="attributionSummary.latestRef || ''"
+                  >
+                    آخرین ورود: {{ attributionSummary.latestLabel }}
+                  </span>
+                </template>
+                <span
+                  v-else
+                  class="px-2 py-0.5 rounded-md font-bold"
+                  :class="sourceBadgeTone(attributionSummary.latestSource)"
+                  :title="attributionSummary.latestRef || ''"
+                >
+                  ورود: {{ attributionSummary.latestLabel }}
                 </span>
                 <span v-if="selectedSummary.region" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono" dir="ltr">
                   {{ selectedSummary.region }}
@@ -823,7 +844,7 @@
                 </div>
                 <div class="space-y-1">
                   <button
-                    v-for="s in selectedDetail.sessions"
+                    v-for="(s, sIdx) in selectedDetail.sessions"
                     :key="s.session_id"
                     type="button"
                     @mouseenter="prefetchSession(s.session_id)"
@@ -832,6 +853,16 @@
                   >
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[9.5px] font-black tabular-nums">
+                          نشست {{ toFa(selectedDetail.sessions.length - sIdx) }}
+                        </span>
+                        <span
+                          class="px-1.5 py-0.5 rounded text-[9.5px] font-bold"
+                          :class="sourceBadgeTone(s.source_type || 'direct')"
+                          :title="s.referrer || ''"
+                        >
+                          {{ formatSessionSource(s) }}
+                        </span>
                         <span class="font-bold text-slate-800 text-[11px]">{{ formatDurationShort(s.duration_sec) }}</span>
                         <span class="text-slate-300">•</span>
                         <span class="text-[11px] text-slate-600">{{ toFa(s.page_count) }} صفحه</span>
@@ -1020,10 +1051,13 @@ const deviceSpecGroups = computed(() => {
   if (model) device.push({ label: 'مدل', value: model, ltr: true, tooltip: 'مدل تشخیص‌داده‌شده دستگاه کاربر' })
   const os = m.os || v.device?.os
   const osVer = m.os_version || v.device?.os_version
-  if (os) device.push({ label: 'سیستم‌عامل', value: osVer ? `${os} ${osVer}` : os, ltr: true, tooltip: 'سیستم‌عامل و نسخه گزارش‌شده مرورگر' })
+  const shortOsVer = osVer ? String(osVer).split('.')[0] : ''
+  if (os) device.push({ label: 'سیستم‌عامل', value: shortOsVer ? `${os} ${shortOsVer}` : os, ltr: true, tooltip: osVer ? `${os} ${osVer}` : os })
   const br = m.browser || v.browser?.name
   const brVer = m.browser_version || v.browser?.version
-  if (br) device.push({ label: 'مرورگر', value: brVer ? `${br} ${brVer}` : br, ltr: true, tooltip: 'نام و نسخه کامل مرورگر' })
+  const shortBr = br ? String(br).replace(/^Google\s+/i, '') : ''
+  const shortBrVer = brVer ? String(brVer).split('.')[0] : ''
+  if (br) device.push({ label: 'مرورگر', value: shortBrVer ? `${shortBr} ${shortBrVer}` : shortBr, ltr: true, tooltip: brVer ? `${br} ${brVer}` : br })
   if (m.memory_gb) device.push({ label: 'رم', value: `${toFa(m.memory_gb)} GB`, tooltip: 'حافظه رم تخمینی دستگاه (deviceMemory)' })
   if (m.cpu_cores) device.push({ label: 'پردازنده', value: `${toFa(m.cpu_cores)} هسته`, tooltip: 'تعداد هسته‌های منطقی پردازنده' })
   if (m.screen) device.push({ label: 'نمایشگر', value: m.screen, ltr: true, tooltip: 'رزولوشن کل صفحه‌نمایش دستگاه' })
@@ -1044,10 +1078,16 @@ const deviceSpecGroups = computed(() => {
   if (m.standalone) device.push({ label: 'حالت', value: 'نصب‌شده (PWA)', tooltip: 'سایت به صورت اپلیکیشن نصب‌شده باز شده است' })
 
   if (m.network) network.push({ label: 'شبکه', value: m.network, ltr: true, tooltip: 'نوع اتصال گزارش‌شده مرورگر (مثل 4g یا wifi)' })
-  if (m.rtt_ms != null) network.push({ label: 'تأخیر شبکه', value: `${toFa(m.rtt_ms)} ms`, tooltip: 'زمان رفت‌وبرگشت بسته (RTT)؛ زیر ۸۰ms سریع، ۸۰ تا ۲۰۰ms عادی و بالاتر کند است' })
-  if (m.downlink_mbps != null) network.push({ label: 'سرعت اینترنت', value: `${toFa(m.downlink_mbps)} Mbps`, tooltip: 'پهنای باند تقریبی دانلود کاربر بر حسب مگابیت بر ثانیه' })
-  if (m.timezone) network.push({ label: 'منطقه زمانی', value: m.timezone, ltr: true, tooltip: 'منطقه زمانی سیستم کاربر (برای تشخیص فیلترشکن مفید است)' })
-  if (m.language) network.push({ label: 'زبان', value: m.languages || m.language, ltr: true, tooltip: 'زبان‌های ترجیحی مرورگر کاربر' })
+  if (m.rtt_ms != null) network.push({ label: 'تأخیر', value: `${toFa(m.rtt_ms)} ms`, ltr: true, tooltip: 'زمان رفت‌وبرگشت بسته (RTT)؛ زیر ۸۰ms سریع، ۸۰ تا ۲۰۰ms عادی و بالاتر کند است' })
+  if (m.downlink_mbps != null) network.push({ label: 'سرعت', value: `${toFa(m.downlink_mbps)} Mbps`, ltr: true, tooltip: 'پهنای باند تقریبی دانلود کاربر بر حسب مگابیت بر ثانیه' })
+  if (m.timezone) {
+    const shortTz = m.timezone === 'Asia/Tehran' ? 'تهران' : String(m.timezone).split('/').pop() || m.timezone
+    network.push({ label: 'منطقه', value: shortTz, ltr: m.timezone !== 'Asia/Tehran', tooltip: `منطقه زمانی سیستم: ${m.timezone}` })
+  }
+  if (m.language) {
+    const primaryLang = String(m.language || m.languages || '').split(',')[0].trim()
+    network.push({ label: 'زبان', value: primaryLang, ltr: true, tooltip: `زبان‌های مرورگر: ${m.languages || m.language}` })
+  }
   if (m.save_data) network.push({ label: 'صرفه‌جویی داده', value: 'روشن', tooltip: 'کاربر حالت ذخیره اینترنت (Data Saver) را فعال کرده است' })
 
   return { device, network }
@@ -1289,8 +1329,6 @@ const insightChips = computed(() => {
   }
   if (a.utm_term) chips.push({ text: `کلمه کلیدی: ${a.utm_term}`, tone: 'bg-amber-50 text-amber-800' })
 
-  const refHost = referrerHost(a.landing_referrer || v.referrer)
-  if (refHost) chips.push({ text: `مبدأ: ${refHost}`, tone: 'bg-slate-100 text-slate-700', ltr: true, title: a.landing_referrer || v.referrer || '' })
   if (a.landing_page && a.landing_page !== '/') chips.push({ text: `صفحه فرود: ${a.landing_page}`, tone: 'bg-slate-100 text-slate-700', ltr: true })
 
   const nav = navTypeLabel(a.nav_type, a.prerendered)
@@ -1313,6 +1351,63 @@ function replaySelectedVisitor() {
   crowdFocusActorKey.value = key
   crowdAutoPlayToken.value += 1
 }
+
+function sourceBadgeTone(src: string): string {
+  const map: Record<string, string> = {
+    google_organic: 'bg-blue-50 text-blue-800 border border-blue-200/80',
+    google_ads: 'bg-amber-50 text-amber-800 border border-amber-200/80',
+    chatgpt: 'bg-teal-50 text-teal-800 border border-teal-200/80',
+    ai_assistant: 'bg-violet-50 text-violet-800 border border-violet-200/80',
+    social: 'bg-pink-50 text-pink-800 border border-pink-200/80',
+    utm: 'bg-amber-50 text-amber-800 border border-amber-200/80',
+    referral: 'bg-indigo-50 text-indigo-800 border border-indigo-200/80',
+    direct: 'bg-slate-100 text-slate-700 border border-slate-200/80'
+  }
+  return map[src] || map.direct
+}
+
+function formatSessionSource(s: any): string {
+  const src = s?.source_type || 'direct'
+  const label = sourceLabel(src)
+  const host = referrerHost(s?.referrer)
+  if (host && src !== 'direct' && !label.toLowerCase().includes(host.toLowerCase())) {
+    return `${label} (${host})`
+  }
+  return label
+}
+
+const attributionSummary = computed(() => {
+  const sessions = selectedDetail.value?.sessions || []
+  if (sessions.length > 0) {
+    const latest = sessions[0]
+    const first = sessions[sessions.length - 1]
+    const latestSrc = latest?.source_type || selectedSummary.value?.source_type || 'direct'
+    const firstSrc = first?.source_type || latestSrc
+    const latestLabel = formatSessionSource(latest)
+    const firstLabel = formatSessionSource(first)
+    return {
+      hasMultiSource: sessions.length > 1 && (firstSrc !== latestSrc || firstLabel !== latestLabel),
+      firstSource: firstSrc,
+      firstLabel,
+      firstRef: first?.referrer || '',
+      latestSource: latestSrc,
+      latestLabel,
+      latestRef: latest?.referrer || ''
+    }
+  }
+  const fallbackSrc = selectedSummary.value?.source_type || 'direct'
+  const fallbackHost = referrerHost(selectedDetail.value?.attribution?.landing_referrer || selectedSummary.value?.referrer)
+  const baseLabel = sourceLabel(fallbackSrc)
+  return {
+    hasMultiSource: false,
+    firstSource: fallbackSrc,
+    firstLabel: baseLabel,
+    firstRef: '',
+    latestSource: fallbackSrc,
+    latestLabel: fallbackHost && fallbackSrc !== 'direct' ? `${baseLabel} (${fallbackHost})` : baseLabel,
+    latestRef: fallbackHost || ''
+  }
+})
 
 function sourceLabel(src: string): string {
   const map: Record<string, string> = {

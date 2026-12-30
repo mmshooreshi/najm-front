@@ -48,7 +48,7 @@
 
       <!-- Legend -->
       <div class="flex flex-wrap items-center justify-between md:justify-end gap-x-3 gap-y-1 text-[10px] text-slate-500 pt-1.5 md:pt-0 border-t md:border-t-0 border-slate-100">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <span class="inline-flex items-center gap-1">
             <span class="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-200" />
             آنلاین
@@ -58,8 +58,20 @@
             تبدیل‌شده
           </span>
           <span class="inline-flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full border border-slate-500 bg-white" />
+            <span class="px-1 rounded bg-blue-600 text-white text-[8px] font-black leading-[12px]">G</span>
+            گوگل
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="px-1 rounded bg-teal-700 text-white text-[8px] font-black leading-[12px]">GPT</span>
+            چت‌جی‌پی‌تی
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="px-1 rounded bg-slate-900 text-white text-[8px] font-black leading-[12px]">×۲</span>
             بازگشتی
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="px-1 rounded bg-rose-600 text-white text-[8px] font-black leading-[12px]">BOT</span>
+            مشکوک/بات
           </span>
         </div>
         <span class="font-bold text-slate-700 tabular-nums">
@@ -291,6 +303,32 @@
               <span class="w-[130%] h-[2px] bg-rose-500/55 rotate-45 rounded-full" />
             </span>
 
+            <!-- Top-Left: Acquisition Source Micro-Badge (G / GPT / AI / S / ↗) -->
+            <span
+              v-if="sourceMicroBadge(item.v)"
+              class="absolute -top-1.5 -left-1.5 px-1 rounded-full text-[7px] font-black leading-[12px] ring-1 ring-white shadow-2xs pointer-events-none"
+              :class="sourceMicroBadge(item.v)!.cls"
+              :title="sourceMicroBadge(item.v)!.title"
+            >
+              {{ sourceMicroBadge(item.v)!.text }}
+            </span>
+
+            <!-- Top-Right: Bot/Suspicious Pill OR Visit Count Pill (×2, ×3...) -->
+            <span
+              v-if="isSuspiciousBot(item.v)"
+              class="absolute -top-1.5 -right-1.5 px-1 rounded-full bg-rose-600 text-white text-[6.5px] font-black leading-[12px] ring-1 ring-white shadow-2xs pointer-events-none"
+              title="رفتار مشکوک به ربات یا بات‌فارم"
+            >
+              BOT
+            </span>
+            <span
+              v-else-if="item.v.session_count > 1"
+              class="absolute -top-1.5 -right-1.5 px-1 rounded-full bg-slate-900 text-white text-[7px] font-black leading-[12px] ring-1 ring-white shadow-2xs tabular-nums pointer-events-none"
+              :title="`بازدید شماره ${toFa(item.v.session_count)}`"
+            >
+              ×{{ toFa(item.v.session_count) }}
+            </span>
+
             <!-- Language Indicator Badge (EN / AR) -->
             <span
               v-if="item.lang !== 'FA'"
@@ -299,15 +337,16 @@
               {{ item.lang }}
             </span>
 
-            <!-- Converted Tiny Dot -->
+            <!-- Bottom-Right: Converted Dot OR Online Dot -->
             <span
               v-if="item.v.conversions && item.v.conversions.length > 0"
-              class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-1.5 ring-white"
+              class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-1.5 ring-white"
+              title="کاربر تبدیل‌شده (تماس یا استعلام)"
             />
-            <!-- Online Tiny Dot -->
             <span
               v-else-if="item.v.is_online"
               class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-1.5 ring-white"
+              title="هم‌اکنون آنلاین"
             />
           </button>
 
@@ -578,8 +617,32 @@ import type { UniqueVisitorSummary } from '~/types/telemetry'
 import { formatFriendlyFingerprint } from '~/composables/useFriendlyFingerprint'
 
 const AVATAR_SIZE = 34
-const SLOT_W = 46
-const SLOT_H = 58
+const SLOT_W = 50
+const SLOT_H = 60
+
+function sourceMicroBadge(v: UniqueVisitorSummary): { text: string; cls: string; title: string } | null {
+  const src = v.source_type || 'direct'
+  if (src === 'google_organic') return { text: 'G', cls: 'bg-blue-600 text-white', title: 'ورود از جست‌وجوی گوگل' }
+  if (src === 'google_ads') return { text: 'Ad', cls: 'bg-amber-500 text-white', title: 'ورود از تبلیغات گوگل' }
+  if (src === 'chatgpt') return { text: 'GPT', cls: 'bg-teal-700 text-white', title: 'ورود از ChatGPT' }
+  if (src === 'ai_assistant') return { text: 'AI', cls: 'bg-violet-600 text-white', title: 'ورود از دستیار هوش مصنوعی' }
+  if (src === 'social') return { text: 'S', cls: 'bg-pink-600 text-white', title: 'ورود از شبکه اجتماعی' }
+  if (src === 'utm' || src === 'referral') return { text: '↗', cls: 'bg-slate-600 text-white', title: 'ورود ارجاعی / کمپین' }
+  return null
+}
+
+function isSuspiciousBot(v: UniqueVisitorSummary): boolean {
+  if (v.is_bot) return true
+  const ua = String(v.user_agent || '').toLowerCase()
+  if (/headless|bot|crawler|spider|puppeteer|playwright|selenium|curl|wget|python-urllib|bytespider|ahrefs|semrush|mj12bot/i.test(ua)) return true
+  // Suspicious zero-engagement single-page instant bounce from non-IR datacenter without interaction
+  const region = String(v.region || '')
+  const isForeign = Boolean(region && !region.includes('(IR)') && !region.includes('ایران'))
+  if (isForeign && (v.total_duration_sec || 0) <= 1 && (v.max_scroll_pct || 0) === 0 && (v.page_count || 1) <= 1 && (v.session_count || 1) <= 1) {
+    return true
+  }
+  return false
+}
 const PAD_X = 8
 const HEADER_H = 28
 const PAD_TOP = 8
