@@ -235,6 +235,8 @@ const { language } = useLocale()
 const { preloadMenuRoutes } = useMenu()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const isArabic = computed(() => language.value === 'AR')
+const tr = (fa: string, en: string, ar: string) =>
+  language.value === 'EN' ? en : language.value === 'AR' ? ar : fa
 
 // Menu routes preload lazily when the user opens the menu (useMenu.ts),
 // avoiding a 20-chunk network waterfall during initial page load.
