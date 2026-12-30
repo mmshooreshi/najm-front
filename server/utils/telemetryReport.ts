@@ -2,6 +2,9 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type { StoredAnalyticsEvent } from '~/types/telemetry'
 import { getTrafficStatsOverview, getSessionList, getFilteredTelemetryData } from './telemetryDb'
+import { buildDeepBehaviorInsights, reportToAiMarkdown } from './telemetryReportDeep'
+
+export { reportToAiMarkdown }
 
 const PB_SERVER_URL = (process.env.PB_URL || process.env.NUXT_PUBLIC_PB_URL || 'http://65.108.80.205:8090').replace(/\/$/, '')
 const PB_SUPERUSER_TOKEN = process.env.PB_SUPERUSER_TOKEN || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTc4NzE0NjU0MSwiaWQiOiJha3ZrOTZnNDMyODk4bDEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.auLVQl1bXPsuGHbXWaqtohXZeI0wYfu-cdp-UBXmV_0'
@@ -371,9 +374,18 @@ export function buildAggregatedAnalyticsReport(options: {
     }
   }
 
+  const deepBehavior = buildDeepBehaviorInsights({
+    sessions,
+    allEvents,
+    anyConversionSessions,
+    phoneOrInquirySessions,
+    slowestPages,
+    overview
+  })
+
   return {
     meta: {
-      schema_version: '1.0',
+      schema_version: '2.0',
       generated_at: new Date().toISOString(),
       pii_free: true,
       bots_excluded: true,
@@ -382,6 +394,7 @@ export function buildAggregatedAnalyticsReport(options: {
       has_data: hasData
     },
     comparison,
+    deep_behavior: deepBehavior,
     overview: {
       unique_visitors: hasData ? overview.unique_visitors : null,
       sessions: hasData ? overview.total_sessions : null,

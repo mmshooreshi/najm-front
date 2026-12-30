@@ -6,7 +6,8 @@ import {
   verifyReportBearerToken,
   checkReportRateLimit,
   buildAggregatedAnalyticsReport,
-  reportToCsv
+  reportToCsv,
+  reportToAiMarkdown
 } from '../../utils/telemetryReport'
 
 export default defineEventHandler(async (event) => {
@@ -49,10 +50,16 @@ export default defineEventHandler(async (event) => {
 
   setHeader(event, 'Cache-Control', 'no-store')
 
-  if (String(q.format || '').toLowerCase() === 'csv') {
+  const fmt = String(q.format || '').toLowerCase()
+  if (fmt === 'csv') {
     setHeader(event, 'Content-Type', 'text/csv; charset=utf-8')
     setHeader(event, 'Content-Disposition', `attachment; filename="najm-analytics-${report.meta.range.preset}.csv"`)
     return reportToCsv(report)
+  }
+  if (fmt === 'md' || fmt === 'markdown') {
+    setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
+    setHeader(event, 'Content-Disposition', `attachment; filename="najm-analytics-ai-${report.meta.range.preset}.md"`)
+    return reportToAiMarkdown(report)
   }
 
   return report

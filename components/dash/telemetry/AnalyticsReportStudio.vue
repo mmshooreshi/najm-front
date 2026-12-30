@@ -11,21 +11,45 @@
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5 print:hidden">
+          <button
+            type="button"
+            @click="copyAiMarkdown"
+            :disabled="!report"
+            class="h-9 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-bold transition cursor-pointer disabled:opacity-40"
+            title="کپی پکیج کامل Markdown آماده برای تحویل به هوش مصنوعی (Claude / ChatGPT / Codex)"
+          >
+            {{ copiedAi ? '✓ پکیج AI کپی شد' : 'کپی پکیج کامل AI' }}
+          </button>
+          <button
+            type="button"
+            @click="printPdfReport"
+            :disabled="!report"
+            class="h-9 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition cursor-pointer disabled:opacity-40"
+          >
+            خروجی PDF / چاپ
+          </button>
           <button
             type="button"
             @click="copySummaryText"
             :disabled="!report"
             class="h-9 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition cursor-pointer disabled:opacity-40"
           >
-            {{ copiedSummary ? '✓ کپی شد' : 'کپی متن گزارش' }}
+            {{ copiedSummary ? '✓ کپی شد' : 'کپی خلاصه' }}
+          </button>
+          <button
+            type="button"
+            @click="downloadFormat('md')"
+            class="h-9 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer"
+          >
+            MD (AI)
           </button>
           <button
             type="button"
             @click="downloadFormat('csv')"
             class="h-9 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer"
           >
-            خروجی CSV
+            CSV
           </button>
           <button
             type="button"
@@ -40,7 +64,7 @@
             :disabled="loading"
             class="h-9 px-3.5 rounded-xl bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
           >
-            {{ loading ? 'در حال محاسبه...' : 'بروزرسانی گزارش' }}
+            {{ loading ? 'در حال محاسبه...' : 'بروزرسانی' }}
           </button>
         </div>
       </div>
@@ -250,8 +274,11 @@
         </div>
       </div>
 
+      <!-- Deep Behavioral Charts, Funnel, Journeys, CTAs & AI Insights -->
+      <DashTelemetryAnalyticsReportCharts :report="report" />
+
       <!-- 5. Read-Only API Access for Automated Reports (Codex / External) -->
-      <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 text-slate-100 space-y-3 text-xs">
+      <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 text-slate-100 space-y-3 text-xs print:hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h4 class="text-sm font-extrabold text-white">اتصال خودکار و فقط‌خواندنی برای کدکس / اسکریپت‌ها</h4>
@@ -280,8 +307,9 @@
           Active Read-Only Token: {{ tokenInfo.masked }}
         </div>
 
-        <div class="p-2.5 rounded-xl bg-slate-800/90 font-mono text-[11px] text-slate-300 overflow-x-auto" dir="ltr">
-          curl -H "Authorization: Bearer &lt;TOKEN&gt;" "https://chapenajm.com/api/analytics/report?preset=last_full_week"
+        <div class="p-2.5 rounded-xl bg-slate-800/90 font-mono text-[11px] text-slate-300 overflow-x-auto space-y-1" dir="ltr">
+          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "https://chapenajm.com/api/analytics/report?preset=last_full_week"</div>
+          <div class="text-emerald-300/80"># AI Markdown Dossier: ...&amp;format=md  |  Excel CSV: ...&amp;format=csv</div>
         </div>
       </div>
     </template>
@@ -302,6 +330,7 @@ const customUntil = ref('')
 const loading = ref(false)
 const report = ref<any>(null)
 const copiedSummary = ref(false)
+const copiedAi = ref(false)
 const tokenInfo = ref<{ configured: boolean; masked: string | null } | null>(null)
 const freshToken = ref('')
 const rotatingToken = ref(false)
@@ -428,8 +457,26 @@ function selectPreset(id: 'last_full_week' | 'current_week' | 'last_30_days' | '
   if (id !== 'custom') loadReport()
 }
 
-function downloadFormat(fmtType: 'csv' | 'json') {
+function downloadFormat(fmtType: 'csv' | 'json' | 'md') {
   window.open(`/api/analytics/report?${buildQueryParams({ format: fmtType })}`, '_blank')
+}
+
+async function copyAiMarkdown() {
+  if (!report.value) return
+  try {
+    const md = await $fetch<string>(`/api/analytics/report?${buildQueryParams({ format: 'md' })}`, { responseType: 'text' as any })
+    if (md) {
+      copyText(String(md))
+      copiedAi.value = true
+      setTimeout(() => { copiedAi.value = false }, 2400)
+    }
+  } catch (e) {
+    console.error('[AnalyticsReportStudio] failed to copy AI markdown', e)
+  }
+}
+
+function printPdfReport() {
+  if (typeof window !== 'undefined') window.print()
 }
 
 function copyText(txt: string) {
@@ -457,3 +504,16 @@ onMounted(() => {
   loadTokenInfo()
 })
 </script>
+
+<style>
+@media print {
+  aside, nav, header, .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+</style>
