@@ -53,9 +53,9 @@
             :aria-label="tr('نماد اعتماد الکترونیکی چاپ نجم', 'Najm Printing E-Namad Trust Seal', 'شارة الثقة الإلكترونية لمطبعة نجم')"
           >
             <img
-              v-show="!enamadImgError"
+              v-show="enamadImgStage < 2"
               referrerpolicy="origin"
-              src="https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+              :src="enamadImgStage === 0 ? ENAMAD_PRIMARY_SRC : ENAMAD_FALLBACK_SRC"
               alt=""
               style="cursor:pointer"
               code="NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
@@ -64,10 +64,9 @@
               class="w-[104px] h-[104px] object-contain"
               loading="lazy"
               decoding="async"
-              @error="enamadImgError = true"
-              @load="enamadImgError = false"
+              @error="onEnamadImgError"
             />
-            <div v-if="enamadImgError" class="w-[104px] h-[104px] flex flex-col items-center justify-center text-center gap-1.5 px-1">
+            <div v-if="enamadImgStage >= 2" class="w-[104px] h-[104px] flex flex-col items-center justify-center text-center gap-1.5 px-1">
               <span class="w-9 h-9 rounded-xl bg-najmgreen/10 text-najmgreen flex items-center justify-center text-base font-black">✓</span>
               <span class="text-[11px] font-extrabold text-najmgreen leading-tight">{{ tr('نماد اعتماد الکترونیکی', 'E-Namad Verified', 'شارة الثقة') }}</span>
               <span class="text-[9px] text-slate-500 font-bold">{{ tr('مشاهده مجوز', 'Verify Seal', 'تحقق') }}</span>
@@ -171,9 +170,9 @@
             :aria-label="tr('نماد اعتماد الکترونیکی چاپ نجم', 'Najm Printing E-Namad Trust Seal', 'شارة الثقة الإلكترونية لمطبعة نجم')"
           >
             <img
-              v-show="!enamadImgError"
+              v-show="enamadImgStage < 2"
               referrerpolicy="origin"
-              src="https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+              :src="enamadImgStage === 0 ? ENAMAD_PRIMARY_SRC : ENAMAD_FALLBACK_SRC"
               alt=""
               style="cursor:pointer"
               code="NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
@@ -182,10 +181,9 @@
               class="w-[92px] h-[92px] object-contain"
               loading="lazy"
               decoding="async"
-              @error="enamadImgError = true"
-              @load="enamadImgError = false"
+              @error="onEnamadImgError"
             />
-            <div v-if="enamadImgError" class="w-[92px] h-[92px] flex flex-col items-center justify-center text-center gap-1 px-1">
+            <div v-if="enamadImgStage >= 2" class="w-[92px] h-[92px] flex flex-col items-center justify-center text-center gap-1 px-1">
               <span class="w-8 h-8 rounded-xl bg-najmgreen/10 text-najmgreen flex items-center justify-center text-sm font-black">✓</span>
               <span class="text-[10px] font-extrabold text-najmgreen leading-tight">{{ tr('نماد اعتماد الکترونیکی', 'E-Namad Verified', 'شارة الثقة') }}</span>
             </div>
@@ -252,7 +250,17 @@ const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const isArabic = computed(() => language.value === 'AR')
 const tr = (fa: string, en: string, ar: string) =>
   language.value === 'EN' ? en : language.value === 'AR' ? ar : fa
-const enamadImgError = ref(false)
+const ENAMAD_PRIMARY_SRC = 'https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC'
+const ENAMAD_FALLBACK_SRC = 'https://reg2.enamad.ir/rc/outResource/dist/img/logopng/110.png'
+const enamadImgStage = ref(0)
+const onEnamadImgError = (e: Event) => {
+  const src = (e.target as HTMLImageElement | null)?.getAttribute('src') || ''
+  if (src === ENAMAD_PRIMARY_SRC && enamadImgStage.value === 0) {
+    enamadImgStage.value = 1
+  } else if (src === ENAMAD_FALLBACK_SRC && enamadImgStage.value === 1) {
+    enamadImgStage.value = 2
+  }
+}
 
 // Menu routes preload lazily when the user opens the menu (useMenu.ts),
 // avoiding a 20-chunk network waterfall during initial page load.
