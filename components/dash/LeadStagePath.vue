@@ -12,7 +12,7 @@
             <span class="w-1.5 h-1.5 rounded-full" :class="s.stage.dot" />
             {{ s.stage.shortLabel }}
           </div>
-          <div class="text-[10px] tabular-nums opacity-70">{{ s.current ? `${humanDuration(s.ms)} تا الان` : humanDuration(s.ms) }}</div>
+          <div class="text-[10px] tabular-nums opacity-70">{{ s.current ? `${humanDuration(s.ms)} در این مرحله` : humanDuration(s.ms) }}</div>
         </li>
         <li v-if="i < path.length - 1" class="flex items-center text-slate-300 text-xs" aria-hidden="true">←</li>
       </template>

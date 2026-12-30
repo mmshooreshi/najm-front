@@ -264,15 +264,15 @@
             ></textarea>
           </div>
 
-          <div class="space-y-1">
+          <div class="space-y-1.5">
             <label class="font-bold text-slate-800 font-d4">متن کامل مقاله ({{ activeArticleLocale.toUpperCase() }}):</label>
-            <textarea
+            <DashBlogRichEditor
+              :key="`${editingArticle.slug}-${activeArticleLocale}`"
               v-model="editingArticle.locales[activeArticleLocale].content"
-              rows="8"
-              class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none leading-relaxed"
-              :placeholder="activeArticleLocale === 'fa' ? 'متن کامل مقاله، استانداردها و توضیحات فنی...' : 'Full article body...'"
               :dir="activeArticleLocale === 'en' ? 'ltr' : 'rtl'"
-            ></textarea>
+              :placeholder="activeArticleLocale === 'fa' ? 'متن کامل مقاله، تیترها، نکات فنی و تصاویر را اینجا بنویسید...' : 'Write full article body here...'"
+              :gallery="galleryAssets"
+            />
           </div>
         </div>
 
@@ -281,8 +281,8 @@
           <!-- Featured Image Preview -->
           <div class="md:col-span-4 space-y-3">
             <label class="font-bold text-slate-800 text-xs font-d4">تصویر شاخص مقاله:</label>
-            <div class="h-44 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-2">
-              <img :src="editingArticle.image" :alt="editingArticle.title" class="max-h-full max-w-full object-contain" />
+            <div class="h-48 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-2">
+              <img :src="editingArticle.image" :alt="editingArticle.title" class="max-h-full max-w-full object-contain rounded-xl" />
             </div>
             <button
               type="button"
@@ -294,20 +294,52 @@
             </button>
           </div>
 
-          <!-- Gallery Picker Tray -->
-          <div class="md:col-span-8 space-y-3">
-            <label class="font-bold text-slate-800 text-xs font-d4">انتخاب عکس از گالری سرور (۳۱۰+ فایل):</label>
-            <div class="h-44 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2 custom-scrollbar">
-              <div
-                v-for="item in galleryAssets"
-                :key="item.url"
-                @click="editingArticle.image = item.url"
-                class="aspect-square rounded-xl bg-white border overflow-hidden p-1 flex items-center justify-center cursor-pointer transition-all hover:scale-105"
-                :class="editingArticle.image === item.url ? 'border-emerald-500 shadow-md shadow-emerald-500/20' : 'border-slate-200 hover:border-slate-300'"
-              >
-                <img :src="item.url" :alt="item.filename" class="max-w-full max-h-full object-contain" />
-              </div>
+          <!-- Gallery Picker Tray (Fixed auto-rows-max + search) -->
+          <div class="md:col-span-8 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-bold text-slate-800 text-xs font-d4">انتخاب عکس شاخص از گالری سرور ({{ galleryAssets.length }} فایل):</label>
+              <input
+                v-model="gallerySearch"
+                type="text"
+                placeholder="جستجوی نام فایل..."
+                class="h-8 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs w-48 focus:outline-none focus:border-emerald-500"
+              />
             </div>
+            <div class="h-52 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-2.5 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-6 gap-2.5 auto-rows-max custom-scrollbar">
+              <button
+                v-for="item in filteredGalleryAssets"
+                :key="item.url"
+                type="button"
+                @click="editingArticle.image = item.url"
+                class="h-20 w-full rounded-xl bg-white border overflow-hidden p-1 flex items-center justify-center cursor-pointer transition-all"
+                :class="editingArticle.image === item.url ? 'border-emerald-600 ring-2 ring-emerald-500/25 shadow-xs' : 'border-slate-200 hover:border-slate-400'"
+                :title="item.filename"
+              >
+                <img :src="item.url" :alt="item.filename" loading="lazy" class="max-w-full max-h-full object-contain" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEO Metadata -->
+        <div class="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700 font-d4">عنوان سئو (Meta Title):</label>
+            <input
+              v-model="editingArticle.seoTitle"
+              type="text"
+              placeholder="در صورت خالی بودن از عنوان اصلی استفاده می‌شود"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700 font-d4">توضیح سئو (Meta Description):</label>
+            <input
+              v-model="editingArticle.seoDescription"
+              type="text"
+              placeholder="توضیح کوتاه برای نمایش در نتایج گوگل"
+              class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+            />
           </div>
         </div>
 
@@ -319,10 +351,13 @@
               v-model="editingArticle.category"
               class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-900 focus:border-emerald-500 focus:outline-none font-d4"
             >
+              <option value="packaging">طراحی، ماکت و سفارش جعبه</option>
+              <option value="materials">متریال و انواع مقوا</option>
+              <option value="finishing">تکنیک‌های چاپ و پس از چاپ</option>
               <option value="technical">راهنمای فنی چاپ و قالب‌سازی</option>
-              <option value="news">اخبار و رویدادهای کارخانه نجم</option>
               <option value="standards">استانداردهای بهداشتی و صادراتی</option>
-              <option value="design">طراحی بسته‌بندی و گرافیک شلف</option>
+              <option value="design">طراحی بسته‌بندی و گرافیک</option>
+              <option value="news">اخبار و رویدادهای کارخانه نجم</option>
             </select>
           </div>
 
@@ -370,6 +405,14 @@ const searchQuery = useDashboardState<string>('dash-blog-search', () => '')
 const activeCategory = useDashboardState<string>('dash-blog-cat', () => 'all')
 const activeArticleLocale = ref<'fa' | 'en' | 'ar'>('fa')
 const galleryAssets = useDashboardState<any[]>('dash-blog-gallery', () => [])
+const gallerySearch = ref('')
+
+const filteredGalleryAssets = computed(() => {
+  const q = gallerySearch.value.trim().toLowerCase()
+  const list = galleryAssets.value || []
+  if (!q) return list.slice(0, 80)
+  return list.filter((a: any) => (a.filename || a.url || '').toLowerCase().includes(q)).slice(0, 80)
+})
 
 const articles = useDashboardState<any[]>('dash-blog-articles', () => [])
 
@@ -401,9 +444,12 @@ const editingArticle = reactive<any>({
   id: '',
   slug: '',
   title: '',
-  category: 'technical',
+  seoTitle: '',
+  seoDescription: '',
+  category: 'packaging',
   excerpt: '',
-  image: '/videos/01.webp',
+  content: '',
+  image: '/images/services/box-mockup/white-mockups-trio.avif',
   date: 'امروز',
   readTime: '۵ دقیقه',
   published: true,
@@ -432,28 +478,56 @@ const filteredArticles = computed(() => {
 
 function openArticleStudio(art: any) {
   if (art) {
-    Object.assign(editingArticle, JSON.parse(JSON.stringify(art)))
-    if (!editingArticle.locales) {
-      editingArticle.locales = {
-        fa: { title: art.title, excerpt: art.excerpt, content: '' },
-        en: { title: art.title, excerpt: art.excerpt, content: '' },
-        ar: { title: art.title, excerpt: art.excerpt, content: '' }
+    const cloned = JSON.parse(JSON.stringify(art))
+    Object.assign(editingArticle, {
+      id: cloned.id || '',
+      slug: cloned.slug || '',
+      title: cloned.title || '',
+      seoTitle: cloned.seoTitle || cloned.seo?.title || '',
+      seoDescription: cloned.seoDescription || cloned.seo?.description || '',
+      category: cloned.category || 'packaging',
+      excerpt: cloned.excerpt || '',
+      content: cloned.content || '',
+      image: cloned.image || '/images/services/box-mockup/white-mockups-trio.avif',
+      date: cloned.date || 'امروز',
+      readTime: cloned.readTime || '۵ دقیقه',
+      published: cloned.published !== false,
+      locales: {
+        fa: {
+          title: cloned.locales?.fa?.title || cloned.title || '',
+          excerpt: cloned.locales?.fa?.excerpt || cloned.excerpt || '',
+          content: cloned.locales?.fa?.content || cloned.content || ''
+        },
+        en: {
+          title: cloned.locales?.en?.title || '',
+          excerpt: cloned.locales?.en?.excerpt || '',
+          content: cloned.locales?.en?.content || ''
+        },
+        ar: {
+          title: cloned.locales?.ar?.title || '',
+          excerpt: cloned.locales?.ar?.excerpt || '',
+          content: cloned.locales?.ar?.content || ''
+        }
       }
-    }
+    })
   } else {
     Object.assign(editingArticle, {
       id: '',
       slug: `article-${Date.now()}`,
-      title: 'عنوان مقاله جدید',
-      category: 'technical',
-      image: '/videos/01.webp',
+      title: '',
+      seoTitle: '',
+      seoDescription: '',
+      category: 'packaging',
+      excerpt: '',
+      content: '',
+      image: '/images/services/box-mockup/white-mockups-trio.avif',
       date: 'امروز',
       readTime: '۵ دقیقه',
       published: true,
       locales: {
-        fa: { title: 'عنوان مقاله جدید', excerpt: 'خلاصه مقاله را در اینجا وارد نمایید...', content: 'متن کامل مقاله...' },
-        en: { title: 'New Article Title', excerpt: 'Article summary here...', content: 'Full article body...' },
-        ar: { title: 'عنوان المقال الجديد', excerpt: 'ملخص المقال هنا...', content: 'نص المقال الكامل...' }
+        fa: { title: '', excerpt: '', content: '' },
+        en: { title: '', excerpt: '', content: '' },
+        ar: { title: '', excerpt: '', content: '' }
       }
     })
   }
@@ -472,8 +546,14 @@ function openMediaStudioForArticle() {
 async function saveArticle() {
   editingArticle.title = editingArticle.locales.fa.title || editingArticle.title
   editingArticle.excerpt = editingArticle.locales.fa.excerpt || editingArticle.excerpt
+  editingArticle.content = editingArticle.locales.fa.content || editingArticle.content
 
   const payload = JSON.parse(JSON.stringify(editingArticle))
+  payload.seo = {
+    ...(payload.seo || {}),
+    title: editingArticle.seoTitle || '',
+    description: editingArticle.seoDescription || ''
+  }
 
   try {
     const res: any = await $fetch('/api/admin/blog/save', {
