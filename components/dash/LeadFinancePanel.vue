@@ -44,12 +44,13 @@
             placeholder="مبلغ"
             class="w-full min-w-0 h-9 px-2.5 rounded-xl bg-white border border-slate-200 text-base sm:text-xs font-mono disabled:opacity-60"
           />
-          <input
-            v-model="draft.depositDate"
-            type="date"
-            :disabled="!req._canEditFinance"
-            class="w-full min-w-0 max-w-full h-9 px-2.5 rounded-xl bg-white border border-slate-200 text-base sm:text-[10px] font-mono disabled:opacity-60 appearance-none"
-          />
+          <div :class="!req._canEditFinance ? 'pointer-events-none opacity-60' : ''" class="min-w-0">
+            <DashJalaliDatePicker
+              :model-value="draft.depositDate || null"
+              placeholder="تاریخ بیعانه"
+              @update:model-value="(v) => { draft.depositDate = v || '' }"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -63,7 +64,7 @@
         class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200/70 text-[11px]"
       >
         <span class="font-bold text-emerald-800">{{ formatToman(p.amount) }} تومان</span>
-        <span class="font-mono text-slate-500">{{ p.date || '—' }}</span>
+        <span class="text-slate-500">{{ p.date ? formatJalali(p.date, { year: true }) : '—' }}</span>
         <span class="text-slate-600 truncate max-w-[180px]">{{ p.note || '' }}</span>
         <button
           v-if="req._canEditFinance"
@@ -75,7 +76,13 @@
 
       <div v-if="req._canEditFinance" class="grid grid-cols-1 sm:flex sm:flex-wrap gap-1.5 pt-1">
         <input v-model.number="newPayment.amount" type="number" min="0" placeholder="مبلغ پرداختی جدید" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[11px] font-mono w-full sm:flex-1 sm:min-w-[110px] min-w-0" />
-        <input v-model="newPayment.date" type="date" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[10px] font-mono w-full sm:w-auto min-w-0 appearance-none" />
+        <div class="w-full sm:w-44 min-w-0">
+          <DashJalaliDatePicker
+            :model-value="newPayment.date || null"
+            placeholder="تاریخ پرداخت"
+            @update:model-value="(v) => { newPayment.date = v || '' }"
+          />
+        </div>
         <input v-model="newPayment.note" type="text" placeholder="توضیح (مثال: چک / واریز)" class="h-9 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-[11px] w-full sm:flex-1 sm:min-w-[120px] min-w-0" />
         <button type="button" class="h-9 sm:h-8 px-3 rounded-lg bg-emerald-700 text-white text-xs sm:text-[11px] font-bold hover:bg-emerald-800 w-full sm:w-auto cursor-pointer" @click="addPayment">+ ثبت پرداخت</button>
       </div>
@@ -95,6 +102,7 @@
 
 <script setup lang="ts">
 import { reactive, computed, watch } from 'vue'
+import { formatJalali } from '~/utils/jalali'
 import { FINANCE_STAGE_OPTIONS, computeRemainingBalance } from '~/utils/crmWorkflow'
 
 const props = defineProps<{ req: any }>()

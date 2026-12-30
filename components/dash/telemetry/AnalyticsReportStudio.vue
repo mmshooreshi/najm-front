@@ -61,15 +61,15 @@
         </div>
 
         <div v-if="preset === 'custom'" class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-          <input
-            v-model="customSince"
-            type="date"
-            class="w-full min-w-0 h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs font-mono appearance-none"
+          <DashJalaliDatePicker
+            :model-value="customSince || null"
+            placeholder="از تاریخ (شمسی)"
+            @update:model-value="(v) => { customSince = v || '' }"
           />
-          <input
-            v-model="customUntil"
-            type="date"
-            class="w-full min-w-0 h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs font-mono appearance-none"
+          <DashJalaliDatePicker
+            :model-value="customUntil || null"
+            placeholder="تا تاریخ (شمسی)"
+            @update:model-value="(v) => { customUntil = v || '' }"
           />
           <button
             type="button"
