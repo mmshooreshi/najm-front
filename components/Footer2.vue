@@ -49,13 +49,14 @@
             target="_blank"
             rel="noopener"
             href="https://trustseal.enamad.ir/?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
-            class="inline-flex items-center justify-center rounded-2xl bg-white/95 hover:bg-white p-2.5 shadow-sm ring-1 ring-white/20 transition-all duration-200 hover:scale-[1.02]"
+            class="inline-flex items-center justify-center rounded-2xl bg-white/95 hover:bg-white p-2.5 shadow-sm ring-1 ring-white/20 text-najmgreen transition-all duration-200 hover:scale-[1.02]"
             :aria-label="tr('نماد اعتماد الکترونیکی چاپ نجم', 'Najm Printing E-Namad Trust Seal', 'شارة الثقة الإلكترونية لمطبعة نجم')"
           >
             <img
+              v-show="!enamadImgError"
               referrerpolicy="origin"
               src="https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
-              :alt="tr('نماد اعتماد الکترونیکی چاپ نجم', 'E-Namad Trust Seal', 'شارة الثقة الإلكترونية')"
+              alt=""
               style="cursor:pointer"
               code="NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
               width="104"
@@ -63,7 +64,14 @@
               class="w-[104px] h-[104px] object-contain"
               loading="lazy"
               decoding="async"
+              @error="enamadImgError = true"
+              @load="enamadImgError = false"
             />
+            <div v-if="enamadImgError" class="w-[104px] h-[104px] flex flex-col items-center justify-center text-center gap-1.5 px-1">
+              <span class="w-9 h-9 rounded-xl bg-najmgreen/10 text-najmgreen flex items-center justify-center text-base font-black">✓</span>
+              <span class="text-[11px] font-extrabold text-najmgreen leading-tight">{{ tr('نماد اعتماد الکترونیکی', 'E-Namad Verified', 'شارة الثقة') }}</span>
+              <span class="text-[9px] text-slate-500 font-bold">{{ tr('مشاهده مجوز', 'Verify Seal', 'تحقق') }}</span>
+            </div>
           </a>
         </div>
       </div>
@@ -159,13 +167,14 @@
             target="_blank"
             rel="noopener"
             href="https://trustseal.enamad.ir/?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
-            class="inline-flex items-center justify-center rounded-2xl bg-white/95 p-2 shadow-sm ring-1 ring-white/20"
+            class="inline-flex items-center justify-center rounded-2xl bg-white/95 p-2 shadow-sm ring-1 ring-white/20 text-najmgreen"
             :aria-label="tr('نماد اعتماد الکترونیکی چاپ نجم', 'Najm Printing E-Namad Trust Seal', 'شارة الثقة الإلكترونية لمطبعة نجم')"
           >
             <img
+              v-show="!enamadImgError"
               referrerpolicy="origin"
               src="https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
-              :alt="tr('نماد اعتماد الکترونیکی چاپ نجم', 'E-Namad Trust Seal', 'شارة الثقة الإلكترونية')"
+              alt=""
               style="cursor:pointer"
               code="NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
               width="92"
@@ -173,7 +182,13 @@
               class="w-[92px] h-[92px] object-contain"
               loading="lazy"
               decoding="async"
+              @error="enamadImgError = true"
+              @load="enamadImgError = false"
             />
+            <div v-if="enamadImgError" class="w-[92px] h-[92px] flex flex-col items-center justify-center text-center gap-1 px-1">
+              <span class="w-8 h-8 rounded-xl bg-najmgreen/10 text-najmgreen flex items-center justify-center text-sm font-black">✓</span>
+              <span class="text-[10px] font-extrabold text-najmgreen leading-tight">{{ tr('نماد اعتماد الکترونیکی', 'E-Namad Verified', 'شارة الثقة') }}</span>
+            </div>
           </a>
         </div>
       </div>
@@ -237,6 +252,7 @@ const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 const isArabic = computed(() => language.value === 'AR')
 const tr = (fa: string, en: string, ar: string) =>
   language.value === 'EN' ? en : language.value === 'AR' ? ar : fa
+const enamadImgError = ref(false)
 
 // Menu routes preload lazily when the user opens the menu (useMenu.ts),
 // avoiding a 20-chunk network waterfall during initial page load.
