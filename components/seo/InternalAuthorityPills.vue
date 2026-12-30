@@ -80,7 +80,7 @@ const pillsAr: PillItem[] = [
   { label: 'طباعة أوفست ۵ ألوان هايدلبرغ', href: '/services/printing-and-packaging', title: 'طباعة أوفست صناعية عالية الدقة' },
   { label: 'بصمة حرارية وسلفان ودايكات', href: '/services/finishing-services', title: 'خدمات التكميل والبصمة وسلفان حراري' },
   { label: 'الآلات والتجهيزات الصناعية', href: '/facilities', title: 'ماكينات الطباعة والقص وأجهزة CTP' },
-  { label: 'استشارة فنية ونموذج أولي', href: '/consultation', title: 'هندسة العلب ونموذج أولي خلال ۴۸ ساعة' },
+  { label: 'استشارة فنية ونموذج أولي', href: '/consultation', title: 'هندسة العلب' },
   { label: 'قوالب السكاکین وتنزيل الملفات', href: '/resources', title: 'مركز تنزيل قوالب وتصاميم العلب' },
   { label: 'الأسئلة الشائعة (FAQ)', href: '/faq', title: 'إجابات حول الحد الأدنى للطلب وأوقات التسليم' },
   { label: 'المدونة والمقالات التخصصية', href: '/blog', title: 'مقالات وأدلة تقنيات الطباعة وتصميم العلب' },

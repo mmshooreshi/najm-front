@@ -267,8 +267,9 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
         {
           accountId,
           '#ids': { resultOf: 'q1', name: 'Email/query', path: '/ids' },
-          properties: ['id', 'threadId', 'subject', 'from', 'to', 'cc', 'bcc', 'receivedAt', 'preview', 'keywords', 'mailboxIds', 'textBody', 'bodyValues', 'hasAttachment', 'attachments'],
-          fetchTextBodyValues: true
+          properties: ['id', 'threadId', 'subject', 'from', 'to', 'cc', 'bcc', 'receivedAt', 'preview', 'keywords', 'mailboxIds', 'textBody', 'htmlBody', 'bodyValues', 'hasAttachment', 'attachments'],
+          fetchTextBodyValues: true,
+          fetchHTMLBodyValues: true
         },
         'g1'
       ]
@@ -328,7 +329,9 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
 
     const messages = list.map((m: any) => {
       const partId = m.textBody?.[0]?.partId
+      const htmlPartId = m.htmlBody?.[0]?.partId
       const fullText = (partId && m.bodyValues?.[partId]?.value) || m.preview || ''
+      const fullHtml = (htmlPartId && m.bodyValues?.[htmlPartId]?.value) || ''
       const fromEmail = m.from?.[0]?.email || ''
       const fromName = m.from?.[0]?.name || fromEmail || 'ناشناس'
       const toList: any[] = Array.isArray(m.to) ? m.to : []
@@ -385,6 +388,7 @@ export async function fetchInboxViaJmap(mailboxEmail?: string, limit = 100, fold
         receivedAt: m.receivedAt,
         preview: m.preview || '',
         body: fullText,
+        htmlBody: fullHtml,
         unread: !kw['$seen'],
         flagged: Boolean(kw['$flagged']),
         labels,

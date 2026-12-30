@@ -134,7 +134,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
         return [
           { stepLabel: 'قالب الدايكات', title: 'قالب علب الهاردبوكس المغناطيسية', desc: 'ملف فيكتور للعلب الصلبة الفاخرة على شكل كتاب', href: '/resources/template-magnetic-rigid-box', icon: 'mdi:file-cad' },
           { stepLabel: 'ما بعد الطباعة', title: 'خدمات التذهيب والسلفان المخملي', desc: 'بصمة حرارية ذهبية وسلفان مات فاخر', href: '/services/finishing-services', icon: 'mdi:gold' },
-          { stepLabel: 'النمذجة', title: 'ماكيت فیزيائي مجاني خلال ۴۸ ساعة', desc: 'اختبار دقة المقاسات وحشوات الفوم', href: '/consultation', icon: 'mdi:cube-scan' }
+          { stepLabel: 'النمذجة', title: 'ماكيت أبيض للعلب قبل الطباعة', desc: 'اختبار دقة المقاسات وتوافق المنتج', href: '/consultation', icon: 'mdi:cube-scan' }
         ]
       }
       return [

@@ -49,7 +49,7 @@
             src="/images/sections/footer/trust.png"
             width="240"
             height="98"
-            alt="مجوزها و نماد اعتماد"
+            :alt="tr('مجوزها و نماد اعتماد', 'Licenses & E-Trust Seal', 'التراخيص وشارة الثقة الإلكترونية')"
             loading="lazy"
             decoding="async"
           />
@@ -147,7 +147,7 @@
             src="/images/sections/footer/trust.png"
             width="220"
             height="90"
-            alt="مجوزها و نماد اعتماد"
+            :alt="tr('مجوزها و نماد اعتماد', 'Licenses & E-Trust Seal', 'التراخيص وشارة الثقة الإلكترونية')"
             loading="lazy"
             decoding="async"
           />

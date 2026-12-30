@@ -28,7 +28,7 @@
       <!-- 29,13,05,01 -->
         <img
           src="/videos/08.webp"
-          alt="جعبه‌سازی و بسته‌بندی صنعتی نجم"
+          :alt="tr('جعبه‌سازی و بسته‌بندی صنعتی نجم', 'Najm Industrial Box & Packaging Manufacturing', 'صناعة العلب والتغليف الصناعي في نجم')"
           width="480"
           height="480"
           loading="lazy"
@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import Accordion from '@/components/Accordion.vue'
 
-const { language } = useLocale()
+const { language, tr } = useLocale()
 const isRTL = computed(() => language.value === 'FA' || language.value === 'AR')
 
 </script>

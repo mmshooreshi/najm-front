@@ -827,9 +827,7 @@
                     <span v-if="tm.to" class="select-text">→ {{ tm.to }}</span>
                     <span v-if="tm.cc" class="select-text">· CC: {{ tm.cc }}</span>
                   </div>
-                  <div class="text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap select-text cursor-text">
-                    {{ tm.body || tm.preview }}
-                  </div>
+                  <DashMailSafeBody :body="tm.body || tm.preview" :html-body="tm.htmlBody" />
                   <div v-if="tm.attachments?.length" class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2 select-none">
                     <div
                       v-for="att in tm.attachments"
@@ -864,8 +862,8 @@
 
             <!-- Single-message clean view -->
             <template v-else>
-              <div class="py-1 text-[14px] sm:text-[15px] text-slate-800 leading-7 whitespace-pre-wrap select-text cursor-text">
-                {{ selectedMessage.body || selectedMessage.preview }}
+              <div class="py-1">
+                <DashMailSafeBody :body="selectedMessage.body || selectedMessage.preview" :html-body="selectedMessage.htmlBody" />
               </div>
               <div
                 v-if="selectedMessage.attachments?.length"
