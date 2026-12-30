@@ -42,17 +42,29 @@
           </p>
         </div>
 
-        <!-- Trust Badges (Desktop) -->
-        <div class="hidden md:block pt-1">
-          <img
-            class="w-[240px] h-[98px] object-contain opacity-90 hover:opacity-100 transition-opacity"
-            src="/images/sections/footer/trust.png"
-            width="240"
-            height="98"
-            :alt="tr('مجوزها و نماد اعتماد', 'Licenses & E-Trust Seal', 'التراخيص وشارة الثقة الإلكترونية')"
-            loading="lazy"
-            decoding="async"
-          />
+        <!-- Official Enamad Trust Seal (Desktop) -->
+        <div class="hidden md:flex items-center pt-1">
+          <a
+            referrerpolicy="origin"
+            target="_blank"
+            rel="noopener"
+            href="https://trustseal.enamad.ir/?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+            class="inline-flex items-center justify-center rounded-2xl bg-white/95 hover:bg-white p-2.5 shadow-sm ring-1 ring-white/20 transition-all duration-200 hover:scale-[1.02]"
+            :aria-label="tr('نماد اعتماد الکترونیکی چاپ نجم', 'Najm Printing E-Namad Trust Seal', 'شارة الثقة الإلكترونية لمطبعة نجم')"
+          >
+            <img
+              referrerpolicy="origin"
+              src="https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+              :alt="tr('نماد اعتماد الکترونیکی چاپ نجم', 'E-Namad Trust Seal', 'شارة الثقة الإلكترونية')"
+              style="cursor:pointer"
+              code="NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+              width="104"
+              height="104"
+              class="w-[104px] h-[104px] object-contain"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
         </div>
       </div>
 
@@ -140,17 +152,29 @@
           </ClientOnly>
         </div>
 
-        <!-- Trust Badges (Mobile) -->
-        <div class="block md:hidden pt-1 flex justify-center">
-          <img
-            class="w-[220px] h-[90px] object-contain opacity-90"
-            src="/images/sections/footer/trust.png"
-            width="220"
-            height="90"
-            :alt="tr('مجوزها و نماد اعتماد', 'Licenses & E-Trust Seal', 'التراخيص وشارة الثقة الإلكترونية')"
-            loading="lazy"
-            decoding="async"
-          />
+        <!-- Official Enamad Trust Seal (Mobile) -->
+        <div class="flex md:hidden pt-1 justify-center">
+          <a
+            referrerpolicy="origin"
+            target="_blank"
+            rel="noopener"
+            href="https://trustseal.enamad.ir/?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+            class="inline-flex items-center justify-center rounded-2xl bg-white/95 p-2 shadow-sm ring-1 ring-white/20"
+            :aria-label="tr('نماد اعتماد الکترونیکی چاپ نجم', 'Najm Printing E-Namad Trust Seal', 'شارة الثقة الإلكترونية لمطبعة نجم')"
+          >
+            <img
+              referrerpolicy="origin"
+              src="https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+              :alt="tr('نماد اعتماد الکترونیکی چاپ نجم', 'E-Namad Trust Seal', 'شارة الثقة الإلكترونية')"
+              style="cursor:pointer"
+              code="NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC"
+              width="92"
+              height="92"
+              class="w-[92px] h-[92px] object-contain"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
         </div>
       </div>
     </div>
