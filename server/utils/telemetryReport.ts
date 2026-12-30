@@ -220,6 +220,8 @@ export function buildAggregatedAnalyticsReport(options: {
   includeExcluded?: boolean
   excludeAdmin?: boolean
   withComparison?: boolean
+  crmLeadsMeta?: Array<{ createdAt: string; sourcePage?: string }>
+  offlineConversions?: Array<{ channel: string; source: string; count: number; timestamp: string }>
 }) {
   const range = resolveTehranReportRange({
     preset: options.preset,
@@ -347,6 +349,37 @@ export function buildAggregatedAnalyticsReport(options: {
   const totalSessions = overview.total_sessions
   const hasData = totalSessions > 0 || allEvents.length > 0
 
+  // Cross-link authoritative PII-free CRM leads & manually logged offline conversions in [since, until]
+  const sinceMs = new Date(range.since).getTime()
+  const untilMs = new Date(range.until).getTime()
+  const crmLeadsInWindow = (options.crmLeadsMeta || []).filter((l) => {
+    const t = new Date(l.createdAt).getTime()
+    return Number.isFinite(t) && t >= sinceMs && t <= untilMs
+  })
+  const crmInquiriesCount = crmLeadsInWindow.length
+
+  const offlineInWindow = (options.offlineConversions || []).filter((o) => {
+    const t = new Date(o.timestamp).getTime()
+    return Number.isFinite(t) && t >= sinceMs && t <= untilMs
+  })
+  let offlinePhoneCount = 0
+  let offlineWhatsappCount = 0
+  let offlineTotalCount = 0
+  const offlineBySource = new Map<string, number>()
+  for (const o of offlineInWindow) {
+    const c = Math.max(1, Number(o.count) || 1)
+    offlineTotalCount += c
+    if (o.channel === 'phone_call') offlinePhoneCount += c
+    else if (o.channel === 'whatsapp') offlineWhatsappCount += c
+    offlineBySource.set(o.source || 'unknown', (offlineBySource.get(o.source || 'unknown') || 0) + c)
+  }
+
+  const verifiedInquirySessions = Math.max(inquirySessions.size, crmInquiriesCount)
+  const verifiedInquiryEvents = Math.max(inquirySubmitsCount, crmInquiriesCount)
+  const verifiedPhoneOrInquiry = Math.max(phoneOrInquirySessions.size, verifiedInquirySessions) + offlineTotalCount
+  const effectiveConversionRate =
+    totalSessions > 0 ? Math.min(100, Math.round((verifiedPhoneOrInquiry / totalSessions) * 1000) / 10) : null
+
   let comparison: any = null
   if (options.withComparison) {
     const spanMs = Math.max(60_000, new Date(range.until).getTime() - new Date(range.since).getTime())
@@ -408,18 +441,24 @@ export function buildAggregatedAnalyticsReport(options: {
         unique_sessions: hasData ? phoneSessions.size : null
       },
       successful_inquiries: {
-        events: hasData ? inquirySubmitsCount : null,
-        unique_sessions: hasData ? inquirySessions.size : null,
-        note: 'Only successful form submissions (consultation_submit / lead_submitted) are counted, not page visits or failed validations.'
+        events: hasData ? verifiedInquiryEvents : null,
+        unique_sessions: hasData ? verifiedInquirySessions : null,
+        crm_verified_count: crmInquiriesCount,
+        note: 'Cross-verified against real CRM submitted leads (PII-free count) and telemetry consultation_submit events.'
       },
       whatsapp_clicks: {
         events: hasData ? whatsappClicksCount : null,
         unique_sessions: hasData ? whatsappSessions.size : null
       },
-      sessions_with_phone_or_inquiry: hasData ? phoneOrInquirySessions.size : null,
-      phone_or_inquiry_conversion_rate_pct:
-        totalSessions > 0 ? Math.round((phoneOrInquirySessions.size / totalSessions) * 1000) / 10 : null,
-      sessions_with_any_conversion: hasData ? anyConversionSessions.size : null
+      offline_manual: {
+        total: offlineTotalCount,
+        phone_calls: offlinePhoneCount,
+        whatsapp: offlineWhatsappCount,
+        by_source: Object.fromEntries(offlineBySource.entries())
+      },
+      sessions_with_phone_or_inquiry: hasData ? verifiedPhoneOrInquiry : null,
+      phone_or_inquiry_conversion_rate_pct: effectiveConversionRate,
+      sessions_with_any_conversion: hasData ? Math.max(anyConversionSessions.size, verifiedInquirySessions) + offlineTotalCount : null
     },
     breakdowns: {
       by_source: toBreakdown(sourceMap),

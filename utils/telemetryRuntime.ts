@@ -507,19 +507,26 @@ export function bootTelemetryRuntime(nuxtApp: any) {
       })
     })
 
-    // 2. Conversion Handoff Auto-Tracking (tel:, WhatsApp, Bale)
+    // 2. Conversion Handoff Auto-Tracking (tel:, WhatsApp, Bale) — flush immediately before app switch!
     document.addEventListener('click', (e) => {
       const anchor = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null
       if (!anchor) return
       const href = (anchor.getAttribute('href') || '').toLowerCase()
       if (href.startsWith('tel:')) {
-        trackEvent('sales_handoff', { channel: 'call', spec_summary: href.slice(4) })
+        trackEvent('sales_handoff', { channel: 'call', spec_summary: href.slice(4) }, true)
       } else if (href.includes('wa.me') || href.includes('whatsapp.com')) {
-        trackEvent('sales_handoff', { channel: 'whatsapp' })
+        trackEvent('sales_handoff', { channel: 'whatsapp' }, true)
       } else if (href.includes('ble.ir')) {
-        trackEvent('sales_handoff', { channel: 'bale' })
+        trackEvent('sales_handoff', { channel: 'bale' }, true)
       }
     }, { passive: true, capture: true })
+
+    // 2b. Custom App Conversion Events (e.g. consultation_submit)
+    window.addEventListener('najm:telemetry-track', ((e: CustomEvent) => {
+      const detail = e?.detail
+      if (!detail?.name) return
+      trackEvent(String(detail.name), detail.props || {}, true)
+    }) as EventListener)
 
     // 3. Core Web Vitals (LCP, CLS, INP, TTFB) - flushed on pagehide/hidden
     let lcpValue = 0

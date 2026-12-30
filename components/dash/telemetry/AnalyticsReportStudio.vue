@@ -183,9 +183,45 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Conversions Breakdown -->
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <h4 class="text-sm font-extrabold text-slate-900">تفکیک دقیق تبدیل‌ها (Conversions)</h4>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">شمارش یکتا در نرخ تبدیل</span>
+            <button
+              type="button"
+              @click="showOfflineForm = !showOfflineForm"
+              class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-najmgreen border border-emerald-200 font-bold transition cursor-pointer print:hidden"
+            >
+              {{ showOfflineForm ? 'بستن فرم' : '+ ثبت تماس / تبدیل آفلاین' }}
+            </button>
+          </div>
+
+          <!-- 1-Click Manual Offline Conversion Logger (for desktop phone calls / WhatsApp) -->
+          <div v-if="showOfflineForm" class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-2 text-xs print:hidden">
+            <div class="text-[11px] font-bold text-najmgreen">ثبت تبدیل آفلاین (مشتریانی که شماره را از سایت دیده و مستقیم زنگ زدند یا پیام دادند):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <select v-model="offlineDraft.channel" class="h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs">
+                <option value="phone_call">تماس تلفنی</option>
+                <option value="whatsapp">پیام واتساپ</option>
+                <option value="in_person">مراجعه حضوری</option>
+                <option value="other">سایر</option>
+              </select>
+              <select v-model="offlineDraft.source" class="h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs">
+                <option value="google">از گوگل</option>
+                <option value="chatgpt">از ChatGPT</option>
+                <option value="direct">مستقیم / سایت</option>
+                <option value="social">شبکه اجتماعی</option>
+                <option value="referral">معرفی</option>
+                <option value="unknown">نامشخص</option>
+              </select>
+              <input v-model.number="offlineDraft.count" type="number" min="1" max="50" class="h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs font-mono" placeholder="تعداد" />
+              <button
+                type="button"
+                @click="submitOfflineConversion"
+                :disabled="savingOffline"
+                class="h-8 px-3 rounded-lg bg-najmgreen hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                {{ savingOffline ? 'در حال ثبت...' : 'ثبت در آمار' }}
+              </button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
@@ -194,9 +230,9 @@
               <div class="text-[10px] text-slate-400">کل رویداد: {{ fmt(report.conversions.phone_clicks.events) }}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-              <div class="text-[11px] text-slate-500">استعلام موفق (ثبت فرم)</div>
-              <div class="text-lg font-extrabold font-mono text-emerald-700 mt-0.5">{{ fmt(report.conversions.successful_inquiries.unique_sessions) }} نشست</div>
-              <div class="text-[10px] text-slate-400">کل ثبت موفق: {{ fmt(report.conversions.successful_inquiries.events) }}</div>
+              <div class="text-[11px] text-slate-500">استعلام موفق (تطبیق با CRM)</div>
+              <div class="text-lg font-extrabold font-mono text-emerald-700 mt-0.5">{{ fmt(report.conversions.successful_inquiries.unique_sessions) }} مورد</div>
+              <div class="text-[10px] text-slate-400">تأییدشده در CRM: {{ fmt(report.conversions.successful_inquiries.crm_verified_count ?? 0) }} · آفلاین دستی: {{ fmt(report.conversions.offline_manual?.total ?? 0) }}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
               <div class="text-[11px] text-slate-500">کلیک واتساپ</div>
@@ -331,6 +367,9 @@ const loading = ref(false)
 const report = ref<any>(null)
 const copiedSummary = ref(false)
 const copiedAi = ref(false)
+const showOfflineForm = ref(false)
+const savingOffline = ref(false)
+const offlineDraft = ref({ channel: 'phone_call', source: 'google', count: 1 })
 const tokenInfo = ref<{ configured: boolean; masked: string | null } | null>(null)
 const freshToken = ref('')
 const rotatingToken = ref(false)
@@ -477,6 +516,23 @@ async function copyAiMarkdown() {
 
 function printPdfReport() {
   if (typeof window !== 'undefined') window.print()
+}
+
+async function submitOfflineConversion() {
+  savingOffline.value = true
+  try {
+    await $fetch('/api/analytics/offline-conversion', {
+      method: 'POST',
+      body: offlineDraft.value
+    })
+    showOfflineForm.value = false
+    offlineDraft.value = { channel: 'phone_call', source: 'google', count: 1 }
+    await loadReport()
+  } catch (e) {
+    console.error('[AnalyticsReportStudio] failed to log offline conversion', e)
+  } finally {
+    savingOffline.value = false
+  }
 }
 
 function copyText(txt: string) {

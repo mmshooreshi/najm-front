@@ -48,6 +48,18 @@ export function useConsultation() {
         method: "POST",
         body: payload
       })
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('najm:telemetry-track', {
+          detail: {
+            name: 'consultation_submit',
+            props: {
+              category: payload?.category || 'general',
+              mockup: Boolean(payload?.mockupRequested),
+              source_page: payload?.sourcePage || window.location.pathname
+            }
+          }
+        }))
+      }
       if (process.dev) {
         logger.success("System:General", "Consultation lead submitted successfully", payload)
       }

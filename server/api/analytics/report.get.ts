@@ -2,6 +2,8 @@
 import { defineEventHandler, getCookie, getHeader, getQuery, setHeader, createError } from 'h3'
 import { flushBuffer } from '../../utils/telemetryBuffer'
 import { hydrateEventsFromPocketBase } from '../../utils/telemetryRemote'
+import { getAllLeads } from '../../utils/leadsStore'
+import { getOfflineConversions } from '../../utils/offlineConversions'
 import {
   verifyReportBearerToken,
   checkReportRateLimit,
@@ -34,8 +36,20 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  let crmLeadsMeta: Array<{ createdAt: string; sourcePage?: string }> = []
+  let offlineEntries: any[] = []
   try {
-    await Promise.all([flushBuffer(), hydrateEventsFromPocketBase()])
+    const [, , leads, offline] = await Promise.all([
+      flushBuffer(),
+      hydrateEventsFromPocketBase(),
+      getAllLeads().catch(() => []),
+      getOfflineConversions().catch(() => [])
+    ])
+    // Strictly PII-free projection: only timestamps & non-personal source page
+    crmLeadsMeta = (Array.isArray(leads) ? leads : [])
+      .filter((l: any) => l && l.createdAt && !/^(test|sample|تست|آزمایش)/i.test(String(l.name || '')))
+      .map((l: any) => ({ createdAt: String(l.createdAt), sourcePage: String(l.sourcePage || '') }))
+    offlineEntries = Array.isArray(offline) ? offline : []
   } catch {}
 
   const q = getQuery(event)
@@ -45,7 +59,9 @@ export default defineEventHandler(async (event) => {
     until: q.until ? String(q.until) : undefined,
     includeExcluded: q.include_excluded === '1' || q.include_excluded === 'true',
     excludeAdmin: q.exclude_admin !== '0' && q.exclude_admin !== 'false',
-    withComparison: q.compare !== '0'
+    withComparison: q.compare !== '0',
+    crmLeadsMeta,
+    offlineConversions: offlineEntries
   })
 
   setHeader(event, 'Cache-Control', 'no-store')
