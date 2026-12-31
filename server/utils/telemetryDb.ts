@@ -1285,7 +1285,10 @@ export function getSessionList(
       current_page: currentPage,
       page_trail: pageTrail.slice(-50),
       max_scroll_pct: data.maxScrollPct,
-      locale: data.locale,
+      locale: (data.locale || (() => {
+        const p = (orderedUniquePages[0] || '/').toLowerCase()
+        return p === '/en' || p.startsWith('/en/') ? 'EN' : (p === '/ar' || p.startsWith('/ar/') ? 'AR' : 'FA')
+      })()),
       device_meta: data.deviceMeta as any,
       journey_steps: journeySteps,
       attention,

@@ -29,6 +29,7 @@ export function buildDeepSessionDossiers(params: {
   sessions: SessionSummary[]
   allEvents: StoredAnalyticsEvent[]
   includeRawEvents?: boolean
+  crmLinkedSessions?: Set<string>
 }) {
   const bySession = new Map<string, StoredAnalyticsEvent[]>()
   const pageHeat = new Map<string, { samples: number; bins: number[]; sections: Map<string, number> }>()
@@ -64,7 +65,7 @@ export function buildDeepSessionDossiers(params: {
     }
   }
 
-  const dossiers = params.sessions.map((s) => buildOneSessionDossier(s, bySession.get(s.session_id) || [], Boolean(params.includeRawEvents)))
+  const dossiers = params.sessions.map((s) => buildOneSessionDossier(s, bySession.get(s.session_id) || [], Boolean(params.includeRawEvents), Boolean(params.crmLinkedSessions?.has(s.session_id))))
 
   return {
     sessions_detail: dossiers,
@@ -82,7 +83,7 @@ export function buildDeepSessionDossiers(params: {
   }
 }
 
-function buildOneSessionDossier(s: SessionSummary, evs: StoredAnalyticsEvent[], includeRawEvents: boolean) {
+function buildOneSessionDossier(s: SessionSummary, evs: StoredAnalyticsEvent[], includeRawEvents: boolean, crmLinked = false) {
   const actorShortId = computeShortActorId(resolveSessionActorKey(s))
   const pvDwell = new Map<string, { path: string; d: number; a: number; w: number }>()
   const pageMap = new Map<string, {
@@ -172,6 +173,7 @@ function buildOneSessionDossier(s: SessionSummary, evs: StoredAnalyticsEvent[], 
     }
   })
 
+  if (crmLinked) conversions.add('crm_verified_inquiry')
   const attr = (s.attribution || {}) as Record<string, any>
   return {
     session_id: s.session_id, actor_short_id: actorShortId,

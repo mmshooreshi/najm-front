@@ -14,7 +14,7 @@ import {
 export default defineEventHandler(async (event) => {
   await authenticateAnalyticsReadRequest(event)
 
-  let crmLeadsMeta: Array<{ createdAt: string; sourcePage?: string }> = []
+  let crmLeadsMeta: Array<{ createdAt: string; sourcePage?: string; sessionId?: string }> = []
   let offlineEntries: any[] = []
   try {
     const [, , leads, offline] = await Promise.all([
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     // Strictly PII-free projection: only timestamps & non-personal source page
     crmLeadsMeta = (Array.isArray(leads) ? leads : [])
       .filter((l: any) => l && l.createdAt && !/^(test|sample|تست|آزمایش)/i.test(String(l.name || '')))
-      .map((l: any) => ({ createdAt: String(l.createdAt), sourcePage: String(l.sourcePage || '') }))
+      .map((l: any) => ({ createdAt: String(l.createdAt), sourcePage: String(l.sourcePage || ''), sessionId: l.telemetrySessionId ? String(l.telemetrySessionId) : undefined }))
     offlineEntries = Array.isArray(offline) ? offline : []
   } catch {}
 

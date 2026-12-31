@@ -466,13 +466,19 @@ export function bootTelemetryRuntime(nuxtApp: any) {
             el.innerText ||
             id
           ).trim().slice(0, 60)
+          const rect = el.getBoundingClientRect()
+          const cx = (e as MouseEvent).clientX || 0
+          const cy = (e as MouseEvent).clientY || 0
+          const hasRect = rect.width > 0 && rect.height > 0 && (cx || cy)
+          const rx = hasRect ? Math.max(0, Math.min(1, Math.round(((cx - rect.left) / rect.width) * 100) / 100)) : 0.5
+          const ry = hasRect ? Math.max(0, Math.min(1, Math.round(((cy - rect.top) / rect.height) * 100) / 100)) : 0.5
           trackEvent('tap_heat', {
             target_id: id,
             target_label: label,
-            rx: 0.5,
-            ry: 0.5,
-            page_x: 0,
-            page_y: 0
+            rx,
+            ry,
+            page_x: Math.round(cx + (window.scrollX || 0)),
+            page_y: Math.round(cy + (window.scrollY || 0))
           })
         } catch {}
       })

@@ -225,7 +225,7 @@ export function buildAggregatedAnalyticsReport(options: {
   includeVisitors?: boolean
   includeRawEvents?: boolean
   sessionLimit?: number
-  crmLeadsMeta?: Array<{ createdAt: string; sourcePage?: string }>
+  crmLeadsMeta?: Array<{ createdAt: string; sourcePage?: string; sessionId?: string }>
   offlineConversions?: Array<{ channel: string; source: string; count: number; timestamp: string }>
 }) {
   const range = resolveTehranReportRange({
@@ -365,6 +365,15 @@ export function buildAggregatedAnalyticsReport(options: {
     return Number.isFinite(t) && t >= sinceMs && t <= untilMs
   })
   const crmInquiriesCount = crmLeadsInWindow.length
+  // Join CRM leads to their telemetry session so the session is flagged converted
+  const crmLinkedSessions = new Set<string>()
+  for (const l of crmLeadsInWindow) {
+    if (l.sessionId) {
+      crmLinkedSessions.add(l.sessionId)
+      anyConversionSessions.add(l.sessionId)
+      phoneOrInquirySessions.add(l.sessionId)
+    }
+  }
 
   const offlineInWindow = (options.offlineConversions || []).filter((o) => {
     const t = new Date(o.timestamp).getTime()
@@ -431,7 +440,8 @@ export function buildAggregatedAnalyticsReport(options: {
     ? buildDeepSessionDossiers({
         sessions: sessions.slice(0, sessionLimit),
         allEvents,
-        includeRawEvents: Boolean(options.includeRawEvents)
+        includeRawEvents: Boolean(options.includeRawEvents),
+        crmLinkedSessions
       })
     : null
 
