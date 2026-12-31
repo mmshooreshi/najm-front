@@ -1,8 +1,9 @@
 // server/utils/telemetryReport.ts
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type { StoredAnalyticsEvent } from '~/types/telemetry'
-import { getTrafficStatsOverview, getSessionList, getFilteredTelemetryData } from './telemetryDb'
+import { getTrafficStatsOverview, getSessionList, getFilteredTelemetryData, getUniqueUsersList } from './telemetryDb'
 import { buildDeepBehaviorInsights, reportToAiMarkdown } from './telemetryReportDeep'
+import { buildDeepSessionDossiers } from './telemetryReportSessions'
 
 export { reportToAiMarkdown }
 
@@ -220,6 +221,10 @@ export function buildAggregatedAnalyticsReport(options: {
   includeExcluded?: boolean
   excludeAdmin?: boolean
   withComparison?: boolean
+  includeSessions?: boolean
+  includeVisitors?: boolean
+  includeRawEvents?: boolean
+  sessionLimit?: number
   crmLeadsMeta?: Array<{ createdAt: string; sourcePage?: string }>
   offlineConversions?: Array<{ channel: string; source: string; count: number; timestamp: string }>
 }) {
@@ -250,6 +255,8 @@ export function buildAggregatedAnalyticsReport(options: {
   // Pull raw filtered events in the exact [since, until] window for separate conversion & p50/p75 vitals
   const allEvents = getFilteredTelemetryData({
     limit: 50000,
+    since: range.since,
+    until: range.until,
     includeExcluded,
     excludeAdmin
   }).filter((ev) => ev.timestamp >= range.since && ev.timestamp <= range.until)
@@ -316,8 +323,9 @@ export function buildAggregatedAnalyticsReport(options: {
   const landingMap = new Map<string, number>()
   const deviceMap = new Map<string, number>()
   for (const s of sessions) {
-    const src = (s.referrer && s.referrer.trim()) ? s.referrer.trim() : 'unknown'
-    const landing = (s.entry_page && s.entry_page.trim()) ? s.entry_page.trim() : 'unknown'
+    const src = (s.referrer && s.referrer.trim()) ? s.referrer.trim() : 'direct'
+    const rawLanding = s.entry_page || s.page_trail?.[0] || s.pages?.[0] || (typeof s.attribution?.landing_page === 'string' ? s.attribution.landing_page : '')
+    const landing = (rawLanding && rawLanding.trim()) ? (rawLanding.split('?')[0].trim() || '/') : '/'
     const dev = (s.device_type && s.device_type.trim()) ? s.device_type.trim() : 'unknown'
     sourceMap.set(src, (sourceMap.get(src) || 0) + 1)
     landingMap.set(landing, (landingMap.get(landing) || 0) + 1)
@@ -416,18 +424,60 @@ export function buildAggregatedAnalyticsReport(options: {
     overview
   })
 
+  const includeSessions = options.includeSessions !== false
+  const includeVisitors = options.includeVisitors !== false
+  const sessionLimit = Math.min(2000, Math.max(1, Number(options.sessionLimit || 500)))
+  const deepDossiers = includeSessions
+    ? buildDeepSessionDossiers({
+        sessions: sessions.slice(0, sessionLimit),
+        allEvents,
+        includeRawEvents: Boolean(options.includeRawEvents)
+      })
+    : null
+
+  const visitorsDetail = includeVisitors
+    ? getUniqueUsersList({
+        limit: Math.min(1000, sessionLimit),
+        includeExcluded,
+        excludeAdmin,
+        since: range.since,
+        until: range.until
+      }).map((v) => ({ ...v, ip: null }))
+    : undefined
+
   return {
     meta: {
-      schema_version: '2.0',
+      schema_version: '3.0',
       generated_at: new Date().toISOString(),
       pii_free: true,
       bots_excluded: true,
       admin_excluded: excludeAdmin,
       range,
-      has_data: hasData
+      has_data: hasData,
+      deep_capabilities: {
+        sessions_included: includeSessions,
+        visitors_included: includeVisitors,
+        raw_events_included: Boolean(options.includeRawEvents),
+        query_flags: 'preset=current_week|last_full_week|last_30_days, since=YYYY-MM-DD, until=YYYY-MM-DD, include_events=1, session_limit=500, format=json|md|csv',
+        token_accessible_endpoints: [
+          '/api/analytics/report?preset=current_week&include_events=1',
+          '/api/analytics/sessions?preset=current_week&include_events=1',
+          '/api/analytics/session/:session_id',
+          '/api/analytics/visitors?preset=current_week',
+          '/api/analytics/visitors?key=:actor_short_id',
+          '/api/analytics/lens?url=/about&preset=current_week',
+          '/api/analytics/traffic?preset=current_week',
+          '/api/analytics/live?minutes=15'
+        ]
+      }
     },
     comparison,
     deep_behavior: deepBehavior,
+    ...(deepDossiers ? {
+      friction_and_intent: deepDossiers.friction_and_intent,
+      sessions_detail: deepDossiers.sessions_detail
+    } : {}),
+    ...(visitorsDetail ? { visitors_detail: visitorsDetail } : {}),
     overview: {
       unique_visitors: hasData ? overview.unique_visitors : null,
       sessions: hasData ? overview.total_sessions : null,

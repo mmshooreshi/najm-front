@@ -1,29 +1,24 @@
 // server/api/analytics/lens.get.ts
-import { defineEventHandler, getCookie, getHeader, getQuery, createError } from 'h3'
+import { defineEventHandler, getQuery } from 'h3'
 import type { TelemetryLensResponse } from '../../../types/telemetry.ts'
 import { flushBuffer } from '../../utils/telemetryBuffer.ts'
 import { getElementMetrics, getScrollDensity, getFilteredTelemetryData } from '../../utils/telemetryDb.ts'
 import { hydrateEventsFromPocketBase } from '../../utils/telemetryRemote.ts'
 import { detectOwnerRequest, getOwnerRegistry, registerOwnerSignal } from '../../utils/telemetryOwner.ts'
+import {
+  authenticateAnalyticsReadRequest,
+  resolveQueryTimeBounds,
+  scrubPiiForReadOnlyToken
+} from '../../utils/telemetryReadAuth.ts'
 
 export default defineEventHandler(async (event): Promise<TelemetryLensResponse & { owner_status?: any }> => {
-  const isDev = process.env.NODE_ENV !== 'production' || Boolean((process as any).dev)
-  const token =
-    getCookie(event, 'pb_admin') ||
-    getHeader(event, 'authorization')?.replace(/^Bearer\s+/i, '')
-
-  if (!token && !isDev) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized: Admin authentication required'
-    })
-  }
+  const auth = await authenticateAnalyticsReadRequest(event)
 
   try {
     await Promise.all([
       flushBuffer(),
       getOwnerRegistry(),
-      token ? registerOwnerSignal(event).catch(() => null) : Promise.resolve(null),
+      auth.mode === 'admin' ? registerOwnerSignal(event).catch(() => null) : Promise.resolve(null),
       hydrateEventsFromPocketBase(true, 2)
     ])
   } catch {}
@@ -33,8 +28,10 @@ export default defineEventHandler(async (event): Promise<TelemetryLensResponse &
   const sessionId = query.session_id ? String(query.session_id).trim() : undefined
   const visitorId = query.visitor_id ? String(query.visitor_id).trim() : undefined
   const timeframeMinutes = query.timeframe ? Number(query.timeframe) : undefined
+  const limit = query.limit ? Math.min(5000, Math.max(1, Number(query.limit))) : 500
+  const bounds = resolveQueryTimeBounds(query)
   // scope: 'visitors' (default: real non-admin visitors), 'me' (only owner/admin test events), 'all'
-  const scope = String(query.scope || 'visitors')
+  const scope = auth.isReadOnlyToken ? 'visitors' : String(query.scope || 'visitors')
 
   const excludeAdmin = scope === 'visitors'
   const includeExcluded = scope !== 'visitors'
@@ -43,9 +40,11 @@ export default defineEventHandler(async (event): Promise<TelemetryLensResponse &
   const recentLogs = getFilteredTelemetryData({
     targetUrl,
     sessionId,
-    visitorId: onlyAdmin && visitorId ? visitorId : undefined,
+    visitorId,
     timeframeMinutes,
-    limit: 150,
+    since: bounds.since,
+    until: bounds.until,
+    limit,
     excludeAdmin,
     includeExcluded,
     onlyAdmin
@@ -57,8 +56,16 @@ export default defineEventHandler(async (event): Promise<TelemetryLensResponse &
     onlyAdmin
   })
   const scrollDensity = getScrollDensity(targetUrl)
-  const ownerCheck = await detectOwnerRequest(event)
 
+  if (auth.isReadOnlyToken) {
+    return {
+      recent_logs: scrubPiiForReadOnlyToken(recentLogs, true),
+      element_metrics: elementMetrics,
+      scroll_density: scrollDensity
+    }
+  }
+
+  const ownerCheck = await detectOwnerRequest(event)
   return {
     recent_logs: recentLogs,
     element_metrics: elementMetrics,

@@ -12,6 +12,15 @@ export default defineEventHandler(async (event) => {
   return {
     configured: Boolean(token),
     masked: token ? `${token.slice(0, 10)}...${token.slice(-4)}` : null,
-    endpoint: '/api/analytics/report'
+    endpoint: '/api/analytics/report',
+    endpoints: [
+      '/api/analytics/report',
+      '/api/analytics/sessions',
+      '/api/analytics/session/:id',
+      '/api/analytics/visitors',
+      '/api/analytics/lens',
+      '/api/analytics/traffic',
+      '/api/analytics/live'
+    ]
   }
 })

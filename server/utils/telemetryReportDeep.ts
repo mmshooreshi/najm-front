@@ -112,7 +112,7 @@ export function buildDeepBehaviorInsights(params: {
       const k = `${dedupTrail[i]} → ${dedupTrail[i + 1]}`
       transitionMap.set(k, (transitionMap.get(k) || 0) + 1)
     }
-    const seqKey = dedupTrail.slice(0, 4).join(' → ')
+    const seqKey = dedupTrail.slice(0, 10).join(' → ')
     const seq = pathSeqMap.get(seqKey) || { path: seqKey, sessions: 0, conversions: 0 }
     seq.sessions++
     if (converted) seq.conversions++
@@ -125,27 +125,78 @@ export function buildDeepBehaviorInsights(params: {
   }
 
   // 6. Per-page engagement & 7. Top clicked elements
-  const pageStats = new Map<string, { views: number; sessions: Set<string>; dwellSum: number; dwellCount: number; scrollMaxBySession: Map<string, number>; convSessions: Set<string> }>()
+  const pageStats = new Map<string, {
+    views: number
+    sessions: Set<string>
+    pvDwellByKey: Map<string, number>
+    fallbackDwellBySession: Map<string, number>
+    scrollMaxBySession: Map<string, number>
+    convSessions: Set<string>
+  }>()
   const clickMap = new Map<string, { label: string; path: string; clicks: number; sessions: Set<string> }>()
+
+  const getPageStat = (p: string) => {
+    let ps = pageStats.get(p)
+    if (!ps) {
+      ps = {
+        views: 0,
+        sessions: new Set(),
+        pvDwellByKey: new Map(),
+        fallbackDwellBySession: new Map(),
+        scrollMaxBySession: new Map(),
+        convSessions: new Set()
+      }
+      pageStats.set(p, ps)
+    }
+    return ps
+  }
+
+  // Seed pageStats from every session's visited pages so exits never exceed unique_sessions
+  for (const s of sessions) {
+    const trail = (s.page_trail?.length ? s.page_trail : s.pages || [s.entry_page || '/']).map(cleanPath)
+    for (const p of trail) {
+      const ps = getPageStat(p)
+      ps.sessions.add(s.session_id)
+      if (anyConversionSessions.has(s.session_id)) ps.convSessions.add(s.session_id)
+    }
+  }
 
   for (const ev of allEvents) {
     const p = cleanPath(ev.url)
     const sid = ev.session_id
-    const ps = pageStats.get(p) || { views: 0, sessions: new Set(), dwellSum: 0, dwellCount: 0, scrollMaxBySession: new Map(), convSessions: new Set() }
+    const ps = getPageStat(p)
+    const props = ev.properties || {}
     ps.sessions.add(sid)
     if (anyConversionSessions.has(sid)) ps.convSessions.add(sid)
 
     if (ev.event_name === 'page_view') ps.views++
-    if (ev.event_name === 'scroll_dwell' || ev.event_name === 'page_leave') {
-      const d = Number(ev.properties?.dwell_sec || ev.properties?.duration_sec || 0)
-      if (d > 0 && d < 3600) { ps.dwellSum += d; ps.dwellCount++ }
-      const sc = Number(ev.properties?.scroll_pct || ev.properties?.max_scroll_pct || 0)
-      if (sc > 0) ps.scrollMaxBySession.set(sid, Math.max(ps.scrollMaxBySession.get(sid) || 0, Math.min(100, sc)))
+    if (ev.event_name === 'page_dwell') {
+      const d = Number(props.dwell_sec || props.active_sec || 0)
+      if (d > 0 && d <= 7200) {
+        const pvKey = `${sid}:${props.pv_id || ev.timestamp}`
+        ps.pvDwellByKey.set(pvKey, Math.max(ps.pvDwellByKey.get(pvKey) || 0, d))
+      }
     }
-    pageStats.set(p, ps)
+    if (ev.event_name === 'scroll_dwell' || ev.event_name === 'scroll_depth' || ev.event_name === 'page_leave') {
+      const d = Number(props.dwell_sec || props.duration_sec || 0)
+      if (d > 0 && d < 3600) {
+        ps.fallbackDwellBySession.set(sid, (ps.fallbackDwellBySession.get(sid) || 0) + d)
+      }
+      let bucketPct = 0
+      if (Array.isArray(props.buckets) && props.buckets.length > 0) {
+        for (let bi = props.buckets.length - 1; bi >= 0; bi--) {
+          if (Number(props.buckets[bi]) > 0) {
+            bucketPct = Math.min(100, Math.round(((bi + 1) / props.buckets.length) * 100))
+            break
+          }
+        }
+      }
+      const sc = Math.max(Number(props.scroll_pct || 0), Number(props.stopped_at_pct || 0), Number(props.max_scroll_pct || 0), bucketPct)
+      if (sc > 0) ps.scrollMaxBySession.set(sid, Math.max(ps.scrollMaxBySession.get(sid) || 0, Math.min(100, Math.round(sc))))
+    }
 
     if (ev.event_name === 'tap_heat' || ev.event_name === 'click' || ev.event_name === 'cta_click') {
-      const label = String(ev.properties?.label || ev.properties?.text || ev.properties?.track || '').trim().slice(0, 64)
+      const label = String(props.target_label || props.label || props.text || props.track || props.target_id || '').trim().slice(0, 64)
       if (label && label !== 'body' && label !== 'div') {
         const ck = `${p}::${label}`
         const c = clickMap.get(ck) || { label, path: p, clicks: 0, sessions: new Set() }
@@ -161,20 +212,25 @@ export function buildDeepBehaviorInsights(params: {
       const sessCount = Math.max(1, ps.sessions.size)
       const scrolls = Array.from(ps.scrollMaxBySession.values())
       const avgScroll = scrolls.length ? Math.round(scrolls.reduce((a, b) => a + b, 0) / scrolls.length) : null
-      const exits = exitMap.get(path) || 0
+      const pvVals = Array.from(ps.pvDwellByKey.values())
+      const fbVals = Array.from(ps.fallbackDwellBySession.values())
+      const avgDwell = pvVals.length
+        ? Math.round(pvVals.reduce((a, b) => a + b, 0) / pvVals.length)
+        : (fbVals.length ? Math.round(fbVals.reduce((a, b) => a + b, 0) / fbVals.length) : null)
+      const exits = Math.min(sessCount, exitMap.get(path) || 0)
       return {
         path,
-        views: ps.views || sessCount,
+        views: Math.max(ps.views, ps.sessions.size),
         unique_sessions: ps.sessions.size,
-        avg_dwell_sec: ps.dwellCount ? Math.round(ps.dwellSum / ps.dwellCount) : null,
+        avg_dwell_sec: avgDwell,
         avg_scroll_pct: avgScroll,
         exits,
-        exit_rate_pct: Math.round((exits / sessCount) * 1000) / 10,
+        exit_rate_pct: Math.min(100, Math.round((exits / sessCount) * 1000) / 10),
         conversions_assisted: ps.convSessions.size
       }
     })
     .sort((a, b) => b.views - a.views)
-    .slice(0, 15)
+    .slice(0, 50)
 
   const dailyTrend = Array.from(dailyMap.values())
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -239,12 +295,12 @@ export function buildDeepBehaviorInsights(params: {
     hourly_distribution: hourly,
     top_pages_engagement: topPagesEngagement,
     navigation_flows: {
-      top_transitions: Array.from(transitionMap.entries()).map(([transition, count]) => ({ transition, count })).sort((a, b) => b.count - a.count).slice(0, 15),
-      top_paths: Array.from(pathSeqMap.values()).sort((a, b) => b.sessions - a.sessions).slice(0, 10),
-      top_exit_pages: Array.from(exitMap.entries()).map(([path, exits]) => ({ path, exits, share_pct: pct(exits, totalSessions) })).sort((a, b) => b.exits - a.exits).slice(0, 10)
+      top_transitions: Array.from(transitionMap.entries()).map(([transition, count]) => ({ transition, count })).sort((a, b) => b.count - a.count).slice(0, 60),
+      top_paths: Array.from(pathSeqMap.values()).sort((a, b) => b.sessions - a.sessions).slice(0, 100),
+      top_exit_pages: Array.from(exitMap.entries()).map(([path, exits]) => ({ path, exits, share_pct: pct(exits, totalSessions) })).sort((a, b) => b.exits - a.exits).slice(0, 30)
     },
     funnel_stages: funnelStages,
-    top_clicked_elements: Array.from(clickMap.values()).map((c) => ({ label: c.label, path: c.path, clicks: c.clicks, unique_sessions: c.sessions.size })).sort((a, b) => b.clicks - a.clicks).slice(0, 15),
+    top_clicked_elements: Array.from(clickMap.values()).map((c) => ({ label: c.label, path: c.path, clicks: c.clicks, unique_sessions: c.sessions.size })).sort((a, b) => b.clicks - a.clicks).slice(0, 40),
     cohort_and_quality: {
       new_vs_returning: {
         new_sessions: Math.max(0, totalSessions - returningSessions),
@@ -306,7 +362,15 @@ export function reportToAiMarkdown(report: any): string {
     ...(db.top_clicked_elements || []).map((c: any) => `- **${c.label}** on \`${c.path}\` — ${c.clicks} clicks (${c.unique_sessions} sessions)`),
     '',
     '## 7. Automated Diagnostic Insights',
-    ...(db.ai_insights || []).map((i: any) => `- [${i.severity.toUpperCase()}] **${i.title}**: ${i.detail}`)
+    ...(db.ai_insights || []).map((i: any) => `- [${i.severity.toUpperCase()}] **${i.title}**: ${i.detail}`),
+    '',
+    `## 8. Deep Per-Session Behavioral Log (${(report.sessions_detail || []).length} sessions)`,
+    ...(report.sessions_detail || []).slice(0, 200).map((s: any, idx: number) => {
+      const trail = (s.page_trail || []).join(' → ') || s.entry_page
+      const clickLabels = (s.clicks || []).map((c: any) => c.label || c.target_id).filter(Boolean).slice(0, 6).join(', ')
+      const conv = s.converted ? `CONVERTED (${(s.conversion_types || []).join(',')})` : 'no-conv'
+      return `- **#${idx + 1}** \`${s.session_id}\` (actor:\`${s.actor_short_id}\` visit#${s.visit_number}) | ${s.first_seen_tehran} | ${s.duration_sec}s (active:${s.attention?.active_sec ?? '—'}s, scroll:${s.max_scroll_pct ?? 0}%) | ${s.device_type}/${s.device?.os || ''} (${s.locale || 'FA'}) | src:${s.source_type}${s.referrer ? ` (${s.referrer})` : ''}${s.utm_source ? ` utm:${s.utm_source}/${s.utm_campaign || ''}` : ''} | ${conv}\n  - Path: \`${trail}\`${clickLabels ? `\n  - Clicks: ${clickLabels}` : ''}`
+    })
   ]
   return lines.join('\n')
 }

@@ -319,7 +319,7 @@
           <div>
             <h4 class="text-sm font-extrabold text-white">اتصال خودکار و فقط‌خواندنی برای کدکس / اسکریپت‌ها</h4>
             <p class="text-[11px] text-slate-400 mt-0.5">
-              این توکن فقط دسترسی خواندن گزارش تجمیعی بدون اطلاعات شخصی را دارد و هیچ تغییری در سایت ایجاد نمی‌کند.
+              این توکن فقط‌خواندنی است و بدون افشای اطلاعات شخصی (IP خام)، دسترسی عمیق به گزارش کامل، تک‌تک نشست‌ها، بازدیدکنندگان یکتا و تایم‌لاین رویدادها را فراهم می‌کند.
             </p>
           </div>
           <button
@@ -344,8 +344,9 @@
         </div>
 
         <div class="p-2.5 rounded-xl bg-slate-800/90 font-mono text-[11px] text-slate-300 overflow-x-auto space-y-1" dir="ltr">
-          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "https://chapenajm.com/api/analytics/report?preset=last_full_week"</div>
-          <div class="text-emerald-300/80"># AI Markdown Dossier: ...&amp;format=md  |  Excel CSV: ...&amp;format=csv</div>
+          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "https://chapenajm.com/api/analytics/report?preset=current_week&amp;include_events=1"</div>
+          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "https://chapenajm.com/api/analytics/sessions?preset=current_week&amp;include_events=1"</div>
+          <div class="text-emerald-300/80"># Also accessible: /visitors?preset=current_week | /session/&lt;ID&gt; | /lens?url=/about | &amp;format=md | &amp;format=csv</div>
         </div>
       </div>
     </template>
@@ -464,7 +465,7 @@ function buildQueryParams(extra: Record<string, string> = {}) {
 async function loadReport() {
   loading.value = true
   try {
-    report.value = await $fetch(`/api/analytics/report?${buildQueryParams()}`)
+    report.value = await $fetch(`/api/analytics/report?${buildQueryParams({ include_sessions: '0', include_visitors: '0' })}`)
   } catch (e) {
     console.error('[AnalyticsReportStudio] failed to load report', e)
   } finally {

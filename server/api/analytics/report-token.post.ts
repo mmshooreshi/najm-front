@@ -12,6 +12,6 @@ export default defineEventHandler(async (event) => {
   return {
     ok: true,
     token,
-    note: 'این توکن فقط‌خواندنی است و فقط به خروجی تجمیعی بدون اطلاعات شخصی (/api/analytics/report) دسترسی دارد.'
+    note: 'این توکن فقط‌خواندنی است و بدون افشای IP خام، دسترسی کامل به گزارش عمیق (/api/analytics/report)، تک‌تک نشست‌ها (/api/analytics/sessions)، بازدیدکنندگان (/api/analytics/visitors) و رویدادها (/api/analytics/lens) دارد.'
   }
 })

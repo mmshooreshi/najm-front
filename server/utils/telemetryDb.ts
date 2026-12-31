@@ -256,8 +256,9 @@ function shouldKeepEvent(
   if (opts.onlyAdmin) {
     return isOwner || Boolean(ev.is_admin) || Boolean(ev.is_excluded) || isAdminUrl(ev.url)
   }
-  if (opts.excludeAdmin !== false && isAdminUrl(ev.url)) {
-    return false
+  if (opts.excludeAdmin !== false) {
+    if (isAdminUrl(ev.url)) return false
+    if (ev.referrer && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(ev.referrer.trim())) return false
   }
   if (!opts.includeExcluded && (isOwner || ev.is_admin || ev.is_excluded)) {
     return false
@@ -712,6 +713,7 @@ export function isAdminUrl(url?: string | null): boolean {
     clean.startsWith('/dash') ||
     clean.startsWith('/admin') ||
     clean.startsWith('/api') ||
+    clean.startsWith('/__') ||
     clean === '/admin-login' ||
     clean === '/login'
   )
@@ -1057,6 +1059,9 @@ export function getSessionList(
     utmCampaign: string | null
     searchQuery: string | null
     attribution: Record<string, any> | null
+    deviceMeta: Record<string, any> | null
+    locale: string | null
+    maxScrollPct: number
   }>()
 
   for (const ev of events) {
@@ -1099,7 +1104,10 @@ export function getSessionList(
         utmMedium: null,
         utmCampaign: null,
         searchQuery: null,
-        attribution: null
+        attribution: null,
+        deviceMeta: null,
+        locale: ev.locale || null,
+        maxScrollPct: 0
       })
     }
     const item = sessionMap.get(sid)!
@@ -1123,6 +1131,23 @@ export function getSessionList(
 
     // Extract UTM or search query from event properties or url
     const props = ev.properties || {}
+    if (!item.locale && ev.locale) item.locale = String(ev.locale)
+    if (!item.deviceMeta && props.device_meta && typeof props.device_meta === 'object') {
+      item.deviceMeta = props.device_meta
+    }
+    const rawScroll = Number(props.scroll_pct ?? props.stopped_at_pct ?? 0)
+    if (Number.isFinite(rawScroll) && rawScroll > item.maxScrollPct) {
+      item.maxScrollPct = Math.min(100, Math.round(rawScroll))
+    }
+    if (Array.isArray(props.buckets) && props.buckets.length > 0) {
+      for (let bi = props.buckets.length - 1; bi >= 0; bi--) {
+        if (Number(props.buckets[bi]) > 0) {
+          const bucketPct = Math.min(100, Math.round(((bi + 1) / props.buckets.length) * 100))
+          if (bucketPct > item.maxScrollPct) item.maxScrollPct = bucketPct
+          break
+        }
+      }
+    }
     if (props.utm_source && !item.utmSource) item.utmSource = String(props.utm_source)
     if (props.utm_medium && !item.utmMedium) item.utmMedium = String(props.utm_medium)
     if (props.utm_campaign && !item.utmCampaign) item.utmCampaign = String(props.utm_campaign)
@@ -1255,8 +1280,13 @@ export function getSessionList(
       search_query: data.searchQuery,
       source_type: sourceType,
       pages: orderedUniquePages,
+      entry_page: pageTrail[0] || orderedUniquePages[0] || (typeof data.attribution?.landing_page === 'string' ? data.attribution.landing_page.split('?')[0] : undefined) || '/',
+      exit_page: pageTrail[pageTrail.length - 1] || currentPage,
       current_page: currentPage,
-      page_trail: pageTrail.slice(-25),
+      page_trail: pageTrail.slice(-50),
+      max_scroll_pct: data.maxScrollPct,
+      locale: data.locale,
+      device_meta: data.deviceMeta as any,
       journey_steps: journeySteps,
       attention,
       attribution: data.attribution
@@ -1301,6 +1331,8 @@ export function getFilteredTelemetryData(options: {
   sessionId?: string
   visitorId?: string
   timeframeMinutes?: number
+  since?: string
+  until?: string
   limit?: number
   excludeAdmin?: boolean
   includeExcluded?: boolean
@@ -1312,12 +1344,16 @@ export function getFilteredTelemetryData(options: {
     sessionId,
     visitorId,
     timeframeMinutes,
+    since,
+    until,
     limit = 200,
     excludeAdmin = true,
     includeExcluded = false,
     onlyAdmin = false
   } = options
   const normalizedTarget = targetUrl ? targetUrl.split('?')[0] : null
+  const sinceIso = since ? new Date(since).toISOString() : null
+  const untilIso = until ? new Date(until).toISOString() : null
 
   let events: StoredAnalyticsEvent[] = []
 
@@ -1341,10 +1377,18 @@ export function getFilteredTelemetryData(options: {
         params.push(visitorId)
       }
 
-      if (timeframeMinutes && timeframeMinutes > 0) {
+      if (sinceIso) {
+        conditions.push('timestamp >= ?')
+        params.push(sinceIso)
+      } else if (timeframeMinutes && timeframeMinutes > 0) {
         const cutoff = new Date(Date.now() - timeframeMinutes * 60 * 1000).toISOString()
         conditions.push('timestamp >= ?')
         params.push(cutoff)
+      }
+
+      if (untilIso) {
+        conditions.push('timestamp <= ?')
+        params.push(untilIso)
       }
 
       const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
@@ -1354,7 +1398,7 @@ export function getFilteredTelemetryData(options: {
         ORDER BY timestamp DESC
         LIMIT ?
       `
-      params.push(Math.min(1000, limit * 3))
+      params.push(Math.min(50000, Math.max(1000, limit * 2)))
 
       const stmt = sqliteDb.prepare(query)
       const rows = stmt.all(...params)
@@ -1377,9 +1421,14 @@ export function getFilteredTelemetryData(options: {
   if (visitorId) {
     filtered = filtered.filter(e => e.visitor_id === visitorId)
   }
-  if (timeframeMinutes && timeframeMinutes > 0) {
+  if (sinceIso) {
+    filtered = filtered.filter(e => e.timestamp >= sinceIso)
+  } else if (timeframeMinutes && timeframeMinutes > 0) {
     const cutoffTime = Date.now() - timeframeMinutes * 60 * 1000
     filtered = filtered.filter(e => new Date(e.timestamp).getTime() >= cutoffTime)
+  }
+  if (untilIso) {
+    filtered = filtered.filter(e => e.timestamp <= untilIso)
   }
 
   const ownerReg = getOwnerRegistryCached()

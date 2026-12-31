@@ -250,8 +250,13 @@ export interface SessionSummary {
   search_query: string | null
   source_type: 'chatgpt' | 'ai_assistant' | 'google_organic' | 'google_ads' | 'direct' | 'referral' | 'social' | 'utm' | 'other'
   pages: string[]      // list of distinct URLs visited (chronological first-visit order)
+  entry_page?: string  // landing / first page URL visited in chronological order
+  exit_page?: string   // final page URL visited in chronological order
   current_page?: string // most recent page URL visited in chronological order
   page_trail?: string[] // chronological sequence of pages visited (consecutive duplicates collapsed)
+  max_scroll_pct?: number
+  locale?: string | null
+  device_meta?: DeviceMeta | null
   journey_steps?: JourneyStep[]
   attention?: AttentionSummary | null
   attribution?: FirstTouchAttribution | null
