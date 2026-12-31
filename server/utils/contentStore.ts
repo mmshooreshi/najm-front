@@ -19,7 +19,10 @@ const PB_SUPERUSER_TOKEN =
   process.env.PB_SUPERUSER_TOKEN ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
 
-const STORAGE_DIR = path.resolve(process.cwd(), '.data', 'content')
+const IS_SERVERLESS_READONLY = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)
+const STORAGE_DIR = IS_SERVERLESS_READONLY
+  ? path.join('/tmp', 'najm-content')
+  : path.resolve(process.cwd(), '.data', 'content')
 
 // ---------------------------------------------------------------------------
 // Remote content micro-cache (per warm lambda instance)
@@ -34,11 +37,14 @@ interface RemoteContentEntry {
   ts: number
 }
 
-const REMOTE_FRESH_MS = 5_000
-const REMOTE_MAX_STALE_MS = 10 * 60_000
+const REMOTE_FRESH_MS = 30_000
+const REMOTE_MAX_STALE_MS = 30 * 60_000
+const PB_FETCH_TIMEOUT_MS = 2500
+const PB_COOLDOWN_MS = 15_000
 const remoteContentCache = new Map<string, RemoteContentEntry>()
 const remoteContentInflight = new Map<string, Promise<RemoteContentEntry | null>>()
 const lastWrittenUpdated = new Map<string, string>()
+let pbCooldownUntil = 0
 
 export function setRemoteContentCache(slug: string, data: Record<string, any> | null, id = '', updated = ''): void {
   const prev = remoteContentCache.get(slug)
@@ -55,16 +61,27 @@ export function invalidateRemoteContentCache(slug?: string): void {
   else remoteContentCache.clear()
 }
 
-async function fetchRemoteContentFromPb(slug: string): Promise<RemoteContentEntry | null> {
+async function fetchRemoteContentFromPb(slug: string, timeoutMs = PB_FETCH_TIMEOUT_MS): Promise<RemoteContentEntry | null> {
   const existing = remoteContentInflight.get(slug)
   if (existing) return existing
   const p = (async () => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
     try {
-      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+      const url = new URL(`${PB_SERVER_URL}/api/collections/pages/records`)
+      url.searchParams.set('filter', `slug="${slug.replace(/"/g, '')}"`)
+      url.searchParams.set('perPage', '1')
+      // Use native fetch + AbortController so BOTH headers and slow body reads abort cleanly with zero hidden retries
+      const response = await fetch(url.toString(), {
         headers: { Authorization: PB_SUPERUSER_TOKEN },
-        query: { filter: `slug="${slug.replace(/"/g, '')}"`, perPage: 1 },
-        timeout: 3500
+        signal: controller.signal
       })
+      if (!response.ok) {
+        pbCooldownUntil = Date.now() + PB_COOLDOWN_MS
+        return null
+      }
+      const res: any = await response.json()
+      pbCooldownUntil = 0
       const item = res?.items?.[0]
       let data: any = item?.uiData ?? null
       if (typeof data === 'string') {
@@ -77,7 +94,7 @@ async function fetchRemoteContentFromPb(slug: string): Promise<RemoteContentEntr
         ts: Date.now()
       }
       remoteContentCache.set(slug, entry)
-      // Persist to lambda disk only when the record actually changed (avoid sync fs churn per request)
+      // Persist to writable disk only when the record actually changed (avoid sync fs churn per request)
       if (entry.data && Object.keys(entry.data).length > 0) {
         const sig = createHash('md5').update(JSON.stringify(entry.data)).digest('base64')
         if (lastWrittenUpdated.get(slug) !== sig) {
@@ -87,8 +104,10 @@ async function fetchRemoteContentFromPb(slug: string): Promise<RemoteContentEntr
       }
       return entry
     } catch {
+      pbCooldownUntil = Date.now() + PB_COOLDOWN_MS
       return null
     } finally {
+      clearTimeout(timer)
       remoteContentInflight.delete(slug)
     }
   })()
@@ -98,8 +117,9 @@ async function fetchRemoteContentFromPb(slug: string): Promise<RemoteContentEntr
 
 /**
  * Stale-while-revalidate read of a page record from PocketBase.
- * - fresh (< 5s): served from memory
- * - stale (< 10min): served from memory instantly, refreshed in background
+ * - fresh (< 30s): served from memory
+ * - stale (< 30min): served from memory instantly, refreshed in background
+ * - circuit-breaker open (PB recently timed out): skip blocking visitor SSR, fallback to bundled schema
  * - missing/expired or force: awaited (deduplicated across concurrent requests)
  */
 export async function getRemoteContent(
@@ -118,7 +138,10 @@ export async function getRemoteContent(
       return cached
     }
   }
-  const fresh = await fetchRemoteContentFromPb(slug)
+  if (!opts.force && Date.now() < pbCooldownUntil) {
+    return cached || null
+  }
+  const fresh = await fetchRemoteContentFromPb(slug, opts.force ? 6000 : PB_FETCH_TIMEOUT_MS)
   return fresh || cached || null
 }
 
