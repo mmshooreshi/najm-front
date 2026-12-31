@@ -34,7 +34,7 @@
       >
         <div class="relative bg-gray-50/70 p-3 aspect-[4/3] flex items-center justify-center overflow-hidden">
           <img
-            :src="item.src"
+            :src="item.src.replace(/\.avif$/, '-thumb.avif')"
             :alt="itemTitle(item)"
             class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-[1.03] transition-transform duration-300"
             loading="lazy"

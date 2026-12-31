@@ -180,7 +180,7 @@ const activeContent = computed(() => CONTENT[language.value] || CONTENT.FA)
 
 const galleryItems = computed(() => [
   {
-    src: '/images/portfolio-2026/cafe-coffee/bonmano-coffee-capsules.webp',
+    src: '/images/portfolio-2026/cafe-coffee/bonmano-coffee-capsules.avif',
     alt: language.value === 'EN' ? 'Bonmano coffee capsule paperboard outer box on wooden background' : language.value === 'AR' ? 'علبة كرتون خارجية لكبسولات قهوة بونمانو على خلفية خشبية' : 'جعبه مقوایی کپسول قهوه بن‌مانو روی زمینه چوبی',
     caption: language.value === 'EN' ? 'Outer Paperboard Box for Sealed Coffee Capsules (Bonmano Vanilla+)' : language.value === 'AR' ? 'علبة كرتون خارجية لكبسولات القهوة المغلفة' : 'جعبه مقوایی بیرونی کپسول قهوه (Bonmano Vanilla+)'
   }

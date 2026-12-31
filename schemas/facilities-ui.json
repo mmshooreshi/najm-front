@@ -98,10 +98,10 @@
         "spec": "تمیزکاری زینک پس از پایان چاپ افست",
         "speed": "زدودن باقی‌مانده مرکب و آلودگی پس از خروج زینک از دستگاه",
         "description": "ایستگاه شست‌وشوی زینک پس از چاپ افست در چاپ نجم برای تمیزکاری دقیق زینک‌ها پس از پایان چاپ و نگهداری استاندارد آن‌ها استفاده می‌شود.",
-        "image": "/images/sections/facilities/plate-washing-station.webp",
+        "image": "/images/sections/facilities/plate-washing-station.avif",
         "images": [
-          "/images/sections/facilities/plate-washing-station.webp",
-          "/images/sections/facilities/plate-washing-workstation.webp"
+          "/images/sections/facilities/plate-washing-station.avif",
+          "/images/sections/facilities/plate-washing-workstation.avif"
         ],
         "tag": "پس از چاپ افست"
       },
@@ -112,7 +112,7 @@
         "spec": "تازنی دقیق بروشور، کاتالوگ و فرم‌های چاپی",
         "speed": "دقت بالا در تاهای چندگانه صنعتی",
         "description": "دستگاه تاکن اشتال در واحد صحافی و تکمیلی چاپ نجم برای تازنی دقیق و یکنواخت کاتالوگ‌ها، بروشورها و فرم‌های چاپی به کار می‌رود.",
-        "image": "/images/sections/facilities/stahl-folding-machine.webp",
+        "image": "/images/sections/facilities/stahl-folding-machine.avif",
         "tag": "تکمیلی و صحافی"
       },
       {
@@ -231,10 +231,10 @@
         "spec": "Post-print ink removal & plate cleaning",
         "speed": "Dedicated cleaning after press run completion",
         "description": "Used in Chape Najm's offset pressroom to clean ink residue from printing plates after press runs for safe plate preservation.",
-        "image": "/images/sections/facilities/plate-washing-station.webp",
+        "image": "/images/sections/facilities/plate-washing-station.avif",
         "images": [
-          "/images/sections/facilities/plate-washing-station.webp",
-          "/images/sections/facilities/plate-washing-workstation.webp"
+          "/images/sections/facilities/plate-washing-station.avif",
+          "/images/sections/facilities/plate-washing-workstation.avif"
         ],
         "tag": "Post-Print Offset"
       },
@@ -245,7 +245,7 @@
         "spec": "High-precision brochure & signature folding",
         "speed": "Consistent multi-fold accuracy",
         "description": "Used in Chape Najm's bindery and finishing department for crisp, accurate folding of brochures, catalogs, and printed signatures.",
-        "image": "/images/sections/facilities/stahl-folding-machine.webp",
+        "image": "/images/sections/facilities/stahl-folding-machine.avif",
         "tag": "Bindery & Finishing"
       },
       {
@@ -364,10 +364,10 @@
         "spec": "تنظيف الزنك من بقايا الحبر بعد انتهاء الطباعة",
         "speed": "تنظيف مخصص بعد إخراج الزنك من ماكينة الأوفست",
         "description": "تُستخدم محطة غسيل الزنك في مطبعة نجم لتنظيف صفائح الطباعة من بقايا الحبر بعد انتهاء الطباعة وحفظها بشكل سليم.",
-        "image": "/images/sections/facilities/plate-washing-station.webp",
+        "image": "/images/sections/facilities/plate-washing-station.avif",
         "images": [
-          "/images/sections/facilities/plate-washing-station.webp",
-          "/images/sections/facilities/plate-washing-workstation.webp"
+          "/images/sections/facilities/plate-washing-station.avif",
+          "/images/sections/facilities/plate-washing-workstation.avif"
         ],
         "tag": "ما بعد طباعة الأوفست"
       },
@@ -378,7 +378,7 @@
         "spec": "طي دقيق للكتالوجات والبروشورات والمطبوعات",
         "speed": "دقة عالية في الطي المتعدد الصناعي",
         "description": "تُستخدم ماكينة طي الورق شتال في قسم التجليد والتشطيب بمطبعة نجم لطي البروشورات والكتالوجات بدقة وتجانس.",
-        "image": "/images/sections/facilities/stahl-folding-machine.webp",
+        "image": "/images/sections/facilities/stahl-folding-machine.avif",
         "tag": "التجليد والتشطيب"
       },
       {

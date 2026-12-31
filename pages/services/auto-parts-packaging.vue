@@ -177,32 +177,32 @@ const activeContent = computed(() => CONTENT[language.value] || CONTENT.FA)
 
 const galleryItems = computed(() => [
   {
-    src: '/images/portfolio-2026/auto-parts/wiper-arm-white.webp',
+    src: '/images/portfolio-2026/auto-parts/wiper-arm-white.avif',
     alt: language.value === 'EN' ? 'Elongated paperboard box for automotive wiper arm' : language.value === 'AR' ? 'علبة كرتون مستطيلة لذراع مساحة السيارة' : 'نمونه تصویری جعبه مقوایی کشیده بازوی برف‌پاک‌کن خودرو',
     caption: language.value === 'EN' ? 'Elongated Wiper Arm Box (Illustrative Sample)' : language.value === 'AR' ? 'علبة ذراع المساحة (نموذج عرض)' : 'جعبه مقوایی کشیده بازوی برف‌پاک‌کن (نمای سفید)'
   },
   {
-    src: '/images/portfolio-2026/auto-parts/iremco-spark-plug-closed.webp',
+    src: '/images/portfolio-2026/auto-parts/iremco-spark-plug-closed.avif',
     alt: language.value === 'EN' ? 'IREMCO 10-pack automotive spark plug carton box' : language.value === 'AR' ? 'علبة شمعات إشعال IREMCO عبوة ١٠ قطع' : 'جعبه مقوایی شمع خودرو IREMCO بسته ۱۰ عددی',
     caption: language.value === 'EN' ? 'Spark Plug Carton (10-Pack, Closed)' : language.value === 'AR' ? 'علبة شمعات إشعال (مغلقة)' : 'جعبه شمع خودرو IREMCO (نمای بسته)'
   },
   {
-    src: '/images/portfolio-2026/auto-parts/iremco-spark-plug-open.webp',
+    src: '/images/portfolio-2026/auto-parts/iremco-spark-plug-open.avif',
     alt: language.value === 'EN' ? 'Half-open structure of automotive spark plug paperboard box' : language.value === 'AR' ? 'هيكل علبة شمعات الإشعال نصف المفتوحة' : 'نمای نیمه‌باز ساختار جعبه شمع خودرو IREMCO',
     caption: language.value === 'EN' ? 'Spark Plug Carton (Structure View)' : language.value === 'AR' ? 'علبة شمعات إشعال (عرض الهيكل)' : 'جعبه شمع خودرو (نمای ساختار نیمه‌باز)'
   },
   {
-    src: '/images/portfolio-2026/auto-parts/masiha-alpha-part.webp',
+    src: '/images/portfolio-2026/auto-parts/masiha-alpha-part.avif',
     alt: language.value === 'EN' ? 'Masiha ALPHA automotive spare part folding carton' : language.value === 'AR' ? 'علبة قطع غيار سيارات مسيحا ALPHA' : 'جعبه مقوایی قطعات خودرو مسیحا ALPHA',
     caption: language.value === 'EN' ? 'Automotive Spare Part Carton (Masiha ALPHA)' : language.value === 'AR' ? 'علبة قطع غيار مسيحا ALPHA' : 'جعبه قطعات خودرو مسیحا (ALPHA)'
   },
   {
-    src: '/images/portfolio-2026/auto-parts/iremco-spark-plug-industrial.webp',
+    src: '/images/portfolio-2026/auto-parts/iremco-spark-plug-industrial.avif',
     alt: language.value === 'EN' ? 'Industrial presentation of automotive spark plug packaging' : language.value === 'AR' ? 'عرض صناعي لتغليف شمعات إشعال السيارات' : 'نمای صنعتی جعبه شمع خودرو IREMCO',
     caption: language.value === 'EN' ? 'Industrial Packaging Showcase' : language.value === 'AR' ? 'عرض صناعي للتغليف' : 'نمای تکمیلی صنعتی بسته‌بندی شمع خودرو'
   },
   {
-    src: '/images/portfolio-2026/auto-parts/wiper-arm-wood.webp',
+    src: '/images/portfolio-2026/auto-parts/wiper-arm-wood.avif',
     alt: language.value === 'EN' ? 'Automotive wiper arm box on wooden surface' : language.value === 'AR' ? 'علبة ذراع مساحة السيارة على خلفية خشبية' : 'نمای تکمیلی جعبه بازوی برف‌پاک‌کن روی سطح چوبی',
     caption: language.value === 'EN' ? 'Wiper Arm Box (Wood Surface View)' : language.value === 'AR' ? 'علبة ذراع المساحة (عرض تكميلي)' : 'جعبه بازوی برف‌پاک‌کن (نمای تکمیلی روی چوب)'
   }

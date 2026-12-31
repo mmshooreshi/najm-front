@@ -66,7 +66,7 @@
         >
           <div class="bg-white p-3 flex items-center justify-center aspect-[4/3] overflow-hidden">
             <img
-              :src="img.src"
+              :src="gallery.length > 1 ? img.src.replace(/\.avif$/, '-thumb.avif') : img.src"
               :alt="img.alt"
               class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-[1.03] transition-transform duration-300"
               :loading="gIdx === 0 ? 'eager' : 'lazy'"
