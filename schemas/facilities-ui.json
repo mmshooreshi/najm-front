@@ -93,13 +93,27 @@
       },
       {
         "id": "plate-processor-zinc-washer",
-        "category": "prepress",
-        "title": "دستگاه شست‌وشوی زینک (Plate Processor)",
-        "spec": "ظهور، شست‌وشو و گام‌زنی خودکار زینک",
-        "speed": "تکمیل مستقیم چرخه لیتوگرافی CtP",
-        "description": "دستگاه شست‌وشوی زینک در بخش پیش از چاپ نجم برای ظهور یکنواخت و آماده کردن دقیق زینک‌های لیتوگرافی پیش از انتقال به سالن چاپ مورد استفاده قرار می‌گیرد.",
-        "image": "",
-        "tag": "پیش از چاپ"
+        "category": "printing",
+        "title": "ایستگاه شست‌وشوی زینک پس از چاپ افست",
+        "spec": "تمیزکاری زینک پس از پایان چاپ افست",
+        "speed": "زدودن باقی‌مانده مرکب و آلودگی پس از خروج زینک از دستگاه",
+        "description": "ایستگاه شست‌وشوی زینک پس از چاپ افست در چاپ نجم برای تمیزکاری دقیق زینک‌ها پس از پایان چاپ و نگهداری استاندارد آن‌ها استفاده می‌شود.",
+        "image": "/images/sections/facilities/plate-washing-station.webp",
+        "images": [
+          "/images/sections/facilities/plate-washing-station.webp",
+          "/images/sections/facilities/plate-washing-workstation.webp"
+        ],
+        "tag": "پس از چاپ افست"
+      },
+      {
+        "id": "stahl-paper-folding",
+        "category": "finishing",
+        "title": "دستگاه تاکن کاغذ اشـتال (Stahl)",
+        "spec": "تازنی دقیق بروشور، کاتالوگ و فرم‌های چاپی",
+        "speed": "دقت بالا در تاهای چندگانه صنعتی",
+        "description": "دستگاه تاکن اشتال در واحد صحافی و تکمیلی چاپ نجم برای تازنی دقیق و یکنواخت کاتالوگ‌ها، بروشورها و فرم‌های چاپی به کار می‌رود.",
+        "image": "/images/sections/facilities/stahl-folding-machine.webp",
+        "tag": "تکمیلی و صحافی"
       },
       {
         "id": "letterpress-die-cut",
@@ -212,13 +226,27 @@
       },
       {
         "id": "plate-processor-zinc-washer",
-        "category": "prepress",
-        "title": "Plate Processor (Zinc Washing Machine)",
-        "spec": "Automated developing, washing & gumming",
-        "speed": "Inline with CtP pre-press workflow",
-        "description": "Used in Chape Najm's pre-press department to evenly develop and wash offset printing plates before press mounting.",
-        "image": "",
-        "tag": "Pre-Press"
+        "category": "printing",
+        "title": "Post-Press Offset Plate Washing Station",
+        "spec": "Post-print ink removal & plate cleaning",
+        "speed": "Dedicated cleaning after press run completion",
+        "description": "Used in Chape Najm's offset pressroom to clean ink residue from printing plates after press runs for safe plate preservation.",
+        "image": "/images/sections/facilities/plate-washing-station.webp",
+        "images": [
+          "/images/sections/facilities/plate-washing-station.webp",
+          "/images/sections/facilities/plate-washing-workstation.webp"
+        ],
+        "tag": "Post-Print Offset"
+      },
+      {
+        "id": "stahl-paper-folding",
+        "category": "finishing",
+        "title": "Stahl Industrial Paper Folding Machine",
+        "spec": "High-precision brochure & signature folding",
+        "speed": "Consistent multi-fold accuracy",
+        "description": "Used in Chape Najm's bindery and finishing department for crisp, accurate folding of brochures, catalogs, and printed signatures.",
+        "image": "/images/sections/facilities/stahl-folding-machine.webp",
+        "tag": "Bindery & Finishing"
       },
       {
         "id": "letterpress-die-cut",
@@ -331,13 +359,27 @@
       },
       {
         "id": "plate-processor-zinc-washer",
-        "category": "prepress",
-        "title": "جهاز غسيل وإظهار الزنك (Plate Processor)",
-        "spec": "إظهار وغسيل وتشميع آلي للزنك",
-        "speed": "تكامل مباشر مع خط الليثوغرافيا CtP",
-        "description": "يُستخدم في قسم ما قبل الطباعة في مطبعة نجم لإظهار وغسيل صفائح الطباعة بدقة وتجانس قبل تركيبها على الماكينات.",
-        "image": "",
-        "tag": "ما قبل الطباعة"
+        "category": "printing",
+        "title": "محطة غسيل الزنك بعد طباعة الأوفست",
+        "spec": "تنظيف الزنك من بقايا الحبر بعد انتهاء الطباعة",
+        "speed": "تنظيف مخصص بعد إخراج الزنك من ماكينة الأوفست",
+        "description": "تُستخدم محطة غسيل الزنك في مطبعة نجم لتنظيف صفائح الطباعة من بقايا الحبر بعد انتهاء الطباعة وحفظها بشكل سليم.",
+        "image": "/images/sections/facilities/plate-washing-station.webp",
+        "images": [
+          "/images/sections/facilities/plate-washing-station.webp",
+          "/images/sections/facilities/plate-washing-workstation.webp"
+        ],
+        "tag": "ما بعد طباعة الأوفست"
+      },
+      {
+        "id": "stahl-paper-folding",
+        "category": "finishing",
+        "title": "ماكينة طي الورق شتال (Stahl)",
+        "spec": "طي دقيق للكتالوجات والبروشورات والمطبوعات",
+        "speed": "دقة عالية في الطي المتعدد الصناعي",
+        "description": "تُستخدم ماكينة طي الورق شتال في قسم التجليد والتشطيب بمطبعة نجم لطي البروشورات والكتالوجات بدقة وتجانس.",
+        "image": "/images/sections/facilities/stahl-folding-machine.webp",
+        "tag": "التجليد والتشطيب"
       },
       {
         "id": "letterpress-die-cut",

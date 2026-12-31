@@ -269,6 +269,9 @@
       </div>
     </section>
 
+    <!-- Selected Packaging Portfolio Showcase (2026 Approved Batches) -->
+    <PortfolioShowcase2026 />
+
     <!-- Bottom Advisory Banner -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
       <div class="bg-najmgreen text-white rounded-3xl p-8 sm:p-12 shadow-xs flex flex-col lg:flex-row items-center justify-between gap-8">
@@ -307,6 +310,7 @@ import { ref, computed } from 'vue'
 import { useDynamicProducts } from '~/composables/useDynamicData'
 import { usePageUI } from '~/composables/ui/usePageUI'
 import { PRODUCTS_EN_AR } from '~/utils/productsCatalogLocalized'
+import PortfolioShowcase2026 from '~/components/products/PortfolioShowcase2026.vue'
 import { useAdminEditable } from '~/composables/useAdminEditable'
 import { useLocale } from '~/composables/useLocale'
 import DashSelect from '~/components/dash/DashSelect.vue'

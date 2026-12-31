@@ -45,6 +45,41 @@
       </div>
     </section>
 
+    <!-- Visual Sample Gallery (optional, aspect-ratio preserved) -->
+    <section v-if="gallery?.length" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-najmborder/40 space-y-4" :class="isRTL ? 'text-right' : 'text-left'">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-extrabold text-gray-900 text-d4">
+          {{ galleryTitle || tr('نمونه‌های تصویری بسته‌بندی', 'Packaging Visual Samples', 'نماذج مرئية للتغليف') }}
+        </h2>
+        <span class="text-[11px] text-gray-400">
+          {{ tr('تصاویر نمایشی بر پایه نمونه‌های واقعی', 'Illustrative samples based on real packaging', 'صور عرض توضيحية مبنية على عينات حقيقية') }}
+        </span>
+      </div>
+      <div
+        class="grid gap-4"
+        :class="gallery.length === 1 ? 'grid-cols-1 max-w-xl mx-auto' : gallery.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'"
+      >
+        <figure
+          v-for="(img, gIdx) in gallery"
+          :key="img.src"
+          class="rounded-2xl overflow-hidden border border-gray-200/80 bg-gray-50 flex flex-col justify-between group"
+        >
+          <div class="bg-white p-3 flex items-center justify-center aspect-[4/3] overflow-hidden">
+            <img
+              :src="img.src"
+              :alt="img.alt"
+              class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-[1.03] transition-transform duration-300"
+              :loading="gIdx === 0 ? 'eager' : 'lazy'"
+              decoding="async"
+            />
+          </div>
+          <figcaption v-if="img.caption" class="px-3.5 py-2.5 text-xs font-bold text-gray-700 border-t border-gray-100 bg-gray-50/80">
+            {{ img.caption }}
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
     <!-- Structured Content Sections -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-5" :class="isRTL ? 'text-right' : 'text-left'">
       <article
@@ -113,6 +148,8 @@ defineProps<{
   content: Wave2ServiceContent
   icon: string
   trackPrefix: string
+  gallery?: Array<{ src: string; alt: string; caption?: string }>
+  galleryTitle?: string
 }>()
 
 const { isRTL, localePath, tr } = useLocale()
