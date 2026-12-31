@@ -77,12 +77,22 @@
             <!-- Image / Media Container (with lightweight slider when multiple photos exist) -->
             <div class="relative h-56 sm:h-64 bg-gray-100 overflow-hidden select-none">
               <img
+                v-if="getActiveMachineImage(m, idx)"
                 :src="getActiveMachineImage(m, idx)"
                 :alt="m.title"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 loading="lazy"
                 decoding="async"
               />
+              <div
+                v-else
+                class="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-emerald-950/5 via-gray-100 to-emerald-900/10 text-gray-400 px-6 text-center"
+              >
+                <Icon name="mdi:factory" class="w-10 h-10 text-najmgreen/35" />
+                <span class="text-xs font-bold text-gray-500 font-d4">
+                  {{ tr('تصویر واقعی دستگاه به‌زودی بارگذاری می‌شود', 'Verified equipment photo coming soon', 'سيتم رفع الصورة الحقيقية للمعدة قريباً') }}
+                </span>
+              </div>
               <span class="absolute top-4 right-4 px-3 py-1 rounded-full text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
                 {{ m.tag || tr('صنعتی', 'Industrial', 'صناعي') }}
               </span>

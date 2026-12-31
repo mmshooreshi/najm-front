@@ -256,7 +256,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
     if (lang === 'EN') {
       return [
         { stepLabel: 'Offset Press', title: 'Heidelberg 5-Color Offset Printing', desc: 'Industrial runs with online color control', href: '/services/printing-and-packaging', icon: 'mdi:printer' },
-        { stepLabel: 'Post-Press', title: 'Lamination, Hot Foil & Die-Cutting', desc: 'Hot stamping, spot UV, and protective food-grade coatings', href: '/services/finishing-services', icon: 'mdi:gold' },
+        { stepLabel: 'Post-Press', title: 'Lamination, Hot Foil & Die-Cutting', desc: 'Hot stamping, spot UV, and protective surface coatings', href: '/services/finishing-services', icon: 'mdi:gold' },
         { stepLabel: 'Consultation', title: 'Engineering Quote & Sizing', desc: 'Optimize board caliper, layout nesting & unit cost', href: '/consultation', icon: 'mdi:phone' }
       ]
     }
@@ -279,7 +279,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
     if (lang === 'EN') {
       return [
         { stepLabel: 'Production Line', title: 'Heidelberg 5-Color & Letterpress', desc: 'Inspect our factory machinery and daily output capacity', href: '/facilities', icon: 'mdi:factory' },
-        { stepLabel: 'Finishing', title: 'Matte/Gloss Lamination, Foil & Spot UV', desc: 'Tactile finishes and food-grade protective coatings', href: '/services/finishing-services', icon: 'mdi:gold' },
+        { stepLabel: 'Finishing', title: 'Matte/Gloss Lamination, Foil & Spot UV', desc: 'Tactile finishes and protective surface coatings', href: '/services/finishing-services', icon: 'mdi:gold' },
         { stepLabel: 'Prototyping', title: 'White Box Mockup Before Print', desc: 'Verify structural fit and dimensions prior to mass production', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
       ]
     }
@@ -292,7 +292,7 @@ const flowLinks = computed<FlowLinkItem[]>(() => {
     }
     return [
       { stepLabel: 'تجهیزات تولید', title: 'خط چاپ ۵ رنگ هایدلبرگ و لترپرس', desc: 'مشاهده ماشین‌آلات تولید و ظرفیت روزانه کارخانه', href: '/facilities', icon: 'mdi:factory' },
-      { stepLabel: 'خدمات تکمیلی', title: 'سلفون مات، براق، طلاکوب و یووی برجسته', desc: 'جلوه‌های بصری و پوشش‌های بهداشتی فودگرید', href: '/services/finishing-services', icon: 'mdi:gold' },
+      { stepLabel: 'خدمات تکمیلی', title: 'سلفون مات، براق، طلاکوب و یووی برجسته', desc: 'جلوه‌های بصری و پوشش‌های محافظتی چاپ', href: '/services/finishing-services', icon: 'mdi:gold' },
       { stepLabel: 'نمونه‌سازی', title: 'ساخت ماکت سفید جعبه پیش از چاپ', desc: 'تست اندازه و ساختار جعبه پیش از تولید انبوه', href: '/services/box-mockup', icon: 'mdi:cube-scan' }
     ]
   }

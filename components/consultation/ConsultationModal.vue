@@ -424,7 +424,7 @@ const categoriesList = computed(() => {
     {
       id: 'folding-carton',
       title: tr('جعبه مقوایی و ایندربرد', 'Folding Cartons & Ivory Board', 'علب الكرتون وإنفربورد'),
-      desc: tr('دارویی، آرایشی، فودگرید', 'Pharma, Cosmetics, Food-Grade', 'أدوية، تجميل، غذائية')
+      desc: tr('دارویی، آرایشی، غذایی', 'Pharma, Cosmetics, Food', 'أدوية، تجميل، غذائية')
     },
     {
       id: 'hardbox',

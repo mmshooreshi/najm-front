@@ -24,7 +24,7 @@
         <input
           v-model="searchQuery"
           type="text"
-          :placeholder="isRTL ? 'جستجو در منابع و قالب‌ها...' : 'Search resources & dielines...'"
+          :placeholder="activeLang === 'ar' ? 'ابحث في الموارد والقوالب…' : activeLang === 'en' ? 'Search resources & dielines...' : 'جستجو در منابع و قالب‌ها...'"
           class="w-full h-11 rounded-2xl bg-white border border-gray-200 text-base sm:text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-najmgreen shadow-xs"
           :class="isRTL ? 'pr-9 pl-4' : 'pl-9 pr-4'"
         />
@@ -32,12 +32,12 @@
       </div>
 
       <!-- Category Filter Tabs -->
-      <div class="flex flex-wrap sm:flex-nowrap overflow-x-auto gap-2 py-1 no-scrollbar w-full sm:w-auto justify-center sm:justify-end">
+      <div class="flex flex-wrap gap-1.5 sm:gap-2 py-1 w-full sm:w-auto justify-center sm:justify-end">
         <button
           v-for="cat in categories"
           :key="cat.key"
           @click="activeCategory = cat.key"
-          class="px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer font-d4 shrink-0"
+          class="px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer font-d4 whitespace-nowrap"
           :class="[
             activeCategory === cat.key
               ? 'bg-najmgreen text-white shadow-xs'
@@ -51,11 +51,11 @@
 
     <!-- Resources Grid -->
     <div v-if="loading" class="p-16 text-center text-gray-400 text-xs font-d4">
-      {{ isRTL ? 'در حال بارگذاری فایل‌ها...' : 'Loading resources...' }}
+      {{ activeLang === 'ar' ? 'جارٍ تحميل الملفات…' : activeLang === 'en' ? 'Loading resources...' : 'در حال بارگذاری فایل‌ها...' }}
     </div>
 
     <div v-else-if="filteredResources.length === 0" class="p-16 text-center text-gray-400 text-xs font-d4">
-      {{ isRTL ? 'موردی در این دسته‌بندی یافت نشد.' : 'No items found in this category.' }}
+      {{ activeLang === 'ar' ? 'لم يتم العثور على ملفات في هذا التصنيف.' : activeLang === 'en' ? 'No items found in this category.' : 'موردی در این دسته‌بندی یافت نشد.' }}
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

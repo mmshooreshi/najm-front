@@ -247,7 +247,7 @@
           "id": "whatsapp",
           "name": "واتساپ و سفارشات",
           "value": "۰۹۹۰۳۴۰۰۰۷۴",
-          "slug": "tel:+989903400074",
+          "slug": "https://wa.me/989903400074",
           "ltr": true
         },
         {
@@ -516,7 +516,7 @@
           "id": "whatsapp",
           "name": "WhatsApp & Orders",
           "value": "+98 990 340 0074",
-          "slug": "tel:+989903400074",
+          "slug": "https://wa.me/989903400074",
           "ltr": true
         },
         {
@@ -790,7 +790,7 @@
           "id": "whatsapp",
           "name": "الواتساب والطلبات",
           "value": "+98 990 340 0074",
-          "slug": "tel:+989903400074",
+          "slug": "https://wa.me/989903400074",
           "ltr": true
         },
         {

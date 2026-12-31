@@ -6,9 +6,9 @@
     "packagesTitle": "اقلام و پکیج‌های پیشنهادی برای این صنعت",
     "packages": [
       {
-        "title": "جعبه‌های مقوایی فودگرید",
+        "title": "جعبه‌های مقوایی صنایع غذایی",
         "desc": "مناسب شکلات، شیرینی، فست‌فود، چای و فرآورده‌های منجمد با پوشش بهداشتی ضد چربی.",
-        "specs": ["ایندربرد ۲۸۰ تا ۳۵۰ گرم", "پوشش پلی‌اتیلن / فودگرید", "قفل لاک‌باتم"]
+        "specs": ["ایندربرد ۲۸۰ تا ۳۵۰ گرم", "سلفون مات یا براق", "قفل لاک‌باتم"]
       },
       {
         "title": "ساک و پاکت‌های کاغذی کرافت",
@@ -23,7 +23,7 @@
     ],
     "standards": {
       "title": "استانداردهای بهداشتی و ایمنی تماس با محصول",
-      "description": "کلیه بسته‌بندی‌های تولیدی در خطوط نجم با متریال فودگرید (Food Grade)، مقوای ایندربرد بهداشتی و مرکب‌های بدون بو و سازگار با سلامت مصرف‌کننده تولید می‌گردند.",
+      "description": "بسته‌بندی‌های مقوایی تولیدی در چاپ نجم با مقوای ایندربرد باکیفیت و چاپ افست دقیق متناسب با بسته‌بندی بیرونی محصولات غذایی تولید می‌گردند.",
       "button": "استعلام سفارش تولید"
     }
   },
@@ -34,7 +34,7 @@
     "packagesTitle": "Recommended Packaging Solutions for Food & Beverage",
     "packages": [
       {
-        "title": "Food-Grade Paperboard Cartons",
+        "title": "Custom Paperboard Cartons for Food",
         "desc": "Ideal for confectionery, pastries, tea, and frozen items with internal grease-barrier coating.",
         "specs": ["280-350gsm Certified FBB", "PE/Biodegradable Barrier", "Auto-Lock Base"]
       },
@@ -51,7 +51,7 @@
     ],
     "standards": {
       "title": "Hygienic Standards & Direct Food Contact Compliance",
-      "description": "All food packaging produced at Najm utilizes virgin food-grade SBS boards, low-migration odorless inks, and complies with stringent sanitary regulations.",
+      "description": "Food outer packaging produced at Najm utilizes quality SBS boards and precision offset printing tailored to your product packaging requirements.",
       "button": "Request Production Quote"
     }
   },
@@ -62,7 +62,7 @@
     "packagesTitle": "الباقات المقترحة لقطاع الأغذية والمشروبات",
     "packages": [
       {
-        "title": "علب الكرتون الصحي الغذائي (Food Grade)",
+        "title": "علب الكرتون لتغليف الأغذية",
         "desc": "ملائمة للشوكولاتة والحلويات والشاي والأطعمة المجمدة مع طبقة عازلة للدهون.",
         "specs": ["كرتون إنفربورد 280 إلى 350 جرام", "طبقة عازلة صحية", "قفل آلي سريع"]
       },

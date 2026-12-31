@@ -118,8 +118,8 @@ const industriesList = computed(() => {
         slug: 'food-beverage-restaurant',
         icon: 'mdi:food',
         title: 'Food, Beverage & Restaurants',
-        desc: 'Greaseproof food-grade folding cartons, fast-food boxes, takeaway carrier bags, and bakery boxes with hygienic coating.',
-        items: ['Food-Grade SBS Folding Cartons', 'Greaseproof Fast Food Containers', 'Heavy Kraft Takeaway Bags']
+        desc: 'Custom folding cartons, pastry boxes, and durable outer packaging tailored for food and beverage brands.',
+        items: ['Custom SBS Folding Cartons', 'Outer Packaging for Food Products', 'Heavy Kraft Carrier Bags']
       },
       {
         slug: 'pharma-health-medical',
@@ -181,7 +181,7 @@ const industriesList = computed(() => {
       slug: 'food-beverage-restaurant',
       icon: 'mdi:food',
       title: 'صناعات غذایی، رستوران‌ها و نوشیدنی',
-      desc: 'انواع جعبه‌های فودگرید بهداشتی، ظروف بیرون‌بر فست‌فود، کارتن‌های خرما و ساک‌های بیرون‌بر مقاوم به چربی.',
+      desc: 'انواع جعبه‌های مقوایی بسته‌بندی محصولات غذایی، شیرینی، خشکبار، خرما و ساک‌های دستی اختصاصی.',
       items: ['جعبه مقوای ایندربرد بهداشتی', 'ظروف فست‌فود مقاوم به روغن', 'ساک‌های کرافت دسته‌دار']
     },
     {

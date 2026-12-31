@@ -29,7 +29,7 @@
       {
         "id": "folding-carton",
         "title": "جعبه مقوایی و ایندربرد",
-        "desc": "دارویی، آرایشی، فودگرید"
+        "desc": "دارویی، آرایشی، غذایی"
       },
       {
         "id": "hardbox",
@@ -103,7 +103,7 @@
       {
         "id": "folding-carton",
         "title": "Folding Cartons",
-        "desc": "Pharma, cosmetics, food-grade"
+        "desc": "Pharma, cosmetics, food"
       },
       {
         "id": "hardbox",

@@ -98,7 +98,7 @@
         "spec": "ظهور، شست‌وشو و گام‌زنی خودکار زینک",
         "speed": "تکمیل مستقیم چرخه لیتوگرافی CtP",
         "description": "دستگاه شست‌وشوی زینک در بخش پیش از چاپ نجم برای ظهور یکنواخت و آماده کردن دقیق زینک‌های لیتوگرافی پیش از انتقال به سالن چاپ مورد استفاده قرار می‌گیرد.",
-        "image": "/images/sections/facilities/litografi.webp",
+        "image": "",
         "tag": "پیش از چاپ"
       },
       {
@@ -108,7 +108,7 @@
         "spec": "دایکات، خط تا، برجسته‌سازی و شماره‌زنی",
         "speed": "مناسب جعبه، پاکت و کارهای تکمیلی اختصاصی",
         "description": "دستگاه لترپرس در واحد تکمیلی مجتمع چاپ نجم برای انجام عملیات دایکات، خط تا، برجسته‌سازی و قالب‌زنی دقیق محصولات چاپی و بسته‌بندی استفاده می‌شود.",
-        "image": "/images/sections/facilities/do-varaghi-1.webp",
+        "image": "",
         "tag": "پس از چاپ"
       }
     ],
@@ -217,7 +217,7 @@
         "spec": "Automated developing, washing & gumming",
         "speed": "Inline with CtP pre-press workflow",
         "description": "Used in Chape Najm's pre-press department to evenly develop and wash offset printing plates before press mounting.",
-        "image": "/images/sections/facilities/litografi.webp",
+        "image": "",
         "tag": "Pre-Press"
       },
       {
@@ -227,7 +227,7 @@
         "spec": "Die-cutting, creasing, embossing & numbering",
         "speed": "Ideal for boxes, folders & custom finishing",
         "description": "Used in Chape Najm's post-press finishing unit for accurate die-cutting, creasing, embossing, and specialty finishing.",
-        "image": "/images/sections/facilities/do-varaghi-1.webp",
+        "image": "",
         "tag": "Post-Press"
       }
     ],
@@ -336,7 +336,7 @@
         "spec": "إظهار وغسيل وتشميع آلي للزنك",
         "speed": "تكامل مباشر مع خط الليثوغرافيا CtP",
         "description": "يُستخدم في قسم ما قبل الطباعة في مطبعة نجم لإظهار وغسيل صفائح الطباعة بدقة وتجانس قبل تركيبها على الماكينات.",
-        "image": "/images/sections/facilities/litografi.webp",
+        "image": "",
         "tag": "ما قبل الطباعة"
       },
       {
@@ -346,7 +346,7 @@
         "spec": "قص دايكات، خط طي، طباعة بارزة وترقيم",
         "speed": "مناسبة للعلب والمجلدات والأعمال التكميلية",
         "description": "تُستخدم في قسم التشطيب بمجمع نجم لتنفيذ عمليات التكسير والطي والطباعة البارزة بدقة عالية.",
-        "image": "/images/sections/facilities/do-varaghi-1.webp",
+        "image": "",
         "tag": "ما بعد الطباعة"
       }
     ],

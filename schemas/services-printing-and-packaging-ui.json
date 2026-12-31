@@ -17,7 +17,7 @@
           "items": ["سیستم اتوماتیک تنظیم زینک", "سیستم کنترل ضخامت مقوا تا ۱ میلیمتر", "کنترل دقیق رجیستری و رنگ در تیراژ بالا"]
         },
         {
-          "title": "مرکب‌های استاندارد و فودگرید",
+          "title": "مرکب‌های استاندارد چاپ افست",
           "description": "استفاده از مرکب‌های استاندارد بدون بو و مورد تایید صنایع دارویی و غذایی.",
           "items": ["مرکب‌های افست روغنی با پیگمنت بالا", "مرکب‌های UV با خشک‌کن فوری", "رنگ‌های اختصاصی کاتالوگ پنتون"]
         }
@@ -48,7 +48,7 @@
           "items": ["AutoPlate fast plate change", "Substrate caliper support up to 1.0mm", "Precision registration & color consistency"]
         },
         {
-          "title": "Food-Grade & Low-Migration Inks",
+          "title": "Standard Offset Printing Inks",
           "description": "Using high-purity odorless inks certified for direct and indirect food/cosmetic packaging.",
           "items": ["High-pigment oil-based inks", "Instant-cure UV inks", "Custom Pantone spot ink matching"]
         }

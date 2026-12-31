@@ -132,6 +132,8 @@
             <a
               v-else-if="item?.slug"
               :href="item.slug"
+              :target="item.slug.startsWith('http') ? '_blank' : undefined"
+              :rel="item.slug.startsWith('http') ? 'noopener noreferrer' : undefined"
               class="ms-auto min-w-0 max-w-full font-mono text-emerald-200 hover:text-white transition-colors truncate"
               dir="ltr"
               v-editable="`contact.items.${index}.value`"
@@ -284,7 +286,7 @@ const fallbackContact = [
   { name: 'تلفن مستقیم', value: '۰۲۱-۶۶۷۹۷۹۱۱ الی ۱۳', slug: 'tel:+982166797911' },
   { name: 'مدیریت چاپخانه', value: '۰۹۱۲۶۱۳۹۳۷۴', slug: 'tel:09126139374' },
   { name: 'همراه و مشاوره', value: '۰۹۳۳۳۲۰۴۲۰۳', slug: 'tel:+989333204203' },
-  { name: 'واتساپ و سفارشات', value: '۰۹۹۰۳۴۰۰۰۷۴', slug: 'tel:+989903400074' },
+  { name: 'واتساپ و سفارشات', value: '۰۹۹۰۳۴۰۰۰۷۴', slug: 'https://wa.me/989903400074' },
   { name: 'نشانی کارخانه', value: 'بزرگراه فتح، نبش کوچه تلفن‌خانه، پلاک ۱۶۶', slug: 'https://maps.app.goo.gl/z4fFFJ4UwzQSuiEDA' },
   { name: 'پست الکترونیک', value: 'info@chapenajm.com', slug: 'mailto:info@chapenajm.com' }
 ]
