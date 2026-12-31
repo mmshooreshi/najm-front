@@ -21,6 +21,18 @@ export const sitemapRoutes: SitemapRoute[] = [
     "lastmod": "2026-12-26"
   },
   {
+    "path": "/services/auto-parts-packaging",
+    "priority": "0.9",
+    "changefreq": "weekly",
+    "lastmod": "2026-12-31"
+  },
+  {
+    "path": "/services/cafe-coffee-packaging",
+    "priority": "0.9",
+    "changefreq": "weekly",
+    "lastmod": "2026-12-31"
+  },
+  {
     "path": "/catalog",
     "priority": "0.95",
     "changefreq": "weekly"

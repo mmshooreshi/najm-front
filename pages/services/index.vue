@@ -175,6 +175,22 @@ const servicesList = computed(() => {
         title: 'Palletizing, Warehousing & Distribution',
         desc: 'Moisture-proof stretch wrapping, automated palletization, and timed scheduled deliveries across Iran and regional ports.',
         features: ['Automated Stretch Wrapping', 'Safe Long-Term Storage', 'Express Logistics Fleet']
+      },
+      {
+        slug: 'auto-parts-packaging',
+        icon: 'mdi:car-cog',
+        step: 'Specialized • Industrial',
+        title: 'Automotive Parts Box Printing',
+        desc: 'Custom folding cartons, crash-lock bottom boxes, and E-flute laminated boxes engineered for part weight and handling.',
+        features: ['Matched to part weight & shape', 'Barcode, part code & brand printing', 'Optional lamination & foil stamping']
+      },
+      {
+        slug: 'cafe-coffee-packaging',
+        icon: 'mdi:coffee-outline',
+        step: 'Specialized • Cafe & Coffee',
+        title: 'Coffee Box & Cafe Packaging',
+        desc: 'Custom outer paperboard cartons for sealed coffee packs, capsule boxes, and gift sets with optional internal dividers.',
+        features: ['Outer box for sealed coffee packs', 'Gift sets with internal dividers', 'Custom brand colors & finishing']
       }
     ]
   }
@@ -227,6 +243,22 @@ const servicesList = computed(() => {
         title: 'التخزين والتغليف والخدمات اللوجستية',
         desc: 'تغليف وتشتريج محكم مقاوم للرطوبة وتوزيع منتظم للطلبات.',
         features: ['تغليف سترتش آلي على طبالي', 'مستودعات آمنة ومكيفة', 'أسطول شحن سريع']
+      },
+      {
+        slug: 'auto-parts-packaging',
+        icon: 'mdi:car-cog',
+        step: 'تخصصي • صناعي',
+        title: 'طباعة علب قطع غيار السيارات',
+        desc: 'تصميم وطباعة علب مخصصة لقطع الغيار متناسبة مع وزن القطعة وأبعادها وظروف نقلها.',
+        features: ['متناسبة مع وزن وشكل القطعة', 'طباعة الكود والباركود والشعار', 'إمكانية الكرتون المبطن E-Flute']
+      },
+      {
+        slug: 'cafe-coffee-packaging',
+        icon: 'mdi:coffee-outline',
+        step: 'تخصصي • مقاهي وقهوة',
+        title: 'طباعة علب القهوة وتغليف المقاهي',
+        desc: 'علب كرتونية خارجية مخصصة لعبوات القهوة المغلفة ومجموعات الهدايا ومنتجات المقاهي.',
+        features: ['علب خارجية لعبوات القهوة المغلفة', 'فواصل داخلية لمجموعات الهدايا', 'طباعة ألوان العلامة التجارية']
       }
     ]
   }
@@ -278,6 +310,22 @@ const servicesList = computed(() => {
       title: 'تسمه‌کشی، شرینک پالت، انبارداری و لجستیک',
       desc: 'بسته‌بندی استاندارد صادراتی، استرچ پالت ضد رطوبت و ارسال زمان‌بندی‌شده به سراسر کارخانجات کشور.',
       features: ['استرچ‌پیچ اتوماتیک پالت‌ها', 'امکان نگهداری امانی سفارشات در انبار', 'ناوگان اختصاصی حمل و تحویل']
+    },
+    {
+      slug: 'auto-parts-packaging',
+      icon: 'mdi:car-cog',
+      step: 'تخصصی • قطعات خودرو',
+      title: 'چاپ و تولید جعبه قطعات خودرو',
+      desc: 'طراحی، چاپ و تولید جعبه اختصاصی لوازم یدکی و قطعات خودرو متناسب با ابعاد، وزن و شرایط حمل قطعه.',
+      features: ['انتخاب ساختار متناسب با وزن قطعه', 'چاپ برند، کد قطعه و بارکد', 'امکان بررسی جعبه لمینتی ای‌فلوت']
+    },
+    {
+      slug: 'cafe-coffee-packaging',
+      icon: 'mdi:coffee-outline',
+      step: 'تخصصی • کافه و قهوه',
+      title: 'چاپ جعبه قهوه و بسته‌بندی کافه',
+      desc: 'جعبه مقوایی اختصاصی برای بسته‌های دربسته قهوه، محصولات بسته‌بندی‌شده کافه و مجموعه‌های هدیه.',
+      features: ['جعبه بیرونی پاکت و کپسول قهوه', 'جداکننده داخلی برای پکیج هدیه', 'چاپ رنگ برند، سلفون و طلاکوب']
     }
   ]
 })
