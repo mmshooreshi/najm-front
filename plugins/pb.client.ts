@@ -24,7 +24,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
 
   const { default: PocketBaseCtor } = await import('pocketbase')
   const config = useRuntimeConfig()
-  let pbUrl = (config.public?.pbUrl as string) || 'http://65.108.80.205:8090'
+  let pbUrl = (config.public?.pbUrl as string) || 'http://188.212.98.234:8090'
 
   if (window.location.protocol === 'https:' && pbUrl.startsWith('http://')) {
     pbUrl = `${window.location.origin}/api/pb`

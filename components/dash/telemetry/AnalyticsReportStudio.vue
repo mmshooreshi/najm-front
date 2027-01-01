@@ -332,6 +332,9 @@
           </button>
         </div>
 
+        <div v-if="tokenError" class="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-[11px]">
+          {{ tokenError }}
+        </div>
         <div v-if="freshToken" class="p-3 rounded-xl bg-emerald-950/70 border border-emerald-500/40 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-emerald-300 font-bold">توکن جدید ساخته شد (همین الان کپی کنید):</span>
@@ -344,8 +347,8 @@
         </div>
 
         <div class="p-2.5 rounded-xl bg-slate-800/90 font-mono text-[11px] text-slate-300 overflow-x-auto space-y-1" dir="ltr">
-          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "https://chapenajm.com/api/analytics/report?preset=current_week&amp;include_events=1"</div>
-          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "https://chapenajm.com/api/analytics/sessions?preset=current_week&amp;include_events=1"</div>
+          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "{{ apiOrigin }}/api/analytics/report?preset=current_week&amp;include_events=1"</div>
+          <div>curl -H "Authorization: Bearer &lt;TOKEN&gt;" "{{ apiOrigin }}/api/analytics/sessions?preset=current_week&amp;include_events=1"</div>
           <div class="text-emerald-300/80"># Also accessible: /visitors?preset=current_week | /session/&lt;ID&gt; | /lens?url=/about | &amp;format=md | &amp;format=csv</div>
         </div>
       </div>
@@ -374,6 +377,8 @@ const offlineDraft = ref({ channel: 'phone_call', source: 'google', count: 1 })
 const tokenInfo = ref<{ configured: boolean; masked: string | null } | null>(null)
 const freshToken = ref('')
 const rotatingToken = ref(false)
+const tokenError = ref('')
+const apiOrigin = computed(() => (typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://chapenajm.com'))
 
 const presets = [
   { id: 'last_full_week', label: 'هفته گذشته (شنبه تا جمعه)' },
@@ -481,12 +486,17 @@ async function loadTokenInfo() {
 
 async function rotateToken() {
   rotatingToken.value = true
+  tokenError.value = ''
   try {
     const res: any = await $fetch('/api/analytics/report-token', { method: 'POST' })
     if (res?.token) {
       freshToken.value = res.token
       await loadTokenInfo()
+    } else {
+      tokenError.value = 'پاسخ معتبری برای توکن جدید از سرور دریافت نشد.'
     }
+  } catch (e: any) {
+    tokenError.value = e?.data?.data?.message || e?.data?.message || e?.message || 'خطا در ساخت توکن جدید. لطفاً دوباره تلاش کنید.'
   } finally {
     rotatingToken.value = false
   }
