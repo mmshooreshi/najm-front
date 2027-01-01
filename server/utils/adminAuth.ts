@@ -70,6 +70,17 @@ function decodeSignedToken<T extends { exp?: number }>(token?: string | null): T
   }
 }
 
+export function getSharedCookieDomain(event: H3Event): string | undefined {
+  const host = String(event.node.req.headers['x-forwarded-host'] || event.node.req.headers.host || '')
+    .split(':')[0]
+    .trim()
+    .toLowerCase()
+  if (host === 'chapenajm.com' || host.endsWith('.chapenajm.com')) {
+    return '.chapenajm.com'
+  }
+  return undefined
+}
+
 export function setSuperOriginCookie(
   event: H3Event,
   input: { id: string; email: string; name: string; role?: DashRoleId },
@@ -86,11 +97,13 @@ export function setSuperOriginCookie(
     exp: now + 1000 * maxAgeSeconds
   }
   const signed = encodeSignedToken(payload)
+  const domain = getSharedCookieDomain(event)
   setCookie(event, SUPER_ORIGIN_COOKIE, signed, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
+    domain,
     maxAge: maxAgeSeconds
   })
 }
@@ -102,6 +115,8 @@ export function getSuperOrigin(event: H3Event): SuperOriginPayload | null {
 
 export function clearSuperOriginCookie(event: H3Event) {
   deleteCookie(event, SUPER_ORIGIN_COOKIE, { path: '/' })
+  const domain = getSharedCookieDomain(event)
+  if (domain) deleteCookie(event, SUPER_ORIGIN_COOKIE, { path: '/', domain })
 }
 
 export function setDashProfileCookie(
@@ -146,11 +161,13 @@ export function setDashProfileCookie(
     m: Object.keys(compactModules).length ? compactModules : undefined
   }
 
+  const domain = getSharedCookieDomain(event)
   setCookie(event, PROFILE_COOKIE, JSON.stringify(value), {
     httpOnly: false,
     secure: false,
     sameSite: 'lax',
     path: '/',
+    domain,
     maxAge: maxAgeSeconds
   })
 }
@@ -170,11 +187,13 @@ export function setImpersonateCookie(
     ...data,
     exp: Date.now() + 1000 * 60 * 60 * 12
   })
+  const domain = getSharedCookieDomain(event)
   setCookie(event, IMPERSONATE_COOKIE, signed, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
+    domain,
     maxAge: 60 * 60 * 12
   })
 }
@@ -194,14 +213,16 @@ export function getImpersonateState(event: H3Event) {
 
 export function clearImpersonateCookie(event: H3Event) {
   deleteCookie(event, IMPERSONATE_COOKIE, { path: '/' })
+  const domain = getSharedCookieDomain(event)
+  if (domain) deleteCookie(event, IMPERSONATE_COOKIE, { path: '/', domain })
 }
 
 export function clearAllAdminCookies(event: H3Event) {
-  deleteCookie(event, TOKEN_COOKIE, { path: '/' })
-  deleteCookie(event, PROFILE_COOKIE, { path: '/' })
-  deleteCookie(event, SUPER_ORIGIN_COOKIE, { path: '/' })
-  deleteCookie(event, IMPERSONATE_COOKIE, { path: '/' })
-  deleteCookie(event, SESSION_COOKIE, { path: '/' })
+  const domain = getSharedCookieDomain(event)
+  for (const name of [TOKEN_COOKIE, PROFILE_COOKIE, SUPER_ORIGIN_COOKIE, IMPERSONATE_COOKIE, SESSION_COOKIE]) {
+    deleteCookie(event, name, { path: '/' })
+    if (domain) deleteCookie(event, name, { path: '/', domain })
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -238,11 +259,13 @@ export function setAdminSessionCookie(
     th: tokenFingerprint(token),
     exp: Date.now() + 1000 * maxAgeSeconds
   }
+  const domain = getSharedCookieDomain(event)
   setCookie(event, SESSION_COOKIE, encodeSignedToken(payload), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
+    domain,
     maxAge: maxAgeSeconds
   })
 }
