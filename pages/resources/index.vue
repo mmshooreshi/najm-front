@@ -37,7 +37,7 @@
           v-for="cat in categories"
           :key="cat.key"
           @click="activeCategory = cat.key"
-          class="px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer font-d4 whitespace-nowrap"
+          class="min-h-[38px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer font-d4 whitespace-nowrap"
           :class="[
             activeCategory === cat.key
               ? 'bg-najmgreen text-white shadow-xs'

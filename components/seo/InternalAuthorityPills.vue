@@ -6,7 +6,7 @@
     class="w-full max-w-screen-xl mx-auto px-4 sm:px-8 lg:px-12 py-1.5 sm:py-2 select-text"
   >
     <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-      <span class="text-[11px] sm:text-xs font-semibold text-white/70 font-d4 ml-1 flex items-center gap-1">
+      <span class="text-xs font-semibold text-white/75 font-d4 ml-1 flex items-center gap-1">
         <Icon name="mdi:compass-outline" class="w-3.5 h-3.5 opacity-80" />
         {{ hubTitle }}:
       </span>
@@ -16,7 +16,7 @@
         :key="idx"
         :to="localePath(item.href)"
         :title="item.title"
-        class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-white/85 hover:text-white bg-white/8 hover:bg-white/18 border border-white/15 hover:border-emerald-300/40 rounded-full px-3 py-1 transition-all duration-200 shadow-xs hover:shadow-sm"
+        class="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium text-white/85 hover:text-white bg-white/8 hover:bg-white/18 border border-white/15 hover:border-emerald-300/40 rounded-full px-3.5 py-2 transition-all duration-200 shadow-xs hover:shadow-sm"
       >
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span>
         <span class="font-d4">{{ item.label }}</span>

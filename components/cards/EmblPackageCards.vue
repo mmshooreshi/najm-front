@@ -96,7 +96,7 @@
           :key="pkg.id"
           type="button"
           @click="scrollTo(idx)"
-          class="p-2 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none"
+          class="min-w-[36px] min-h-[36px] p-2 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none"
           :aria-label="`Go to slide ${idx + 1}`"
         >
           <span
