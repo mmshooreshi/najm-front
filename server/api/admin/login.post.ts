@@ -4,6 +4,7 @@ import { readBody, setCookie, createError, getRequestIP, getHeader } from 'h3'
 import { getRoleProfile, type DashRoleId } from '~/utils/dashRoles'
 import { registerOwnerSignal } from '~/server/utils/telemetryOwner'
 import {
+  getSharedCookieDomain,
   setSuperOriginCookie,
   setDashProfileCookie,
   setAdminSessionCookie,
@@ -161,6 +162,7 @@ export default defineEventHandler(async (event) => {
     secure: false,
     sameSite: 'lax',
     path: '/',
+    domain: getSharedCookieDomain(event),
     maxAge: sessionMaxAge
   })
 
