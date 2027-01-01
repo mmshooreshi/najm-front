@@ -7,8 +7,10 @@ import { buildDeepSessionDossiers } from './telemetryReportSessions'
 
 export { reportToAiMarkdown }
 
-const PB_SERVER_URL = (process.env.PB_URL || process.env.NUXT_PUBLIC_PB_URL || 'http://65.108.80.205:8090').replace(/\/$/, '')
-const PB_SUPERUSER_TOKEN = process.env.PB_SUPERUSER_TOKEN || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTc4NzE0NjU0MSwiaWQiOiJha3ZrOTZnNDMyODk4bDEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.auLVQl1bXPsuGHbXWaqtohXZeI0wYfu-cdp-UBXmV_0'
+const PB_SERVER_URL = (process.env.PB_URL || process.env.NUXT_PUBLIC_PB_URL || 'http://188.212.98.234:8090').replace(/\/+$/, '')
+const PB_SUPERUSER_TOKEN =
+  process.env.PB_SUPERUSER_TOKEN ||
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2xsZWN0aW9uSWQiOiJwYmNfMzE0MjYzNTgyMyIsImV4cCI6MTgyOTM4ODUyNywiaWQiOiI2aXUybzcwMnI4OXI0azEiLCJyZWZyZXNoYWJsZSI6dHJ1ZSwidHlwZSI6ImF1dGgifQ.j-9MemXMH1sEkmAom2yodoVnYWs3qYAnFPs-V6zqUI0'
 const REPORT_CONFIG_SLUG = 'analytics_report_config'
 const TEHRAN_OFFSET_MS = 3.5 * 60 * 60 * 1000 // UTC+03:30 (no DST in Iran)
 
@@ -33,9 +35,6 @@ export function checkReportRateLimit(key: string, limit = 60, windowMs = 3600_00
 let cachedPbToken: { token: string; fetchedAt: number } | null = null
 
 export async function getStoredReportToken(): Promise<string | null> {
-  if (process.env.ANALYTICS_REPORT_TOKEN) {
-    return process.env.ANALYTICS_REPORT_TOKEN.trim()
-  }
   if (cachedPbToken && Date.now() - cachedPbToken.fetchedAt < 60_000) {
     return cachedPbToken.token
   }
@@ -43,7 +42,7 @@ export async function getStoredReportToken(): Promise<string | null> {
     const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
       headers: { Authorization: PB_SUPERUSER_TOKEN },
       query: { filter: `slug="${REPORT_CONFIG_SLUG}"` },
-      timeout: 5000
+      timeout: 6000
     }).catch(() => null)
     const token = res?.items?.[0]?.uiData?.readOnlyToken
     if (typeof token === 'string' && token.length >= 16) {
@@ -51,40 +50,66 @@ export async function getStoredReportToken(): Promise<string | null> {
       return token
     }
   } catch {}
+  if (process.env.ANALYTICS_REPORT_TOKEN) {
+    return process.env.ANALYTICS_REPORT_TOKEN.trim()
+  }
   return null
 }
 
-export async function rotateStoredReportToken(): Promise<string> {
+export async function rotateStoredReportToken(adminCookieToken?: string | null): Promise<string> {
   const newToken = `najm_ro_${randomBytes(24).toString('hex')}`
   const payload = {
     slug: REPORT_CONFIG_SLUG,
     title: 'Analytics Read-Only Report Config',
     uiData: { readOnlyToken: newToken, updatedAt: new Date().toISOString() }
   }
-  const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
-    headers: { Authorization: PB_SUPERUSER_TOKEN },
-    query: { filter: `slug="${REPORT_CONFIG_SLUG}"` },
-    timeout: 5000
-  }).catch(() => null)
+  const authCandidates = Array.from(
+    new Set([PB_SUPERUSER_TOKEN, adminCookieToken || ''].map((t) => t.trim()).filter(Boolean))
+  )
 
-  const existingId = res?.items?.[0]?.id
-  if (existingId) {
-    await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${existingId}`, {
-      method: 'PATCH',
-      headers: { Authorization: PB_SUPERUSER_TOKEN },
-      body: payload,
-      timeout: 5000
-    })
-  } else {
-    await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
-      method: 'POST',
-      headers: { Authorization: PB_SUPERUSER_TOKEN },
-      body: payload,
-      timeout: 5000
-    })
+  let lastError: any = null
+  for (const authHeader of authCandidates) {
+    try {
+      const res: any = await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+        headers: { Authorization: authHeader },
+        query: { filter: `slug="${REPORT_CONFIG_SLUG}"` },
+        timeout: 8000
+      }).catch(() => null)
+
+      const items: any[] = Array.isArray(res?.items) ? res.items : []
+      const existingId = items[0]?.id
+      if (existingId) {
+        await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${existingId}`, {
+          method: 'PATCH',
+          headers: { Authorization: authHeader },
+          body: payload,
+          timeout: 8000
+        })
+        // Clean up any accidental duplicate records
+        for (const dup of items.slice(1)) {
+          if (dup?.id) {
+            await $fetch(`${PB_SERVER_URL}/api/collections/pages/records/${dup.id}`, {
+              method: 'DELETE',
+              headers: { Authorization: authHeader },
+              timeout: 4000
+            }).catch(() => {})
+          }
+        }
+      } else {
+        await $fetch(`${PB_SERVER_URL}/api/collections/pages/records`, {
+          method: 'POST',
+          headers: { Authorization: authHeader },
+          body: payload,
+          timeout: 8000
+        })
+      }
+      cachedPbToken = { token: newToken, fetchedAt: Date.now() }
+      return newToken
+    } catch (err) {
+      lastError = err
+    }
   }
-  cachedPbToken = { token: newToken, fetchedAt: Date.now() }
-  return newToken
+  throw lastError || new Error('Failed to store rotated report token in PocketBase')
 }
 
 export async function verifyReportBearerToken(provided: string | undefined | null): Promise<boolean> {

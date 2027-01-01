@@ -93,7 +93,7 @@
             :key="card.id"
             type="button"
             @click="scrollTo(index)"
-            class="w-6 h-8 shrink-0 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none"
+            class="w-9 h-9 shrink-0 inline-flex items-center justify-center border-none bg-transparent cursor-pointer group focus:outline-none"
             :aria-label="`Go to slide ${index + 1}`"
           >
             <span
@@ -192,8 +192,8 @@ const scrollNext = () => navigateWithPause(() => embla.value.scrollNext())
 const scrollTo = (index) => navigateWithPause(() => embla.value.scrollTo(index))
 
 // Smooth Instagram-style sliding dot track (zero sudden jumps on fast swipes)
-const MAX_VISIBLE_DOTS = 7
-const DOT_STEP_PX = 24
+const MAX_VISIBLE_DOTS = 5
+const DOT_STEP_PX = 36
 
 const windowStart = computed(() => {
   const total = safeCards.value.length

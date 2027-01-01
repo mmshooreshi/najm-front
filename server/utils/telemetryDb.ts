@@ -2537,15 +2537,37 @@ function normalizeUrlPath(rawUrl: string): string {
   return rawUrl.split('?')[0] || '/'
 }
 
+function parseDims(raw?: string | null): [number, number] {
+  if (!raw || typeof raw !== 'string') return [0, 0]
+  const m = raw.match(/(\d+)\s*[x×]\s*(\d+)/i)
+  if (!m) return [0, 0]
+  return [Number(m[1]) || 0, Number(m[2]) || 0]
+}
+
+function hasIranianUserSignal(deviceMeta?: import('../../types/telemetry').DeviceMeta | null): boolean {
+  if (!deviceMeta) return false
+  const tz = String(deviceMeta.timezone || '').toLowerCase()
+  const lang = `${deviceMeta.language || ''} ${deviceMeta.languages || ''}`.toLowerCase()
+  return tz.includes('tehran') || tz.includes('iran') || /\bfa\b|fa-ir/.test(lang)
+}
+
 function resolveBotMetadata(
-  fingerprint: string | null,
-  userAgent: string | null,
+  input: {
+    fingerprint: string | null
+    userAgent: string | null
+    region?: string | null
+    deviceMeta?: import('../../types/telemetry').DeviceMeta | null
+    maxScrollPct?: number
+    totalTaps?: number
+    conversionsCount?: number
+  },
   botFarmDetails: Map<string, { distinctVids: number; distinctIps: number; regions: string[] }>
 ): {
   is_bot: boolean
   bot_reason: string | null
   bot_signals: import('../../types/telemetry').BotDetectionSignals | null
 } {
+  const { fingerprint, userAgent, region, deviceMeta } = input
   const farm = fingerprint ? botFarmDetails.get(fingerprint) : undefined
   if (farm) {
     return {
@@ -2569,12 +2591,86 @@ function resolveBotMetadata(
         kind: 'bot_ua',
         distinct_visitor_ids: 1,
         distinct_ips: 1,
-        regions: [],
+        regions: region ? [region] : [],
         threshold_vids: 3,
         threshold_ips: 3
       }
     }
   }
+
+  // Headless / automated browser hardware-physics checks.
+  // Iranian users on VPNs (Asia/Tehran timezone or Persian language) are NEVER flagged for foreign IP or quick bounces.
+  const isIranian = hasIranianUserSignal(deviceMeta)
+  const zeroEngagement =
+    (input.maxScrollPct || 0) === 0 &&
+    (input.totalTaps || 0) === 0 &&
+    (input.conversionsCount || 0) === 0
+
+  const indicators: string[] = []
+  if (deviceMeta) {
+    const [sw, sh] = parseDims(deviceMeta.screen)
+    const [vw, vh] = parseDims(deviceMeta.viewport)
+    const cores = typeof deviceMeta.cpu_cores === 'number' ? deviceMeta.cpu_cores : 0
+    const rtt = typeof deviceMeta.rtt_ms === 'number' ? deviceMeta.rtt_ms : null
+    const tz = String(deviceMeta.timezone || '').trim().toUpperCase()
+
+    if (vw > 5000 || vh > 5000) {
+      indicators.push(`ارتفاع/عرض غیرواقعی پنجره (${deviceMeta.viewport})`)
+    } else if (sw > 0 && sh > 0 && vw > 0 && vh > 0 && (vw > sw + 50 || vh > sh + 50)) {
+      indicators.push(`پنجره بزرگ‌تر از نمایشگر (${deviceMeta.viewport} > ${deviceMeta.screen})`)
+    }
+
+    if (cores >= 32 && zeroEngagement) {
+      indicators.push(`پردازنده سروری (${cores} هسته) بدون تعامل انسانی`)
+    }
+
+    if (!isIranian && zeroEngagement && rtt === 0 && tz === 'UTC') {
+      indicators.push('تأخیر شبکه ۰ms در منطقه زمانی UTC بدون اسکرول/کلیک')
+    }
+
+    const ua = String(userAgent || '')
+    const chromeMatch = ua.match(/Chrome\/(\d+)\./)
+    const chromeMajor = chromeMatch ? Number(chromeMatch[1]) : 0
+    if (
+      !isIranian &&
+      zeroEngagement &&
+      chromeMajor > 0 &&
+      chromeMajor < 115 &&
+      rtt === 0 &&
+      deviceMeta.screen &&
+      deviceMeta.viewport &&
+      deviceMeta.screen === deviceMeta.viewport
+    ) {
+      indicators.push(`مرورگر قدیمی Chrome ${chromeMajor} با تأخیر ۰ms و تطابق کامل پنجره با نمایشگر`)
+    }
+  }
+
+  const uaLower = String(userAgent || '').toLowerCase()
+  if (
+    !isIranian &&
+    uaLower.includes('x11; linux') &&
+    !uaLower.includes('android') &&
+    DATACENTER_BOT_CITIES.test(region || '')
+  ) {
+    indicators.push(`لینوکس دسکتاپ از دیتاسنتر (${region})`)
+  }
+
+  if (indicators.length > 0) {
+    return {
+      is_bot: true,
+      bot_reason: 'مرورگر خودکار / هدلس (ناهنجاری سخت‌افزاری یا دیتاسنتر)',
+      bot_signals: {
+        kind: 'headless_hardware',
+        distinct_visitor_ids: 1,
+        distinct_ips: 1,
+        regions: region ? [region] : [],
+        threshold_vids: 3,
+        threshold_ips: 3,
+        indicators
+      }
+    }
+  }
+
   return { is_bot: false, bot_reason: null, bot_signals: null }
 }
 
@@ -2620,7 +2716,18 @@ export function getUniqueUsersList(options: TelemetryQueryOptions = {}): UniqueV
       .filter((pt, idx, arr) => idx === 0 || arr[idx - 1].url !== pt.url)
       .slice(-40)
 
-    const botMeta = resolveBotMetadata(b.fingerprint, b.user_agent, botFarmDetails)
+    const botMeta = resolveBotMetadata(
+      {
+        fingerprint: b.fingerprint,
+        userAgent: b.user_agent,
+        region: b.region,
+        deviceMeta: b.device_meta,
+        maxScrollPct: b.max_scroll_pct,
+        totalTaps: b.total_taps,
+        conversionsCount: b.conversions.size
+      },
+      botFarmDetails
+    )
     list.push({
       actor_key: b.actor_key,
       short_id: computeShortActorId(b.actor_key),
@@ -2731,7 +2838,18 @@ export function getUniqueUserDetail(
     .filter((pt, idx, arr) => idx === 0 || arr[idx - 1].url !== pt.url)
     .slice(-60)
 
-  const botMeta = resolveBotMetadata(matchedBucket.fingerprint, matchedBucket.user_agent, botFarmDetails)
+  const botMeta = resolveBotMetadata(
+    {
+      fingerprint: matchedBucket.fingerprint,
+      userAgent: matchedBucket.user_agent,
+      region: matchedBucket.region,
+      deviceMeta: matchedBucket.device_meta,
+      maxScrollPct: matchedBucket.max_scroll_pct,
+      totalTaps: matchedBucket.total_taps,
+      conversionsCount: matchedBucket.conversions.size
+    },
+    botFarmDetails
+  )
   return {
     actor_key: matchedBucket.actor_key,
     short_id: computeShortActorId(matchedBucket.actor_key),

@@ -443,6 +443,14 @@
                   مشاهده شده است (آستانه تشخیص: حداقل {{ toFa(selectedDetail.bot_signals.threshold_vids) }} شناسه روی {{ toFa(selectedDetail.bot_signals.threshold_ips) }} آی‌پی).
                   یک کاربر واقعی هرگز با یک دستگاه هم‌زمان از چند کشور و آی‌پی مختلف با شناسه‌های مرورگر جدید وارد نمی‌شود.
                 </p>
+                <div v-else-if="selectedDetail.bot_signals?.kind === 'headless_hardware' && selectedDetail.bot_signals?.indicators?.length" class="space-y-1">
+                  <p class="text-[11px] leading-5 text-slate-700">
+                    سیگنال‌های سخت‌افزاری یا شبکه‌ای غیرانسانی (مرورگر خودکار / هدلس) در این بازدید تشخیص داده شده است:
+                  </p>
+                  <ul class="list-disc list-inside text-[11px] text-violet-950 space-y-0.5">
+                    <li v-for="ind in selectedDetail.bot_signals.indicators" :key="ind">{{ toFa(ind) }}</li>
+                  </ul>
+                </div>
                 <p v-else class="text-[11px] leading-5 text-slate-700">
                   رشته <code class="px-1 py-0.5 rounded bg-violet-100/70 text-violet-900 font-mono text-[10px]" dir="ltr">User-Agent</code>
                   این بازدیدکننده متعلق به خزنده یا ابزار تست خودکار است و در آمار ترافیک واقعی محاسبه نمی‌شود.

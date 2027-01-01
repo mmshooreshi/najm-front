@@ -64,6 +64,7 @@
               class="w-[104px] h-[104px] object-contain"
               loading="lazy"
               decoding="async"
+              @load="onEnamadImgLoad"
               @error="onEnamadImgError"
             />
             <div v-if="enamadImgStage >= 2" class="w-[104px] h-[104px] flex flex-col items-center justify-center text-center gap-1.5 px-1">
@@ -96,50 +97,50 @@
               dir="ltr"
               v-editable="`contact.items.${index}.value`"
             >
-              <a
-                v-for="(line, lIdx) in getPhoneLines(item.value)"
-                :key="lIdx"
-                :href="cleanPhoneUrl(line)"
-                class="py-0.5 first:pt-0 last:pb-0 hover:text-white transition-colors block whitespace-nowrap"
+                <a
+                  v-for="(line, lIdx) in getPhoneLines(item.value)"
+                  :key="lIdx"
+                  :href="cleanPhoneUrl(line)"
+                  class="min-h-[36px] inline-flex items-center py-1 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  {{ line }}
+                </a>
+              </div>
+              <div
+                v-else-if="item?.slug?.startsWith('tel:') || isPhoneName(item?.name)"
+                class="ms-auto flex flex-wrap items-center gap-1.5 min-w-0"
               >
-                {{ line }}
-              </a>
-            </div>
-            <div
-              v-else-if="item?.slug?.startsWith('tel:') || isPhoneName(item?.name)"
-              class="ms-auto flex flex-wrap items-center gap-1.5 min-w-0"
-            >
+                <a
+                  :href="cleanPhoneUrl(item?.value || item?.slug || '')"
+                  :dir="isRTL && /الی|إلى/.test(item?.value || '') ? 'rtl' : 'ltr'"
+                  class="min-h-[38px] inline-flex items-center py-1 font-mono text-emerald-200 hover:text-white transition-colors whitespace-nowrap tabular-nums"
+                  v-editable="`contact.items.${index}.value`"
+                >
+                  {{ item?.value || '' }}
+                </a>
+                <template v-if="getPhoneRangeExtensions(item?.value).length > 0">
+                  <a
+                    v-for="ext in getPhoneRangeExtensions(item?.value)"
+                    :key="ext.href"
+                    :href="ext.href"
+                    :aria-label="ext.ariaLabel"
+                    class="min-w-[36px] min-h-[36px] px-2.5 inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/25 border border-white/15 text-xs font-mono text-emerald-100 hover:text-white transition-all active:scale-95"
+                  >
+                    {{ ext.label }}
+                  </a>
+                </template>
+              </div>
               <a
-                :href="cleanPhoneUrl(item?.value || item?.slug || '')"
-                :dir="isRTL && /الی|إلى/.test(item?.value || '') ? 'rtl' : 'ltr'"
-                class="font-mono text-emerald-200 hover:text-white transition-colors whitespace-nowrap tabular-nums"
+                v-else-if="item?.slug"
+                :href="item.slug"
+                :target="item.slug.startsWith('http') ? '_blank' : undefined"
+                :rel="item.slug.startsWith('http') ? 'noopener noreferrer' : undefined"
+                class="ms-auto min-h-[38px] inline-flex items-center py-1 min-w-0 max-w-full font-mono text-emerald-200 hover:text-white transition-colors truncate"
+                dir="ltr"
                 v-editable="`contact.items.${index}.value`"
               >
                 {{ item?.value || '' }}
               </a>
-              <template v-if="getPhoneRangeExtensions(item?.value).length > 0">
-                <a
-                  v-for="ext in getPhoneRangeExtensions(item?.value)"
-                  :key="ext.href"
-                  :href="ext.href"
-                  :aria-label="ext.ariaLabel"
-                  class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/25 border border-white/15 text-[11px] font-mono text-emerald-100 hover:text-white transition-all active:scale-95"
-                >
-                  {{ ext.label }}
-                </a>
-              </template>
-            </div>
-            <a
-              v-else-if="item?.slug"
-              :href="item.slug"
-              :target="item.slug.startsWith('http') ? '_blank' : undefined"
-              :rel="item.slug.startsWith('http') ? 'noopener noreferrer' : undefined"
-              class="ms-auto min-w-0 max-w-full font-mono text-emerald-200 hover:text-white transition-colors truncate"
-              dir="ltr"
-              v-editable="`contact.items.${index}.value`"
-            >
-              {{ item?.value || '' }}
-            </a>
             <span
               v-else-if="item"
               class="basis-full md:basis-auto md:flex-1 min-w-0 break-words leading-relaxed text-xs md:text-sm text-white/90"
@@ -183,6 +184,7 @@
               class="w-[92px] h-[92px] object-contain"
               loading="lazy"
               decoding="async"
+              @load="onEnamadImgLoad"
               @error="onEnamadImgError"
             />
             <div v-if="enamadImgStage >= 2" class="w-[92px] h-[92px] flex flex-col items-center justify-center text-center gap-1 px-1">
@@ -204,7 +206,7 @@
       class="mt-4 border-t border-white/15 bg-najmgreen"
       :class="[extraBottomSpace ? 'pb-28 sm:pb-32' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-4']"
     >
-      <div class="max-w-screen-xl mx-auto px-4 md:px-8 lg:px-12 py-3 flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-4 text-[11px] md:text-xs text-white/80 font-d4 leading-normal">
+      <div class="max-w-screen-xl mx-auto px-4 md:px-8 lg:px-12 py-3 flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-4 text-xs text-white/80 font-d4 leading-normal">
         <span 
           class="font-normal text-center"
           :class="isRTL ? 'md:text-right' : 'md:text-left'"
@@ -212,7 +214,7 @@
         >
           {{ currentCopyrightText }}
         </span>
-        <span class="font-mono text-[10px] md:text-[11px] shrink-0 text-center text-white/70 hover:text-white transition-colors tracking-wider" dir="ltr">
+        <span class="font-mono text-xs shrink-0 text-center text-white/70 hover:text-white transition-colors tracking-wider" dir="ltr">
           &copy; {{ year }} ChapeNajm
         </span>
       </div>
@@ -255,6 +257,10 @@ const tr = (fa: string, en: string, ar: string) =>
 const ENAMAD_PRIMARY_SRC = 'https://trustseal.enamad.ir/logo.aspx?id=3212046&Code=NbfFL9Y7PKPAyvzmC90cFg0nQj6UOiRC'
 const ENAMAD_FALLBACK_SRC = 'https://reg2.enamad.ir/rc/outResource/dist/img/logopng/110.png'
 const enamadImgStage = ref(0)
+const enamadImgLoaded = ref(false)
+const onEnamadImgLoad = () => {
+  enamadImgLoaded.value = true
+}
 const onEnamadImgError = (e: Event) => {
   const src = (e.target as HTMLImageElement | null)?.getAttribute('src') || ''
   if (src === ENAMAD_PRIMARY_SRC && enamadImgStage.value === 0) {
@@ -263,6 +269,19 @@ const onEnamadImgError = (e: Event) => {
     enamadImgStage.value = 2
   }
 }
+
+onMounted(() => {
+  setTimeout(() => {
+    if (!enamadImgLoaded.value && enamadImgStage.value === 0) {
+      enamadImgStage.value = 1
+      setTimeout(() => {
+        if (!enamadImgLoaded.value && enamadImgStage.value === 1) {
+          enamadImgStage.value = 2
+        }
+      }, 3500)
+    }
+  }, 4000)
+})
 
 // Menu routes preload lazily when the user opens the menu (useMenu.ts),
 // avoiding a 20-chunk network waterfall during initial page load.

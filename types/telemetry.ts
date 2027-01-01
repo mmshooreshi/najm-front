@@ -387,12 +387,13 @@ export interface UniqueVisitorTimelineItem {
 }
 
 export interface BotDetectionSignals {
-  kind: 'bot_farm' | 'bot_ua' | 'datacenter_probe'
+  kind: 'bot_farm' | 'bot_ua' | 'datacenter_probe' | 'headless_hardware'
   distinct_visitor_ids: number
   distinct_ips: number
   regions: string[]
   threshold_vids: number
   threshold_ips: number
+  indicators?: string[]
 }
 
 export interface UniqueVisitorSummary {

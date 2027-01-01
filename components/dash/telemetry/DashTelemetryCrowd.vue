@@ -317,7 +317,7 @@
             <span
               v-if="isSuspiciousBot(item.v)"
               class="absolute -top-1.5 -right-1.5 px-1 rounded-full bg-rose-600 text-white text-[6.5px] font-black leading-[12px] ring-1 ring-white shadow-2xs pointer-events-none"
-              title="رفتار مشکوک به ربات یا بات‌فارم"
+              :title="item.v.bot_reason || 'رفتار مشکوک به ربات یا مرورگر خودکار'"
             >
               BOT
             </span>
@@ -632,16 +632,8 @@ function sourceMicroBadge(v: UniqueVisitorSummary): { text: string; cls: string;
 }
 
 function isSuspiciousBot(v: UniqueVisitorSummary): boolean {
-  if (v.is_bot) return true
-  const ua = String(v.user_agent || '').toLowerCase()
-  if (/headless|bot|crawler|spider|puppeteer|playwright|selenium|curl|wget|python-urllib|bytespider|ahrefs|semrush|mj12bot/i.test(ua)) return true
-  // Suspicious zero-engagement single-page instant bounce from non-IR datacenter without interaction
-  const region = String(v.region || '')
-  const isForeign = Boolean(region && !region.includes('(IR)') && !region.includes('ایران'))
-  if (isForeign && (v.total_duration_sec || 0) <= 1 && (v.max_scroll_pct || 0) === 0 && (v.page_count || 1) <= 1 && (v.session_count || 1) <= 1) {
-    return true
-  }
-  return false
+  // Single source of truth from server-side resolveBotMetadata (never falsely flags Iranian VPN users on quick bounce)
+  return Boolean(v.is_bot)
 }
 const PAD_X = 8
 const HEADER_H = 28
